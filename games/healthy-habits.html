@@ -91,19 +91,20 @@ const JOBS={
 const WASH={hair:['Wash your hair.','your hair',[[-30,-34,13],[-10,-50,16],[16,-48,15],[34,-30,12],[2,-32,13],[-22,-56,9],[28,-54,8]]],face:['Wash your face.','your face',[[-22,18,9],[22,18,9],[-30,6,7],[30,6,7],[0,34,8]]],body:['Wash your body.','your body',[[-14,62,12],[10,70,13],[-8,88,13],[16,96,11],[-16,110,10],[6,114,11]]],arms:['Wash your arms.','your arms',[[-38,76,10],[-44,96,10],[38,76,10],[44,96,10],[-34,62,8],[34,62,8]]],legs:['Wash your legs.','your legs',[[-16,150,10],[16,152,10],[-14,168,9],[14,170,9],[0,160,7]]],feet:['Wash your feet.','your feet',[[-20,190,10],[20,190,10],[-4,194,8],[6,188,7],[-32,194,7],[32,194,7]]]};
 const WROUNDS=[['hair','body'],['hair','face','feet'],['arms','body','legs'],['face','hair','feet']],nextSilly=K.bag(Object.keys(SILLY));
 
-let job,how,n=0,phase='',steps,placed,cards;
+// Go again gives other steps than last time
+const nextSet={};for(const j in JOBS)for(const h of ['two','three'])if(JOBS[j][h])nextSet[j+h]=K.bag(JOBS[j][h]);nextSet.showerwash=K.bag(WROUNDS);
+let now,job,how,n=0,phase='',steps,placed,cards;
 const names=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','2','3','4','Last']})[steps.length],spoken=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','Next','Then','After that','Last']})[steps.length];
 function round(same){
-  if(!same){n++;become(nextPerson())}
+  if(!same){n++;become(nextPerson());now=nextSet[job+how]?.()}
   K.clear();K.onRead(null);$('stage').onclick=null;
-  // The last round of every game: now you do it
-  const act=how==='do'||n===K.total;
+  const act=how==='do';
   document.body.classList.toggle('over',act);document.body.classList.remove('set5','set2');
   act?doIt():how==='wash'?wash():order();
 }
 // ---------- Put the pictures in order: drag them to the boxes, or tap them
 function order(){
-  phase='order';const j=JOBS[job],set=how==='five'?[0,1,2,3,4]:j[how][(n-1)%j[how].length];
+  phase='order';const j=JOBS[job],set=how==='five'?[0,1,2,3,4]:now;
   steps=set.map(i=>j.all[i]);placed=0;
   do cards=K.shuffle(steps.map((_,i)=>i));while(steps.length>2&&cards.every((c,i)=>c===i));
   document.body.classList.toggle('set5',how==='five');document.body.classList.toggle('set2',how==='two');
@@ -143,7 +144,7 @@ function strip(){
 const TILES=(w,h,c='#cdeefb')=>`<rect width="${w}" height="${h}" fill="${c}"/>`+L(Array.from({length:Math.ceil(w/64)},(_,i)=>`M${i*64+32} 0V${h}`).join('')+Array.from({length:Math.ceil(h/64)},(_,i)=>`M0 ${i*64+30}H${w}`).join(''),'#fff',3,'opacity=".75"');
 let todo;
 function wash(){
-  phase='wash';const good=WROUNDS[(n-1)%WROUNDS.length],bad=Array.from({length:4-good.length},nextSilly);todo=good.length;
+  phase='wash';const good=now,bad=Array.from({length:4-good.length},nextSilly);todo=good.length;
   $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="The shower">${TILES(640,360)}<path d="M0 330H640V360H0Z" fill="#9fd4ec"/>${T(320,20,1.300,'')+rose(320,40,1)}<g id="rain">${rain(246,394,66,340,10)}</g>${T(320,92,1.180,People.full(p,bath)+'<g id="suds"></g>')}<g id="shine"></g></svg></div>`;
   K.ask('','What do you wash in the shower?','What do you wash in the shower?');
   $('choices').innerHTML=K.shuffle([...good,...bad]).map(c=>`<button class="choice" data-c="${c}" aria-label="${WASH[c]?WASH[c][1]:SNAME[c]}">${WASH[c]?ART['w_'+c]:card(SILLY[c],Pics.get(c,100,100,140))}${WASH[c]?c:SNAME[c].replace(/^a /,'')}</button>`).join('');
@@ -178,16 +179,16 @@ let part,spots,lastAt;
 function doIt(){
   phase='do';part=-1;$('choices').innerHTML='';
   $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${JOBS[job].label}"><g id="bg"></g><g id="to"></g><g id="from"></g><g id="tool" style="pointer-events:none"></g></svg></div>`;
-  nextPart(how==='do'?'':'Now you do it! ');hook();
+  nextPart();hook();
 }
-function nextPart(before=''){
+function nextPart(){
   const r=RUB[job],q=r[++part];if(!q)return finish();
   if(q.bg){$('bg').innerHTML=q.bg();$('to').innerHTML=''}
   if(q.keep===undefined)$('to').innerHTML='';
   spots=q.at.map(([x,y])=>({x,y,life:1}));
   $('from').innerHTML=spots.map((s,i)=>`<g>${(q.from||(typeof q.keep==='function'?q.keep:()=>''))(s.x,s.y,i)}</g>`).join('');
   $('to').insertAdjacentHTML('beforeend',spots.map((s,i)=>`<g class="new" opacity="0">${q.to?q.to(s.x,s.y,i):''}</g>`).join(''));
-  $('tool').innerHTML=TOOL[q.tool];move(540,280);K.ask('',q.say,before+q.say);K.say(q.say);
+  $('tool').innerHTML=TOOL[q.tool];move(540,280);K.ask('',q.say,q.say);
 }
 const move=(x,y)=>$('tool').setAttribute('transform',`translate(${x} ${y})`);
 function finish(){
@@ -221,14 +222,15 @@ const mini=(a,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z/200})">${a.r
 const DOICON={teeth:T(40,18,.74,tbrush(),-8)+bubs([[6,44,11],[24,52,8],[-10,30,7]]),hands:T(0,0,.62,`<g>${b('M-34-30H34Q52-30 52-12V12Q52 30 34 30H-34Q-52 30-52 12V-12Q-52-30-34-30Z','#ff9dbd','#ea7a9f')}</g>`)+bubs([[34,-22,14],[52,2,10],[16,-38,9],[-30,-30,8]]),shower:T(0,-4,.62,rose(0,0,1))+T(0,0,.62,rain(-40,40,26,84,5))};
 const doArt=j=>`<svg viewBox="0 0 250 120" aria-hidden="true">${T(150,58,1.050,DOICON[j])}${T(78,70,1.100,Pics.get('👉',0,0,76,-24))}</svg>`;
 const sub=j=>[j==='shower'?{id:'wash',label:'What do you wash?',k:'#e0358a',k2:'#a51c61',art:`<svg viewBox="0 0 250 120" aria-hidden="true">${mini(ART.w_hair,12,10,100)+mini(ART.w_body,122,10,100)}</svg>`}:{id:'two',label:'First and last',k:'#e0358a',k2:'#a51c61',art:strip2(j,j==='teeth'?[1,3]:[1,4],104)},
-  {id:'three',label:'3 steps',k:'#f0730a',k2:'#b75002',art:strip2(j,JOBS[j].three[0],74)},{id:'five',label:'5 steps',total:3,k:'#7c4ff2',k2:'#5527bd',art:strip2(j,[0,1,2,3,4],42)},{id:'do',label:'Do it!',total:3,k:'#1f9d55',k2:'#14713c',art:doArt(j)}];
+  {id:'three',label:'3 steps',k:'#f0730a',k2:'#b75002',art:strip2(j,JOBS[j].three[0],74)},{id:'five',label:'5 steps',k:'#7c4ff2',k2:'#5527bd',art:strip2(j,[0,1,2,3,4],42)},{id:'do',label:'Do it!',k:'#1f9d55',k2:'#14713c',art:doArt(j)}];
 const TILE=Array.from({length:17},(_,i)=>`M${i*90} 0V640`).join('')+Array.from({length:8},(_,i)=>`M0 ${i*90+10}H1440`).join('');
 const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#8fdcf5"/>${L(TILE,'#fff',5,'opacity=".34"')}<path d="M0 0H1440V120Q720 210 0 120Z" fill="#fff" opacity=".2"/>
  ${T(150,300,1,R(-92,-112,184,214,22,'#fff')+R(-78,-98,156,186,14,'#bfeaff')+P('M-78 30Q-20 0 30 24T78 18V74Q78 88 64 88H-64Q-78 88-78 74Z','#7ed06a')+Pics.sun(30,-50,.5)+R(-4,-98,8,186,0,'#fff')+R(-78,-10,156,8,0,'#fff'))}
  ${T(1290,300,1,R(-84,-104,168,200,84,'#fff')+R(-70,-90,140,172,70,'#dff5ff')+L('M-34-34L14-70M-38 2L44-60','#fff',10,'opacity=".8"'))}
  <path d="M0 640H1440V810H0Z" fill="#ffe3b8"/><path d="M0 630H1440V652H0Z" fill="#fff"/><path d="M0 652H1440V664H0Z" fill="#e9c48b"/>${bubs([[420,200,26],[470,150,14],[1010,190,22],[1060,250,12],[40,470,18],[1400,500,24],[720,250,16]])}</svg>`;
 const KIND=[['teeth','First and last? Three steps? Five steps? Or do it?'],['hands','First and last? Three steps? Five steps? Or do it?'],['shower','What do you wash? Three steps? Five steps? Or do it?']];
-K.init({line:true,title:'Healthy Habits',host:'bear',pickSay:'Brush teeth, wash hands, or have a shower? Pick one.',scene,
+// No stars to collect here: every part is done once, and then it is Well done
+K.init({line:true,total:1,plain:true,title:'Healthy Habits',host:'bear',pickSay:'Brush teeth, wash hands, or have a shower? Pick one.',scene,
  colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#dff3ff',hill:'#bfe6fb',sign:['#ff5476','#ffbf24']},beat:.3,
  tune:[72,0,0,72,76,0,72,0, 77,0,0,77,76,0,0,0, 74,0,0,74,77,0,74,0, 76,0,0,72,67,0,0,0, 72,0,76,0,79,0,76,0, 81,0,79,0,77,0,0,0, 79,0,76,0,74,0,71,0, 72,0,0,0,72,0,0,0],bass:[48,53,50,48,48,53,55,48],
  picks:KIND.map(([id,say])=>({id,say,label:JOBS[id].label,k:JOBS[id].k,k2:JOBS[id].k2,art:BEAR[id],sub:sub(id)})),

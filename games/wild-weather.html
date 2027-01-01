@@ -210,7 +210,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
 K.init({line:true,title:'Wild Weather',host:'bunny',pickSay:'What is the weather? What do you do? Pick a game.',scene,
  colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b4e6e3',sign:['#ff8420','#2f9bff']},beat:.34,
  tune:[69,0,0,0,72,0,76,0, 74,0,72,0,69,0,0,0, 67,0,0,0,71,0,74,0, 72,0,71,0,67,0,0,0, 65,0,0,0,69,0,72,0, 76,0,74,0,72,0,0,0, 71,0,0,0,74,0,71,0, 69,0,0,0,0,0,0,0],bass:[45,45,43,43,41,48,43,45],
- picks:[{id:'guess',label:'What is it?',k:'#7c5cf0',k2:'#5636c2',art:PICK.guess,levels:2,total:5},{id:'safe',label:'Stay safe',k:'#f0730a',k2:'#b75002',art:PICK.safe,levels:2,total:5},{id:'bag',label:'Pack a bag',k:'#1f9d55',k2:'#14713c',art:PICK.bag,levels:2,total:3}],
+ picks:[{id:'guess',label:'What is it?',k:'#7c5cf0',k2:'#5636c2',art:PICK.guess,levels:2,total:5},{id:'safe',label:'Stay safe',k:'#f0730a',k2:'#b75002',art:PICK.safe,levels:2,total:5},{id:'bag',label:'Pack a bag',k:'#1f9d55',k2:'#14713c',art:PICK.bag,levels:2,total:1}],
  play(v,l){mode=v;lv=l;$('stage').innerHTML='';round()},round,fit,leave(){run++;live++;quiet();K.onRead(null);document.body.classList.remove('pack','wide')}});
 }
 </script>

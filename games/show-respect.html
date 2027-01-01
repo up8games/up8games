@@ -157,7 +157,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><r
 K.init({line:true,title:'Show Respect',host:'bear',pickSay:'How do you show respect? Pick a game.',scene,
  colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',hill:'#ffd9c2',sign:['#ff5476','#7c5cf0']},beat:.3,
  tune:[67,0,72,0,76,0,72,0, 74,0,77,0,76,0,0,0, 72,0,69,0,72,0,77,0, 76,0,74,0,72,0,0,0, 79,0,76,0,72,0,76,0, 77,0,74,0,69,0,0,0, 71,0,74,0,79,0,77,0, 76,0,74,0,72,0,0,0],bass:[48,55,53,48,48,50,55,48],
- picks:[{id:'pair',label:'Kind or not?',k:'#7c5cf0',k2:'#5636c2',art:PICK.pair,levels:2,total:5},{id:'ask',label:'What do you do?',k:'#1f9d55',k2:'#14713c',art:PICK.ask,levels:2,total:5},{id:'do',label:'Do it!',k:'#e0358a',k2:'#a51c61',art:PICK.do,levels:1,total:5}],
+ picks:[{id:'pair',label:'Kind or not?',k:'#7c5cf0',k2:'#5636c2',art:PICK.pair,levels:2,total:[5,3]},{id:'ask',label:'What do you do?',k:'#1f9d55',k2:'#14713c',art:PICK.ask,levels:2,total:5},{id:'do',label:'Do it!',k:'#e0358a',k2:'#a51c61',art:PICK.do,levels:1,total:5}],
  play(v,l){mode=v;lv=l;n=0;now=null;round()},round,leave(){open=false;live++;$('stage').onclick=null;document.body.classList.remove('act','over','wide')}});
 }
 </script>

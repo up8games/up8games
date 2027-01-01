@@ -25,7 +25,15 @@ const em=(e,cls='')=>typeof Pics!=='undefined'&&Pics.has(e)?Pics.svg(e,cls):`<sv
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // A bag gives every value once before any repeats, and never the same twice running
-function bag(list){let b=[],last;return()=>{if(!b.length){b=shuffle(list);if(b.length>1&&b.at(-1)===last)b.unshift(b.pop())}return last=b.pop()}}
+const SEEN='up8-seen';let seen={},bags=0;try{seen=JSON.parse(localStorage.getItem(SEEN))||{}}catch{}
+function bag(list,name=bags++){
+  const id=`${document.title}/${name}/${list.length}`;let last;
+  return()=>{
+    let rest=list.map((_,i)=>i).filter(i=>!seen[id]?.includes(i));
+    if(!rest.length){seen[id]=[];rest=list.map((_,i)=>i).filter(i=>i!==last||list.length<2)}
+    last=rest[Math.random()*rest.length|0];(seen[id]||=[]).push(last);try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch{}
+    return list[last]};
+}
 
 // Music, effects, the voice and the two mute buttons live in sound.js, which the home page uses too
 const {hush,wake,readAll,out}=Sound, speak=t=>Sound.speak(t);
@@ -43,13 +51,13 @@ const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t
 
 // pic: what the students see. text: one short line for the adult. said: what the voice reads
 function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;if(!quietly)speak(line)}
-function showStars(){$('stars').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
+function showStars(){$('stars').hidden=total<2;$('stars').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
 
 // ---------- The start page: a scene of the topic, with the choices standing in it as big things.
 // picks: {id, label, art (a drawing) or html, k and k2 (colours of the name plate), levels, start, sub}. sub: a second row of choices for that pick
 const keyOf=(p,s)=>p.id+(s?'/'+s.id:''), most=x=>x.levels||1;
 // Small stars on a name plate: one for every level that was finished since the game was opened
-function plateStars(p,s){
+function plateStars(p,s){if(G.plain)return'';
   const n=s||!p.sub?most(s||p):p.sub.length, got=s||!p.sub?earned[keyOf(p,s)]||0:p.sub.filter(x=>earned[keyOf(p,x)]).length;
   return got?`<span class="earned" aria-label="${got} of ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<got?'on':''}">${pic('pal')}</i>`).join('')}</span>`:'';
 }
@@ -66,7 +74,7 @@ function home(pick){
 }
 const fromSite=location.hash.startsWith('#site');
 function start(pick,sub,level,splash){
-  cur={pick,sub,level};total=(sub||pick).total||G.total||5;inGame=true;stars=0;showStars();
+  const t=(sub||pick).total||G.total||5;cur={pick,sub,level};total=t[level-1]||t;inGame=true;stars=0;showStars();
   $('home').hidden=true;$('party').hidden=true;$('game').hidden=false;document.body.classList.add('play');
   clear();$('stage').innerHTML='';$('ask').innerHTML='';$('cap').textContent='';
   const go=()=>{$('splash').hidden=true;if(inGame&&cur.pick===pick)G.play(pick.id,level,sub?.id)};
@@ -81,21 +89,23 @@ function nextUp(){
   else if(G.ladder){const n=G.picks[G.picks.indexOf(pick)+1];if(n)return[n,null,n.start||1,n.label]}
   return null;
 }
-// ---------- All stars earned: level up, or another game
+// ---------- All stars earned: level up, play again, or another game
+const end=(id,ic,t,c)=>`<button id="${id}" class="big${c}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${t}</button>`;
 function party(){
   const k=keyOf(cur.pick,cur.sub);earned[k]=Math.max(earned[k]||0,cur.level);G.leave?.();noOops();
-  const up=nextUp(),s=G.colors.sign;
+  const up=!G.plain&&nextUp(),s=G.colors.sign;
   $('party').innerHTML=`<svg id="bits" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:46},(_,i)=>`<g transform="translate(${(i*173+40)%1440} ${-60-(i*97)%260})"><g class="bit" style="animation-delay:${-(i*.37%5)}s;animation-duration:${4.4+i%5*.6}s">${i%3?`<rect x="-9" y="-6" width="18" height="12" rx="3" fill="${['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5]}" transform="rotate(${i*40})"/>`:`<circle r="8" fill="${['#ffbf24','#2f9bff','#ff8420'][i%3]}"/>`}</g></g>`).join('')}</svg>
    <svg id="host" viewBox="-150 -205 300 400" aria-hidden="true"><g class="hop">${Art.bust(G.host)}${Art.cheer(G.host)}</g></svg>
-   <div class="card"><div class="won">${Art.sign(up?'Well done!':'You did it!',s)}<div class="five">${pic('pal').repeat(Math.min(5,total))}</div></div>
-   <div class="do">${up?`<button id="lvl" class="big go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.up}</svg>Level up</button>`:`<button id="lvl" class="big go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.again}</svg>Play again</button>`}<button id="other" class="big"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.games}</svg>Another game</button></div></div>`;
-  $('party').hidden=false;Art.fitSigns();fx('win');
-  line=up?'Well done! Do you want to level up, or play another game?':'You did it! You finished every level! Do you want to play again, or play another game?';speak(line);
-  $('lvl').onclick=()=>{if(!guard(700))return;if(up)start(...up);else{fx('open');start(cur.pick,cur.sub,cur.level)}};
+   <div class="card"><div class="won">${Art.sign('Well done!',s)}${total<2?'':`<div class="five">${pic('pal').repeat(Math.min(5,total))}</div>`}</div>
+   <div class="do">${up?end('lvl','up','Level up',' go'):''}${end('re','again','Play again',up?'':' go')}${end('other','games','Another game',' alt')}</div></div>`;
+  $('party').hidden=false;$('game').hidden=true;Art.fitSigns();fx('win');
+  line=up?'Well done! Do you want to level up, play again, or try another game?':'Well done! Do you want to play again, or try another game?';speak(line);
+  if(up)$('lvl').onclick=()=>{if(guard(700))start(...up)};
+  $('re').onclick=()=>{if(guard(700)){fx('open');start(cur.pick,cur.sub,cur.level)}};
   $('other').onclick=()=>{if(!guard(700))return;fx('back');
     // A game with one kind of play: the other games are on the site's own page
     if(G.ladder&&fromSite)parent.postMessage('all-games','*');else home(cur.sub&&G.picks.length===1?cur.pick:null)};
-  $('lvl').focus({preventScroll:true});
+  $(up?'lvl':'re').focus({preventScroll:true});
 }
 // Answer buttons. A wrong one fades out, so the choice gets easier and nobody gets stuck
 function choose(list,right,wrong){

@@ -101,7 +101,7 @@ function sort(){
 const THINGS={tv:'The TV is off.',lamp:'The lamp is off.',ipad:'The iPad is off.',music:'The music is off.',phone:'The phone is off.',game:'The game is off.',light:'The big light is off.'};
 const NUM=['zero','one','two','three','four','five','six','seven'];let room;
 function sleep(){
-  const m=(lv===1?[3,4,5]:[5,6,7])[n-1]||5,always=lv===1?['light']:[],rest=K.shuffle(Object.keys(THINGS).filter(k=>!always.includes(k))),on=[...always,...rest].slice(0,m);let miss=0,wait=false,open=true;
+  const m=[3,5,7][lv-1],always=lv===1?['light']:[],rest=K.shuffle(Object.keys(THINGS).filter(k=>!always.includes(k))),on=[...always,...rest].slice(0,m);let miss=0,wait=false,open=true;
   document.body.classList.add('dark');$('stage').innerHTML='<div id="room"></div>';room=null;
   const bulbs=()=>`<span id="left2">${Array.from({length:m},(_,i)=>K.em('💡',i<on.length?'':'off')).join('')}</span>`;
   const ring=k=>{const q=room.box(k);$('ring')?.remove();if(q)$('room').insertAdjacentHTML('beforeend',`<i id="ring" style="left:${q.x*100}%;top:${q.y*100}%;width:${Math.max(q.w*116,10)}%;aspect-ratio:1"></i>`)};
@@ -180,7 +180,7 @@ const park=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><de
 K.init({line:true,title:'Feel Good',host:'bear',pickSay:'What makes you feel good? Pick one.',scene:park,
  colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#dff7f2',hill:'#b9ebe1',sign:['#ff5476','#ffbf24']},beat:.31,
  tune:[67,0,0,71,74,0,71,0, 72,0,0,76,74,0,0,0, 76,0,0,74,71,0,67,0, 69,0,0,71,69,0,0,0, 67,0,0,71,74,0,79,0, 78,0,0,76,74,0,0,0, 72,0,0,71,69,0,66,0, 67,0,0,0,67,0,0,0],bass:[43,48,52,50,43,47,50,43],
- picks:[{id:'day',label:'My day',k:'#f0730a',k2:'#b75002',art:MOOD.day,levels:2,total:5},{id:'charge',label:'Charge up',k:'#1f9d55',k2:'#14713c',art:MOOD.charge,levels:2,total:5},{id:'sort',label:'Too much?',k:'#e0358a',k2:'#a51c61',art:MOOD.much,levels:2,total:3},...(typeof Room==='undefined'?[]:[{id:'sleep',label:'Sleep well',k:'#4a5fc9',k2:'#2f3f9c',art:MOOD.sleep,levels:2,total:3}])],
+ picks:[{id:'day',label:'My day',k:'#f0730a',k2:'#b75002',art:MOOD.day,levels:2,total:5},{id:'charge',label:'Charge up',k:'#1f9d55',k2:'#14713c',art:MOOD.charge,levels:2,total:5},{id:'sort',label:'Too much?',k:'#e0358a',k2:'#a51c61',art:MOOD.much,levels:2,total:3},...(typeof Room==='undefined'?[]:[{id:'sleep',label:'Sleep well',k:'#4a5fc9',k2:'#2f3f9c',art:MOOD.sleep,levels:3,total:1}])],
  play(v,l){mode=v;lv=l;n=0;need=null;if(v==='charge')p=nextPerson();round()},round,leave(){live++;room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
 }
 </script>

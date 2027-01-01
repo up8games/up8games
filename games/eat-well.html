@@ -67,7 +67,7 @@ function round(same){
 const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
 // ---------- 1. Every day, or just sometimes? The first round has four foods, later rounds have more
 function sort(){
-  const many=[4,6,6,8,8][n-1]||8,card=(k,i,yes,no)=>({html:pic(k),label:name(k),in:i,yes,no});
+  const many=[4,6,8][n-1]||8,card=(k,i,yes,no)=>({html:pic(k),label:name(k),in:i,yes,no});
   const DAYS=()=>{const k=day();return card(k,0,'Every day!','That one is good for every day.')},TREAT=i=>()=>{const k=some();return card(k,i,'Just sometimes!','That one is just for sometimes.')};
   const box={day:{k:'#3fb24f',k2:'#25803a',html:K.em('☀️'),label:'Every day'},some:{k:'#ff9a2b',k2:'#c9600a',html:K.em('🎂'),label:'Sometimes'},fruit:{k:'#ff6f91',k2:'#c9305a',html:K.em('🍎'),label:'Fruit'},veg:{k:'#3fb24f',k2:'#25803a',html:K.em('🥕'),label:'Veggies'}};
   if(lv===1){
@@ -83,7 +83,7 @@ function lunch(){
   const by=g=>K.shuffle(ids(f=>f[2]===g)),box=Array(5).fill(null);
   const all=lv===1?K.shuffle([...by('main').slice(0,2),...by('fruit').slice(0,3),...by('veg').slice(0,2),...['cheese','egg','bread'].slice(0,2),'water',...by('treat').slice(0,2)]):null;
   let list=[],shelf,page=0,shut=false;
-  if(lv>1){list=[by('main')[0],by('fruit')[0],...(n>1?[by('veg')[0]]:[]),...(n>2?[K.shuffle(['water','milk'])[0]]:[])];shelf=K.shuffle([...list,...K.shuffle(Object.keys(FOOD).filter(k=>!list.includes(k))).slice(0,6-list.length)])}
+  if(lv>1){list=[by('main')[0],by('fruit')[0],by('veg')[0],K.shuffle(['water','milk'])[0]];shelf=K.shuffle([...list,...K.shuffle(Object.keys(FOOD).filter(k=>!list.includes(k))).slice(0,6-list.length)])}
   const text=lv===1?'Pack a lunch!':'Pack the food on the list!';
   $('stage').innerHTML=`<div id="pack">${list.length?`<div id="list"><b>My lunch</b>${list.map(k=>`<button data-l="${k}" aria-label="${name(k)}"><i></i>${lv===2?pic(k):''}<span>${name(k)}</span></button>`).join('')}</div>`:''}<div id="lunch">${box.map((_,i)=>`<button data-i="${i}" aria-label="Empty place"></button>`).join('')}</div>${lv===1?'<div id="side"><button id="ready" class="big go" hidden>Ready!</button></div>':''}</div>`;
   const places=[...document.querySelectorAll('#lunch button')];
@@ -161,7 +161,7 @@ function blender(inn,c,state){
    ${state==='pour'?`<g class="foam"><path d="M516 92L548 150" stroke="#ff5476" stroke-width="9" stroke-linecap="round"/><path d="M496 142H580L568 332Q567 342 557 342H519Q509 342 508 332Z" fill="#f4fbff" fill-opacity=".8"/><path d="M498 164H578L567 328Q566 337 557 337H519Q510 337 509 328Z" fill="url(#mix)"/><ellipse cx="538" cy="164" rx="40" ry="7" fill="${light}"/><path d="M496 142H580L568 332Q567 342 557 342H519Q509 342 508 332Z" fill="url(#glass)" stroke="#b9d2e3" stroke-width="2.500"/><path d="M507 156L515 300" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>${inArt(inn.find(k=>k!=='milk'),578,140,50,20)}</g>`:''}</svg></div>`;
 }
 function smoothie(){
-  const fr=K.shuffle(nextMix()),need=lv===1?null:[['milk',fr[0],fr[1]],['milk',fr[0],fr[1]],['milk',fr[0],fr[1],fr[2]]][n-1]||['milk',fr[0],fr[1]],count=need?need.length:3;
+  const fr=K.shuffle(nextMix()),need=lv===1?null:['milk',fr[0],fr[1],fr[2]],count=need?need.length:3;
   const list=K.shuffle(need?[...new Set([...need,...fr])].slice(0,5):[...fr.slice(0,4),'milk']),inn=[];let busy=false;
   const ORD=['First','Next','Then','Last'],ord=i=>i===0?'First':i===count-1?'Last':i===1?'Next':'Then';
   const recipe=need?`<div id="list"><b>Recipe</b>${need.map((k,i)=>`<button data-l="${k}" aria-label="${ord(i)}, ${name(k)}"><i></i>${pic(k)}<span>${name(k)}</span></button>`).join('')}</div>`:'';
@@ -200,7 +200,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><r
 K.init({line:true,title:'Eat Well',host:'bear',pickSay:'Sort the food, pack a lunch, make a rainbow, or make a smoothie? Pick one.',scene,
  colors:{bg:'#ffa83d',ray:'#ffb757',soft:'#fff3dc',hill:'#fbdcae',sign:['#ff5476','#3fc457']},beat:.27,
  tune:[72,0,76,72,79,0,76,0, 77,0,81,77,79,0,0,0, 76,0,79,76,74,0,77,0, 74,0,71,0,72,0,0,0, 69,0,72,69,77,0,76,0, 74,0,77,74,79,0,0,0, 81,0,79,0,77,0,74,0, 72,0,67,0,72,0,0,0],bass:[48,53,48,55,53,50,55,48],
- picks:[{id:'sort',label:'Sort the food',k:'#1f9d55',k2:'#14713c',art:PICK.sort,levels:2,total:5},{id:'lunch',label:'Pack a lunch',k:'#2f8fe8',k2:'#1a66b4',art:PICK.lunch,levels:3,total:3},{id:'rainbow',label:'Food rainbow',k:'#8a5cf0',k2:'#5f34c4',art:PICK.rainbow,levels:2,total:3},{id:'smoothie',label:'Make a smoothie',k:'#e0358a',k2:'#a51c61',art:PICK.smoothie,levels:2,total:3}],
+ picks:[{id:'sort',label:'Sort the food',k:'#1f9d55',k2:'#14713c',art:PICK.sort,levels:2,total:3},{id:'lunch',label:'Pack a lunch',k:'#2f8fe8',k2:'#1a66b4',art:PICK.lunch,levels:3,total:1},{id:'rainbow',label:'Food rainbow',k:'#8a5cf0',k2:'#5f34c4',art:PICK.rainbow,levels:2,total:1},{id:'smoothie',label:'Make a smoothie',k:'#e0358a',k2:'#a51c61',art:PICK.smoothie,levels:2,total:1}],
  play(v,l){mode=v;lv=l;n=0;round()},round,leave(){live++;$('stage').onclick=null;document.body.classList.remove('food','over','six')}});
 }
 </script>

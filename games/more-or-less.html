@@ -84,7 +84,7 @@ K.init({line:true,ladder:true,title:'More or Less',host:'dino',pickSay:'Do you w
  tune:[74,0,0,78,76,0,74,0, 71,0,74,0,79,0,0,0, 76,0,73,0,69,0,73,0, 74,0,78,0,74,0,0,0, 78,0,74,0,71,0,74,0, 79,0,78,0,76,0,74,0, 73,0,76,0,79,0,76,0, 78,0,76,0,74,0,0,0],
  bass:[50,43,45,50,47,43,45,50],
  picks:[{id:'more',label:'More',k:'#7c5cf0',k2:'#5636c2',art:PICK.more,levels:3,total:5},{id:'less',label:'Less',k:'#2f8fe8',k2:'#1a66b4',art:PICK.less,levels:3,total:5},{id:'both',label:'More or less',k:'#e0358a',k2:'#a51c61',art:PICK.both,levels:3,total:5}],
- play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1]);const w=K.bag(['more','less','more','less']);nextWant=()=>mode==='both'?w():mode;round()},
+ play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1],'side');const w=K.bag(['more','less','more','less'],'want');nextWant=()=>mode==='both'?w():mode;round()},
  round,fit,leave(){$('stage').onclick=null}});
 }
 </script>

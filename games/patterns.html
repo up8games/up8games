@@ -95,7 +95,7 @@ K.init({line:true,ladder:true,title:'Patterns',host:'dino',pickSay:'Load the tra
  bass:[41,41,46,48,41,46,48,41],
  picks:[{id:'two',label:'Two pictures',k:'#7c5cf0',k2:'#5636c2',art:load(['circle','square','circle','square'],'#8f72f5','#6a4ad6','#b9a5ff'),levels:1,total:5},{id:'double',label:'Doubles',k:'#e0358a',k2:'#a51c61',art:load(['🍎','🍎','🍌','🍎','🍎','🍌'],'#f05ca0','#c9377c','#ff9cc9'),levels:1,total:5},
   {id:'three',label:'Three pictures',k:'#2f8fe8',k2:'#1a66b4',art:load(['🐸','🦆','🐱'],'#4aa3ff','#2878d6','#9acbff'),levels:1,total:5},{id:'mix',label:'All mixed up',k:'#f0730a',k2:'#b75002',art:load(['⭐','🚗','🍇','heart'],'#ff9a3d','#e0720f','#ffc890'),levels:1,total:5}],
- play(v){level=v;unit=null;nextUnit=K.bag(LEVELS[v]);round()},
+ play(v){level=v;unit=null;nextUnit=K.bag(LEVELS[v],v);round()},
  round,fit,leave(){stop();clearTimeout(more);$('stage').onclick=null}});
 }
 </script>
