@@ -1,22 +1,45 @@
-// The people in the HPE games. Everyone can be any age; nobody is a real person
+// The people in the HPE games, in the style of the animals on the home page. Everyone can be any age; nobody is a real person
 const People=(()=>{
-const INK='#2b1a5a';
+const INK='#2b1a5a',{P,L,E,R,T,two,tone,smile}=Art;
 const LIST=[
- {n:'Sam',his:'his',skin:'#c98b5e',dark:'#b97b50',hair:'#3b241a',shirt:'#14a39a',style:'short'},
- {n:'Mia',his:'her',skin:'#f0c09a',dark:'#dca680',hair:'#a5552b',shirt:'#e6568c',style:'bob'},
- {n:'Zara',his:'her',skin:'#8a5636',dark:'#774829',hair:'#24150f',shirt:'#ff8a3d',style:'curly'},
- {n:'Leo',his:'his',skin:'#f3c9a5',dark:'#dfb08a',hair:'#d99a2b',shirt:'#2a7de1',style:'spiky',glasses:1},
- {n:'Aisha',his:'her',skin:'#d8a273',dark:'#c48d5f',hair:'#7442e8',shirt:'#5b6fd8',style:'scarf'},
- {n:'Kai',his:'his',skin:'#dba878',dark:'#c79263',hair:'#1f1a1a',shirt:'#4f9e3f',style:'short'}];
-const BACK={bob:c=>`<path d="M-42 28C-52-30-30-50 0-50S52-30 42 28Z" fill="${c}"/>`,scarf:c=>`<path d="M-44 10C-46-36-24-52 0-52S46-36 44 10C44 40 30 58 0 58S-44 40-44 10Z" fill="${c}"/>`};
-const HAIR={short:c=>`<path d="M-37 2C-44-34-20-50 2-48 28-50 42-30 37 2 32-8 30-16 22-20 8-12-14-12-26-18-32-14-34-8-37 2Z" fill="${c}"/>`,
- bob:c=>`<path d="M-36-4C-38-36-20-48 0-48S38-36 36-4C26-10 16-18 6-26-4-16-20-8-36-4Z" fill="${c}"/>`,
- curly:c=>[[-35,-6],[-32,-22],[-19,-36],[0,-42],[19,-36],[32,-22],[35,-6],[-8,-28],[10,-28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12.500" fill="${c}"/>`).join(''),
- spiky:c=>`<path d="M-37 0C-42-20-36-30-40-42L-23-37-15-53-4-41 9-55 15-41 31-47 31-32C41-22 39-10 37 0 32-10 28-18 20-22 4-14-14-14-26-18-32-14-34-8-37 0Z" fill="${c}"/>`,
- scarf:c=>`<path d="M-38 12C-44-40-20-50 0-50S44-40 38 12C36-18 22-27 0-27S-36-18-38 12Z" fill="${c}"/>`};
-const head=(p,x,y,s=1,face='smile')=>`<g transform="translate(${x} ${y}) scale(${s})">${BACK[p.style]?.(p.hair)||''}<circle cx="-34" cy="4" r="8" fill="${p.skin}"/><circle cx="34" cy="4" r="8" fill="${p.skin}"/><path d="M-34-4C-34-30-18-40 0-40S34-30 34-4V8C34 28 18 38 0 38S-34 28-34 8Z" fill="${p.skin}"/>${HAIR[p.style](p.hair)}<ellipse cx="-13" cy="2" rx="4.500" ry="6" fill="${INK}"/><ellipse cx="13" cy="2" rx="4.500" ry="6" fill="${INK}"/><circle cx="-11.500" r="1.700" fill="#fff"/><circle cx="14.500" r="1.700" fill="#fff"/>${p.glasses?`<g fill="none" stroke="${INK}" stroke-width="2.500"><circle cx="-13" cy="2" r="10.500"/><circle cx="13" cy="2" r="10.500"/></g>`:''}${
- face==='brush'?`<rect x="-15" y="13" width="30" height="15" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.500"/><path d="M-15 20.500H15" stroke="${INK}" stroke-width="1.500"/>`:face==='flat'?`<path d="M-9 20Q0 17 9 20" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`:`<path d="M-12 15Q0 29 12 15Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`}</g>`;
-const limb=(d,c,w=16)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-const body=(x,y,c)=>`<path d="M${x-36} 204V${y+26}Q${x-36} ${y} ${x-10} ${y}H${x+10}Q${x+36} ${y} ${x+36} ${y+26}V204Z" fill="${c}"/>`;
-return{LIST,head,limb,body,INK};
+ {n:'Sam',his:'his',skin:'#c98b5e',hair:'#4a2d21',shirt:'#14a8ae',style:'short'},
+ {n:'Mia',his:'her',skin:'#f6c9a3',hair:'#b1602f',shirt:'#f0528d',style:'bob'},
+ {n:'Zara',his:'her',skin:'#8f5a3a',hair:'#2f1c16',shirt:'#ff9a3d',style:'curly'},
+ {n:'Leo',his:'his',skin:'#f8d3b0',hair:'#e0a437',shirt:'#3f7fe8',style:'spiky',glasses:1},
+ {n:'Aisha',his:'her',skin:'#dca97b',hair:'#7c4ff2',shirt:'#5b74e0',style:'scarf'},
+ {n:'Kai',his:'his',skin:'#e0b083',hair:'#2a2224',shirt:'#57b04a',style:'short'}];
+for(const p of LIST){p.dark=tone(p.skin,.88);p.hd=tone(p.hair,.8);p.sd=tone(p.shirt,.82)}
+const FACE='M-36-4C-36-32-20-43 0-43S36-32 36-4V6C36 28 20 40 0 40S-36 28-36 6Z';
+const BACK={bob:p=>two('M-46 22C-56-34-32-56 0-56S56-34 46 22Q44 34 30 32H-30Q-44 34-46 22Z',p.hd,tone(p.hair,.68)),scarf:p=>two('M-47 12C-50-38-26-56 0-56S50-38 47 12C47 42 32 62 0 62S-47 42-47 12Z',p.hair,p.hd),curly:()=>''};
+const HAIR={
+ short:p=>two('M-40 4C-48-36-24-56 2-55 30-57 48-34 40 4 36-4 35-13 27-20 11-12-15-12-29-20-35-14-36-4-40 4Z',p.hair,p.hd),
+ bob:p=>two('M-40 0C-44-40-24-55 0-55S44-40 40 0C29-7 18-18 8-29-4-17-22-5-40 0Z',p.hair,p.hd),
+ curly:p=>[[-39,-4],[-37,-22],[-24,-39],[0,-47],[24,-39],[37,-22],[39,-4],[-11,-30],[12,-31]].map(([x,y])=>E(x+1.5,y+2,14.5,14.5,p.hd)+E(x,y,14,14,p.hair)).join(''),
+ spiky:p=>two('M-40 3C-48-20-41-34-46-49L-26-42-17-61-4-47 11-63 17-47 37-54 35-36C46-24 44-10 40 3 35-9 32-18 22-24 5-15-15-15-29-21-35-16-36-8-40 3Z',p.hair,p.hd),
+ scarf:p=>two('M-41 16C-49-42-22-55 0-55S49-42 41 16C39-17 24-29 0-29S-39-17-41 16Z',p.hair,p.hd)};
+const eye=(x,y)=>E(x,y,5.4,7,INK)+E(x-1.5,y-2.4,2.3,2.3,'#fff')+E(x+1.9,y+2.6,1.2,1.2,'#fff','opacity=".85"');
+const shut=(x,y)=>L(`M${x-6} ${y}Q${x} ${y+5} ${x+6} ${y}`,INK,3.4);
+// Mouths: smile, brush (teeth showing), flat, sad, oh, big (a wide clean smile)
+const MOUTH={smile:()=>smile(14,11.5,12),
+ brush:()=>R(-15,12,30,15,7.5,'#fff',`stroke="${INK}" stroke-width="2.600"`)+L('M-14 19.500H14M-5 13V26M5 13V26','#c9d5ea',1.6),
+ big:()=>P('M-18 9Q0 13 18 9Q17 30 0 30T-18 9Z','#8a1b3d')+P('M-16.500 10.500Q0 14 16.500 10.500L15.500 18Q0 22-15.500 18Z','#fff')+P('M-9 27Q0 20 9 27Q5 30 0 30T-9 27Z','#ff7f98'),
+ flat:()=>L('M-9 20Q0 18 9 20',INK,3.4),sad:()=>L('M-9 24Q0 15 9 24',INK,3.4),oh:()=>E(0,21,6,7.5,'#8a1b3d')};
+const head=(p,x,y,s=1,face='smile',eyes='open')=>T(x,y,s,(BACK[p.style]?.(p)||'')+(p.style==='scarf'?'':E(-37,5,8.5,9.5,p.skin)+E(37,5,8.5,9.5,p.dark)+E(-37,5,4,5,p.dark))+two(FACE,p.skin,p.dark,-4,-4)+HAIR[p.style](p)+E(-23,15,7,5,'#ff5f86','opacity=".32"')+E(23,15,7,5,'#ff5f86','opacity=".32"')+(eyes==='shut'?shut(-14,2)+shut(14,2):eye(-14,1)+eye(14,1))+L('M-2.500 9.500Q0 11.500 2.500 9.500',tone(p.skin,.72),2.6)+(p.glasses?`<g fill="#cfeeff" fill-opacity=".25" stroke="${INK}" stroke-width="2.800"><circle cx="-14" cy="1.500" r="12"/><circle cx="14" cy="1.500" r="12"/></g>`+L('M-2 1H2',INK,2.8):'')+MOUTH[face]());
+const limb=(d,c,w=16)=>L(d,c,w);
+// Shoulders and chest, cut off by the edge of a picture
+const body=(x,y,c,d=tone(c,.82))=>two(`M${x-38} 206V${y+28}Q${x-38} ${y} ${x-12} ${y}H${x+12}Q${x+38} ${y} ${x+38} ${y+28}V206Z`,c,d,-6,-4);
+// A whole person, 250 high, standing. wear: clothes, bathers or a name from EXTRA. arms and legs: a pose, or two lines of your own
+const ARMS={down:['M-29 62Q-44 84-46 112','M29 62Q44 84 46 112'],up:['M-29 62Q-54 44-50 6','M29 62Q54 44 50 6'],wave:['M-29 62Q-44 84-46 112','M29 62Q56 52 60 18'],hips:['M-29 62Q-58 84-32 104','M29 62Q58 84 32 104'],front:['M-29 62Q-46 90-14 92','M29 62Q46 90 14 92'],
+ run:['M-29 62Q-58 78-40 104','M29 62Q54 84 66 54'],wide:['M-29 62Q-52 58-72 40','M29 62Q52 58 72 40'],give:['M-29 62Q-40 92 0 96','M29 62Q46 84 70 82'],hair:['M-29 62Q-64 36-36-22','M29 62Q64 36 36-22'],point:['M-29 62Q-44 84-46 112','M29 62Q50 64 76 56'],ear:['M-29 62Q-44 84-46 112','M29 62Q62 50 46 12'],hug:['M-29 62Q-50 84 2 78','M29 62Q50 92-4 96']};
+// Each leg: the line, and how far the foot is turned
+const LEGS={stand:[['M-15 122V182',0,-1],['M15 122V182',0,1]],walk:[['M-12 122L-30 180',16,1],['M12 122L32 180',-8,1]],run:[['M-12 120Q-16 150-56 152',70,1],['M12 120Q46 132 32 180',-6,1]],kick:[['M-12 122V182',0,1],['M12 120Q34 140 66 138',-42,1]],jump:[['M-13 120Q-46 130-34 166',20,-1],['M13 120Q46 130 34 166',-20,1]],sit:[['M-14 118Q-34 128-22 166',6,-1],['M14 118Q34 128 22 166',-6,1]],kneel:[['M-14 118Q-40 150-10 172',60,1],['M14 118Q44 132 34 182',0,1]]};
+function full(p,{wear='clothes',arms='down',legs='stand',face='smile',eyes='open',trousers='#4a5d8f',shirt=p.shirt,top='',hold='',skirt}={}){
+  const wet=wear==='bathers',sk=p.skin,a=ARMS[arms]||arms,lg=LEGS[legs]||legs,girl=p.his==='her',sd=tone(shirt,.82),B='M-30 56Q-30 46-18 46H18Q30 46 30 56L31 116Q31 126 20 126H-20Q-31 126-31 116Z';
+  const end=d=>d.match(/(-?[\d.]+)[ ]?(-?[\d.]+)$/).slice(1).map(Number),last=d=>{const v=d.match(/V(-?[\d.]+)$/);return v?[+d.match(/M(-?[\d.]+)/)[1],+v[1]]:end(d)};
+  const leg=([d,r,f],i)=>{const [x,y]=last(d);return L(d,wet?(i?p.dark:sk):(i?tone(trousers,.82):trousers),22)+T(x,y,1,`<g transform="scale(${f} 1)">`+(wet?P('M-11-6H11V4L15 9Q15 15 9 15H-9Q-12 15-11 9Z',i?p.dark:sk):P('M-13 2Q-12-7 0-7T17 6V14H-13Z','#ff5d6c')+P('M4-6.500Q14-4 17 6V14H6Z','#dc3f52')+R(-14,10,32,6,3,'#fff')+R(-14,13,32,3,1.500,'#cdd6e8'))+'</g>',r)};
+  const torso=wet?two(B,sk,p.dark,-6,-3)+(girl?two('M-21 46H-13Q-10 60 0 62 10 60 13 46H21L31 84V118Q31 130 16 131L0 127-16 131Q-31 130-31 118V84Z',shirt,sd,-6,-3):two('M-31.500 98H31.500L34 138Q34 142 28 142H6L0 122-6 142H-28Q-34 142-34 138Z',shirt,sd,-5,-3)):two(B,shirt,sd,-6,-3)+(skirt?two('M-28 100H28L44 146Q0 158-44 146Z',skirt,tone(skirt,.82),-5,-3):'');
+  const arm=(d,i)=>{const e=end(d);return L(d,wet?(i?p.dark:sk):(i?sd:shirt),16)+E(e[0],e[1],10,10,i?p.dark:sk)};
+  return lg.map(leg).join('')+R(-9,34,18,18,6,p.dark)+torso+top+arm(a[0],0)+(hold?hold+arm(a[1],1):arm(a[1],1))+head(p,0,0,1,face,eyes);
+}
+return{LIST,head,limb,body,full,INK,FACE};
 })();

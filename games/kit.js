@@ -9,21 +9,28 @@ const cap=s=>s[0].toUpperCase()+s.slice(1), $=i=>document.getElementById(i);
 const pic=(id,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><use href="#${id}"/></svg>`;
 const ICON={
   home:'<path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/>',
-  levels:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
+  back:'<path d="M19 12H5M11 5.500 4.500 12 11 18.500"/>',
+  games:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
   ear:'<path d="M6.500 9.500a6 6 0 0 1 12 0c0 3-1.700 4-2.800 5.300-1 1.200-.7 2.400-1.300 3.700a3.400 3.400 0 0 1-6.300-.6"/><path d="M9.800 10a2.700 2.700 0 0 1 5.400 0c0 1.900-2.400 2-2.400 4"/>',
   full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   again:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',
   undo:'<path d="M9 5 4 10l5 5"/><path d="M4 10h10a5 5 0 0 1 0 10h-3"/>',
+  up:'<path d="M12 20V5M5 11.500 12 4.500l7 7"/>',
+  shift:'<path d="M12 4 4.500 12H9v7h6v-7h4.500Z"/>',
+  rub:'<path d="M9 5h11v14H9l-6-7Z"/><path d="m12 9.500 5 5M17 9.500l-5 5"/>',
+  tick:'<path d="M4.500 12.500 10 18 20 6.500"/>',
   next:'<path d="M4 12h15M13 6l6 6-6 6"/>'};
 // Any emoji as a picture that scales like the drawn ones
-const em=(e,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="53" font-size="80" text-anchor="middle" dominant-baseline="central">${e}</text></svg>`;
+const em=(e,cls='')=>typeof Pics!=='undefined'&&Pics.has(e)?Pics.svg(e,cls):`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="53" font-size="80" text-anchor="middle" dominant-baseline="central">${e}</text></svg>`;
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // A bag gives every value once before any repeats, and never the same twice running
 function bag(list){let b=[],last;return()=>{if(!b.length){b=shuffle(list);if(b.length>1&&b.at(-1)===last)b.unshift(b.pop())}return last=b.pop()}}
 
 // Music, effects, the voice and the two mute buttons live in sound.js, which the home page uses too
-const {fx,hush,wake,readAll,out}=Sound, speak=t=>Sound.speak(t);
+const {hush,wake,readAll,out}=Sound, speak=t=>Sound.speak(t);
+// Every new move that is not a miss takes the "Oops" card away
+const fx=(n,v)=>{if(n!=='no')noOops();Sound.fx(n,v)};
 // Letters by their name only, so never "capital T"
 const LETTER={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
 const letter=c=>LETTER[c.toLowerCase()]||c;
@@ -31,24 +38,64 @@ const letter=c=>LETTER[c.toLowerCase()]||c;
 const CHEER=['Great job!','Well done!','You did it!','Super!']; let cheers=0;
 const cheer=()=>CHEER[cheers++%CHEER.length];
 
-let G, total=10, stars=0, line='', page=0, onRead=null, quiet=0, inGame=false;
+let G,total=5,stars=0,line='',onRead=null,quiet=0,inGame=false,scored=false,cur=null,open=null,earned={};
 const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
 
 // pic: what the students see. text: one short line for the adult. said: what the voice reads
 function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;if(!quietly)speak(line)}
-function showStars(){$('stars').innerHTML=Array.from({length:total},(_,i)=>i).map(i=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
+function showStars(){$('stars').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
 
-function home(){
-  hush(); noKeys(); noOops(); inGame=false; onRead=null; G.leave?.();
-  $('home').hidden=false;$('game').hidden=true;document.body.classList.remove('play');
-  $('pages').innerHTML=(G.pages||[]).map((p,i)=>`<button class="btn" data-p="${i}" aria-pressed="${i===page}">${p}</button>`).join('');
-  $('pages').hidden=!G.pages;
-  $('tiles').innerHTML=G.tiles(page).map((t,i)=>`<button class="tile" data-t="${i}" aria-label="${t.label}" style="--k:${t.k};--k2:${t.k2}">${t.html}</button>`).join('');
-  line=G.pickSay;
+// ---------- The start page: a scene of the topic, with the choices standing in it as big things.
+// picks: {id, label, art (a drawing) or html, k and k2 (colours of the name plate), levels, start, sub}. sub: a second row of choices for that pick
+const keyOf=(p,s)=>p.id+(s?'/'+s.id:''), most=x=>x.levels||1;
+// Small stars on a name plate: one for every level that was finished since the game was opened
+function plateStars(p,s){
+  const n=s||!p.sub?most(s||p):p.sub.length, got=s||!p.sub?earned[keyOf(p,s)]||0:p.sub.filter(x=>earned[keyOf(p,x)]).length;
+  return got?`<span class="earned" aria-label="${got} of ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<got?'on':''}">${pic('pal')}</i>`).join('')}</span>`:'';
 }
-function play(v){
-  inGame=true;stars=0;showStars();$('home').hidden=true;$('game').hidden=false;document.body.classList.add('play');
-  G.pick(v,page);
+const pickCard=(x,i,p)=>`<button class="pick" data-t="${i}" aria-label="${x.label}" style="--k:${x.k};--k2:${x.k2}"><span class="thing ${x.art?'':'flat'}">${x.art||x.html}</span><span class="plate">${x.label}</span>${p?plateStars(p,x):plateStars(x)}</button>`;
+function home(pick){
+  hush();noKeys();noOops();inGame=false;onRead=null;G.leave?.();open=pick?.sub?pick:null;
+  $('home').hidden=false;$('game').hidden=true;$('party').hidden=true;document.body.classList.remove('play');
+  $('home').classList.toggle('sub',!!open);
+  $('sign').innerHTML=Art.sign(open?open.label:G.title,G.colors.sign);
+  $('up').hidden=!open;$('house').hidden=!!open||!fromSite;
+  const list=open?open.sub:G.picks;
+  $('picks').innerHTML=(open?`<div class="chosen">${open.art}</div>`:'')+`<div class="row" data-n="${list.length}">${list.map((x,i)=>pickCard(x,i,open)).join('')}</div>`;
+  line=open?open.say||open.label+'.':G.pickSay;Art.fitSigns();
+}
+const fromSite=location.hash.startsWith('#site');
+function start(pick,sub,level,splash){
+  cur={pick,sub,level};total=(sub||pick).total||G.total||5;inGame=true;stars=0;showStars();
+  $('home').hidden=true;$('party').hidden=true;$('game').hidden=false;document.body.classList.add('play');
+  clear();$('stage').innerHTML='';$('ask').innerHTML='';$('cap').textContent='';
+  const go=()=>{$('splash').hidden=true;if(inGame&&cur.pick===pick)G.play(pick.id,level,sub?.id)};
+  if(!splash)return go();
+  $('splash').innerHTML=Art.sign(splash,G.colors.sign);$('splash').hidden=false;Art.fitSigns();fx('open');setTimeout(go,1150);
+}
+// What comes after this one: the next level, the next choice of this pick, or the next pick when the picks get harder one by one
+function nextUp(){
+  const {pick,sub,level}=cur;
+  if(level<most(sub||pick))return[pick,sub,level+1,`Level ${level+1}`];
+  if(sub){const n=pick.sub[pick.sub.indexOf(sub)+1];if(n)return[pick,n,n.start||1,n.label]}
+  else if(G.ladder){const n=G.picks[G.picks.indexOf(pick)+1];if(n)return[n,null,n.start||1,n.label]}
+  return null;
+}
+// ---------- All stars earned: level up, or another game
+function party(){
+  const k=keyOf(cur.pick,cur.sub);earned[k]=Math.max(earned[k]||0,cur.level);G.leave?.();noOops();
+  const up=nextUp(),s=G.colors.sign;
+  $('party').innerHTML=`<svg id="bits" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:46},(_,i)=>`<g transform="translate(${(i*173+40)%1440} ${-60-(i*97)%260})"><g class="bit" style="animation-delay:${-(i*.37%5)}s;animation-duration:${4.4+i%5*.6}s">${i%3?`<rect x="-9" y="-6" width="18" height="12" rx="3" fill="${['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5]}" transform="rotate(${i*40})"/>`:`<circle r="8" fill="${['#ffbf24','#2f9bff','#ff8420'][i%3]}"/>`}</g></g>`).join('')}</svg>
+   <svg id="host" viewBox="-150 -205 300 400" aria-hidden="true"><g class="hop">${Art.bust(G.host)}${Art.cheer(G.host)}</g></svg>
+   <div class="card"><div class="won">${Art.sign(up?'Well done!':'You did it!',s)}<div class="five">${pic('pal').repeat(Math.min(5,total))}</div></div>
+   <div class="do">${up?`<button id="lvl" class="big go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.up}</svg>Level up</button>`:`<button id="lvl" class="big go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.again}</svg>Play again</button>`}<button id="other" class="big"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON.games}</svg>Another game</button></div></div>`;
+  $('party').hidden=false;Art.fitSigns();fx('win');
+  line=up?'Well done! Do you want to level up, or play another game?':'You did it! You finished every level! Do you want to play again, or play another game?';speak(line);
+  $('lvl').onclick=()=>{if(!guard(700))return;if(up)start(...up);else{fx('open');start(cur.pick,cur.sub,cur.level)}};
+  $('other').onclick=()=>{if(!guard(700))return;fx('back');
+    // A game with one kind of play: the other games are on the site's own page
+    if(G.ladder&&fromSite)parent.postMessage('all-games','*');else home(cur.sub&&G.picks.length===1?cur.pick:null)};
+  $('lvl').focus({preventScroll:true});
 }
 // Answer buttons. A wrong one fades out, so the choice gets easier and nobody gets stuck
 function choose(list,right,wrong){
@@ -56,7 +103,7 @@ function choose(list,right,wrong){
   $('choices').onclick=e=>{
     const b=e.target.closest('[data-c]'); if(!b||b.disabled||!guard())return;
     const c=list[b.dataset.c];
-    if(c.ok){$('choices').onclick=null;b.classList.add('yes');right(c)}
+    if(c.ok){$('choices').onclick=null;b.classList.add('yes');noOops();right(c)}
     else{b.disabled=true;b.classList.add('no');fx('no');wrong(c)}
   };
 }
@@ -67,11 +114,10 @@ function oops(why,said){
   fx('no');clearTimeout(oopsT);oopsT=setTimeout(noOops,2600+(why||'').length*70);
   Sound.speak(`Oops! Try again. ${said||why||''}`,()=>{clearTimeout(oopsT);oopsT=setTimeout(noOops,900)});
 }
-let scored=false;
 const clear=()=>{scored=false;noOops();noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
 // Round finished: one more reward star, and the Next button appears
 function won(){
-  scored=true;stars=Math.min(total,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===total?'win':'good');ready();
+  noOops();scored=true;stars=Math.min(total,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===total?'win':'good');ready();
 }
 // Shows Next without a star, for the middle of a round
 function ready(){$('next').disabled=false;$('next').classList.add('show')}
@@ -120,7 +166,7 @@ function order(text,el,done){
 function write(bank,bankEl,el,done){
   document.body.classList.add('typing','writing');let t='',up=true;const asked=new Set();
   const draw=()=>{el.innerHTML=(t?t.replace(/ /g,'&nbsp;<wbr>'):'')+'<b class="caret"></b>';el.scrollTop=1e5;$('choices').querySelectorAll('.key[data-k]').forEach(b=>{if(b.dataset.k.length===1&&/[a-z]/.test(b.dataset.k))b.textContent=up?b.dataset.k.toUpperCase():b.dataset.k});$('choices').querySelector('[data-k=Shift]').setAttribute('aria-pressed',up)};
-  $('choices').innerHTML=rows(`<div><button class="key big" data-k="Shift" aria-label="Capital letter">⇧</button><button class="key space" data-k=" " aria-label="Space">space</button>${['.','?','!'].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}<button class="key big" data-k="Backspace" aria-label="Rub out">⌫</button><button class="key big ok" data-k="Enter" aria-label="Done">✓</button></div>`);
+  $('choices').innerHTML=rows(`<div><button class="key xl" data-k="Shift" aria-label="Capital letter">${icon('shift')}</button><button class="key space" data-k=" " aria-label="Space">space</button>${['.','?','!'].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}<button class="key xl" data-k="Backspace" aria-label="Rub out">${icon('rub')}</button><button class="key xl ok" data-k="Enter" aria-label="Done">${icon('tick')}</button></div>`);
   bankEl.innerHTML=bank.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
   const nag=(k,s)=>{if(asked.has(k))return false;asked.add(k);fx('no');speak(s);return true};
   const check=()=>{
@@ -139,59 +185,71 @@ function write(bank,bankEl,el,done){
   $('choices').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&guard(90))keyFn?.(b.dataset.k,true)};
   draw();
 }
-// Sort cards into two groups: tap a group, or drag the card to it. cards: {e, label, in: 0 or 1, yes, no}
+// ---------- Dragging with the mouse or a finger. A tap works too: on.tap(el). on.drop(el,x,y) answers true when the thing may stay there
+function drag(root,sel,on){
+  let d=null;
+  root.onpointerdown=e=>{const el=e.target.closest(sel);if(!el||d||el.disabled||on.can&&!on.can(el))return;e.preventDefault();d={el,x:e.clientX,y:e.clientY,id:e.pointerId,far:false};try{el.setPointerCapture(e.pointerId)}catch{}};
+  root.onpointermove=e=>{
+    if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.far&&Math.hypot(x,y)<8)return;
+    if(!d.far){d.far=true;d.el.classList.add('drag');on.start?.(d.el)}d.el.style.translate=`${x}px ${y}px`;on.over?.(d.el,e.clientX,e.clientY)};
+  root.onpointerup=root.onpointercancel=e=>{
+    if(!d||e.pointerId!==d.id)return;const {el,far}=d;d=null;el.classList.remove('drag');on.over?.(null);
+    if(!far){if(e.type==='pointerup')on.tap?.(el);return}
+    if(e.type!=='pointerup'||!on.drop(el,e.clientX,e.clientY)){el.classList.add('back');el.style.translate='';setTimeout(()=>el.classList.remove('back'),350)}else el.style.translate=''};
+  root.onclick=e=>{const el=e.target.closest(sel);if(el&&e.detail===0&&!el.disabled)on.tap?.(el)}; // the keyboard
+}
+const inside=(el,x,y)=>{const r=el.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
+// Sort cards into boxes: drag a card to its box, or tap the card and then the box. Four cards wait below, and a new one comes at once.
+// cards: {html, label, in, yes, no}. bins: {html, label, k, k2}
 function sort(cards,bins,done){
-  let i=0;$('stage').innerHTML=`<div id="sort">${bins.map((b,k)=>`<button class="bin" data-b="${k}" style="--k:${b.k}"><span class="top">${b.html}</span><span class="in"></span></button>`).join('<div id="card"></div>')}</div>`;
-  const el=$('card'),bin=[...document.querySelectorAll('.bin')];let from=null,busy=false;
-  const show=()=>{const c=cards[i];busy=false;el.style.transform='';el.innerHTML=em(c.e)+`<span>${c.label}</span>`;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');line=`${cap(c.label)}. ${bins[0].say}, or ${bins[1].say}?`;speak(line)};
-  const put=k=>{
-    if(busy||i>=cards.length||inGame===false)return;const c=cards[i];el.style.transform='';
-    if(k!==c.in){fx('no');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');speak(c.no);return}
-    busy=true;el.innerHTML='';bin[k].querySelector('.in').insertAdjacentHTML('beforeend',em(c.e));fx('pop',i);i++;
-    const last=i===cards.length;if(last){el.classList.add('gone');return done(c.yes)}
-    readAll([c.yes],null,()=>{if(el.isConnected)show()});
-  };
-  bin.forEach((b,k)=>b.onclick=()=>{if(guard())put(k)});
-  el.onpointerdown=e=>{if(busy)return;from=[e.clientX,e.clientY];try{el.setPointerCapture(e.pointerId)}catch{}};
-  el.onpointermove=e=>{if(from)el.style.transform=`translate(${e.clientX-from[0]}px,${e.clientY-from[1]}px)`};
-  el.onpointerup=el.onpointercancel=e=>{if(!from)return;from=null;const k=e.type==='pointerup'?bin.findIndex(b=>{const r=b.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom}):-1;if(k<0)el.style.transform='';else put(k)};
-  show();
+  const todo=cards.slice(),all=cards.length;let n=0,held=null;
+  $('stage').innerHTML=`<div id="sort" style="--b:${bins.length}"><div class="bins">${bins.map((b,i)=>`<button class="bin" data-b="${i}" aria-label="${b.label}" style="--k:${b.k};--k2:${b.k2}"><span class="top">${b.html}<b>${b.label}</b></span><span class="in"></span></button>`).join('')}</div><div class="tray">${Array.from({length:Math.min(4,all)},()=>'<div class="slot"></div>').join('')}</div></div>`;
+  const root=$('sort'),bin=[...root.querySelectorAll('.bin')],slots=[...root.querySelectorAll('.slot')];
+  const fill=s=>{const c=todo.shift();s.innerHTML=c?`<button class="item in" aria-label="${c.label}">${c.html}<span>${c.label}</span></button>`:'';if(c)s.firstChild.card=c};
+  slots.forEach(fill);
+  const hold=el=>{held?.classList.remove('held');held=el;el?.classList.add('held');root.classList.toggle('hold',!!el)};
+  const put=(el,k)=>{
+    const c=el.card;hold(null);
+    if(c.in!==k){oops(c.no);el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
+    noOops();fx('drop');n++;const s=el.parentNode;bin[k].querySelector('.in').insertAdjacentHTML('beforeend',`<i>${c.html}</i>`);bin[k].classList.remove('got');void bin[k].offsetWidth;bin[k].classList.add('got');fill(s);
+    if(n===all){root.classList.add('all');done(c.yes)}else speak(c.yes);return true};
+  drag(root,'.item',{start:el=>{hold(null);fx('tick');speak(el.card.say||cap(el.card.label)+'.')},over:(el,x,y)=>bin.forEach(b=>b.classList.toggle('over',!!el&&inside(b,x,y))),
+    drop:(el,x,y)=>{const k=bin.findIndex(b=>inside(b,x,y));return k>=0&&put(el,k)},
+    tap:el=>{fx('tick');hold(held===el?null:el);speak(el.card.say||cap(el.card.label)+'.')}});
+  bin.forEach((b,k)=>b.onclick=()=>{if(held)put(held,k);else speak(bins[k].say||bins[k].label+'.')});
 }
 // As large as fits: n pictures in a w x h space, trying the given numbers of columns
 function best(w,h,n,cols){let s=0,c=1;for(const k of cols){const v=Math.min(w/k,h/Math.ceil(n/k));if(v>s+.5){s=v;c=k}}return{s:Math.floor(s),c}}
 
 function init(game){
-  G=game;total=game.total||10;document.body.classList.toggle('mid',!!game.mid);Sound.tune(game.tune,game.bass,game.beat);
-  const r=document.documentElement.style;for(const k of ['bg','ray','soft','deep'])r.setProperty('--'+k,game.colors[k]);
+  G=game;G.host||='bear';G.colors.sign||=['#ff5476','#ffbf24'];total=game.total||10;document.body.classList.toggle('mid',!!game.mid);document.body.classList.toggle('line',!!game.line);Sound.tune(game.tune,game.bass,game.beat);
+  const r=document.documentElement.style;for(const k of ['bg','ray','soft','deep','hill'])if(game.colors[k])r.setProperty('--'+k,game.colors[k]);
+  const btn=(id,ic,t,x='')=>`<button id="${id}" class="btn round" aria-label="${t}" title="${t}" ${x}>${icon(ic)}</button>`,MUTE='<button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button>';
   document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SPRITES}</svg>
-  <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(720 380)">${Array.from({length:15},(_,i)=>`<path d="M0 0 1800-110V110Z" transform="rotate(${i*24})"/>`).join('')}</g></svg>
-  <section id="home"><div class="bar"><button id="site" class="btn round" aria-label="All games" title="All games" hidden>${icon('home')}</button>${pic('pal','big')}<div class="title"><h1>${game.title}</h1><p>${game.pickText}</p></div>
-   <button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button><button id="full" class="btn round" aria-label="Full screen" title="Full screen">${icon('full')}</button></div>
-   <div id="pages"></div><div id="tiles"></div></section>
-  <section id="game" hidden><div class="bar"><button id="back" class="btn round" aria-label="Choose again" title="Choose again">${icon('levels')}</button><div class="title"><h1 id="ask"></h1><p id="cap" aria-live="polite"></p></div>
-   <button class="btn round ear" aria-label="Hear it again" title="Hear it again">${icon('ear')}</button><div id="stars" role="img"></div><button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button></div>
+  <section id="home"><div id="scene" aria-hidden="true">${game.scene||`<svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice"><g transform="translate(720 380)">${Array.from({length:15},(_,i)=>`<path d="M0 0 1800-110V110Z" transform="rotate(${i*24})"/>`).join('')}</g></svg>`}</div>
+   <div class="bar">${btn('house','home','All games','hidden')}${btn('up','back','Back','hidden')}<span class="gap"></span>${MUTE}${btn('full','full','Full screen')}</div>
+   <h1 id="sign"></h1><div id="picks"></div></section>
+  <section id="game" hidden><div class="bar">${btn('back','back','Back')}${btn('ear','ear','Hear it again')}<div class="title"><h1 id="ask"></h1><p id="cap" aria-live="polite"></p></div><div id="stars" role="img"></div>${MUTE}</div>
    <main id="stage"></main>
-   <footer><div id="left"><button id="again" class="btn round" aria-label="Start this one again" title="Start this one again">${icon('again')}</button><button id="undo" class="btn round" aria-label="Undo" title="Undo" hidden>${icon('undo')}</button></div><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
-  <div id="oops" role="status" hidden></div>
-  <section id="party" hidden><div>${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}</div><button id="on" aria-label="Keep playing">${icon('next')}</button></section>`);
-  Sound.show();
-  document.querySelector('.ear').onclick=()=>onRead?onRead():speak(line);
-  $('tiles').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('click');play(G.tiles(page)[b.dataset.t].value)};
-  $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;page=+b.dataset.p;fx('click');home();$('pages').children[page].focus({preventScroll:true})};
-  $('back').onclick=()=>{if(guard(500)){fx('click');home()}};
+   <footer><div id="left">${btn('again','again','Start this one again')}${btn('undo','undo','Undo','hidden')}</div><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
+  <div id="splash" hidden></div><div id="oops" role="status" hidden></div><section id="party" role="dialog" aria-label="Well done" hidden></section>`);
+  Art.mount();Sound.show();$('ear').classList.add('ear');
+  $('ear').onclick=()=>onRead?onRead():speak(line);
+  $('picks').onclick=e=>{
+    const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('open');const x=(open?open.sub:G.picks)[b.dataset.t];
+    if(!open&&x.sub){home(x);return speak(line)}
+    const p=open||x,s=open?x:null,had=earned[keyOf(p,s)]||0;start(p,s,Math.min(most(x),Math.max(x.start||1,had+1)))};
+  $('up').onclick=()=>{fx('back');home()};
+  $('back').onclick=()=>{if(guard(500)){fx('back');home(cur?.sub?cur.pick:null)}};
   $('again').onclick=()=>{if(guard(600)){fx('click');if(scored){stars--;showStars()}G.round(true)}};
   if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
-  $('next').onclick=()=>{
-    if($('next').disabled||!guard(700))return;
-    if(stars<total){fx('click');return G.round()}
-    G.leave?.();$('party').hidden=false;fx('win');speak(`Hooray! ${cap(W[total])} stars!`);$('on').focus();
-  };
-  $('on').onclick=()=>{if(!guard(700))return;fx('click');$('party').hidden=true;stars=0;showStars();G.round()};
+  $('next').onclick=()=>{if($('next').disabled||!guard(700))return;if(stars<total){fx('click');return G.round()}party()};
   if(!document.fullscreenEnabled)$('full').hidden=true;
   $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{$('full').hidden=true})};
-  if(location.hash.startsWith('#site')){$('site').hidden=false;$('site').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')}}
+  $('house').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')};
   new ResizeObserver(()=>{if(inGame)G.fit?.()}).observe($('stage'));
+  document.fonts?.load('100px "Lilita One"').then(Art.fitSigns).catch(()=>{});document.fonts?.ready.then(Art.fitSigns);
   home();
 }
-return{oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
+return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
 })();

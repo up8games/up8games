@@ -2,171 +2,163 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Show Respect</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Show Respect</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
-.pair footer,.act footer{height:calc(var(--u)*11)}
-#two{display:flex;justify-content:center;gap:calc(var(--u)*4);height:100%;width:100%}
-.card{height:100%;max-width:46%;aspect-ratio:1;align-self:center;max-height:100%;border-radius:calc(var(--u)*3.5);overflow:hidden;background:#fff;box-shadow:0 calc(var(--u)*.9) 0 var(--edge);transition:opacity .3s}
-.card svg,.view svg{width:100%;height:100%;overflow:hidden}
-.card.yes{outline:calc(var(--u)*1) solid #0f9255;animation:pop .5s}.card.no{opacity:.3;animation:shake .4s;cursor:default}.card.rest{opacity:.3;cursor:default}
-.view{height:100%;aspect-ratio:16/9;max-width:100%;border-radius:calc(var(--u)*3);overflow:hidden;display:block;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}
-.act .view{touch-action:none}.grab{cursor:grab}.slide{transition:transform .55s ease-in-out}
-.wide footer{height:calc(var(--u)*15.5)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*14.5)}
-.pair.wide footer,.act.wide footer{height:calc(var(--u)*11)}
-.tile>.set{padding:0;overflow:hidden;width:calc(var(--u)*17);display:block}.tile>.set svg{width:100%}
-@keyframes wave{50%{transform:rotate(18deg)}}.wave{transform-box:fill-box;transform-origin:0% 100%;animation:wave .5s 4}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#two{flex-direction:column;align-items:center;gap:calc(var(--u)*3)}.card{height:48%;max-width:100%}}
+#two{display:flex;justify-content:center;gap:calc(var(--u)*3.4);height:100%;width:100%}
+.card2{height:100%;aspect-ratio:1;align-self:center;max-width:48%;max-height:100%;border-radius:calc(var(--u)*3.5);overflow:hidden;background:#fff;box-shadow:0 calc(var(--u)*.9) 0 var(--edge);transition:opacity .3s;display:block}
+#two .card2{max-height:calc(var(--u)*39)}.card2 svg{width:100%;height:100%;overflow:hidden}
+.card2.yes{outline:calc(var(--u)*1) solid #1f9d55;animation:pop .5s}.card2.no{opacity:.3;animation:shake .4s;cursor:default}.card2.rest{opacity:.3;cursor:default}
+.hold2{height:100%;aspect-ratio:16/9;max-width:100%}.scene{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--u)*3)}.act .scene{touch-action:none}
+.grab{cursor:grab}.tapme{cursor:pointer}
+.wide footer{height:calc(var(--u)*16)}.wide .choice{width:calc(var(--u)*21);height:calc(var(--u)*14.5);font-size:max(15px,calc(var(--u)*2.1))}
+.item svg{border-radius:calc(var(--u)*1.4);overflow:hidden}.bin .in i{width:calc(var(--u)*11);height:calc(var(--u)*11)}.bin .in svg{border-radius:calc(var(--u)*1.2);overflow:hidden}
+@keyframes poke{50%{transform:translate(-9px,-9px)}}.poke{animation:poke .9s ease-in-out infinite;pointer-events:none}
+@keyframes go{0%{transform:none}60%,100%{transform:translateX(var(--go))}}.go{animation:go 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes ride{from{transform:translate(-150px,-130px)}}.ride{animation:ride .7s ease-in}.cell{animation:pop .5s;transform-box:fill-box;transform-origin:center}
+@media(max-aspect-ratio:12/10){.hold2{width:100%;height:auto}#stage>.card2{max-width:100%;height:auto;width:min(96%,calc(100vh - var(--u)*37))}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#two{flex-direction:column;align-items:center;gap:calc(var(--u)*3)}#two .card2{height:48%;max-width:100%}}
 </style>
 </head>
-<body class="wide">
+<body>
 <script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
 <script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$,INK='#2b1a5a';
-// Sam is the same child as in Healthy Habits. Mia is the friend
-const SAM={skin:'#c98b5e',hair:'#3b241a',shirt:'#14a39a'},MIA={skin:'#f0c09a',hair:'#a5552b',shirt:'#e6568c',bob:1};
-const limb=(d,c,w=15)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-const MOUTH={smile:`<path d="M-12 13Q0 27 12 13Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,quiet:`<path d="M-9 17Q0 23 9 17" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`,
- sad:`<path d="M-10 23Q0 13 10 23" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M-22-10l10-4M22-10l-10-4" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,shout:`<ellipse cy="19" rx="10" ry="12" fill="#8d1f3d" stroke="${INK}" stroke-width="3"/>`,talk:`<ellipse cy="18" rx="8" ry="6.500" fill="#8d1f3d" stroke="${INK}" stroke-width="3"/>`};
-const head=(p,x,y,s,mood)=>`<g transform="translate(${x} ${y}) scale(${s})">${p.bob?`<path d="M-42 28C-52-30-30-50 0-50S52-30 42 28Z" fill="${p.hair}"/>`:''}<circle cx="-34" cy="4" r="8" fill="${p.skin}"/><circle cx="34" cy="4" r="8" fill="${p.skin}"/><path d="M-34-4C-34-30-18-40 0-40S34-30 34-4V8C34 28 18 38 0 38S-34 28-34 8Z" fill="${p.skin}"/>${p.bob?`<path d="M-36-4C-38-36-20-48 0-48S38-36 36-4C26-10 16-18 6-26-4-16-20-8-36-4Z" fill="${p.hair}"/>`:`<path d="M-37 2C-44-34-20-50 2-48 28-50 42-30 37 2 32-8 30-16 22-20 8-12-14-12-26-18-32-14-34-8-37 2Z" fill="${p.hair}"/>`}<ellipse cx="-13" cy="1" rx="4.500" ry="6" fill="${INK}"/><ellipse cx="13" cy="1" rx="4.500" ry="6" fill="${INK}"/><circle cx="-11.500" cy="-1" r="1.700" fill="#fff"/><circle cx="14.500" cy="-1" r="1.700" fill="#fff"/>${MOUTH[mood]}</g>`;
-// arms: list of [path, hand x, hand y]
-const kid=(p,x,mood,arms=[],y=104,s=.72)=>{const t=y+34*s/.72;return `<path d="M${x-25} 210V${t+18}Q${x-25} ${t} ${x-7} ${t}H${x+7}Q${x+25} ${t} ${x+25} ${t+18}V210Z" fill="${p.shirt}"/>${arms.map(([d,a,b])=>limb(d,p.shirt)+`<circle cx="${a}" cy="${b}" r="8.500" fill="${p.skin}"/>`).join('')}${head(p,x,y,s,mood)}`};
-const e=(x,y,z,t,more='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" dominant-baseline="central" ${more}>${t}</text>`;
-const say=(x,y,t,left,c='#fff')=>`<path d="M${x-27} ${y-20}h54a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-${left?36:14}l-${left?10:4} 13-${left?2:10}-13h-${left?6:26}a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12Z" fill="${c}"/>${e(x,y+1,27,t)}`;
-const pic=(bg,x)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/><rect y="172" width="200" height="28" fill="#000" opacity=".07"/>${x}</svg>`;
-const DOWN=(x)=>[`M${x-20} 150Q${x-34} 166 ${x-30} 182`,x-30,184], DOWN2=(x)=>[`M${x+20} 150Q${x+34} 166 ${x+30} 182`,x+30,184];
-const A='#d8f0ff',B='#ffe9d6';
-// good picture, other picture, what is said about the good one, hint about the other one
-const PAIRS=[
- ['share',pic(A,kid(SAM,52,'smile',[['M70 148 88 158',92,158]])+kid(MIA,148,'smile',[['M130 148 112 158',108,158]])+e(100,146,38,'⚽')),
-  pic(B,kid(SAM,52,'quiet',[['M34 150 46 172',50,172],['M70 150 62 172',58,172]])+e(54,166,36,'⚽')+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])),'Sam shares the ball.'],
- ['listen',pic(A,say(132,34,'💬',false)+kid(MIA,146,'talk',[DOWN2(146)])+kid(SAM,52,'quiet',[['M34 150 20 138 20 116',20,112],DOWN2(52)])),
-  pic(B,say(140,34,'💬',false)+say(50,34,'📢',true,'#ffd0d0')+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])+kid(SAM,52,'shout',[['M34 150 22 132',20,128],['M70 150 86 134',88,130]])),'Sam listens when Mia talks.'],
- ['turn',pic(A,e(164,126,74,'🛝')+kid(MIA,106,'smile',[DOWN(106)])+kid(SAM,40,'smile',[DOWN(40),DOWN2(40)])),
-  pic(B,e(168,126,70,'🛝')+kid(SAM,58,'quiet',[['M76 148 98 150',102,150]])+`<g transform="rotate(12 128 200)">${kid(MIA,128,'sad',[DOWN2(128)])}</g>`),'Sam waits for his turn.'],
- ['hand',pic(A,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+kid(SAM,110,'smile',[['M130 148 152 120 152 70',152,62],DOWN(110)])),
-  pic(B,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+e(162,76,40,'📢')+kid(SAM,110,'shout',[DOWN(110),DOWN2(110)])),'Sam puts up his hand.'],
- ['kind',pic(A,say(56,34,'💛',true)+kid(SAM,52,'talk',[DOWN(52)])+kid(MIA,148,'smile',[DOWN2(148)])),
-  pic(B,say(56,34,'💢',true,'#ffd0d0')+kid(SAM,52,'shout',[DOWN(52)])+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])),'Sam uses kind words.'],
- ['care',pic(A,kid(SAM,100,'smile',[['M80 148 74 170',80,172],['M120 148 126 170',120,172]])+e(100,166,48,'📖')),
-  pic(B,kid(SAM,100,'quiet',[['M80 148 62 158',58,158],['M120 148 138 158',142,158]])+`<g transform="translate(58 156) rotate(-16)"><path d="M-26-22h34l-7 9 7 9-7 9 7 9-7 8h-27Z" fill="#fff" stroke="#4db4f0" stroke-width="4"/></g><g transform="translate(146 156) rotate(16)"><path d="M24-22h-34l7 9-7 9 7 9-7 9 7 8h27Z" fill="#fff" stroke="#4db4f0" stroke-width="4"/></g>`),'Sam looks after the book.'],
- ['tidy',pic(A,`<path d="M112 128h76l-8 56h-60Z" fill="#ffca2c"/>`+e(136,122,28,'🧸')+e(164,122,26,'🚗')+`<path d="M112 130h76l-8 54h-60Z" fill="#ffca2c"/>`+kid(SAM,56,'smile',[['M76 148 104 134',108,130],DOWN(56)])+e(112,112,26,'⚽')),
-  pic(B,kid(SAM,46,'quiet',[DOWN(46),DOWN2(46)])+e(104,182,30,'🧸')+e(140,160,28,'🚗')+e(172,184,28,'⚽')+e(138,188,24,'🪀')),'Sam helps to tidy up.'],
- ['ask',pic(A,say(54,34,'🖍️❓',true)+kid(SAM,52,'talk',[['M70 148 90 156',94,156]])+kid(MIA,148,'smile',[['M130 148 116 156',112,156]])+e(116,140,28,'🖍️')),
-  pic(B,kid(SAM,54,'quiet',[['M72 148 98 142',102,142]])+e(100,126,30,'🖍️')+kid(MIA,148,'sad',[['M130 150 118 140',116,138],DOWN2(148)])),'Sam asks first.'],
-];
-// question, good answer, two others, what is said after
+const K=Kit,$=K.$,{P,L,E,R,T,W,two}=Art,{b,o,Q,sun,cloud,get:G}=Pics,INK=People.INK,ALL=People.LIST,FONT='font-family="Fredoka,ui-rounded,Nunito,sans-serif" font-weight="700"';
+// ---------- Drawing. A person stands with the feet on y; f: looks to the left
+const kid=(p,x,y,z,opt={},f)=>`<g transform="translate(${x} ${y-197*z}) scale(${f?-z:z} ${z})">${People.full(p,opt)}</g>`;
+const say=(x,y,inner,f,c='#fff')=>P(`M${x-42} ${y-30}H${x+42}Q${x+54} ${y-30} ${x+54} ${y-18}V${y+18}Q${x+54} ${y+30} ${x+42} ${y+30}H${f?x+30:x-8}L${f?x+26:x-30} ${y+50} ${f?x+6:x-28} ${y+30}H${x-42}Q${x-54} ${y+30} ${x-54} ${y+18}V${y-18}Q${x-54} ${y-30} ${x-42} ${y-30}Z`,c)+inner;
+const words=(x,y)=>L(`M${x-34} ${y-10}H${x+34}M${x-34} ${y+9}H${x+12}`,'#8d9bc0',8),loud=(x,y)=>L(`M${x-34} ${y-14}L${x-20} ${y+14}L${x-8} ${y-14}L${x+6} ${y+14}L${x+20} ${y-14}L${x+34} ${y+14}`,'#e6305c',8);
+const yard=(w=300,h=300)=>`<rect width="${w}" height="${h}" fill="#bfe8ff"/>${cloud(w*.2,38,.7)}<path d="M0 ${h*.74}Q${w*.3} ${h*.68} ${w*.6} ${h*.73}T${w} ${h*.71}V${h}H0Z" fill="#9adf86"/><path d="M0 ${h*.86}Q${w*.5} ${h*.81} ${w} ${h*.86}V${h}H0Z" fill="#82cf6c"/>`;
+const room=(w=300,h=300,c='#ffe9c2')=>`<rect width="${w}" height="${h}" fill="${c}"/><path d="M0 ${h*.8}H${w}V${h}H0Z" fill="#e5b57a"/><path d="M0 ${h*.78}H${w}V${h*.81}H0Z" fill="#fff" opacity=".85"/>`;
+const board=(x,y,w,h)=>R(x-6,y-6,w+12,h+12,9,'#a9683c')+R(x,y,w,h,5,'#2f8a6c')+W('A b c',x+w/2,y+h*.66,h*.46,'#fff',FONT+' text-anchor="middle"');
+const box=(x,y,z,top='',col=['#ffb52e','#e8930c'])=>T(x,y,z,P('M-58-52H58L52-34H-52Z','#a5670a')+top+b('M-62-40H62L54 46Q53 54 44 54H-44Q-53 54-54 46Z',...col)+G('⭐',0,8,46));
+const half=(s,x,y,r)=>T(x,y,s,b('M-34-26H4L-4-14 6-4-4 6 6 16-2 26H-34Z','#fff','#d5dcf0')+L('M-26-12H-12M-26 2H-12','#8d9bc0',5),r),pencil=(x,y,r=0)=>T(x,y,1,b('M-34-7H18V7H-34Z','#ffbf24','#e0960c')+P('M18-7L36 0 18 7Z','#ffe3bd')+P('M29-3L36 0 29 3Z',INK)+R(-44,-7,12,14,4,'#ff8fa3'),r);
+const trash=(x,y,z=1)=>T(x,y,z,b('M-38-38H38L31 50Q30 56 24 56H-24Q-30 56-31 50Z','#3fb55b','#27893f')+R(-45,-50,90,15,7,'#58c972')+L('M-16-22L-13 38M0-22V38M16-22L13 38','#27893f',6));
+const JUNK=[(x,y)=>T(x,y,1,P('M-20-8L-8-20 8-16 20-6 16 12 2 20-16 14Z','#fff')+P('M8-16L20-6 16 12 2 20 6 2Z','#dbe2f2')+L('M-10-8L0 0-8 8','#b9c4de',3)),(x,y)=>T(x,y,1,b(Q(-13,-22,26,44,6),'#ff5476','#d23558')+R(-11,-26,22,6,3,'#d5dcf0')+E(0,0,8,8,'#fff','opacity=".85"'),70),(x,y)=>T(x,y,1,b('M-19-24L-9-20 0-25 9-20 19-24V24L9 20 0 25-9 20-19 24Z','#ffbf24','#e0960c')+E(0,0,10,10,'#fff6d8'),-14)];
+const slide=(x,y,z)=>T(x,y,z,L('M-58 90V-58M-26 90V-58','#7b8bb5',10)+L('M-58 62H-26M-58 30H-26M-58-2H-26M-58-34H-26','#a9b6d8',8)+L('M-36-60Q10-56 34 10T96 82','#ff5476',26)+L('M-34-66Q14-62 40 6T98 74','#ff8fa3',7)+R(-72,-66,52,14,7,'#ffbf24'));
+const pic=x=>`<svg viewBox="0 0 300 300" aria-hidden="true">${x}</svg>`,ONE=['M-29 62Q-44 84-46 112','M29 62Q60 40 57-46'],Z=.84,Y=282;
+const fell=(p,x,y,z,opt,f)=>`<g transform="translate(${x} ${y-150*z}) scale(${f?-z:z} ${z})">${People.full(p,{legs:[['M-12 114Q-34 118-52 134',-34,-1],['M12 114Q34 118 52 134',34,1]],...opt})}${R(30,113,20,10,5,'#ffd7ae','transform="rotate(34 40 118)"')}${E(40,118,3,3,'#e0a878')}</g>`;
+// ---------- Ten ways to show respect. [id, the kind picture, the other picture, the rule, two short names for the cards]
+const [SAM,MIA,ZARA,LEO,AISHA,KAI]=ALL;
+const WAYS=[
+ ['share',pic(yard()+kid(SAM,78,Y,Z,{arms:'give'})+kid(MIA,222,Y,Z,{arms:'give',face:'big'},1)+G('⚽',150,178,52)),pic(yard()+kid(SAM,88,Y,Z,{arms:'hug',face:'flat',hold:G('⚽',2,86,62)})+kid(MIA,224,Y,Z,{face:'sad'},1)),'We share.','share','not share'],
+ ['listen',pic(room()+say(206,40,words(206,40),1)+kid(ZARA,214,Y,Z*.94,{face:'oh'},1)+kid(LEO,86,Y,Z*.94,{arms:'ear'})),pic(room()+say(92,40,loud(92,40),0,'#ffd9de')+kid(LEO,86,Y,Z*.94,{face:'oh',arms:'wide'})+kid(ZARA,222,Y,Z*.94,{face:'sad'},1)),'We listen.','listen','shout'],
+ ['turn',pic(yard()+slide(224,192,.94)+kid(KAI,130,Y,Z*.92,{})+kid(AISHA,52,Y,Z*.92,{arms:'front'})),pic(yard()+slide(230,192,.94)+kid(AISHA,146,Y,Z*.92,{arms:'wide',face:'flat'})+`<g transform="rotate(-9 50 280)">${kid(KAI,50,Y,Z*.92,{face:'sad'})}</g>`),'We wait for our turn.','wait','push in'],
+ ['hand',pic(room()+board(22,28,104,66)+kid(MIA,196,Y,1,{arms:ONE})),pic(room()+board(22,28,104,66)+kid(MIA,166,Y,.92,{face:'oh',arms:'wide'})+say(240,44,loud(240,44),1,'#ffd9de')),'We put up our hand.','hand up','call out'],
+ ['words',pic(yard()+say(84,40,G('💛',84,40,46))+kid(KAI,82,Y,Z*.94,{arms:'wave'})+kid(ZARA,222,Y,Z*.94,{face:'big'},1)),pic(yard()+say(84,40,G('👎',84,40,48),0,'#ffd9de')+kid(KAI,82,Y,Z*.94,{face:'flat',arms:'hips'})+kid(ZARA,222,Y,Z*.94,{face:'sad'},1)),'We use kind words.','kind words','mean words'],
+ ['care',pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'front',hold:G('📖',0,86,82)})),pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'wide',face:'flat'})+half(1,54,128,-16)+T(246,128,1,`<g transform="scale(-1 1)">${half(1,0,0,-16)}</g>`)+half(.5,96,262,30)),'We look after things.','look after it','rip it'],
+ ['tidy',pic(room()+box(214,226,1,G('🧸',-22,-58,54)+G('🚗',26,-54,46))+kid(LEO,84,Y,Z,{arms:'give'})+G('⚽',156,166,42)),pic(room()+kid(LEO,80,Y,Z,{arms:'hips',face:'flat'})+G('🧸',166,262,56)+G('🚗',238,256,52)+G('⚽',212,210,44)+G('🪁',264,186,50)),'We tidy up.','tidy up','leave a mess'],
+ ['ask',pic(room()+say(84,40,W('?',84,60,52,'#7c5cf0',FONT+' text-anchor="middle"'))+kid(ZARA,80,Y,Z*.94,{face:'oh',arms:'give'})+kid(SAM,222,Y,Z*.94,{arms:'give'},1)+pencil(150,178)),pic(room()+kid(ZARA,96,Y,Z,{face:'flat',arms:'give'})+pencil(160,170,-16)+kid(SAM,232,Y,Z,{face:'sad',arms:'wide'},1)),'We ask first.','ask first','grab'],
+ ['help',pic(yard()+kid(KAI,80,Y,Z,{arms:'give'})+fell(MIA,222,Y-4,Z,{arms:'give'},1)),pic(yard()+fell(MIA,84,Y-4,Z,{face:'sad'})+kid(KAI,224,Y,Z,{legs:'walk',face:'flat'})),'We help.','help','walk away'],
+ ['bin',pic(yard()+trash(224,222,1.100)+kid(AISHA,92,Y,Z,{arms:'give'})+JUNK[0](176,150)),pic(yard()+kid(AISHA,104,Y,Z,{legs:'walk',face:'flat'},1)+JUNK[0](196,254)+JUNK[1](240,222)+JUNK[2](266,270)),'We use the bin.','in the bin','on the ground']];
+const WAY=Object.fromEntries(WAYS.map(w=>[w[0],w]));
+// ---------- What do you do? what happens, the picture, the kind answer, two others
 const ASK=[
- ['Mia is talking. What should Sam do?','listen',['👂','Listen'],['📢','Shout'],['🏃','Run away'],'Listening shows respect.'],
- ['Mia wants to play too. What should Sam do?','share',['⚽','Share the ball'],['🙅','Say no'],['🫣','Hide the ball'],'Sharing shows respect.'],
- ['Mia is first. What should Sam do?','turn',['⏳','Wait for his turn'],['👊','Push in'],['😡','Get angry'],'Waiting for your turn shows respect.'],
- ['Sam wants to say something in class. What should he do?','hand',['🙋','Put up his hand'],['📢','Shout'],['🎵','Sing'],'Putting up your hand shows respect.'],
- ['Sam wants Mia\'s crayon. What should he do?','ask',['💬','Ask first'],['✊','Grab it'],['😭','Cry'],'Asking first shows respect.'],
- ['Playtime is over. What should Sam do with the toys?','tidy',['🧺','Tidy up'],['🦶','Kick them'],['🚶','Walk away'],'Tidying up shows respect.'],
- ['Sam has a school book. What should he do?','care',['📖','Look after it'],['✂️','Cut it'],['💦','Make it wet'],'Looking after things shows respect.'],
- ['Mia helps Sam. What should he say?','kind',['💛','Thank you'],['🙊','Nothing'],['👎','Go away'],'Saying thank you shows respect.'],
-];
-const nextPair=K.bag(PAIRS),nextAsk=K.bag(ASK),nextAct=K.bag(['share','tidy','hand','wait']);
-let mode='pair',opts=2,now,order,act,open;
+ ['listen','Your friend is talking.',pic(room()+say(206,40,words(206,40),1)+kid(ZARA,214,Y,Z*.94,{face:'oh'},1)+kid(LEO,86,Y,Z*.94)),['👂','Listen'],['📢','Shout'],['🏃','Run away']],
+ ['share','Your friend wants to play too.',pic(yard()+kid(SAM,82,Y,Z,{arms:'hug',hold:G('⚽',2,86,58)})+kid(MIA,222,Y,Z,{arms:'give',face:'flat'},1)),['⚽','Share the ball'],['🙅','Say no'],['🫣','Hide the ball']],
+ ['turn','Your friend is first.',pic(yard()+slide(224,192,.94)+kid(KAI,130,Y,Z*.92)+kid(AISHA,52,Y,Z*.92,{face:'flat'})),['⏳','Wait for your turn'],['👊','Push in'],['😡','Get angry']],
+ ['hand','You want to talk in class.',pic(room()+board(22,28,104,66)+kid(MIA,196,Y,1,{face:'flat'})),['🙋','Put up your hand'],['📢','Shout'],['🎵','Sing']],
+ ['ask','You want to use a pencil.',pic(room()+kid(ZARA,80,Y,Z*.94,{face:'flat'})+kid(SAM,222,Y,Z*.94,{arms:'give'},1)+pencil(154,178)),['💬','Ask first'],['✊','Grab it'],['😭','Cry']],
+ ['tidy','Playtime is over.',pic(room()+box(232,226,.86)+kid(LEO,74,Y,Z,{face:'flat'})+G('🧸',150,262,50)+G('🚗',112,272,44)+G('⚽',166,206,40)),['🧺','Tidy up'],['🦶','Kick the toys'],['🚶','Walk away']],
+ ['care','This is a school book.',pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'front',face:'flat',hold:G('📘',0,84,76)})),['📖','Look after it'],['✂️','Cut it'],['💦','Make it wet']],
+ ['words','Your friend helps you.',pic(yard()+kid(ZARA,222,Y,Z*.94,{arms:'give'},1)+G('🎒',146,176,58)+kid(KAI,82,Y,Z*.94,{face:'flat'})),['💛','Say thank you'],['🤐','Say nothing'],['👎','Say go away']],
+ ['help','Your friend fell over.',pic(yard()+kid(KAI,80,Y,Z,{face:'flat'})+fell(MIA,222,Y-4,Z,{face:'sad'},1)),['🤝','Help your friend'],['😆','Laugh'],['🏃','Run away']],
+ ['bin','You have some rubbish.',pic(yard()+trash(232,224,1)+kid(AISHA,96,Y,Z,{arms:'give',face:'flat'})+JUNK[0](160,176)),['🗑️','Use the bin'],['👇','Drop it'],['🚶','Walk away']]];
+const nextWay=K.bag(WAYS),nextAsk=K.bag(ASK),nextAct=K.bag(['share','tidy','hand','turn','bin','help']);
+let mode='pair',lv=1,n=0,now,order,act,open=false,live=0;
+const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
 function round(same){
-  K.clear();K.onRead(null);$('stage').onclick=null;document.body.classList.toggle('pair',mode==='pair');document.body.classList.toggle('act',mode==='do');
-  if(!same){now=mode==='ask'?nextAsk():nextPair();order=K.shuffle([0,1]);if(mode==='do')act=nextAct()}
-  ({pair,ask,do:doIt})[mode]();
+  live++;if(!same)n++;K.clear();K.onRead(null);$('stage').onclick=null;const c=document.body.classList;c.toggle('over',mode!=='ask');c.toggle('wide',mode==='ask');c.toggle('act',mode==='do');
+  if(!same||!now){now=mode==='ask'?nextAsk():nextWay();order=K.shuffle([0,1]);if(mode==='do')act=nextAct()}
+  ({pair:lv===1?pair:sort,ask,do:doIt})[mode]();
 }
 const why=t=>`${t} That shows respect.`;
-// 1. Two pictures: which one shows respect?
+// 1. Two pictures: which one shows respect? Level 2: sort six pictures
 function pair(){
   const q='Which one shows respect?';let solved=false;
-  $('stage').innerHTML='<div id="two">'+order.map(i=>`<button class="card" data-g="${i}" aria-label="Picture">${now[1+i]}</button>`).join('')+'</div>';
-  K.ask('💛?',q,q);
+  $('stage').innerHTML='<div id="two">'+order.map(i=>`<button class="card2" data-g="${i}" aria-label="Picture">${now[1+i]}</button>`).join('')+'</div>';
+  K.ask('',q,q);
   $('stage').onclick=ev=>{
-    const b=ev.target.closest('.card');if(!b||solved||b.disabled||!K.guard())return;
-    if(b.dataset.g==='1'){b.disabled=true;b.classList.add('no');K.fx('no');K.speak(`Good try! That is not kind. ${q}`);return}
-    solved=true;b.classList.add('yes');const o=document.querySelector('.card[data-g="1"]');o.disabled=true;o.classList.add('rest');
-    K.ask(K.pic('pal')+'💛',now[3],why(now[3]),true);K.won();K.speak(`${K.cheer()} ${why(now[3])}`);
-  };
+    const el=ev.target.closest('.card2');if(!el||solved||el.disabled||!K.guard())return;
+    if(el.dataset.g==='1'){el.disabled=true;el.classList.add('no');return K.oops('That is not kind.')}
+    solved=true;el.classList.add('yes');const x=document.querySelector('.card2[data-g="1"]');x.disabled=true;x.classList.add('rest');
+    K.ask(K.pic('pal'),now[3],why(now[3]),true);K.won();K.speak(`${K.cheer()} ${why(now[3])}`)};
 }
-// 2. A little situation with two or three answers
+function sort(){
+  const l=[now,...K.shuffle(WAYS.filter(w=>w!==now))],m=[2,3,4][n-1]||3,q='Is it kind, or not kind?';K.ask('',q,q);
+  K.sort(K.shuffle([...l.slice(0,m).map(w=>({html:w[1],label:w[4],in:0,yes:w[3],no:'That one is kind.'})),...l.slice(m,m*2).map(w=>({html:w[2],label:w[5],in:1,yes:'That is not kind.',no:'That one is not kind.'}))]),
+   [{k:'#3fb24f',k2:'#25803a',html:K.em('💛'),label:'Kind'},{k:'#ff6f5e',k2:'#c4361f',html:K.em('👎'),label:'Not kind'}],yes=>{const t='You know how to show respect!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
+}
+// 2. What do you do? Two answers, later three
 function ask(){
-  const [q,id,good,b1,b2,end]=now,p=PAIRS.find(x=>x[0]===id),list=K.shuffle([good,b1,b2].slice(0,opts));
-  $('stage').innerHTML=`<div class="card">${SCENE[id]}</div>`;
-  const lit=i=>[...$('choices').children].forEach((b,k)=>b.classList.toggle('lit',k===i));
-  K.ask('💛?',q,q,true);
-  K.choose(list.map(o=>({html:K.em(o[0])+o[1],label:o[1],ok:o===good})),()=>{
-    lit(-1);$('stage').innerHTML=`<div class="card yes">${p[1]}</div>`;K.ask(K.pic('pal')+K.em(good[0]),end,end,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${end}`);
-  },()=>{lit(-1);K.speak(`Good try! That is not kind. ${q}`)});
-  const read=f=>K.readAll([q,...list.map(o=>o[1]+'?')],i=>lit(i-1),()=>lit(-1),f);K.onRead(()=>read(true));read();
+  const [id,t,scene,good,b1,b2]=now,rule=WAY[id][3],list=K.shuffle([good,b1,b2].slice(0,lv+1)),q=t+' What do you do?';
+  $('stage').innerHTML=`<div class="card2">${scene}</div>`;
+  const lit=i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i));
+  K.ask('',q,q,true);
+  K.choose(list.map(x=>({html:K.em(x[0])+`<span>${x[1]}</span>`,label:x[1],ok:x===good})),()=>{
+    lit(-1);$('choices').innerHTML='';$('stage').innerHTML=`<div class="card2 yes">${WAY[id][1]}</div>`;K.ask(K.pic('pal'),rule,why(rule),true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${why(rule)}`)},()=>{lit(-1);K.oops('That is not kind.')});
+  const read=()=>K.readAll([q,...list.map(x=>x[1]+'?')],i=>lit(i-1),()=>lit(-1));K.onRead(read);read();
 }
-// The picture before an answer is given: nothing good or bad has happened yet
-const SCENE={
- listen:pic(A,say(132,34,'💬',false)+kid(MIA,146,'talk',[DOWN2(146)])+kid(SAM,52,'quiet',[DOWN(52)])),
- share:pic(A,kid(SAM,52,'quiet',[['M70 148 78 166',78,168]])+e(70,160,34,'⚽')+kid(MIA,148,'quiet',[['M130 148 114 152',110,152]])+say(140,34,'⚽❓',false)),
- turn:pic(A,e(164,126,74,'🛝')+kid(MIA,106,'smile',[DOWN(106)])+kid(SAM,40,'quiet',[DOWN(40)])),
- hand:pic(A,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+kid(SAM,110,'quiet',[DOWN(110),DOWN2(110)])+e(166,70,38,'💭')),
- ask:pic(A,kid(SAM,52,'quiet',[DOWN(52)])+kid(MIA,148,'quiet',[['M130 148 116 156',112,156]])+e(116,138,30,'🖍️')+e(52,38,38,'💭')+e(52,34,18,'🖍️')),
- tidy:pic(A,`<path d="M118 130h72l-8 50h-56Z" fill="#ffca2c"/>`+kid(SAM,46,'quiet',[DOWN(46)])+e(98,184,28,'🧸')+e(126,190,24,'🚗')+e(88,160,24,'⚽')),
- care:pic(A,kid(SAM,100,'quiet',[DOWN(100),DOWN2(100)])+e(100,172,42,'📘')),
- kind:pic(A,kid(MIA,148,'smile',[['M130 148 108 158',104,158]])+e(100,142,32,'🎁')+kid(SAM,52,'quiet',[DOWN(52)])+say(56,34,'❓',true)),
-};
 // ---------- 3. Do it: drag or tap
-const wide=(x,c='#d8f0ff',g='#a9dd94')=>`<svg viewBox="0 0 356 200"><rect width="356" height="200" fill="${c}"/><rect y="158" width="356" height="42" fill="${g}"/>${x}</svg>`;
-const item=(i,x,y,z,t)=>`<g class="grab" data-i="${i}" transform="translate(${x} ${y})"><circle r="${z*.72}" fill="transparent"/>${e(0,0,z,t)}</g>`;
-function done(t){if(!open)return;open=false;K.ask(K.pic('pal')+'💛',t,why(t),true);K.won();K.speak(`${K.cheer()} ${why(t)}`)}
-function doIt(){
-  open=true;const show=x=>{$('stage').innerHTML=`<div class="view">${x}</div>`};
-  if(act==='share'){
-    const draw=mood=>kid(SAM,80,'smile',[['M98 148 116 156',120,156]])+kid(MIA,276,mood,[['M258 148 240 156',236,156]]);
-    show(wide(`<g id="kids">${draw('quiet')}</g>${item(0,128,138,46,'⚽')}`));
-    K.ask('⚽ → 👧','Share the ball with Mia. Move it to her.','Mia wants to play. Share the ball with Mia!');
-    drag(()=>[228,138],(x)=>x>186,()=>{$('stage').querySelector('#kids').innerHTML=draw('smile');done('You shared the ball!')});
-  }else if(act==='tidy'){
-    const toys=[['🧸',40,176],['🚗',104,182],['⚽',166,176],['🪁',72,136]];let n=0;
-    show(wide(`<path d="M244 104h98l-12 84h-74Z" fill="#e0a800"/><g id="in"></g>${toys.map(([t,x,y],i)=>item(i,x,y,40,t)).join('')}<path id="front" d="M246 124h94l-10 64h-74Z" fill="#ffca2c" style="pointer-events:none"/>`,'#fff3d6','#e8cfa4'));
-    K.ask('🧸 → 🧺','Put all the toys in the box.','Playtime is over. Put the toys in the box!');
-    drag(i=>[268+i*17,108],x=>x>222,()=>{K.fx('pop',++n*2);if(n===toys.length)done('You helped to tidy up!')});
-  }else if(act==='hand'){
-    const arm=up=>up?[['M200 148 226 118 226 64',226,56],DOWN(180)]:[DOWN(180),['M200 150Q216 166 212 182',212,184]];
-    const draw=up=>`<rect x="18" y="16" width="112" height="70" rx="8" fill="#2c6b57"/>${e(74,52,34,'A B C','fill="#fff" font-weight="700"')}${kid(SAM,180,up?'smile':'quiet',arm(up))}${up?'':`<g id="handhint"><circle cx="212" cy="184" r="17" fill="none" stroke="#ffca2c" stroke-width="5"/><path d="M246 176V96m-15 16 15-16 15 16" stroke="#e6305c" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}`;
-    show(wide(draw(false),'#fff3d6','#e8cfa4'));
-    K.ask('🙋','Sam wants to talk. Put up his hand.','Sam wants to say something. Put up his hand!');
-    const v=$('stage').firstChild;v.style.cursor='pointer';v.onclick=()=>{if(!open||!K.guard())return;v.innerHTML=wide(draw(true),'#fff3d6','#e8cfa4');done('Sam put up his hand!')};
-  }else{
-    // Turns: Mia first, then Sam. Tapping Sam too early just says whose turn it is
-    let step=0;const small=(p,x,y,mood,k)=>`<g data-k="${k}" class="slide" style="cursor:pointer" transform="translate(${x} ${y}) scale(.62)">${kid(p,0,mood,[DOWN(0),DOWN2(0)],104,.9)}</g>`;
-    const draw=()=>{const ring=(x)=>`<ellipse cx="${x}" cy="186" rx="34" ry="8" fill="#ffca2c"/>`;
-      return `<path d="M190 176 208 66M214 176 208 66M196 142h17M199 118h12M203 94h7" stroke="#8a6bd8" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M206 66Q246 72 268 124T330 174" stroke="#e6305c" stroke-width="17" stroke-linecap="round" fill="none"/>${step===0?ring(136):step===1?ring(136):''}${step===0?small(SAM,52,58,'smile','s')+small(MIA,136,58,'smile','m'):step===1?small(SAM,136,58,'smile','s')+small(MIA,300,52,'smile','m'):small(MIA,52,58,'smile','m')+small(SAM,300,52,'smile','s')}`};
-    show(wide(draw()));K.ask('🛝 1, 2','Mia is first. Tap Mia. Then it is Sam\'s turn.','Mia is first. Tap Mia!');
-    $('stage').onclick=ev=>{const k=ev.target.closest('[data-k]')?.dataset.k;if(!k||!open||!K.guard(500))return;
-      if(step===0&&k==='s'){K.fx('no');K.speak('Sam waits for his turn. Mia is first. Tap Mia!');return}
-      if(step===1&&k==='m'){K.speak('Mia had her turn. Now tap Sam!');return}
-      step++;K.fx('good');$('stage').innerHTML=`<div class="view">${wide(draw())}</div>`;
-      if(step===1)K.ask('🛝 2','Now it is Sam\'s turn. Tap Sam.','Sam waited! Now it is Sam\'s turn. Tap Sam!');else done('Sam waited for his turn!')};
-  }
-}
-// Every item can be dragged to its place, or just tapped. Let go too early and it stays where it is
+const item=(i,x,y,inner)=>`<g class="grab" data-i="${i}" transform="translate(${x} ${y})"><circle r="44" fill="transparent"/>${inner}</g>`,finger=(x,y,go)=>`<g class="${go?'go':'poke'}" style="--go:${go}px">${G('👉',x,y,62,-135)}</g>`;
+const show=x=>{$('stage').innerHTML=`<div class="hold2"><svg class="scene" viewBox="0 0 640 360">${x}</svg></div>`},near=`<path d="M0 0"/>`;
+function done(rule){if(!open)return;open=false;K.ask(K.pic('pal'),rule,why(rule),true);K.won();K.speak(`${K.cheer()} ${why(rule)}`)}
+const ACTS={
+ share(p,q){
+  const kids=(got)=>kid(p,130,336,1.300,{arms:'give'})+kid(q,510,336,1.300,{arms:'give',face:got?'big':'flat'},1);
+  show(yard(640,360)+`<g id="kids">${kids()}</g>${item(0,250,216,G('⚽',0,0,78))}`+finger(264,262,130));K.ask('','Share the ball.','Your friend wants to play too. Share the ball.');
+  drag(()=>[396,214],x=>x>330,()=>{$('kids').innerHTML=kids(1);done('We share.')})},
+ tidy(p){
+  const toys=[['🧸',190,300],['🚗',90,322],['⚽',290,318],['🪁',262,232]];let k=0;
+  show(room(640,360)+kid(p,90,318,1.060,{arms:'hips'})+b('M424 190H608L592 220H440Z','#a5670a','#8a5406')+'<g id="in"></g>'+toys.map(([t,x,y],i)=>item(i,x,y,G(t,0,0,76))).join('')+`<g style="pointer-events:none">${box(516,272,1.550)}</g>`+finger(300,350,130));K.ask('','Put the toys in the box.','Playtime is over. Put the toys in the box.');
+  drag(i=>[462+i*36,198],x=>x>420,()=>{K.fx('pop',++k*2);if(k===toys.length)done('We tidy up.')})},
+ bin(p){
+  let k=0;show(yard(640,360)+kid(p,110,322,1.120,{arms:'point'})+'<g id="in"></g>'+[[212,322],[312,270],[406,322]].map(([x,y],i)=>item(i,x,y,T(0,0,1.700,JUNK[i](0,0)))).join('')+`<g style="pointer-events:none">${trash(528,246,1.900)}</g>`+finger(400,352,100));K.ask('','Put the rubbish in the bin.','Put the rubbish in the bin.');
+  drag(i=>[500+i*28,146],x=>x>452,()=>{K.fx('pop',++k*2);if(k===3)done('We use the bin.')})},
+ hand(p){
+  const draw=up=>room(640,360)+board(50,44,200,116)+`<g class="tapme">${kid(p,410,350,1.200,{arms:up?ONE:'down',face:up?'big':'smile'})}</g>`+(up?'':finger(500,270));
+  show(draw());K.ask('','Put up your hand.','You want to talk in class. Put up your hand.');$('stage').onclick=()=>{if(!open||!K.guard())return;K.fx('whoosh');show(draw(1));done('We put up our hand.')}},
+ help(p,q){
+  const draw=up=>yard(640,360)+(up?kid(p,242,338,1.200,{arms:'give',face:'big'})+kid(q,402,338,1.200,{arms:'give',face:'big'},1)+`<g class="cell">${G('💛',322,70,74)}</g>`:kid(p,170,338,1.200,{face:'flat'})+`<g class="tapme">${fell(q,440,332,1.200,{face:'sad'},1)}</g>`+finger(500,300));
+  show(draw());K.ask('','Help your friend.','Your friend fell over. Help your friend.');$('stage').onclick=()=>{if(!open||!K.guard())return;K.fx('whoosh');show(draw(1));done('We help.')}},
+ turn(){
+  // Three children in a line. The one who is first goes first
+  const line=K.shuffle(ALL).slice(0,3);let k=0;
+  const draw=()=>{const spot=i=>[330,212,98][i-k];return yard(640,360)+slide(470,206,1.500)+line.map((p,i)=>i<k?(i===k-1?`<g class="ride">${kid(p,600,346,.8,{face:'big',arms:'up'})}</g>`:''):`<g class="tapme" data-k="${i}">${kid(p,spot(i),312,1.060,{face:i===k?'big':'smile'})}${E(spot(i),334,21,21,i===k?'#ffbf24':'#fff')}${W(i+1,spot(i),346,34,INK,FONT+' text-anchor="middle"')}</g>`).join('')+(k===0?finger(366,250):'')};
+  show(draw());K.ask('','Who goes first? Take turns.','Who goes first? Take turns on the slide.');
+  $('stage').onclick=ev=>{const i=ev.target.closest('[data-k]')?.dataset.k;if(i==null||!open||!K.guard(450))return;if(+i!==k)return K.oops('Wait for your turn.');k++;K.fx('whoosh',k%2);show(draw());if(k===3)return later(()=>done('We wait for our turn.'),700);K.speak('Who is next?');K.ask('','Who is next?','Who is next?',true)}}};
+function doIt(){open=true;const l=K.shuffle(ALL);ACTS[act](l[0],l[1])}
+// Every thing can be dragged to its place, or just tapped. Let go too early and it stays where it is
 function drag(home,there,put){
   const s=$('stage').querySelector('svg');let g=null,from,moved;
-  const at=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
-  const set=(x,y)=>g.setAttribute('transform',`translate(${x} ${y})`);
-  const land=()=>{const k=g,i=+g.dataset.i;g=null;if(k.dataset.in)return;k.dataset.in=1;k.style.pointerEvents='none';const [x,y]=home(i);k.setAttribute('transform',`translate(${x} ${y})`);if(s.querySelector('#in'))s.querySelector('#in').append(k);put(i)};
-  s.onpointerdown=ev=>{g=ev.target.closest('.grab');if(!g||!open){g=null;return}const [x,y]=at(ev),m=g.transform.baseVal.getItem(0).matrix;from=[m.e-x,m.f-y];moved=0;try{s.setPointerCapture(ev.pointerId)}catch{}};
-  s.onpointermove=ev=>{if(!g)return;const [x,y]=at(ev);moved=Math.max(moved,Math.hypot(x+from[0]-g.transform.baseVal.getItem(0).matrix.e,y+from[1]-g.transform.baseVal.getItem(0).matrix.f));if(moved<4)return;set(Math.max(16,Math.min(340,x+from[0])),Math.max(20,Math.min(184,y+from[1])));if(there(x+from[0]))land()};
-  s.onpointerup=s.onpointercancel=ev=>{if(g&&ev.type==='pointerup'&&moved<4)land();g=null};
+  const at=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]},mat=()=>g.transform.baseVal.getItem(0).matrix;
+  const land=()=>{const k=g,i=+g.dataset.i;g=null;if(k.dataset.in)return;k.dataset.in=1;k.style.pointerEvents='none';const [x,y]=home(i);k.setAttribute('transform',`translate(${x} ${y})`);s.querySelector('#in')?.append(k);K.fx('drop');put(i)};
+  s.onpointerdown=ev=>{g=ev.target.closest('.grab');if(!g||!open){g=null;return}s.querySelector('.go')?.remove();const [x,y]=at(ev),m=mat();from=[m.e-x,m.f-y];moved=0;try{s.setPointerCapture(ev.pointerId)}catch{}};
+  s.onpointermove=ev=>{if(!g)return;const [x,y]=at(ev),m=mat();moved=Math.max(moved,Math.hypot(x+from[0]-m.e,y+from[1]-m.f));if(moved<6)return;g.setAttribute('transform',`translate(${Math.max(30,Math.min(610,x+from[0]))} ${Math.max(36,Math.min(330,y+from[1]))})`);if(there(x+from[0]))land()};
+  s.onpointerup=s.onpointercancel=ev=>{if(g&&ev.type==='pointerup'&&moved<6)land();g=null};
 }
-const pick=id=>PAIRS.find(p=>p[0]===id)[1];
-K.init({mid:true,title:'Show Respect',pickText:'Be kind with Sam and Mia.',pickSay:'Let\'s show respect with Sam and Mia. Pick a game.',
- colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',deep:'#d4642f'},beat:.3,
+// ---------- The start page: a playground
+const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,paw=(k,x,y,s=1.050)=>Art.paw(k,x,y,s),sign=(x,y,r,c,k,inner)=>T(x,y,1,L('M0 20V150','#a9662a',13)+b(Q(-52,-52,104,92,16),c,k)+inner,r);
+const PICK={
+ pair:big(sign(-94,-58,-7,'#58c96b','#35994a',G('💛',0,-6,72))+sign(94,-58,7,'#ff7a68','#d64a3a',G('👎',0,-6,68))+T(0,34,.84,Art.bust('bear'))+paw('bear',-96,88)+paw('bear',96,88)),
+ ask:big(T(-10,22,.92,Art.bust('bear')+T(70,96,1,Art.paw('bear',0,0,1.100),-24))+T(-84,92,1,Art.paw('bear',0,0,1))+P('M34-146H128Q148-146 148-126V-64Q148-44 128-44H98L72-14 76-44H54Q34-44 34-64Z','#fff')+W('?',91,-66,88,'#7c5cf0','font-family="Lilita One,sans-serif" text-anchor="middle"')),
+ do:big(T(-72,48,.62,Art.bust('bear'))+T(74,56,.58,Art.bust('bunny'))+G('💛',0,-92,76)+T(-16,64,1,Art.paw('bear',0,0,.9),16)+T(18,64,1,Art.paw('bunny',0,0,.9),-16))};
+const tree=(x,y,z)=>T(x,y,z,R(-11,0,22,90,6,'#a9662a')+o(-34,-10,40,'#45b04a','#2f8a38')+o(36,-14,42,'#45b04a','#2f8a38')+o(0,-48,52,'#58c553','#379238'));
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#ffd28a"/>${E(720,620,900,430,'#ffdf9f')}${E(720,640,640,300,'#ffe9b8')}${cloud(200,230,1.700,'#fff','#ffe3c0')}${cloud(1210,210,1.500,'#fff','#ffe3c0')}
+ <path d="M0 540Q260 450 560 520T1100 500 1440 530V810H0Z" fill="#a6de7c"/>${tree(60,470,1.500)}${tree(1400,470,1.600)}${slide(1160,470,1.250)}${T(290,456,1.300,L('M-74 92L-44-56M74 92L44-56M-52-56H52','#7c5cf0',11)+L('M-24-54V42M20-54V42','#6b7899',4)+R(-34,40,64,11,5,'#ffbf24'))}<path d="M0 620Q360 570 760 612T1440 600V810H0Z" fill="#86cd61"/><path d="M0 810Q420 690 780 728T1440 712V810Z" fill="#6cb94b"/></svg>`;
+K.init({line:true,title:'Show Respect',host:'bear',pickSay:'How do you show respect? Pick a game.',scene,
+ colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',hill:'#ffd9c2',sign:['#ff5476','#7c5cf0']},beat:.3,
  tune:[67,0,72,0,76,0,72,0, 74,0,77,0,76,0,0,0, 72,0,69,0,72,0,77,0, 76,0,74,0,72,0,0,0, 79,0,76,0,72,0,76,0, 77,0,74,0,69,0,0,0, 71,0,74,0,79,0,77,0, 76,0,74,0,72,0,0,0],bass:[48,55,53,48,48,50,55,48],
- pages:['2 choices','3 choices'],
- tiles:()=>[{value:'pair',k:'#7442e8',k2:'#5527bd',label:'Which one?',html:`<span class="set">${pick('share')}</span><span class="lbl">Which one?</span>`},
-  {value:'ask',k:'#0f9255',k2:'#0a6e3f',label:'What should Sam do?',html:`<span class="set">${SCENE.listen}</span><span class="lbl">What should Sam do?</span>`},
-  {value:'do',k:'#d4337f',k2:'#9c1c58',label:'Do it!',html:`<span class="set">${pick('tidy')}</span><span class="lbl">Do it!</span>`}],
- pick(v,p){mode=v;opts=p+2;round()},round,leave(){open=false;$('stage').onclick=null;document.body.classList.remove('pair','act')}});
+ picks:[{id:'pair',label:'Kind or not?',k:'#7c5cf0',k2:'#5636c2',art:PICK.pair,levels:2,total:5},{id:'ask',label:'What do you do?',k:'#1f9d55',k2:'#14713c',art:PICK.ask,levels:2,total:5},{id:'do',label:'Do it!',k:'#e0358a',k2:'#a51c61',art:PICK.do,levels:1,total:5}],
+ play(v,l){mode=v;lv=l;n=0;now=null;round()},round,leave(){open=false;live++;$('stage').onclick=null;document.body.classList.remove('act','over','wide')}});
 }
 </script>
 </body>

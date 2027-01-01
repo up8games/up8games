@@ -2,125 +2,204 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Eat Well</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Eat Well</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
-.tile>.set svg{width:calc(var(--u)*6)}.tile .row{display:flex;gap:calc(var(--u)*.6)}.tile .row svg{width:calc(var(--u)*6.5)}
+.scene{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--u)*3)}.hold{height:100%;aspect-ratio:16/9;max-width:100%}
+/* The food shelf at the bottom: cards that can be dragged */
+#shelf{display:flex;justify-content:center;align-items:stretch;gap:calc(var(--u)*1.2)}#shelf .item{flex:none;width:calc(var(--u)*13);height:calc(var(--u)*13.5)}.six #shelf{gap:calc(var(--u)*1)}.six #shelf .item{width:calc(var(--u)*11.2)}#shelf .item.in{animation:pop .35s}#shelf .used{visibility:hidden}
+.food footer{height:calc(var(--u)*14.5);grid-template-columns:calc(var(--u)*6) minmax(0,1fr) calc(var(--u)*6);position:relative}.food #next{position:absolute;right:0;bottom:calc(var(--u)*1)}.food .btn{align-self:center}
+#ready{flex:none;padding:0 calc(var(--u)*3)}#side{flex:none;width:calc(var(--u)*20)}
 /* Lunchbox */
-#lunch{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1);height:100%;max-height:calc(var(--u)*30);aspect-ratio:1.9;max-width:100%;padding:calc(var(--u)*1.5);border-radius:calc(var(--u)*4);background:#2a7de1;box-shadow:0 calc(var(--u)*1) 0 #1b5cb0;position:relative}
-#lunch::before{content:"";position:absolute;top:calc(var(--u)*-1.4);left:40%;right:40%;height:calc(var(--u)*2);border-radius:99px;background:#1b5cb0}
-#lunch button{border-radius:calc(var(--u)*2);background:#e4f1ff;display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}#lunch svg{height:calc(var(--u)*9);max-width:100%}#lunch .new svg{animation:pop .4s}
-#lunch.shut{animation:pop .6s}
-.food footer{height:calc(var(--u)*17)}#shelf{display:grid;grid-template-columns:repeat(7,calc(var(--u)*8.4));gap:calc(var(--u)*.9)}
-#shelf button{height:calc(var(--u)*7.6);border-radius:calc(var(--u)*1.8);background:#fff;box-shadow:0 calc(var(--u)*.6) 0 var(--edge);display:grid;place-items:center;font-size:calc(var(--u)*4)}#shelf svg{height:calc(var(--u)*5.8);width:calc(var(--u)*5.8)}
-#shelf .more{background:#2b1a5a;color:#fff}#shelf .ok{background:#0f9255;color:#fff}#shelf .in{opacity:.3}#shelf .more .i{width:calc(var(--u)*4)}
+#pack{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*4);height:100%;width:100%}
+#lunch{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.1);height:100%;max-height:calc(var(--u)*33);aspect-ratio:1.9;max-width:100%;padding:calc(var(--u)*1.7);border-radius:calc(var(--u)*4);background:linear-gradient(165deg,#5db7ff,#2a7de1 55%,#1f66c0);box-shadow:0 calc(var(--u)*1.1) 0 #174f98,0 calc(var(--u)*2.4) calc(var(--u)*2) rgb(43 26 90/.28),inset 0 calc(var(--u)*.35) 0 rgb(255 255 255/.45);position:relative}
+#lunch::before{content:"";position:absolute;top:calc(var(--u)*-1.5);left:41%;right:41%;height:calc(var(--u)*2);border-radius:99px;background:linear-gradient(#ffd94f,#eaa20f);z-index:-1}
+#lunch button{border-radius:calc(var(--u)*2.2);background:#eaf4ff;box-shadow:inset 0 calc(var(--u)*.7) calc(var(--u)*1) rgb(23 79 152/.3);display:grid;place-items:center;min-height:0;overflow:hidden;padding:calc(var(--u)*.6);touch-action:none}
+#lunch button:first-child{grid-row:span 2}#lunch svg,#lunch img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.3) rgb(43 26 90/.3))}#lunch .new>*{animation:pop .4s}#lunch.over{transform:scale(1.02)}
+#lunch button:first-child svg,#lunch button:first-child img{max-height:calc(var(--u)*15)}
+#list{flex:none;display:grid;gap:calc(var(--u)*.7);width:calc(var(--u)*29);padding:calc(var(--u)*2) calc(var(--u)*2.2);background:#fff;border-radius:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.8) 0 var(--edge);font-size:max(18px,calc(var(--u)*3));rotate:-1.5deg}
+#list>b{font:400 calc(var(--u)*3.4)/1 var(--show);color:#e6305c}
+#list button{display:flex;align-items:center;gap:calc(var(--u)*1);text-align:left}#list button>svg,#list button>img{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);object-fit:contain}#list i{flex:none;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:calc(var(--u)*.8);border:max(3px,calc(var(--u)*.35)) solid #b9c6dc}#list .ok i{border:0;background:#1f9d55}#list .ok{color:#1f9d55}
 /* Rainbow and smoothie */
-.art{height:100%;max-width:100%;aspect-ratio:16/9;border-radius:calc(var(--u)*3);overflow:hidden;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}.art svg{width:100%;height:100%}
-@keyframes buzz{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}.buzz{animation:buzz .12s 14}
-@media(max-aspect-ratio:12/10){.food footer,.mix footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*1.5)}.food #choices,.mix #choices{grid-area:c}.food #left,.mix #left{grid-area:l}.food #next,.mix #next{grid-area:n}#shelf{grid-template-columns:repeat(7,calc(var(--u)*9.6))}#shelf button{height:calc(var(--u)*9.6)}}
+@keyframes buzz{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}.buzz{animation:buzz .12s 16}
+@keyframes spin{to{transform:rotate(360deg)}}.whirl{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
+@keyframes dive{from{transform:translateY(-110px)}}.dive{animation:dive .45s ease-in}
+#go{width:auto;height:calc(var(--u)*10);padding:0 calc(var(--u)*5);background:#e6305c;box-shadow:0 calc(var(--u)*.9) 0 #ad1a40;color:#fff;font:400 calc(var(--u)*5)/1 var(--show);display:block}
+@media(max-aspect-ratio:12/10){#pack{flex-direction:column;gap:calc(var(--u)*3)}#lunch{width:100%;height:auto;max-height:55%}#list{width:auto;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*3)}#list>b{grid-column:1/-1}#shelf{flex-wrap:wrap}.food footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.food #choices{grid-area:c}.food #left{grid-area:l}.food #next{grid-area:n;position:static}#side{width:auto;min-height:calc(var(--u)*9)}#shelf .item{width:calc(var(--u)*22);height:calc(var(--u)*17)}.hold{width:100%;height:auto}}
 </style>
 </head>
-<body class="wide">
+<body>
 <script src="sound.js"></script>
-<script src="kit.js"></script>
+<script src="art.js"></script>
 <script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$,low=f=>document.body.classList.toggle('low',f);
-// Everyday foods: [picture, name, colour group or nothing]
-const DAY=[['🍎','an apple','red'],['🍌','a banana','yellow'],['🥕','a carrot','orange'],['🥦','broccoli','green'],['🍓','strawberries','red'],['🍊','an orange','orange'],['🍇','grapes','purple'],['🍉','watermelon'],['🌽','corn','yellow'],['🥚','an egg'],['🐟','fish'],['🍞','bread'],['🥛','milk'],['💧','water'],['🥗','salad'],['🍐','a pear','green'],['🥒','cucumber','green'],['🍅','a tomato','red'],['🍍','pineapple','yellow'],['🧀','cheese'],['🍚','rice'],['🥝','kiwi fruit','green'],['🍆','an eggplant','purple'],['🍒','cherries','red'],['🫛','peas','green'],['🍋','a lemon','yellow']];
-const SOME=[['🍩','a doughnut'],['🍭','a lollipop'],['🍬','lollies'],['🍟','hot chips'],['🍫','chocolate'],['🍦','ice cream'],['🍰','cake'],['🍪','a cookie'],['🥤','soft drink'],['🍔','a burger'],['🧁','a cupcake'],['🍕','pizza']];
-const bare=n=>n.replace(/^an? /,''),many=n=>/s$/.test(n)&&!/^an? /.test(n);
-const STAR=n=>`<span style="display:flex;gap:calc(var(--u)*.2)">${K.pic('pal').repeat(n).replace(/<svg/g,'<svg style="width:calc(var(--u)*3.2)"')}</span>`;
-const day=K.bag(DAY),some=K.bag(SOME);
-let mode='sort',lv=0;
+const K=Kit,$=K.$,{P,L,E,R,T,two}=Art,{b,o,Q,bubble}=Pics,INK=People.INK;
+// ---------- Food. id: [picture, name, group, colour]. Photos stand in photos/<id>.webp; without a photo the drawing is used
+const PHOTOS=new Set([]);
+const FOOD={
+ apple:['🍎','apple','fruit','red'],banana:['🍌','banana','fruit','yellow'],strawberry:['🍓','strawberry','fruit','red'],orange:['🍊','orange','fruit','orange'],grapes:['🍇','grapes','fruit','purple'],watermelon:['🍉','watermelon','fruit'],pear:['🍐','pear','fruit','green'],pineapple:['🍍','pineapple','fruit','yellow'],kiwi:['🥝','kiwi','fruit','green'],cherries:['🍒','cherries','fruit','red'],lemon:['🍋','lemon','fruit','yellow'],mango:['🥭','mango','fruit','orange'],peach:['🍑','peach','fruit','orange'],blueberries:['🫐','blueberries','fruit','purple'],
+ carrot:['🥕','carrot','veg','orange'],broccoli:['🥦','broccoli','veg','green'],corn:['🌽','corn','veg','yellow'],cucumber:['🥒','cucumber','veg','green'],tomato:['🍅','tomato','veg','red'],eggplant:['🍆','eggplant','veg','purple'],peas:['🫛','peas','veg','green'],lettuce:['🥬','lettuce','veg','green'],salad:['🥗','salad','veg'],
+ egg:['🥚','egg','more'],fish:['🐟','fish','more'],bread:['🍞','bread','more'],milk:['🥛','milk','drink'],water:['water','water','drink'],cheese:['🧀','cheese','more'],rice:['🍚','rice','more'],
+ sandwich:['🥪','sandwich','main'],wrap:['🌯','wrap','main'],riceball:['🍙','rice ball','main'],sushi:['🍣','sushi','main'],pasta:['🍝','pasta','main'],
+ doughnut:['🍩','doughnut','treat'],lollipop:['🍭','lollipop','treat'],lollies:['🍬','lollies','treat'],chips:['🍟','hot chips','treat'],chocolate:['🍫','chocolate','treat'],icecream:['🍦','ice cream','treat'],cake:['🍰','cake','treat'],cookie:['🍪','cookie','treat'],softdrink:['🥤','soft drink','treat'],burger:['🍔','burger','treat'],cupcake:['🧁','cupcake','treat'],pizza:['🍕','pizza','treat'],popcorn:['🍿','popcorn','treat']};
+const ids=f=>Object.keys(FOOD).filter(k=>f(FOOD[k],k)),name=k=>FOOD[k][1],say=k=>K.cap(name(k))+'.';
+const pic=k=>PHOTOS.has(k)?`<img src="photos/${k}.webp" alt="" draggable="false">`:K.em(FOOD[k][0]);
+// The same food inside a drawing, z high, in the middle of x,y
+const inArt=(k,x,y,z,r=0)=>PHOTOS.has(k)?T(x,y,1,`<image href="photos/${k}.webp" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}"/>`,r):Pics.get(FOOD[k][0],x,y,z,r);
+PHOTOS.forEach(k=>{new Image().src=`photos/${k}.webp`}); // ready before they are needed, so nothing waits
+const DAY=ids(f=>['fruit','veg','more','drink'].includes(f[2])),SOME=ids(f=>f[2]==='treat'),day=K.bag(DAY),some=K.bag(SOME),veg=K.bag(ids((f,k)=>f[2]==='veg'&&k!=='salad')),fruit=K.bag(ids(f=>f[2]==='fruit'));
+const item=(k,i=0)=>`<button class="item in" data-f="${k}" aria-label="${name(k)}" style="animation-delay:${i*.05}s">${pic(k)}<span>${name(k)}</span></button>`;
+let mode='',lv=1,n=0,live=0;
 function round(same){
-  K.clear();K.onRead(null);document.body.classList.toggle('food',mode==='lunch');document.body.classList.toggle('mix',mode==='smoothie');low(mode==='sort');
-  ({sort,lunch,rainbow,smoothie})[mode](same);
+  if(!same)n++;live++;K.clear();K.onRead(null);$('stage').onclick=null;$('choices').onpointerdown=null;
+  const c=document.body.classList;c.toggle('over',mode==='sort');c.toggle('food',mode!=='sort');c.toggle('six',mode==='lunch');
+  ({sort,lunch,rainbow,smoothie})[mode]();
 }
-// 1. Five star foods for every day, and sometimes foods
+// A timer that stops when the round is over
+const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
+// ---------- 1. Every day, or just sometimes? The first round has four foods, later rounds have more
 function sort(){
-  const n=lv?5:3,cards=K.shuffle([...Array.from({length:n},()=>{const f=day();return{e:f[0],label:bare(f[1]),in:0,yes:K.cap(bare(f[1]))+'! A five star food. Good for every day!',no:`Good try! This one helps your body grow strong. Is it for every day?`}}),
-    ...Array.from({length:n},()=>{const f=some();return{e:f[0],label:bare(f[1]),in:1,yes:K.cap(bare(f[1]))+'! Yummy, but only sometimes.',no:'Good try! This one is yummy, but it has lots of sugar, salt or fat. Is it for sometimes?'}})]);
-  K.ask('','Every day, or sometimes?','Where does the food go? Is it a five star food for every day, or a sometimes food?',true);
-  K.sort(cards,[{k:'#0f9255',html:STAR(5)+'Every day',say:'Every day'},{k:'#e0560a',html:STAR(1)+'Sometimes',say:'sometimes'}],yes=>{
-    const t='You sorted all the food!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
+  const many=[4,6,6,8,8][n-1]||8,card=(k,i,yes,no)=>({html:pic(k),label:name(k),in:i,yes,no});
+  const DAYS=()=>{const k=day();return card(k,0,'Every day!','That one is good for every day.')},TREAT=i=>()=>{const k=some();return card(k,i,'Just sometimes!','That one is just for sometimes.')};
+  const box={day:{k:'#3fb24f',k2:'#25803a',html:K.em('☀️'),label:'Every day'},some:{k:'#ff9a2b',k2:'#c9600a',html:K.em('🎂'),label:'Sometimes'},fruit:{k:'#ff6f91',k2:'#c9305a',html:K.em('🍎'),label:'Fruit'},veg:{k:'#3fb24f',k2:'#25803a',html:K.em('🥕'),label:'Veggies'}};
+  if(lv===1){
+    const q='Every day, or just sometimes?';K.ask('',q,q);
+    return K.sort(K.shuffle([...Array.from({length:many/2},DAYS),...Array.from({length:many/2},TREAT(1))]),[box.day,box.some],end)}
+  const F=()=>{const k=fruit();return card(k,0,'Fruit!','That one is a fruit.')},V=()=>{const k=veg();return card(k,1,'A veggie!','That one is a veggie.')},a=Math.ceil(many/3);
+  const q='Fruit, veggies, or sometimes food?';K.ask('',q,q);
+  K.sort(K.shuffle([...Array.from({length:a},F),...Array.from({length:a},V),...Array.from({length:Math.max(1,many-2*a)},TREAT(2))]),[box.fruit,box.veg,box.some],end);
 }
-// 2. A lunchbox to fill. Nothing is wrong; a friendly idea comes now and then
-const PACK=[['🥪','a sandwich','main'],['🌯','a wrap','main'],['🍙','a rice ball','main'],['🍣','sushi','main'],['🍝','pasta','main'],['🥗','salad','veg'],['🍎','an apple','fruit'],['🍌','a banana','fruit'],['🍇','grapes','fruit'],['🍓','strawberries','fruit'],['🍊','an orange','fruit'],['🍉','watermelon','fruit'],['🥝','kiwi fruit','fruit'],['🥕','a carrot','veg'],['🥒','cucumber','veg'],['🍅','a tomato','veg'],['🌽','corn','veg'],['🧀','cheese','more'],['🥚','an egg','more'],['🍞','bread','more'],['💧','water','drink'],['🥛','milk','drink'],['🧃','juice','treat'],['🍪','a cookie','treat'],['🧁','a cupcake','treat'],['🍿','popcorn','treat'],['🍫','chocolate','treat']];
-const IDEA={fruit:'How about some fruit? It is sweet and good for you!',veg:'How about something crunchy, like carrot or cucumber?',drink:'You might get thirsty. How about some water?',main:'How about something to fill you up, like a sandwich?'};
-function lunch(same){
-  let box=Array(6).fill(null),off=0,told=new Set(),shut=false;
-  const groups=['main','fruit','veg','more','drink','treat'],by=Object.fromEntries(groups.map(g=>[g,K.shuffle(PACK.filter(p=>p[2]===g))]));
-  // Every shelf shows a bit of everything
-  const shelf=()=>['main','main','fruit','fruit','fruit','veg','veg','more','drink','drink','treat','treat'].map((g,i,a)=>{const k=a.slice(0,i).filter(x=>x===g).length,l=by[g],c=a.filter(x=>x===g).length;return l[(off*c+k)%l.length]}).filter((f,i,a)=>a.indexOf(f)===i);
-  const has=g=>box.some(f=>f&&f[2]===g);
-  const draw=fresh=>{$('stage').innerHTML=`<div id="lunch" class="${shut?'shut':''}">${box.map((f,i)=>`<button data-i="${i}" class="${i===fresh?'new':''}" aria-label="${f?'Take out '+f[1]:'Empty place'}">${f?K.em(f[0]):''}</button>`).join('')}</div>`};
-  const fill=()=>{$('choices').innerHTML=`<div id="shelf">${shelf().map(f=>`<button data-f="${PACK.indexOf(f)}" aria-label="${f[1]}">${K.em(f[0])}</button>`).join('')}<button class="more" data-m="1" aria-label="Show more food">🔄</button><button class="ok" data-ok="1" aria-label="My lunchbox is ready">✓</button></div>`};
-  const idea=()=>{const g=['fruit','drink','veg','main'].find(g=>!has(g)&&!told.has(g));if(g)told.add(g);return g&&IDEA[g]};
-  K.ask('🧺','Pack your own lunchbox!','Pack your own lunchbox! Tap the food you like.');draw();fill();
-  $('stage').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||shut||!box[b.dataset.i]||!K.guard(250))return;K.fx('click');box[b.dataset.i]=null;draw()};
-  $('choices').onclick=e=>{
-    const b=e.target.closest('button');if(!b||shut||!K.guard(250))return;
-    if(b.dataset.m){off++;K.fx('click');return fill()}
-    if(b.dataset.ok){
-      const n=box.filter(Boolean).length;if(!n){K.speak('Your lunchbox is empty. What would you like?');return}
-      if(n<6&&!has('fruit')&&!has('veg')&&!told.has('done')){told.add('done');K.fx('click');return K.speak('Looks yummy! Would you like to add a five star food, like fruit?')}
-      shut=true;draw();$('choices').innerHTML='';document.body.classList.remove('food');low(true);
-      const l=box.filter(Boolean).map(f=>f[1]),t=`You packed ${l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]}.`;
-      K.ask(K.pic('pal'),'Your lunchbox is ready!',`${t} Enjoy your lunch!`,true);K.won();K.speak(`${t} ${has('fruit')||has('veg')?'Your body will love it!':'Enjoy your lunch!'}`);return}
-    const f=PACK[b.dataset.f],i=box.indexOf(null);
-    if(i<0){K.speak('Your lunchbox is full! Tap a food to take it out, or tap the green button.');return}
-    box[i]=f;draw(i);K.fx('pop',i);const n=box.filter(Boolean).length,say=K.cap(f[1])+'!';
-    K.speak(n===6?`${say} Your lunchbox is full. Tap the green button!`:n===2||n===4?`${say} ${idea()||'Yum!'}`:say);
-  };
+const end=yes=>{const t='You sorted all the food!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)};
+// ---------- 2. Pack a lunch. Level 1: pack what you like. Level 2: pack the foods on the list. Level 3: the list has only words
+function lunch(){
+  const by=g=>K.shuffle(ids(f=>f[2]===g)),box=Array(5).fill(null);
+  const all=lv===1?K.shuffle([...by('main').slice(0,2),...by('fruit').slice(0,3),...by('veg').slice(0,2),...['cheese','egg','bread'].slice(0,2),'water',...by('treat').slice(0,2)]):null;
+  let list=[],shelf,page=0,shut=false;
+  if(lv>1){list=[by('main')[0],by('fruit')[0],...(n>1?[by('veg')[0]]:[]),...(n>2?[K.shuffle(['water','milk'])[0]]:[])];shelf=K.shuffle([...list,...K.shuffle(Object.keys(FOOD).filter(k=>!list.includes(k))).slice(0,6-list.length)])}
+  const text=lv===1?'Pack a lunch!':'Pack the food on the list!';
+  $('stage').innerHTML=`<div id="pack">${list.length?`<div id="list"><b>My lunch</b>${list.map(k=>`<button data-l="${k}" aria-label="${name(k)}"><i></i>${lv===2?pic(k):''}<span>${name(k)}</span></button>`).join('')}</div>`:''}<div id="lunch">${box.map((_,i)=>`<button data-i="${i}" aria-label="Empty place"></button>`).join('')}</div>${lv===1?'<div id="side"><button id="ready" class="big go" hidden>Ready!</button></div>':''}</div>`;
+  const places=[...document.querySelectorAll('#lunch button')];
+  const draw=i=>{const k=box[i],e=places[i];e.innerHTML=k?pic(k):'';e.classList.toggle('new',!!k);e.setAttribute('aria-label',k?'Take out '+name(k):'Empty place')};
+  const show=()=>{$('choices').innerHTML=`<div id="shelf">${(lv===1?all.slice(page*6,page*6+6):shelf).map(item).join('')}${lv===1?`<button id="more" class="btn round" aria-label="More food"></button>`:''}</div>`;
+    if(lv===1){$('more').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';for(const k of box)if(k)$('shelf').querySelector(`[data-f="${k}"]`)?.classList.add('used');$('ready').hidden=box.filter(Boolean).length<3}};
+  const full=()=>box.every(Boolean);
+  const put=(el,i)=>{
+    const k=el.dataset.f;if(shut)return false;
+    if(lv>1&&!list.includes(k)){K.oops('That is not on the list.');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
+    // The big place is for the food that fills you up; anywhere else is fine too
+    if(i<0||box[i])i=FOOD[k][2]==='main'&&!box[0]?0:box.findIndex((x,j)=>!x&&(j||full()));if(i<0)i=box.indexOf(null);if(i<0){K.oops('Your lunch box is full.');return false}
+    box[i]=k;draw(i);el.classList.add('used');K.fx('drop');
+    if(lv===1){$('ready').hidden=box.filter(Boolean).length<3;if(full())later(close,900);else K.speak(box.filter(Boolean).length===3?say(k)+' Yum!':say(k));return true}
+    document.querySelector(`[data-l="${k}"]`).classList.add('ok');
+    if(list.every(x=>box.includes(x)))later(close,700);else K.speak(say(k)+' What else?');return true};
+  const close=()=>{if(shut)return;shut=true;live++;$('choices').innerHTML='';$('ready')?.remove();const t='Your lunch is ready!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t} Yum!`)};
+  K.ask('',text,lv===1?text+' Put the food in the box.':text);show();
+  const over=(el,x,y)=>$('lunch')?.classList.toggle('over',!!el&&K.inside($('lunch'),x,y));
+  K.drag($('choices'),'.item',{can:()=>!shut,start:el=>{K.fx('tick');K.speak(say(el.dataset.f))},over,
+    drop:(el,x,y)=>K.inside($('lunch'),x,y)&&put(el,places.findIndex(p=>K.inside(p,x,y))),tap:el=>K.guard(200)&&!el.classList.contains('used')&&put(el,-1)});
+  const old=$('choices').onclick;$('choices').onclick=e=>{old(e);if(e.target.closest('#more')&&K.guard()){page=1-page;K.fx('click');show()}};
+  // Take a food out again, or hear a word of the list
+  $('stage').onclick=e=>{if(e.target.closest('#ready')&&K.guard())return close();const w=e.target.closest('[data-l]');if(w)return K.speak(say(w.dataset.l));const p=e.target.closest('[data-i]');if(!p||shut||lv>1||!box[p.dataset.i]||!K.guard(200))return;const k=box[p.dataset.i];box[p.dataset.i]=null;draw(p.dataset.i);K.fx('click');$('shelf').querySelector(`[data-f="${k}"]`)?.classList.remove('used');$('ready').hidden=box.filter(Boolean).length<3};
 }
-// 3. Eat a rainbow: find a food of every colour
-const COL={red:'#e8313f',orange:'#ff8a1f',yellow:'#ffcf24',green:'#3fae49',purple:'#8a4fd3'},colours=Object.keys(COL),byCol=Object.fromEntries(colours.map(c=>[c,K.bag(DAY.filter(f=>f[2]===c))]));
+// ---------- 3. A rainbow of food. Level 1: find a food of one colour. Level 2: put every food on its own colour
+const COL={red:['#f0424f','#c9253a'],orange:['#ff962b','#dd7410'],yellow:['#ffd943','#eab01c'],green:['#58c553','#379238'],purple:['#9a5cf0','#7338c9']},colours=Object.keys(COL),byCol=Object.fromEntries(colours.map(c=>[c,K.bag(ids(f=>f[3]===c))]));
+const CX=320,CY=338,RAD=i=>288-i*40,spot=(i,a)=>[CX-RAD(i)*Math.cos(a),CY-RAD(i)*Math.sin(a)];
 function rainbow(){
-  let i=0;const got=[];
-  const draw=()=>`<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#cdeeff"/><path d="M0 178Q90 164 178 172T356 168V200H0Z" fill="#8ad07a"/>${colours.map((c,k)=>{const r=150-k*21;return `<path d="M${178-r} 180A${r} ${r} 0 0 1 ${178+r} 180" fill="none" stroke="${k<i?COL[c]:'#fff'}" stroke-width="20" ${k<i?'':'opacity=".75"'}/>`}).join('')}${got.map((e,k)=>{const r=150-k*21,a=Math.PI*(.5+(k-2)*.13);return `<text x="${178-r*Math.cos(a)}" y="${180-r*Math.sin(a)}" font-size="26" text-anchor="middle" dominant-baseline="central">${e}</text>`}).join('')}</svg></div>`;
-  const step=()=>{
-    $('stage').innerHTML=draw();
-    if(i===5){$('choices').innerHTML='';low(true);const t='You made a food rainbow!';K.ask(K.pic('pal')+'🌈',t,t,true);K.won();K.speak(`${K.cheer()} ${t} Every colour helps your body.`);return}
-    const c=colours[i],f=byCol[c](),others=K.shuffle(colours.filter(x=>x!==c)).slice(0,lv?2:1).map(x=>byCol[x]()),q=`Find a ${c} food.`.replace('a orange','an orange');
-    K.ask(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${COL[c]}"/></svg>`,q,q);
-    K.choose(K.shuffle([f,...others]).map(x=>({html:K.em(x[0])+K.cap(bare(x[1])),label:bare(x[1]),x,ok:x===f})),()=>{K.fx('pop',i*2);got.push(f[0]);i++;K.speak(`Yes! ${K.cap(bare(f[1]))}!`);setTimeout(()=>{if(mode==='rainbow'&&!$('game').hidden)step()},1100)},x=>K.speak(`Good try! ${q}`));
-  };
-  step();
+  const got={};let i=0;
+  const draw=()=>`<div class="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="A rainbow"><rect width="640" height="360" fill="#bfe8ff"/>${Pics.cloud(70,64,.9)+Pics.cloud(580,80,.8)+Pics.sun(566,40,.5)}${colours.map((c,k)=>`<path data-c="${c}" d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${got[c]?COL[c][0]:'#fff'}" stroke-width="39" ${got[c]?'':`stroke-opacity=".8"`}/>${got[c]?'':`<path d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${COL[c][0]}" stroke-width="39" stroke-opacity="${lv===2||k===i?.45:.2}" pointer-events="none"/>`}`).join('')}<path d="M0 322Q160 300 320 318T640 312V360H0Z" fill="#7ed06a"/>${colours.map((c,k)=>got[c]?`<g ${got.last===c?'class="foam"':''}>${inArt(got[c],...spot(k,Math.PI*(.5+(k-2)*.1)),54)}</g>`:'').join('')}</svg></div>`;
+  const done=()=>{$('choices').innerHTML='';const t='You made a food rainbow!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)};
+  const miss=(el,t)=>{el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops(t);return false};
+  const put=(el,c)=>{const k=el.dataset.f;if(FOOD[k][3]!==c)return miss(el,lv===1?`Find a food that is ${c}.`:'That is not the same colour.');
+    got[c]=k;got.last=c;el.classList.add('used');K.fx('pop',Object.keys(got).length*2);$('stage').innerHTML=draw();return true};
+  // Which band lies under the mouse or finger
+  const band=(x,y)=>{const s=document.querySelector('.scene');if(!s||!K.inside(s,x,y))return null;const q=new DOMPoint(x,y).matrixTransform(s.getScreenCTM().inverse()),d=Math.hypot(q.x-CX,q.y-CY),k=Math.round((288-d)/40);return colours[Math.max(0,Math.min(4,k))]};
+  const shelf=l=>{$('choices').innerHTML=`<div id="shelf">${l.map(item).join('')}</div>`};
+  if(lv===1){
+    const step=()=>{
+      $('stage').innerHTML=draw();if(i===5)return done();
+      const c=colours[i],f=byCol[c](),q=`Find a food that is ${c}.`;K.ask(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${COL[c][0]}"/></svg>`,q,q);
+      shelf(K.shuffle([f,...K.shuffle(colours.filter(x=>x!==c)).slice(0,2).map(x=>byCol[x]())]))};
+    const take=el=>{const c=colours[i];if($('choices').dataset.wait||!put(el,c))return false;$('choices').dataset.wait=1;K.speak(say(el.dataset.f)+' Yes!');later(()=>{delete $('choices').dataset.wait;i++;step()},950);return true};
+    delete $('choices').dataset.wait;step();
+    return K.drag($('choices'),'.item',{start:()=>K.fx('tick'),drop:(el,x,y)=>K.inside(document.querySelector('.scene'),x,y)&&take(el),tap:el=>K.guard(200)&&take(el)});
+  }
+  let held=null;const q='Put the food on the same colour.';
+  $('stage').innerHTML=draw();K.ask('',q,q);shelf(K.shuffle(colours.map(c=>byCol[c]())));
+  const take=(el,c)=>{el.classList.remove('held');held=null;if(!c||!put(el,c))return false;K.speak(K.cap(c)+'!');if(colours.every(c=>got[c]))later(done,1000);return true};
+  K.drag($('choices'),'.item',{start:el=>{K.fx('tick');held?.classList.remove('held');held=null;K.speak(say(el.dataset.f))},drop:(el,x,y)=>{const c=band(x,y);return !!c&&take(el,c)},tap:el=>{if(el.classList.contains('used'))return;K.fx('tick');held?.classList.remove('held');held=held===el?null:el;held?.classList.add('held');K.speak(say(el.dataset.f))}});
+  $('stage').onclick=e=>{const c=e.target.dataset?.c||band(e.clientX,e.clientY);if(held&&c)take(held,c);else if(c)K.speak(K.cap(c)+'.')};
 }
-// 4. Make a smoothie. Every mix is right
-const MIX=[['🍌','banana','#ffe98a'],['🍓','strawberry','#f2556e'],['🫐','blueberry','#5a55b8'],['🥭','mango','#ffb02e'],['🍍','pineapple','#ffdf5a'],['🥝','kiwi','#9ccc4a'],['🍑','peach','#ffb38a'],['🥬','spinach','#4f9e3f'],['🍒','cherry','#c81e3c'],['🍉','watermelon','#ff6f7d']];
+// ---------- 4. A smoothie. Level 1: three things you like. Level 2: follow the recipe
+const MIX={banana:'#fbe9a9',strawberry:'#ee5f78',blueberries:'#6a62b8',mango:'#ffb640',pineapple:'#ffe27a',kiwi:'#a5cc58',peach:'#ffbd94',cherries:'#c9304a',milk:'#ffffff',orange:'#ffa63d'};
+const nextMix=K.bag([['strawberry','banana','blueberries','cherries','peach'],['mango','pineapple','orange','banana','peach'],['kiwi','banana','pineapple','mango'],['strawberry','banana','peach','cherries','orange']]);
+const JUG='M214 40H398L372 262Q370 276 356 276H256Q242 276 240 262Z';
+function blender(inn,c,state){
+  const light=c?Art.tone(c,1.35):'',dark=c?Art.tone(c,.84):'';
+  return `<div class="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="A blender"><defs>
+   <linearGradient id="glass"><stop offset="0" stop-color="#cfe4f2" stop-opacity=".95"/><stop offset=".1" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#eef7fd" stop-opacity=".04"/><stop offset=".74" stop-color="#eef7fd" stop-opacity=".04"/><stop offset=".9" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#b3cfe2" stop-opacity=".95"/></linearGradient>
+   <linearGradient id="steel"><stop offset="0" stop-color="#8d9bb4"/><stop offset=".2" stop-color="#eef3fa"/><stop offset=".55" stop-color="#b6c2d6"/><stop offset=".8" stop-color="#f6f9fd"/><stop offset="1" stop-color="#7c8aa5"/></linearGradient>
+   <linearGradient id="wood" x2="0" y2="1"><stop offset="0" stop-color="#e5b57a"/><stop offset="1" stop-color="#c48f52"/></linearGradient>
+   ${c?`<linearGradient id="mix"><stop offset="0" stop-color="${dark}"/><stop offset=".22" stop-color="${c}"/><stop offset=".6" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`:''}<clipPath id="jug"><path d="${JUG}"/></clipPath></defs>
+   <rect width="640" height="360" fill="#ffe9c2"/>${L(Array.from({length:10},(_,i)=>`M${i*72} 0V262`).join('')+'M0 70H640M0 142H640M0 214H640','#fff',4,'opacity=".7"')}<rect y="262" width="640" height="98" fill="url(#wood)"/><path d="M0 262H640" stroke="#f6d3a3" stroke-width="5"/>${E(308,348,130,11,'#8a5a35','opacity=".35"')}
+   <g class="${state==='buzz'?'buzz':''}"><path d="M396 74Q462 76 458 150T384 212" fill="none" stroke="#dcebf5" stroke-width="17" stroke-opacity=".95"/><path d="M396 74Q462 76 458 150T384 212" fill="none" stroke="#a9c5d9" stroke-width="4" stroke-opacity=".8" transform="translate(7 4)"/>
+    <path d="${JUG}" fill="#f4fbff" fill-opacity=".75"/><g clip-path="url(#jug)">
+     ${c&&state!=='pour'?`<path d="M200 112Q250 96 306 112T412 112V290H200Z" fill="url(#mix)"/><ellipse cx="306" cy="112" rx="92" ry="11" fill="${light}"/>${state==='buzz'?`<g class="whirl"><ellipse cx="306" cy="150" rx="60" ry="60" fill="none" stroke="${light}" stroke-width="10" stroke-dasharray="70 40"/><ellipse cx="306" cy="150" rx="30" ry="30" fill="none" stroke="${dark}" stroke-width="8" stroke-dasharray="36 24"/></g>`:''}${[[250,128,6],[282,120,4],[330,126,7],[364,120,5],[310,136,4],[262,150,4],[352,148,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".45"/>`).join('')}`:''}
+     ${c&&state==='pour'?`<path d="M236 232Q306 224 378 232V290H236Z" fill="url(#mix)"/>`:''}
+     ${c?'':inn.map((k,i)=>`<g class="${i===inn.length-1?'dive':''}">${k==='milk'?`<path d="M236 ${222}Q306 214 380 222V290H236Z" fill="#fff"/><ellipse cx="306" cy="222" rx="72" ry="8" fill="#f3f7fb"/>`:inArt(k,[272,342,304,300][i],[222,216,152,96][i],i>1?86:80,[-14,16,4,-20][i])}</g>`).join('')}
+     ${c?'':`<path d="M284 274L306 262 328 274M292 262L306 254 320 262" stroke="#7c8aa5" stroke-width="6" fill="none" stroke-linecap="round"/>`}</g>
+    <path d="${JUG}" fill="url(#glass)" stroke="#b9d2e3" stroke-width="3"/><path d="M234 58L252 232" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><path d="M252 58L266 176" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>${[110,146,182,218].map((y,i)=>`<path d="M${372-i*4} ${y}h-18" stroke="#8fb0c6" stroke-width="3"/>`).join('')}
+    ${c||state==='full'?`<path d="M206 20Q206 12 216 12H396Q406 12 406 20L402 42H210Z" fill="#37415e"/><path d="M212 20H398" stroke="#6b7899" stroke-width="5" stroke-linecap="round"/><rect x="282" y="0" width="48" height="16" rx="6" fill="#252d46"/>`:''}
+    <path d="M240 274H372L392 336Q394 350 380 350H232Q218 350 220 336Z" fill="url(#steel)"/><path d="M240 274H372L375 284H237Z" fill="#37415e"/><circle cx="306" cy="318" r="19" fill="#37415e"/><circle cx="306" cy="317" r="14" fill="${state==='full'?'#ff3f62':'#e6305c'}"/><path d="M297 312Q302 306 309 307" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>
+   ${state==='pour'?`<g class="foam"><path d="M516 92L548 150" stroke="#ff5476" stroke-width="9" stroke-linecap="round"/><path d="M496 142H580L568 332Q567 342 557 342H519Q509 342 508 332Z" fill="#f4fbff" fill-opacity=".8"/><path d="M498 164H578L567 328Q566 337 557 337H519Q510 337 509 328Z" fill="url(#mix)"/><ellipse cx="538" cy="164" rx="40" ry="7" fill="${light}"/><path d="M496 142H580L568 332Q567 342 557 342H519Q509 342 508 332Z" fill="url(#glass)" stroke="#b9d2e3" stroke-width="2.500"/><path d="M507 156L515 300" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>${inArt(inn.find(k=>k!=='milk'),578,140,50,20)}</g>`:''}</svg></div>`;
+}
 function smoothie(){
-  const list=K.shuffle(MIX).slice(0,5),inn=[];
-  const draw=(c,buzz)=>`<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#fff3d6"/><rect y="168" width="356" height="32" fill="#e8cfa4"/><g class="${buzz?'buzz':''}"><path d="M128 22H228L216 138H140Z" fill="#fff" opacity=".85" stroke="#9aa7bd" stroke-width="5"/>${c?`<path d="M133 62Q155 54 178 62T223 62L214 134H142Z" fill="${c}"/>`:''}${c?'':inn.map((f,i)=>`<text x="${[158,196,178][i]}" y="${[112,112,72][i]}" font-size="42" text-anchor="middle" dominant-baseline="central">${f[0]}</text>`).join('')}<rect x="120" y="12" width="116" height="14" rx="7" fill="#2b1a5a"/><path d="M136 138H220L230 184H126Z" fill="#e6305c"/><circle cx="178" cy="162" r="11" fill="#fff"/></g>${c&&!buzz?`<path d="M262 92H326L316 176H272Z" fill="${c}" stroke="#fff" stroke-width="5"/><path d="M300 92 316 54" stroke="#e6305c" stroke-width="7" stroke-linecap="round"/>`:''}</svg></div>`;
-  const ask=()=>{const q=['Pick 3 things for your smoothie.','Pick 2 more.','Pick 1 more.'][inn.length];K.ask('🥤',q,q,inn.length>0)};
-  $('stage').innerHTML=draw();ask();
-  $('choices').innerHTML=list.map((f,i)=>`<button class="choice" data-i="${i}" aria-label="${f[1]}" style="width:calc(var(--u)*12.400)">${K.em(f[0])}${K.cap(f[1])}</button>`).join('');
-  $('choices').onclick=e=>{
-    const b=e.target.closest('[data-i]');if(!b||b.disabled||!K.guard())return;const f=list[b.dataset.i];b.disabled=true;b.style.visibility='hidden';inn.push(f);K.fx('pop',inn.length*2);$('stage').innerHTML=draw();
-    if(inn.length<3){K.speak(K.cap(f[1])+'!');return ask()}
-    $('choices').onclick=null;$('choices').innerHTML='<button class="choice" id="go" aria-label="Blend" style="width:calc(var(--u)*30);background:#e6305c;color:#fff;font-size:calc(var(--u)*5);grid-template-rows:1fr">Blend!</button>';
-    K.ask('🥤','Press the button to blend!','Now press the button to blend!');
-    $('go').onclick=()=>{if(!K.guard())return;$('choices').innerHTML='';
-      const hex=inn.map(f=>[1,3,5].map(k=>parseInt(f[2].slice(k,k+2),16))),c=`rgb(${[0,1,2].map(k=>Math.round(hex.reduce((a,h)=>a+h[k],0)/3)).join(' ')})`;
-      $('stage').innerHTML=draw(c,true);[0,1,2,3,4,5].forEach(i=>setTimeout(()=>{if(mode==='smoothie'&&!$('game').hidden)K.fx('note',i%2)},i*260));
-      setTimeout(()=>{if(mode!=='smoothie'||$('game').hidden||inn.length!==3||!document.querySelector('.buzz'))return;$('stage').innerHTML=draw(c);const t=`A ${inn[0][1]}, ${inn[1][1]} and ${inn[2][1]} smoothie!`;K.ask(K.pic('pal')+'🥤',t,t,true);K.won();K.speak(`${K.cheer()} ${t} Cheers!`)},1750)};
-  };
+  const fr=K.shuffle(nextMix()),need=lv===1?null:[['milk',fr[0],fr[1]],['milk',fr[0],fr[1]],['milk',fr[0],fr[1],fr[2]]][n-1]||['milk',fr[0],fr[1]],count=need?need.length:3;
+  const list=K.shuffle(need?[...new Set([...need,...fr])].slice(0,5):[...fr.slice(0,4),'milk']),inn=[];let busy=false;
+  const ORD=['First','Next','Then','Last'],ord=i=>i===0?'First':i===count-1?'Last':i===1?'Next':'Then';
+  const recipe=need?`<div id="list"><b>Recipe</b>${need.map((k,i)=>`<button data-l="${k}" aria-label="${ord(i)}, ${name(k)}"><i></i>${pic(k)}<span>${name(k)}</span></button>`).join('')}</div>`:'';
+  const draw=(c,s)=>{$('stage').innerHTML=`<div id="pack">${recipe}${blender(inn,c,s)}</div>`;if(need)inn.forEach((k,i)=>document.querySelectorAll('#list button')[i].classList.add('ok'))};
+  const ask=()=>{const q=need?`${ord(inn.length)},| ${need[inn.length]==='milk'?'put in the milk.':'put in the '+name(need[inn.length])+'.'}`:['Put 3 things in the blender.','Put in 2 more.','Put in 1 more.'][inn.length];K.ask('',q.replace('|',''),q)};
+  draw();ask();$('choices').innerHTML=`<div id="shelf">${list.map(item).join('')}</div>`;
+  const put=el=>{
+    const k=el.dataset.f;if(busy||inn.length===count||el.classList.contains('used'))return false;
+    if(need&&need[inn.length]!==k){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('Look at the recipe.');return false}
+    inn.push(k);el.classList.add('used');draw();K.fx('drop');
+    if(inn.length<count){ask();return true}
+    draw(null,'full');const q='Press the button to blend!';K.ask('',q,q);
+    later(()=>{$('choices').innerHTML='<button class="choice" id="go">Blend!</button>'},500);return true};
+  const blend=()=>{busy=true;$('choices').innerHTML='';K.hush();
+    const hex=inn.map(k=>[1,3,5].map(j=>parseInt(MIX[k].slice(j,j+2),16))),avg=[0,1,2].map(j=>hex.reduce((a,h)=>a+h[j],0)/hex.length),mid=(avg[0]+avg[1]+avg[2])/3,c='#'+avg.map(v=>Math.round(Math.max(0,Math.min(250,mid+(v-mid)*1.45))).toString(16).padStart(2,'0')).join('');
+    draw(c,'buzz');[...Array(7)].forEach((_,i)=>later(()=>K.fx('whoosh',i%2),i*280));
+    later(()=>{draw(c,'pour');K.fx('pop',4);const t='Your smoothie is ready!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t} Yum!`)},2100)};
+  K.drag($('choices'),'.item',{start:el=>{K.fx('tick')},drop:(el,x,y)=>K.inside(document.querySelector('.hold'),x,y)&&put(el),tap:el=>K.guard(250)&&put(el)});
+  const old=$('choices').onclick;$('choices').onclick=e=>{old(e);if(e.target.closest('#go')&&!busy&&K.guard())blend()};
+  $('stage').onclick=e=>{const w=e.target.closest('[data-l]');if(w)return K.speak(say(w.dataset.l));if(inn.length===count&&!busy&&e.target.closest('.scene')&&K.guard())blend()};
 }
-const row=(...a)=>`<span class="row">${a.map(x=>K.em(x)).join('')}</span>`;
-K.init({mid:true,total:5,title:'Eat Well',pickText:'Food for a strong body.',pickSay:'Let\'s look at food. Pick a game.',
- colors:{bg:'#5cc26a',ray:'#70cd7d',soft:'#e6f8e8',deep:'#3a944a'},beat:.27,
+// ---------- The start page: the kitchen
+const art=(x,v='-150 -130 300 262')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,G=Pics.get;
+const crate=(x,c,k,foods)=>foods+b(`M${x-68} 30H${x+68}V140H${x-68}Z`,c,k)+L(`M${x-68} 66H${x+68}M${x-68} 102H${x+68}`,k,6)+R(x-74,20,148,20,8,Art.tone(c,1.2))+R(x-22,48,44,13,6.500,k);
+const PICK={
+ sort:art(crate(-76,'#58c553','#379238',G('🥦',-110,-28,96,-10)+G('🥕',-44,-34,100,8)+G('🍌',-72,-66,76,-20)+G('🍎',-78,0,76))+crate(76,'#ff8fb5','#e0588a',G('🍭',118,-44,104,14)+G('🍟',34,-26,92,-10)+G('🍩',80,-10,84))),
+ lunch:art(b('M-122-36L-106-122Q-104-130-94-130H94Q104-130 106-122L122-36Z','#7fc4ff','#3f8fe0')+P('M-104-42L-90-112H90L104-42Z','#5aa9f2')+G('🥪',-74,-6,104)+G('🍎',10,-14,84)+G('🥕',66,-20,92,10)+b(Q(88,-96,44,120,12),'#ffb52e','#e8930c')+R(94,-114,32,22,6,'#fff')+R(88,-58,44,20,0,'#fff','opacity=".6"')+b('M-140 10H140V130Q140 140 130 140H-130Q-140 140-140 130Z','#2f8fe8','#1a66b4')+R(-148,0,296,26,13,'#8fd0ff')+R(-28,40,56,26,9,'#ffd23c')+R(-28,58,56,8,4,'#e8a50f')),
+ rainbow:art(['#f0424f','#ff962b','#ffd943','#58c553','#4aa3ff','#9a5cf0'].map((c,i)=>{const r=146-i*13;return `<path d="M${-r} 132V${20}A${r} ${r} 0 0 1 ${r} 20V132" fill="none" stroke="${c}" stroke-width="13.500"/>`}).join('')+T(0,50,.64,Art.bust('bear')+T(0,0,1,Art.paw('bear',-96,70,1.100))+T(0,0,1,Art.paw('bear',96,70,1.100)))+G('🍓',-66,70,62,-10)+G('🍌',68,66,68,8)),
+ smoothie:art(b('M-96-96H32L14 52H-78Z','#eaf6ff','#c3dcee')+P('M-90-52Q-60-64-32-52T26-52L14 50H-78Z','#ff7f98')+E(-32,-52,58,9,'#ffb3c4')+G('🍓',-58,6,52,-14)+G('🫐',-10,-4,50)+L('M-78-84L-66 26','#fff',8,'opacity=".8"')+`<path d="M30-76Q72-74 68-28T18 20" fill="none" stroke="#c3dcee" stroke-width="13"/>`+R(-106,-116,148,24,10,'#4a3a80')+R(-52,-130,40,20,8,'#37415e')+b('M-82 52H18L38 128Q40 140 28 140H-92Q-104 140-102 128Z','#e6305c','#ad1a40')+E(-32,98,16,16,'#fff')+E(-32,98,9,9,'#ffd23c')+L('M104-62L90 20','#ffd23c',10)+b('M62 10H138L126 130Q125 140 116 140H84Q75 140 74 130Z','#ff9db1','#f0748f')+E(100,12,38,9,'#ffd0da')+G('🍓',134,6,46,16))};
+const SHELF=(x,y,w,t)=>T(x,y,1,t+R(0,0,w,18,6,'#c98e4e')+R(0,0,w,9,4,'#e4b377'));
+const jar=(x,c,f)=>b(Q(x,-76,58,76,12),'#eaf6ff','#c9dfee')+R(x+5,-50,48,46,8,c)+R(x+4,-88,50,16,6,'#ef5a4a')+f;
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#ffdf9a"/>${L(Array.from({length:17},(_,i)=>`M${i*90} 0V640`).join('')+Array.from({length:8},(_,i)=>`M0 ${i*90+10}H1440`).join(''),'#fff',5,'opacity=".42"')}
+ ${SHELF(40,300,250,jar(14,'#ef8a4a','')+jar(90,'#ffd23c','')+T(206,-44,.94,Pics.get('🌿',0,-26,90)+b('M-30 10H30L22 46H-22Z','#ef5a4a','#cb3c30')))}
+ ${SHELF(1150,300,250,T(54,-40,1,b(Q(-34,-4,68,44,14),'#4aa3ff','#2c7fdc')+R(-40,-12,80,14,7,'#7fc4ff'))+jar(108,'#58c553','')+jar(178,'#a9683c',''))}
+ <path d="M0 610H1440V810H0Z" fill="#d9964e"/><path d="M0 596H1440V640H0Z" fill="#f2c384"/><path d="M0 640H1440V654H0Z" fill="#b8742f"/>${L('M0 700H500M620 700H1440M0 760H900M1040 760H1440','#c98440',6)}</svg>`;
+K.init({line:true,title:'Eat Well',host:'bear',pickSay:'Sort the food, pack a lunch, make a rainbow, or make a smoothie? Pick one.',scene,
+ colors:{bg:'#ffa83d',ray:'#ffb757',soft:'#fff3dc',hill:'#fbdcae',sign:['#ff5476','#3fc457']},beat:.27,
  tune:[72,0,76,72,79,0,76,0, 77,0,81,77,79,0,0,0, 76,0,79,76,74,0,77,0, 74,0,71,0,72,0,0,0, 69,0,72,69,77,0,76,0, 74,0,77,74,79,0,0,0, 81,0,79,0,77,0,74,0, 72,0,67,0,72,0,0,0],bass:[48,53,48,55,53,50,55,48],
- pages:['Level 1','Level 2'],
- tiles:()=>[{value:'sort',k:'#7442e8',k2:'#5527bd',label:'Sort the food',html:row('🥦','🍩')+'<span class="lbl">Sort the food</span>'},
-  {value:'lunch',k:'#0a78cf',k2:'#07569a',label:'Pack a lunchbox',html:row('🥪','🍎','💧')+'<span class="lbl">Pack a lunchbox</span>'},
-  {value:'rainbow',k:'#d4337f',k2:'#9c1c58',label:'Eat a rainbow',html:'<span style="font-size:calc(var(--u)*10)">🌈</span><span class="lbl">Eat a rainbow</span>'},
-  {value:'smoothie',k:'#c2410c',k2:'#8f2d05',label:'Make a smoothie',html:row('🍓','🍌','🥤')+'<span class="lbl">Make a smoothie</span>'}],
- pick(v,p){mode=v;lv=p;round()},round,leave(){$('stage').onclick=null;document.body.classList.remove('food','low','mix')}});
+ picks:[{id:'sort',label:'Sort the food',k:'#1f9d55',k2:'#14713c',art:PICK.sort,levels:2,total:5},{id:'lunch',label:'Pack a lunch',k:'#2f8fe8',k2:'#1a66b4',art:PICK.lunch,levels:3,total:3},{id:'rainbow',label:'Food rainbow',k:'#8a5cf0',k2:'#5f34c4',art:PICK.rainbow,levels:2,total:3},{id:'smoothie',label:'Make a smoothie',k:'#e0358a',k2:'#a51c61',art:PICK.smoothie,levels:2,total:3}],
+ play(v,l){mode=v;lv=l;n=0;round()},round,leave(){live++;$('stage').onclick=null;document.body.classList.remove('food','over','six')}});
 }
 </script>
 </body>

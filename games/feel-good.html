@@ -2,150 +2,180 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Feel Good</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Feel Good</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
-.art{height:100%;max-width:100%;aspect-ratio:16/9;border-radius:calc(var(--u)*3);overflow:hidden;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}.art svg{width:100%;height:100%}
-.hit{cursor:pointer}.tile .row{display:flex;gap:calc(var(--u)*.6)}.tile .row svg{width:calc(var(--u)*6.5)}
-#day{display:flex;gap:calc(var(--u)*1.4);align-items:center;justify-content:center;height:100%;width:100%}
-.part{display:grid;justify-items:center;gap:calc(var(--u)*.6);font-size:max(15px,calc(var(--u)*2.2));font-weight:700}.part>svg{width:calc(var(--u)*4.5)}
-.spot{width:min(calc(var(--u)*15),15.500vw);aspect-ratio:1;border-radius:calc(var(--u)*2.6);border:max(3px,calc(var(--u)*.45)) dashed #2b8f86;display:grid;place-items:center;padding:calc(var(--u)*1)}.spot svg{width:100%;height:100%}
-.spot.now{background:#fff;border-color:#2b1a5a}.spot.full{background:#fff;border-style:solid;border-color:#fff;box-shadow:0 calc(var(--u)*.6) 0 var(--edge)}.spot.lit{outline:calc(var(--u)*.8) solid #ffca2c}
-.wide .choice{width:calc(var(--u)*16)}.wide #choices{gap:calc(var(--u)*1.300)}.four .choice{width:calc(var(--u)*15.600)}
-.glow{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{opacity:.55}}
-@media(max-aspect-ratio:12/10){.four footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*1.5)}.four #choices{grid-area:c}.four #left{grid-area:l}.four #next{grid-area:n}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#day{gap:calc(var(--u)*.8)}.part{font-size:11px}}
+.scene{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--u)*3);touch-action:manipulation}.hold{height:100%;aspect-ratio:16/9;max-width:100%;position:relative}
+.act .scene{cursor:pointer}
+.wide footer{height:calc(var(--u)*16)}.wide .choice{width:calc(var(--u)*21);height:calc(var(--u)*14.5);font-size:max(15px,calc(var(--u)*2.1))}
+/* The bedroom */
+#room{height:100%;aspect-ratio:16/9;max-width:100%;position:relative;border-radius:calc(var(--u)*3);overflow:hidden;cursor:pointer;background:#131a33;touch-action:manipulation}
+#room canvas{width:100%;height:100%;display:block}
+#left2{display:flex;align-items:center;gap:calc(var(--u)*.3)}#left2 svg{width:calc(var(--u)*4.6);transition:filter .3s,opacity .3s}#left2 .off{filter:grayscale(1) brightness(.75);opacity:.35}
+#ring{position:absolute;border-radius:50%;border:max(4px,calc(var(--u)*.6)) solid #fff;translate:-50% -50%;pointer-events:none;animation:ring 1.1s ease-in-out infinite}
+#night{position:absolute;inset:0;pointer-events:none}#night svg{width:100%;height:100%}
+.dark.line #cap,.dark.line #ask{color:#fff}.dark #game{background:#1b2350}
+@keyframes ring{50%{transform:scale(1.14)}}
+/* My day */
+@keyframes jump{0%,100%{transform:none}45%{transform:translateY(-74px)}}.jump{animation:jump .55s cubic-bezier(.3,.1,.5,1)}
+@keyframes wob{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob .5s}
+@keyframes goal{to{transform:translate(262px,-92px) rotate(400deg)}}.goal{transform-box:fill-box;transform-origin:center;animation:goal .55s ease-out forwards}
+@keyframes inhale{0%,100%{transform:scale(1)}42%,56%{transform:scale(1.75)}}.inhale{transform-box:fill-box;transform-origin:50% 100%;animation:inhale 6s ease-in-out}
+@keyframes poke{50%{transform:translate(-9px,-9px)}}.poke{animation:poke .9s ease-in-out infinite}
+@keyframes up{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:translateY(-46px);opacity:0}}.num{transform-box:fill-box;transform-origin:center;animation:up 1s forwards}
+.cell{animation:pop .5s;transform-box:fill-box;transform-origin:center}
+@media(max-aspect-ratio:12/10){.hold,#room{width:100%;height:auto}}
 </style>
 </head>
-<body class="wide">
+<body>
 <script src="sound.js"></script>
-<script src="kit.js"></script>
+<script src="art.js"></script>
 <script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="room.js"></script>
+<script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$,e=(x,y,z,t,more='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" dominant-baseline="central" ${more}>${t}</text>`;
-// what happens, the answer that helps, two that do not, why
-const Q=[
- ['@ feels thirsty. What will help?',['💧','Drink water'],['🥤','Drink soft drink'],['🍟','Eat hot chips'],'Water is the best drink for your body.'],
- ['@ feels tired at night. What will help?',['😴','Go to sleep'],['📱','Play on the iPad'],['🏃','Run around'],'Sleep gives your body and brain a rest.'],
- ['@ had a long time on the iPad. What will help?',['🌳','Go outside'],['🎮','Play one more game'],['📺','Watch TV'],'A break from screens is good for your eyes and your brain.'],
- ['It is sunny. What will help @ feel good?',['👒','Play outside with a hat'],['📱','Stay in with the iPad'],['🛏️','Stay in bed all day'],'Some sunlight feels good. Wear a hat and sunscreen.'],
- ['@ cannot sit still. What will help?',['💃','Move and dance'],['📺','Watch TV all day'],['🍭','Eat lollies'],'Moving makes your body strong and happy.'],
- ['@ ran a lot. The legs are tired. What will help?',['🛋️','Have a rest'],['🏃','Keep running'],['🧗','Climb a wall'],'Your body needs rest after hard work.'],
- ['@ is hungry. What will help?',['🍎','Eat some fruit'],['🍬','Eat lots of lollies'],['🚫','Eat nothing'],'Good food gives you energy.'],
- ['@ feels cross. What will help?',['🌬️','Take slow breaths'],['📢','Shout'],['👊','Hit something'],'Slow breaths help your body feel calm.'],
- ['@ feels sad. What will help?',['🗣️','Talk to someone'],['🤐','Tell nobody'],['🙈','Hide away'],'Talking to someone you trust can help.'],
- ['It is too loud for @. What will help?',['🎧','Find a quiet place'],['📢','Make more noise'],['📺','Turn the TV up'],'A quiet place helps your brain rest.'],
- ['It is morning. What will help @ start the day?',['🥣','Eat breakfast'],['🍫','Eat only chocolate'],['🚫','Eat nothing'],'Breakfast wakes up your body and brain.'],
- ['It is bedtime. What should @ do with the iPad?',['🔌','Put it away to charge'],['🛏️','Take it to bed'],['🎮','Play all night'],'No iPad in bed helps you sleep well.'],
- ['It is very hot. What will help @?',['⛱️','Sit in the shade'],['☀️','Stay in the hot sun'],['🧥','Wear a big coat'],'Shade and water keep you cool.'],
- ['@ just woke up. What will help?',['🌅','Let the sunlight in'],['🌑','Stay in the dark'],['📱','Look at the iPad'],'Morning light helps your body wake up.'],
- ['@ feels lonely. What will help?',['🤝','Play with a friend'],['📱','Look at a phone all day'],['🚪','Stay alone all day'],'Time with friends makes us feel good.']];
-const GOOD=[['💧','drinking water'],['😴','lots of sleep'],['👒','sunshine with a hat on'],['🛋️','having a rest'],['📖','reading a book'],['🚶','going for a walk'],['🏊','swimming'],['🤝','time with friends'],['🍎','eating fruit'],['🌬️','slow breaths'],['🚲','riding a bike'],['🎵','music'],['🐕','playing with a pet'],['🎨','drawing']];
-const MUCH=[['📱','iPad all day'],['🌃','staying up very late'],['📺','TV all night'],['🍬','lots of lollies'],['🥤','lots of soft drink'],['🥵','hot sun with no hat'],['🪑','sitting all day'],['🎮','games until midnight'],['📢','loud noise all day']];
-const nextQ=K.bag(Q),good=K.bag(GOOD),much=K.bag(MUCH),person=K.bag(People.LIST);
-let mode='charge',lv=0,p,step,cur;
-const low=f=>document.body.classList.toggle('low',f);
+const K=Kit,$=K.$,{P,L,E,R,T,W,two}=Art,{b,o,Q,bubble,sun,cloud,get:G}=Pics,INK=People.INK,FONT='font-family="Fredoka,ui-rounded,Nunito,sans-serif" font-weight="700"';
+let mode='',lv=1,n=0,live=0,p=People.LIST[0];
+const nextPerson=K.bag(People.LIST),later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
+const scene=(x,label='')=>`<div class="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${label}">${x}</svg></div>`;
+const battery=(x,y,z,got,now=-1)=>T(x,y,z,b(Q(-44,-82,88,168,18),'#5b6580','#434c66')+R(-18,-98,36,18,6,'#c9d2e4')+R(-33,-70,66,144,9,'#eef1fb')+[0,1,2,3,4].map(i=>i<got?`<g ${i===now?'class="cell"':''}>${R(-27,45-i*28,54,24,6,['#ff6f5e','#ff9a2b','#ffd23c','#a5d84e','#4cc35a'][Math.min(4,got-1)])}</g>`:'').join(''));
 function round(same){
-  K.clear();K.onRead(null);$('stage').onclick=null;low(mode==='sort'||mode==='sleep');document.body.classList.remove('four');
-  if(mode==='charge'&&!same&&step>0&&step<5)return charge();
-  if(!same||!p||step>=5){p=person();if(mode==='charge'){step=0;cur=null}}
-  else if(mode==='charge')return charge(true);
-  ({charge,sort,sleep,day})[mode]();
+  if(!same)n++;live++;K.clear();K.onRead(null);$('stage').onclick=null;
+  const c=document.body.classList;c.remove('dark','act');c.toggle('over',mode!=='charge');c.toggle('wide',mode==='charge');
+  ({charge,sort,sleep,day})[mode](same);
 }
-// 1. Five answers fill the battery. Next goes on to the next question
+// ---------- 1. Charge up: what does this body need? Every right answer fills one part of the battery
+// what the child says, the answer that helps, two that do not, why it helps
+const NEED=[
+ ['I am thirsty.',['water','Drink water'],['🥤','Drink soft drink'],['🍟','Eat hot chips'],'Water is the best drink.'],
+ ['I am so tired.',['🛏️','Go to sleep'],['📱','Play on the iPad'],['🏃','Run around'],'Sleep gives you energy.'],
+ ['I was on the iPad for so long.',['🌳','Go outside'],['🎮','Play one more game'],['📺','Watch TV'],'Take a break from the screen.'],
+ ['It is so sunny!',['👒','Wear a hat'],['🧥','Wear a big coat'],['🛏️','Stay in bed'],'A hat keeps you safe in the sun.'],
+ ['I can not sit still.',['💃','Move and dance'],['📺','Watch TV'],['🍭','Eat lollies'],'Moving feels good.'],
+ ['My legs are tired.',['🛋️','Have a rest'],['🏃','Keep running'],['🧗','Climb a wall'],'A rest helps your body.'],
+ ['I am hungry.',['🍎','Eat some fruit'],['🍬','Eat lots of lollies'],['🍽️','Eat nothing'],'Good food gives you energy.'],
+ ['I feel angry.',['🌬️','Take slow breaths'],['📢','Shout'],['✊','Hit something'],'Slow breaths help you feel calm.'],
+ ['I feel sad.',['🗣️','Talk to someone'],['🤐','Tell nobody'],['🚪','Hide away'],'Talking helps.'],
+ ['It is too loud!',['🎧','Make it quiet'],['📢','Make more noise'],['📺','Turn the TV up'],'Quiet feels good.'],
+ ['I just got up.',['🥣','Eat breakfast'],['🍫','Eat chocolate'],['🍽️','Eat nothing'],'Breakfast gives you energy.'],
+ ['It is bedtime.',['📖','Read a book'],['📱','Take the iPad to bed'],['🎮','Play games'],'A book helps you sleep.'],
+ ['I am so hot!',['⛱️','Sit in the shade'],['🔥','Sit by a fire'],['🧥','Wear a big coat'],'The shade keeps you cool.'],
+ ['I feel alone.',['🤝','Play with a friend'],['📱','Look at a phone'],['🚪','Stay alone'],'Friends make you feel good.']];
+const nextNeed=K.bag(NEED);let need;
+const SAD=/sad|tired|alone|angry|hot|loud|hungry|thirsty|long/;
 function charge(same){
-  if(!same||!cur)cur=nextQ();
-  const [q,g,b1,b2,why]=cur,say=t=>t.replace(/@/g,p.n);
-  const draw=n=>{const c=['#e6305c','#e0560a','#ffb02e','#ffca2c','#7ac143','#0f9255'][n];return `<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#d7f5ee"/><g transform="translate(6 0)">${People.body(100,116,p.shirt)}${n>=5?People.limb('M70 132 40 104 34 70',p.shirt,20)+People.limb('M130 132 160 104 166 70',p.shirt,20)+`<circle cx="33" cy="64" r="11" fill="${p.skin}"/><circle cx="167" cy="64" r="11" fill="${p.skin}"/>`:People.limb('M68 134Q50 156 58 186',p.shirt,20)+People.limb('M132 134Q150 156 142 186',p.shirt,20)}${People.head(p,100,76,1.05,n<2?'flat':'smile')}</g><rect x="232" y="30" width="82" height="152" rx="16" fill="#fff" stroke="#2b1a5a" stroke-width="6"/><rect x="256" y="16" width="34" height="14" rx="5" fill="#2b1a5a"/>${[0,1,2,3,4].map(i=>`<rect x="242" y="${150-i*28}" width="62" height="23" rx="7" fill="${i<n?c:'#e6e9f2'}"/>`).join('')}${n>=5?e(273,106,52,'⚡'):''}</svg></div>`};
-  $('stage').innerHTML=draw(step);const list=K.shuffle([g,b1,b2].slice(0,lv+2)),lit=i=>[...$('choices').children].forEach((b,k)=>b.classList.toggle('lit',k===i));
-  K.ask('🔋',say(q),say(q),true);
-  K.choose(list.map(o=>({html:K.em(o[0])+o[1],label:o[1],ok:o===g})),()=>{
-    lit(-1);K.onRead(null);step++;$('stage').innerHTML=draw(step);$('choices').innerHTML='';
-    if(step<5){K.fx('pop',step*2);K.ask(K.em(g[0]),why,why,true);K.speak(`Yes! ${why}`);K.ready()}
-    else{const t=`${p.n} is full of energy!`;K.ask(K.pic('pal')+'🔋',t,`${why} ${t}`,true);K.won();K.speak(`Yes! ${why} ${K.cheer()} ${t}`)}
-  },()=>{lit(-1);K.speak(`Good try! That will not help now. ${say(q)}`)});
-  const read=f=>K.readAll([say(q),...list.map(o=>o[1]+'?')],i=>lit(i-1),()=>lit(-1),f);K.onRead(()=>read(true));read();
+  if(!same||!need)need=nextNeed();if(n===1||!p)p=p||nextPerson();
+  const [t,g,b1,b2,why]=need,got=K.stars,say=t+' What helps?';
+  const size=t.length>20?27:34;
+  const draw=(k,happy)=>scene(`<rect width="640" height="360" fill="#c9f1e8"/><path d="M0 262H640V360H0Z" fill="#8edccb"/><path d="M0 256H640V270H0Z" fill="#fff" opacity=".8"/>${E(190,346,120,12,'#2b1a5a','opacity=".12"')}${T(190,104,1.240,People.full(p,{arms:happy?'up':/hungry/.test(t)?'front':/loud/.test(t)?'hair':'down',face:happy?'big':SAD.test(t)?/angry/.test(t)?'flat':'sad':'smile'}))}${battery(548,186,1.420,k,happy?k-1:-1)}${happy?`<g class="cell">${G('⚡',548,180,86)}</g>`:T(0,0,1,P('M270 46H450Q474 46 474 70V122Q474 146 450 146H306L262 172L274 144Q250 144 250 122V66Q250 46 270 46Z','#fff')+(t.length>20?`<text x="362" y="90" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT}><tspan x="362">I was on the iPad</tspan><tspan x="362" dy="32">for so long.</tspan></text>`:`<text x="362" y="107" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT} ${t.length>13?'textLength="196" lengthAdjust="spacingAndGlyphs"':''}>${t}</text>`))}`,t);
+  $('stage').innerHTML=draw(got);
+  const list=K.shuffle([g,b1,b2].slice(0,lv+1)),lit=i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i));
+  K.ask('','What helps?',say,true);
+  K.choose(list.map(x=>({html:K.em(x[0])+`<span>${x[1]}</span>`,label:x[1],ok:x===g})),()=>{
+    lit(-1);K.onRead(null);$('choices').innerHTML='';$('stage').innerHTML=draw(got+1,true);K.won();
+    const end=got===4?' The battery is full!':'';K.ask(K.em(g[0]),why,why+end,true);K.speak(`Yes! ${why}${end}`)},()=>{lit(-1);K.oops('That does not help.')});
+  const read=()=>K.readAll([say,...list.map(x=>x[1]+'?')],i=>lit(i-1),()=>lit(-1));K.onRead(read);read();
 }
-// 2. What helps, and what is too much?
+// ---------- 2. Feels good, or too much? The same thing can be fine, or far too much
+const clock=(x,y,r,f)=>E(x,y+1.500,r+4,r+4,'#2b1a5a','opacity=".18"')+E(x,y,r+4,r+4,'#fff')+(f>=1?E(x,y,r,r,'#ff5476'):E(x,y,r,r,'#dfe5f2')+P(`M${x} ${y}V${y-r}A${r} ${r} 0 0 1 ${(x+r*Math.sin(f*6.283)).toFixed(1)} ${(y-r*Math.cos(f*6.283)).toFixed(1)}Z`,'#3fc457'))+E(x,y,2,2,INK);
+const art=x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`,pile=(k,z=44)=>[[26,72],[50,76],[74,72],[38,48],[62,48],[50,24]].map(([x,y],i)=>G(k,x,y,z,(i*23)%40-18)).join('');
+const vol=(k,c)=>[0,1,2,3,4].map(i=>R(14+i*15,92-(i+1)*6,11,(i+1)*6,3,i<k?c:'#dfe5f2')).join('');
+const GOOD=[['a bit of iPad',G('📱',44,46,86)+clock(78,76,17,.16)],['one lolly',G('🍬',50,50,86)],['soft music',G('🎵',50,34,62)+vol(1,'#3fc457')],['sun with a hat',G('☀️',34,34,64)+G('👒',62,70,66)],['a good sleep',G('😴',50,52,88)],['a glass of water',G('water',50,50,90)],['a walk',G('🚶',50,50,98)],['time with friends',T(28,24,.33,People.full(People.LIST[1],{arms:'wave'}))+T(72,24,.33,People.full(People.LIST[0],{arms:'wave'}))],['a rest',G('🛋️',50,54,92)],['a bit of TV',G('📺',46,46,84)+clock(78,76,17,.16)],['one piece of pizza',G('🍕',50,50,86)],['reading a book',G('📖',50,50,92)],['swimming',G('🏊',50,50,94)],['some fruit',G('🍌',34,50,58)+G('🍎',64,56,62)]];
+const MUCH=[['iPad all day',G('📱',44,46,86)+clock(78,76,17,1)],['a pile of lollies',pile('🍬',46)],['very loud music',G('📢',56,34,62)+vol(5,'#ff5476')],['all day in the hot sun',G('☀️',66,30,54)+G('🥵',40,62,66)],['TV all night',G('📺',46,54,84)+G('🌙',82,24,38)],['lots of soft drink',[[22,54],[50,50],[78,54]].map(([x,y])=>G('🥤',x,y,64)).join('')],['games all night',G('🎮',46,58,82)+G('🌙',80,22,38)],['a pile of hot chips',[[26,66],[74,66],[50,58],[50,26]].map(([x,y])=>G('🍟',x,y,54)).join('')],['a whole cake',G('🎂',50,50,92)],['sitting all day',G('🛋️',46,46,86)+clock(78,76,17,1)]];
+const good=K.bag(GOOD),much=K.bag(MUCH);
+const face=(f,eyes,x='')=>`<svg viewBox="-56 -66 112 112" aria-hidden="true">${People.head(People.LIST[3],0,0,1,f,eyes)}${x}</svg>`;
 function sort(){
-  const n=lv?5:3,cards=K.shuffle([...Array.from({length:n},()=>{const g=good();return{e:g[0],label:g[1],in:0,yes:`Yes! ${K.cap(g[1])}. That feels good!`,no:'Good try! This helps your body or your brain.'}}),...Array.from({length:n},()=>{const g=much();return{e:g[0],label:g[1],in:1,yes:`Yes! ${K.cap(g[1])}. That is too much.`,no:'Good try! Would you feel good after that? It is too much.'}})]);
-  K.ask('','Does it feel good, or is it too much?','Does it help your body and brain feel good, or is it too much?',true);
-  K.sort(cards,[{k:'#0f9255',html:'<span>'+K.em('💪')+'</span>Feels good',say:'Feels good'},{k:'#e0560a',html:'<span>'+K.em('✋')+'</span>Too much',say:'too much'}],yes=>{const t='You know what feels good!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
+  const m=(lv===1?[4,6,6]:[6,8,8])[n-1]||6,make=(f,i,yes,no)=>Array.from({length:m/2},()=>{const g=f();return{html:art(g[1]),label:g[0],in:i,yes,no}});
+  const q='Does it feel good, or is it too much?';K.ask('',q,q);
+  K.sort(K.shuffle([...make(good,0,'That feels good!','That one feels good.'),...make(much,1,'That is too much!','That one is too much.')]),
+   [{k:'#2fb8a8',k2:'#137a6e',html:face('big'),label:'Feels good'},{k:'#ff8a5c',k2:'#c4481a',html:face('sad','shut',L('M-22-60q-9-9 0-15t0-15M0-64q-9-9 0-15t0-15M22-60q-9-9 0-15t0-15'.replace(/-60|-64/g,y=>y),'#ff5476',0)),label:'Too much'}],
+   yes=>{const t='You know what feels good!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
 }
-// 3. Get a bedroom ready for a good sleep: switch off what keeps us awake, then pick calm things
-const THING={
- ipad:['Put the iPad away to charge.','iPad',on=>on?`<g class="glow"><circle cx="104" cy="138" r="26" fill="#7fd0ff" opacity=".35"/></g><rect x="86" y="126" width="36" height="25" rx="4" fill="#2b1a5a"/><rect x="89" y="129" width="30" height="19" rx="2" fill="#7fd0ff"/>`:''],
- tv:['TV off.','TV',on=>`<rect x="214" y="52" width="64" height="42" rx="5" fill="#15122e"/><rect x="219" y="57" width="54" height="32" rx="2" fill="${on?'#ffd23f':'#2a2746'}"/>${on?e(246,74,24,'📺','class="glow"'):''}`],
- lamp:['Light off.','Light',on=>`${on?'<path d="M28 82 2 158H76L52 82Z" fill="#ffe27d" opacity=".35"/>':''}<path d="M30 62H50L60 86H20Z" fill="${on?'#ffe27d':'#8d84b8'}"/><rect x="37" y="86" width="6" height="40" fill="#a8683a"/><rect x="26" y="124" width="28" height="7" rx="3" fill="#a8683a"/>`],
- curtain:['Curtains closed. Now it is dark.','Window',on=>`<rect x="118" y="14" width="76" height="62" rx="5" fill="${on?'#ffb35c':'#3a3580'}"/>${on?e(156,45,34,'🌇'):'<path d="M118 14H194V76H118Z" fill="#7b62e0"/><path d="M130 14V76M143 14V76M156 14V76M169 14V76M182 14V76" stroke="#6a50cf" stroke-width="4"/>'}<path d="M110 12H202" stroke="#a8683a" stroke-width="6" stroke-linecap="round"/>`],
- music:['Loud music off.','Loud music',on=>`<rect x="300" y="96" width="36" height="52" rx="6" fill="#2b1a5a"/><circle cx="318" cy="130" r="11" fill="#8d84b8"/><circle cx="318" cy="109" r="6" fill="#8d84b8"/>${on?e(318,80,24,'🎵','class="glow"'):''}`],
- phone:['Phone away.','Phone',on=>on?`<rect x="238" y="146" width="17" height="28" rx="4" fill="#2b1a5a"/><rect x="241" y="150" width="11" height="19" fill="#9df0c0" class="glow"/>`:''],
- game:['Game put away.','Game',on=>on?e(290,172,32,'🎮'):''],
- drink:['No soft drink at night.','Soft drink',on=>on?e(68,112,28,'🥤'):'']};
-const CALM=[['📖','Read a book'],['🛁','Have a warm bath'],['🌬️','Take slow breaths'],['🪥','Brush my teeth'],['🧸','Cuddle something soft'],['🎶','Listen to soft music'],['🙆','Stretch'],['💧','Have a sip of water']];
+// ---------- 3. Sleep well: a real room at night. Turn off everything that keeps us awake. Bulbs show how many are left
+const THINGS={tv:'The TV is off.',lamp:'The lamp is off.',ipad:'The iPad is off.',music:'The music is off.',window:'The curtains are closed.',phone:'The phone is off.',game:'The game is off.',light:'The big light is off.'};
+const NUM=['zero','one','two','three','four','five','six','seven','eight'];let room;
 function sleep(){
-  const keys=lv?Object.keys(THING):['ipad','tv','lamp','curtain','music'],on=Object.fromEntries(keys.map(k=>[k,true]));let miss=0;
-  const draw=()=>{const left=keys.filter(k=>on[k]).length,d=(1-left/keys.length)*.55;
-    return `<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#8f86c9"/><rect y="160" width="356" height="40" fill="#6f5a86"/><rect x="62" y="92" width="14" height="78" rx="5" fill="#a8683a"/><rect x="66" y="142" width="140" height="30" rx="8" fill="#a8683a"/><rect x="70" y="118" width="134" height="32" rx="12" fill="#fff"/><path d="M110 120H196Q206 120 206 130V160H110Z" fill="#ff8a3d"/><path d="M110 120h14v40h-14Z" fill="#ffd9a8"/><rect x="74" y="106" width="36" height="24" rx="10" fill="#f4f0ff"/><rect width="356" height="200" fill="#120e38" opacity="${d}" style="pointer-events:none"/>${keys.map(k=>`<g class="hit" data-k="${k}"><g>${THING[k][2](on[k])}</g></g>`).join('')}${left?'':e(318,34,40,'🌙')}</svg></div>`};
-  const q='What keeps us awake? Tap to turn it off.';
-  $('stage').innerHTML=draw();K.ask('🌙',q,'Time for a good sleep! What keeps us awake? Tap it to turn it off.');
-  $('stage').onclick=ev=>{
-    const svg=$('stage').querySelector('svg');if(!svg||!K.guard(300))return;const left=keys.filter(k=>on[k]);if(!left.length)return;
-    const t=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    // The nearest thing counts, so small things are easy to hit
-    const mid={ipad:[104,138],tv:[246,73],lamp:[40,90],curtain:[156,45],music:[318,112],phone:[246,160],game:[290,172],drink:[68,112]},k=left.map(k=>[Math.hypot(mid[k][0]-t.x,mid[k][1]-t.y),k]).sort((a,b)=>a[0]-b[0])[0];
-    if(k[0]>46){miss++;K.fx('click');K.speak(miss>1?`Look for the ${THING[left[0]][1]}.`:'That is fine for sleeping. What keeps us awake?');return}
-    miss=0;on[k[1]]=false;K.fx('pop',keys.length-left.length);$('stage').innerHTML=draw();
-    if(left.length>1)return K.speak(THING[k[1]][0]);
-    K.fx('good');K.ask('🌙','It is dark and quiet.',`${THING[k[1]][0]} Now it is dark and quiet.`);setTimeout(()=>{if(mode==='sleep'&&!$('game').hidden&&$('stage').querySelector('.art'))calm()},2600);
-  };
+  const m=(lv===1?[3,4,5]:[6,7,8])[n-1]||5,always=lv===1?['light']:[],rest=K.shuffle(Object.keys(THINGS).filter(k=>!always.includes(k))),on=[...always,...rest].slice(0,m);let miss=0,wait=false;
+  document.body.classList.add('dark');$('stage').innerHTML='<div id="room"></div>';room=null;
+  const bulbs=()=>`<span id="left2">${Array.from({length:m},(_,i)=>K.em('💡',i<on.length?'':'off')).join('')}</span>`;
+  const show=(quiet,before='')=>{const t=`${on.length} left`;K.ask(bulbs(),t,`${before}${NUM[on.length]} left.`,quiet)};
+  K.ask(bulbs(),`${m} things are on.`,`Time to sleep! ${K.cap(NUM[m])} things are on.| Turn them off.`);
+  const me=live;Room.load().then(()=>{if(me!==live||!$('room'))return;room=Room.mount($('room'),{on:[...on]})});
+  $('stage').onclick=e=>{
+    if(!room||wait||!on.length||!K.inside($('room'),e.clientX,e.clientY)||!K.guard(250))return;
+    const k=room.hit(e.clientX,e.clientY),i=on.indexOf(k);
+    if(i<0){miss++;K.fx('click');if(miss>1)hint();return K.speak(k&&!THINGS[k]?'That can stay.':'Look for a light or a screen.')}
+    miss=0;$('ring')?.remove();on.splice(i,1);room.set(k,false);K.fx('pop',m-on.length);
+    if(on.length){show(true);return K.speak(`${THINGS[k]} ${K.cap(NUM[on.length])} left.`)}
+    wait=true;K.ask('','It is dark and quiet.',`${THINGS[k]} Now it is dark and quiet.`);
+    later(()=>{$('room').insertAdjacentHTML('beforeend',`<div id="night"><svg viewBox="0 0 640 360">${[[90,50,3],[170,30,2],[250,64,2.500],[420,36,2],[500,70,3],[570,30,2.500],[330,24,2]].map(([x,y,r])=>`<circle class="cell" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}</svg></div>`);const t='Good night! Sleep well.';K.ask(K.em('🌙'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)},2400)};
+  // After two misses a ring shows one thing that is still on
+  const hint=()=>{const q=room.box(on[0]);$('ring')?.remove();if(q)$('room').insertAdjacentHTML('beforeend',`<i id="ring" style="left:${q.x*100}%;top:${q.y*100}%;width:${Math.max(q.w*116,10)}%;aspect-ratio:1"></i>`)};
 }
-function calm(){
-  let n=0;low(false);document.body.classList.add('four');const list=K.shuffle(CALM).slice(0,4),names=[];
-  const ask=()=>{const q=['Pick 3 calm things to do before bed.','Pick 2 more.','Pick 1 more.'][n];K.ask('🌙',q,q,n>0)};ask();
-  $('choices').innerHTML=list.map((c,i)=>`<button class="choice" data-i="${i}" aria-label="${c[1]}">${K.em(c[0])}${c[1]}</button>`).join('');
-  $('choices').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b||b.disabled||!K.guard())return;b.disabled=true;b.classList.add('yes');n++;K.fx('pop',n*2);
-    if(n<3){K.speak(list[b.dataset.i][1]+'!');return ask()}
-    $('choices').onclick=null;setTimeout(()=>{if(mode!=='sleep'||$('game').hidden)return;$('choices').innerHTML='';low(true);
-      $('stage').innerHTML=`<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#241d5c"/>${Array.from({length:30},(_,i)=>`<circle cx="${i*83%356}" cy="${i*47%190}" r="${1+i%3*.7}" fill="#fff" opacity=".8"/>`).join('')}${e(78,92,92,'🌙')}${e(178,92,76,'🧠')}${e(276,92,76,'💪')}<text x="178" y="168" font-size="27" font-weight="700" text-anchor="middle" fill="#fff">About 10 hours of sleep</text></svg></div>`;
-      const t='Sleep is good for your body and your brain!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t} Try to sleep for about ten hours.`)},650)};
+// ---------- 4. My day: do it! Five things from morning to night, and every one fills the battery
+const kid=(x,y,z,opt={})=>T(x,y,z,People.full(p,opt)),finger=(x,y)=>`<g class="poke">${G('👉',x,y,64,-135)}</g>`;
+const grass=c=>`<rect width="640" height="360" fill="${c||'#9fe0ff'}"/>${sun(74,64,.9)}${cloud(300,58,1)}${cloud(520,90,.8)}<path d="M0 268Q160 232 320 256T640 244V360H0Z" fill="#8fd97c"/><path d="M0 298Q200 276 400 296T640 288V360H0Z" fill="#7bc968"/>`,tree=(x,y,z)=>T(x,y,z,R(-9,0,18,60,5,'#a9662a')+o(0,-22,44,'#4cb648','#379238'));
+const inside=(wall,floor='#e5b57a',y=282)=>`<rect width="640" height="360" fill="${wall}"/><path d="M0 ${y}H640V360H0Z" fill="${floor}"/><path d="M0 ${y-8}H640V${y+4}H0Z" fill="#fff" opacity=".85"/>`;
+const window2=(x,y,w,h,sky,more='')=>R(x-10,y-10,w+20,h+20,10,'#fff')+R(x,y,w,h,4,sky)+more+R(x+w/2-4,y,8,h,0,'#fff')+R(x,y+h/2-4,w,8,0,'#fff');
+const notes=i=>[[150,110],[470,90],[110,190],[520,180],[400,60]].slice(0,i).map(([x,y],k)=>`<g class="cell">${G('🎵',x,y,62,k*14-20)}</g>`).join('');
+const POSE=['front','up','hips','wide','wave','up'];
+const ACT={
+ wake:{pic:'☀️',label:'Wake up',n:2,say:'Good morning! Open the curtains.',end:'Hello, sunshine!',hint:[200,210],draw:(i,d)=>{const c=(x,w,open)=>b(`M${x} 52H${x+(open?34:w)}V268Q${x+(open?17:w/2)} 278 ${x} 268Z`,'#ff8fb5','#e0668f')+(open?'':L(`M${x+w*.25} 60V262M${x+w*.5} 60V264M${x+w*.75} 60V262`,'#e0668f',5));return inside(i?'#ffe9c2':'#c5b4e0','#e5b57a')+T(-60,0,1,window2(214,62,216,190,'#9fe0ff',i?sun(366,116,.8)+P('M214 210Q290 180 430 214V252H214Z','#8fd97c'):'')+c(196,126,i>0)+(i>1?c(414,34,true):c(322,126,false))+L('M180 50H464','#a9662a',10))+kid(486,112,1.040,{arms:i>1?'up':'down',eyes:i>1?'open':'shut',face:i>1?'big':'flat'})+(i<2?`<rect width="640" height="360" fill="#2b1a5a" opacity="${.34-i*.2}" pointer-events="none"/>`:'')}},
+ eat:{pic:'🥣',label:'Eat breakfast',n:4,say:'Eat your breakfast!',end:'Breakfast gives you energy.',hint:[330,214],draw:i=>inside('#ffe9a8','#e5b57a')+window2(60,50,130,120,'#9fe0ff',sun(128,104,.5))+kid(320,92,1.150,{arms:i%2?'ear':'front',face:i>3?'big':i%2?'oh':'smile'})+(i%2?T(320,92,1.150,L('M46 12L16 26','#9aa7bd',6)+E(11,28,9,6,'#c9d2e4')+E(10,26,5,3.500,'#ffd943')):'')+b('M40 246H600V276H40Z','#d98f52','#b8733a')+R(90,272,26,90,0,'#b8733a')+R(524,272,26,90,0,'#b8733a')+T(320,228,1.250,E(0,-22,52,13,'#fff6e0')+(i<4?[[-26,-26],[-6,-20],[16,-27],[32,-20]].slice(i).map(([x,y],k)=>o(x,y,8,['#f2444f','#5b74e0','#ffd943','#f2444f'][(k+i)%4])).join(''):E(0,-22,46,9,'#dfe5f2'))+b('M-54-22H54Q50 20 20 22H-20Q-50 20-54-22Z','#3f9bff','#2878d6'))+G('water',470,206,76)+G('🍌',180,220,62)},
+ stretch:{pic:'🙋',label:'Stretch',n:4,say:'Stretch up high!',end:'That feels good!',hint:[320,70],draw:i=>inside('#d3f3d8','#e5b57a')+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+R(170,318,300,20,10,'#9a5cf5')+`<g class="wob">${kid(320,112,1.080,{arms:i>=4?'up':i%2?['M-29 62Q-56 40-44-6','M29 62Q44 84 46 112']:i?['M-29 62Q-44 84-46 112','M29 62Q56 40 44-6']:'down',face:i>=4?'big':'smile'})}</g>`},
+ jump:{pic:'🤸',label:'Jump',n:5,more:10,count:1,say:'Jump!',end:'Moving makes you strong.',hint:[250,290],draw:(i,d)=>grass()+tree(560,200,1.200)+tree(66,216,.9)+E(320,332,70-(i?10:0),9,'#2b1a5a','opacity=".14"')+`<g class="${i?'jump':''}">${kid(320,112,1.080,{arms:i?'up':'down',legs:i&&!d?'jump':'stand',face:'big'})}</g>`},
+ ball:{pic:'⚽',label:'Play ball',n:3,more:5,count:1,say:'Kick a goal!',end:'Moving makes you strong.',hint:[260,250],draw:(i,d)=>grass()+tree(60,206,1)+`<path d="M420 300V130H606V300" fill="none" stroke="#fff" stroke-width="12"/>${L('M426 160H600M426 190H600M426 220H600M426 250H600M426 280H600M452 136V298M482 136V298M512 136V298M542 136V298M572 136V298','#fff',2.500,'opacity=".8"')}`+kid(196,118,1,{legs:i?'kick':'stand',arms:i?'wide':'down',face:'big'})+`<g class="${i?'goal':''}">${G('⚽',282,300,46)}</g>`},
+ dance:{pic:'🎵',label:'Dance',n:5,more:8,say:'Dance to the music!',end:'Dancing feels good!',hint:[240,240],draw:i=>inside(['#e0d6ff','#ffd3de','#d3f3d8','#ffe9a8','#cfeefc','#e0d6ff'][i%6],'#b79be8')+E(320,326,150,18,'#fff','opacity=".5"')+b(Q(530,200,84,104,12),'#5b6580','#434c66')+o(572,266,26,'#c9d2e4')+o(572,224,13,'#c9d2e4')+`<g class="wob">${kid(320,108,1.080,{arms:POSE[i%6],legs:i%2?'jump':i?'walk':'stand',face:'big'})}</g>`+notes(Math.min(5,i))},
+ read:{pic:'📖',label:'Read a book',n:4,more:6,say:'Read a book. Turn the page.',end:'Reading is good for your brain.',hint:[420,262],draw:i=>inside('#ffe9c2','#d9a066')+T(320,210,1,b('M-170-30Q-170-70-130-70H130Q170-70 170-30V90H-170Z','#3fc4b4','#2aa394')+b('M-206 6Q-206-20-180-20T-154 6V104H-206ZM206 6Q206-20 180-20T154 6V104H206Z','#4fd6c5','#2aa394'))+kid(320,126,.96,{arms:'front',face:'smile'})+T(320,250,1.500,at2(G('📖',0,0,100)))+T(345,246,1,G(['🐱','🐸','🦁','🐳','🦆','🐶','🐰'].map(k=>Pics.has(k)?k:'🐟')[i%7],26,0,44))+T(286,246,1,G(['☀️','🌳','🌙','🌊','🏠','🌈','⭐'].map(k=>Pics.has(k)?k:'☁️')[i%7],0,0,42))+T(520,130,1,R(-4,0,8,160,0,'#8a5a35')+b('M-40-46H40L54 6H-54Z','#ffd23c','#f2a50f'))},
+ water:{pic:'water',label:'Drink water',n:4,say:'Drink some water.',end:'Water is the best drink.',hint:[400,262],draw:i=>inside('#cfeefc','#9fd4ec',318)+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+kid(300,150,2,{arms:['M-29 62Q-46 90-14 92','M29 62Q62 84 44 74'],face:i>3?'big':i%2?'oh':'smile'})+(i>3?'':L('M318 196L372 180L384 250','#ff5476',9))+T(392,272,1.700,b('M-30-46H30L23 40Q22 46 16 46H-16Q-22 46-23 40Z','#eaf6fd','#b9d8ec')+(i<4?P(`M${-28+i*1.400} ${-32+i*17}Q0 ${-38+i*17} ${28-i*1.400} ${-32+i*17}L21 38Q20 42 15 42H-15Q-20 42-21 38Z`,'#5cc0f7'):'')+(i>3?'':L('M-5-40L0 32','#ff5476',5,'opacity=".55"'))+L('M-20-34L-15 26','#fff',4,'opacity=".8"'))+T(392,272,1,E(-44,16,15,13,p.skin)+E(44,20,15,13,p.dark))},
+ breathe:{pic:'🌬️',label:'Slow breaths',n:3,slow:6200,say:'Breathe in. And breathe out.',start:'Take three slow breaths. Tap the balloon.',end:'Now you feel calm.',hint:[470,220],draw:i=>inside('#ffd9b0','#e5a878')+window2(50,50,130,120,'#ffb07a',E(116,126,24,24,'#ffe08a'))+kid(250,112,1.060,{arms:'front',eyes:'shut',face:'smile'})+`<g class="${i?'inhale':''}">${T(470,210,1.300,Pics.D['🎈'].replace(/^/,'<g transform="translate(-50 -70)">')+'</g>')}</g>`},
+ sleep:{pic:'🌙',label:'Go to bed',n:2,say:'Time for bed. Turn off the light.',end:'Good night! Sleep well.',hint:[520,176],draw:i=>{const night=i>0;return inside('#8f86c9','#6f5a86')+window2(250,46,150,130,'#2b3a7a',G('🌙',350,92,56)+[[276,70],[300,130],[380,150]].map(([x,y])=>E(x,y,2.500,2.500,'#fff')).join(''))+b('M28 150H52V330H28Z','#a9683c','#8b522c')+b('M40 262H470V312H40Z','#a9683c','#8b522c')+b('M454 210H478V330H454Z','#a9683c','#8b522c')+b(Q(52,236,412,38,14),'#fff','#d3d9ee')+b(Q(60,196,112,54,24),'#fff','#dfe5f2')+T(122,206,.92,People.head(p,0,0,1,'smile',i>1?'shut':'open'),-80)+(i>1?b('M150 190Q230 172 330 190T462 206V290H150Z','#ff8a5c','#e0662f')+L('M150 196Q156 240 150 288','#ffd0b8',14):b('M330 190Q400 176 462 206V290H330Q346 240 330 190Z','#ff8a5c','#e0662f')+T(0,0,1,b('M166 214H336V262H166Z',p.shirt,p.sd)))+T(540,232,1,R(-52,54,104,12,4,'#a9683c')+R(-42,66,10,40,0,'#8b522c')+R(32,66,10,40,0,'#8b522c')+R(-5,10,10,44,0,'#8a5a35')+E(0,54,26,6,'#8a5a35')+b('M-26-44H26L42 12H-42Z',night?'#a99fd0':'#ffe08a',night?'#8f86c9':'#f2bd45'))+(night?`<rect width="640" height="360" fill="#141c48" opacity=".5" pointer-events="none"/>`:E(540,206,120,110,'#ffe08a','opacity=".28" pointer-events="none"'))+(i>1?W('z',196,150,40,'#fff',FONT)+W('z',226,116,30,'#fff',FONT)+W('z',250,90,22,'#fff',FONT):'')}}};
+function at2(t){return t}
+const DAYS=[['wake'],['eat','stretch'],['jump','ball','dance'],['read','water','breathe'],['sleep']],PLAN=[['wake','eat','jump','water','sleep'],['wake','stretch','ball','breathe','sleep'],['wake','eat','dance','read','sleep']];
+const WHEN=['It is morning.','It is morning.','It is lunch time.','It is afternoon.','It is night.'];let plan,runs=-1;
+function day(same){
+  if(!same){if(n===1){p=nextPerson();plan=lv===1?PLAN[++runs%PLAN.length]:[]}}
+  const opts=DAYS[n-1];
+  if(lv===1||opts.length===1||same&&plan[n-1])return act(lv===1?plan[n-1]:plan[n-1]||opts[0]);
+  // Level 2: first choose what to do now
+  const c=document.body.classList;c.remove('over');c.add('wide');const q=`${WHEN[n-1]}| What will you do?`;
+  $('stage').innerHTML=scene(['','#9fe0ff','#9fe0ff','#ffc98a'][n-1]?grass(n===4?'#ffd0a0':'#9fe0ff')+tree(560,200,1.200)+tree(66,216,.9)+kid(320,112,1.080,{arms:'hips',face:'smile'})+battery(470,150,.8,K.stars):'');
+  K.ask('','What will you do?',q);
+  K.choose(K.shuffle(opts).map(k=>({html:K.em(ACT[k].pic)+`<span>${ACT[k].label}</span>`,label:ACT[k].label,ok:true,k})),x=>{plan[n-1]=x.k;K.fx('pop',3);later(()=>{$('choices').innerHTML='';c.add('over');c.remove('wide');act(x.k)},420)},()=>{});
 }
-// 4. Plan a day. Nothing is wrong, but a lot of screen time gets a friendly question
-const SLOT=[['🌅','Morning',[['🥣','Eat breakfast'],['🚶','Walk in the sun'],['🪥','Brush my teeth'],['🤸','Stretch'],['📱','iPad',1]]],
- ['☀️','Midday',[['⚽','Play with friends'],['💧','Drink water'],['📖','Read a book'],['🥪','Eat lunch'],['📺','Watch TV',1]]],
- ['🌤️','Afternoon',[['🚲','Ride a bike'],['🏊','Swim'],['🎨','Paint'],['🐕','Walk the dog'],['🎮','Computer games',1]]],
- ['🌇','Evening',[['🍽️','Dinner with family'],['🧑‍🍳','Help cook'],['🎲','Play a board game'],['🚿','Have a shower'],['📺','Watch TV',1]]],
- ['🌙','Night',[['😴','Have a big sleep'],['📖','Read a book'],['🌬️','Take slow breaths'],['🎶','Listen to soft music'],['📱','iPad in bed',1]]]];
-function day(){
-  const pick=[];let asked=false;
-  const sets=SLOT.map(s=>{const g=K.shuffle(s[2].filter(x=>!x[2])).slice(0,3);if(s[1]==='Night'&&!g.some(x=>x[0]==='😴'))g[0]=s[2][0];return K.shuffle([...g,s[2].find(x=>x[2])])});
-  const draw=()=>{$('stage').innerHTML='<div id="day">'+SLOT.map((s,i)=>`<div class="part">${K.em(s[0])}${s[1]}<div class="spot ${i<pick.length?'full':i===pick.length?'now':''}">${pick[i]?K.em(pick[i][0]):''}</div></div>`).join('')+'</div>'};
-  const ask=()=>{const s=SLOT[pick.length],q=`What will you do in the ${s[1].toLowerCase()}?`.replace('in the midday','at midday').replace('in the night','at night');document.body.classList.add('four');
-    K.ask(s[0],q,q);$('choices').innerHTML=sets[pick.length].map((c,i)=>`<button class="choice" data-i="${i}" aria-label="${c[1]}">${K.em(c[0])}${c[1]}</button>`).join('')};
-  draw();ask();
-  $('choices').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b||!K.guard())return;const c=sets[pick.length][b.dataset.i];
-    if(c[2]&&pick.some(x=>x[2])&&!asked){asked=true;K.fx('click');K.speak('You already have some screen time. Would you like to pick something else? You choose!');return}
-    pick.push(c);K.fx('pop',pick.length*2);draw();if(pick.length<5)return ask();
-    $('choices').onclick=null;$('choices').innerHTML='';low(true);
-    const s=pick.filter(x=>x[2]).length,end=s>1?'That is a fun day! Next time, try a little less screen time.':'What a great day for your body and your brain!',lines=pick.map((x,i)=>`${SLOT[i][1]}. ${x[1]}.`);
-    K.ask(K.pic('pal'),'This is your day!',end,true);K.won();
-    const read=f=>K.readAll([...lines,end],i=>document.querySelectorAll('.spot').forEach((x,k)=>x.classList.toggle('lit',k===i)),()=>document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')),f);K.onRead(()=>read(true));setTimeout(()=>{if(mode==='day'&&!$('game').hidden&&pick.length===5)read()},600);
-  };
+function act(id){
+  const a=ACT[id],N=lv===2&&a.more||a.n;let i=0,busy=false;document.body.classList.add('act');
+  const text=a.count?`${a.say} ${N} times!`:a.say,show=x=>{$('stage').innerHTML=scene(a.draw(i,x)+battery(594,60,.42,K.stars)+(i||x?'':finger(...a.hint))+(a.count&&i?`<g class="num">${W(i,430,110,86,'#fff',`${FONT} text-anchor="middle" stroke="${INK}" stroke-width="12" paint-order="stroke" stroke-linejoin="round"`)}</g>`:''),a.label)};
+  show();K.ask('',id==='breathe'?'Tap the balloon.':text,id==='breathe'?a.start:a.count?`${a.say} ${K.cap(NUMW[N])} times!`:a.say);
+  $('stage').onclick=()=>{
+    if(busy||i>=N||!K.guard(a.slow?400:330))return;i++;K.fx(a.count?'pop':'note',i);show();
+    if(a.slow){busy=true;K.ask('','Breathe in…','Breathe in.');later(()=>K.ask('','And breathe out…','And breathe out.'),3200);later(()=>{busy=false;if(i>=N)end();else K.ask('','Once more. Tap the balloon.','Once more.')},a.slow);return}
+    if(a.count)K.speak(K.cap(NUMW[i])+'!');if(id==='sleep'&&i===1)K.ask('','Now pull up the blanket.','Now pull up the blanket.');
+    if(i>=N){busy=true;later(end,a.count?900:800)}};
+  const end=()=>{$('stage').onclick=null;const g=K.stars+1;K.won();$('stage').innerHTML=scene(a.draw(N,true)+battery(594,60,.42,g,g-1),a.label);const t=a.end+(g===5?' What a great day!':'');K.ask(K.pic('pal'),a.end,t,true);K.speak(`${t}`)};
 }
-const row=(...a)=>`<span class="row">${a.map(x=>K.em(x)).join('')}</span>`;
-K.init({mid:true,total:5,title:'Feel Good',pickText:'What does my body need?',pickSay:'What makes your body and brain feel good? Pick a game.',
- colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#e0f6f3',deep:'#2b8f86'},beat:.31,
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+// ---------- The start page: a park from morning to night, and the bear in every mood
+const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,bear=Art.bust('bear'),paw=(x,y,r=0)=>T(0,0,1,Art.paw('bear',x,y,1.050),r),lid=(x,y)=>E(x,y,19,23,'#cc894d');
+const MOOD={
+ charge:big(bear+T(0,92,1,`<g transform="rotate(90)">${battery(0,0,.92,5)}</g>`)+G('⚡',0,92,58)+paw(-92,92,-3)+paw(92,92,3)+G('⚡',-124,-96,44,-16)+G('⚡',122,-100,50,14)),
+ much:big(bear+lid(-47,6)+lid(47,6)+[-47,47].map(x=>L(`M${x} 6q4-6 8 0t-9 7-9-12 15-7 7 18-19 9`,'#2b1a4f',4.500)).join('')+`<path d="M-104-22Q-112-116 0-118T104-22" fill="none" stroke="#3c456e" stroke-width="13"/>`+both2(b(Q(-128,-42,34,62,16),'#ff5476','#d23558'))+G('🎮',-84,98,92,-8)+G('📱',78,92,92,10)+G('🍬',-24,112,62,-14)+G('🍭',18,96,84,12)+G('🍟',-126,66,60,-10)+G('🥤',130,70,66,10)),
+ sleep:big(T(0,20,1,bear+lid(-47,6)+lid(47,6)+L('M-64 4Q-47 20-30 4M30 4Q47 20 64 4','#2b1a4f',7)+b('M-96-44Q-60-112 10-106Q96-100 128-34Q132-14 116-16Q92-62 60-60Q30-34-96-44Z','#4a5fc9','#36479f')+R(-106,-62,206,26,13,'#fff','transform="rotate(4)"')+o(124,-14,17,'#fff','#d3d9ee'))+b('M-150 76Q-76 56 0 68T150 72V140H-150Z','#7c8cf0','#5b6cd6')+G('⭐'in Pics.D?'⭐':'✨',-96,110,34)+G('✨',10,104,34)+G('✨',104,112,34)+paw(-60,78)+paw(60,78)+W('z',116,-96,46,'#fff',FONT)+W('z',142,-126,32,'#fff',FONT)),
+ day:big(sun(0,-4,3.050).replace('<path d="M20 38','<path d="M20 38')+T(0,20,.94,bear+T(-92,40,1,Art.paw('bear',0,0,1.100),-18)+T(92,40,1,Art.paw('bear',0,0,1.100),18)))};
+function both2(t){return t+`<g transform="scale(-1 1)">${t}</g>`}
+const stars=Array.from({length:26},(_,i)=>E(1030+(i*97)%400,30+(i*61)%330,2.500+i%3,2.500+i%3,'#fff','opacity=".85"')).join('');
+const park=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dayline"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".26" stop-color="#9be2ff"/><stop offset=".55" stop-color="#8fd0ff"/><stop offset=".74" stop-color="#ffab8a"/><stop offset=".9" stop-color="#5b56a8"/><stop offset="1" stop-color="#39397f"/></linearGradient></defs><rect width="1440" height="810" fill="url(#dayline)"/>${stars}${cloud(330,250,1.900)}${cloud(740,210,1.400,'#fff','#d8e6fb')}${G('🌙',1310,230,150)}
+ <path d="M0 560Q240 470 500 540T980 520 1440 540V810H0Z" fill="#8fd97c"/><path d="M0 650Q300 590 640 640T1440 620V810H0Z" fill="#6fc35c"/>${tree(70,500,1.700)}${tree(1390,500,1.700)}${tree(720,520,1.100)}<path d="M0 810Q420 700 760 740T1440 720V810Z" fill="#5db04b"/></svg>`;
+K.init({line:true,title:'Feel Good',host:'bear',pickSay:'What makes you feel good? Pick one.',scene:park,
+ colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#dff7f2',hill:'#b9ebe1',sign:['#ff5476','#ffbf24']},beat:.31,
  tune:[67,0,0,71,74,0,71,0, 72,0,0,76,74,0,0,0, 76,0,0,74,71,0,67,0, 69,0,0,71,69,0,0,0, 67,0,0,71,74,0,79,0, 78,0,0,76,74,0,0,0, 72,0,0,71,69,0,66,0, 67,0,0,0,67,0,0,0],bass:[43,48,52,50,43,47,50,43],
- pages:['Level 1','Level 2'],
- tiles:()=>[{value:'charge',k:'#7442e8',k2:'#5527bd',label:'Charge up',html:'<span style="font-size:calc(var(--u)*10)">🔋</span><span class="lbl">Charge up!</span>'},
-  {value:'sort',k:'#0a78cf',k2:'#07569a',label:'Feels good or too much',html:row('💧','📱')+'<span class="lbl">Feels good or too much?</span>'},
-  {value:'sleep',k:'#3a2f8f',k2:'#261d66',label:'Sleep well',html:'<span style="font-size:calc(var(--u)*10)">🌙</span><span class="lbl">Sleep well</span>'},
-  {value:'day',k:'#c2410c',k2:'#8f2d05',label:'Plan my day',html:row('🌅','☀️','🌇')+'<span class="lbl">Plan my day</span>'}],
- pick(v,q){mode=v;lv=q;step=0;cur=null;p=null;round()},round,leave(){$('stage').onclick=null;document.body.classList.remove('low','four')}});
+ picks:[{id:'day',label:'My day',k:'#f0730a',k2:'#b75002',art:MOOD.day,levels:2,total:5},{id:'charge',label:'Charge up',k:'#1f9d55',k2:'#14713c',art:MOOD.charge,levels:2,total:5},{id:'sort',label:'Too much?',k:'#e0358a',k2:'#a51c61',art:MOOD.much,levels:2,total:3},...(typeof Room==='undefined'?[]:[{id:'sleep',label:'Sleep well',k:'#4a5fc9',k2:'#2f3f9c',art:MOOD.sleep,levels:2,total:3}])],
+ play(v,l){mode=v;lv=l;n=0;need=null;if(v==='charge')p=nextPerson();round()},round,leave(){live++;room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
 }
 </script>
 </body>

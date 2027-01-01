@@ -5,7 +5,7 @@
 <title>Two Ways to Make It</title>
 <meta name="claude:search" content="An endless tap-only counting game about part-part-whole number bonds. Players pick a number from 2 to 30 or a mix, sort stars from a purple whole box into green and yellow part boxes, save that way, then start again below to make the number a new way. Repeats are caught with a friendly try another message. Bright illustrated start page with a smiling star, cheerful music, spoken sentences, undo and no timer. Also known as a number bonds or ways-to-make game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap">
 <style>
 :root{--ink:#2b1a5a;--purple:#7442e8;--purple2:#5527bd;--green:#0f9255;--green2:#0a6e3f;--yellow:#ffca2c;--yellow2:#dd9d00;--go:#e6305c;--go2:#ad1a40;--edge:#b9d5ea;
  --gap:clamp(10px,1.7vmin,24px);--r:clamp(20px,4vmin,44px);--d:clamp(5px,.9vmin,10px)}
@@ -70,27 +70,30 @@ footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,
 footer .btn{--edge:#8cc4a3;min-height:clamp(60px,9.5vmin,106px);padding:.2em .5em}
 footer .btn:disabled{background:#c9ecd4;color:#3f6a55;box-shadow:none;cursor:default}
 #go:not(:disabled){--edge:var(--go2);background:var(--go);color:#fff}
-/* Start page */
-#home{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,2.2vmin,28px);padding:clamp(10px,2vmin,28px) max(16px,3vw) clamp(18px,3vmin,36px)}
-#top{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(10px,1.4vw,24px)}
-#star1{width:clamp(84px,17vmin,210px);flex:none;overflow:visible}
-#top div{flex:1 1 230px}
-#top h1{font-size:clamp(32px,6.6vmin,84px);font-weight:700;line-height:1;text-wrap:balance}
-#top p{margin-top:.25em;font-size:clamp(19px,3.3vmin,42px)}
-#nums{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(14px,2vw,30px) clamp(10px,1.6vw,26px)}
-#nums button{--edge:var(--k2);background:var(--k);box-shadow:0 var(--d) 0 var(--k2);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08em;border-radius:var(--r);font-size:clamp(38px,11vmin,136px);font-weight:700;line-height:1}
-#nums button:active{transform:translateY(calc(var(--d)*.7));box-shadow:0 calc(var(--d)*.3) 0 var(--k2)}
-#nums .mix{--k:var(--yellow);--k2:var(--yellow2);color:var(--ink);font-size:clamp(30px,6.4vmin,80px)}
-#nums small{font-size:clamp(15px,2.5vmin,30px);font-weight:600}
-.dots{display:grid;grid-template-columns:repeat(var(--c),clamp(13px,2.9vmin,36px));gap:3px;padding:6px 10px;border-radius:14px;background:#fff}
+/* Start page: a street of number houses */
+.play #street,body:not(.play) #scene{display:none}
+#street{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#home{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(10px,1.9vmin,24px);padding:clamp(10px,1.8vmin,24px) max(16px,3vw) clamp(16px,2.6vmin,30px)}
+#top{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,48vw) minmax(max-content,1fr);align-items:center;gap:clamp(8px,1vw,18px)}
+#top>div{display:flex;gap:clamp(8px,1vw,18px)}#top>div:last-child{justify-content:flex-end}
+#title{height:clamp(60px,14.5vmin,190px)}#title svg{width:100%;height:100%}
+#pages{display:grid;grid-template-columns:repeat(3,minmax(0,22vw));justify-content:center;gap:clamp(8px,1.4vw,24px)}
+#pages .btn{font-size:1.2em;min-height:54px;padding:.2em .6em}
+#nums{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(14px,2.6vmin,34px) clamp(12px,2vw,34px)}
+/* A house: the roof, the wall with its number, a lit window with the things, and the street in front */
+#nums button{position:relative;--h:clamp(22px,5vmin,62px);margin-top:var(--h);background:linear-gradient(90deg,var(--k) 91%,var(--k2) 0);border-radius:0 0 .18em .18em;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;font:400 clamp(38px,10vmin,126px)/.95 "Lilita One",Fredoka,sans-serif}
+#nums button::before{content:"";position:absolute;left:-3%;right:-3%;bottom:calc(100% - 1px);height:var(--h);background:linear-gradient(90deg,var(--r) 78%,var(--r2) 0);clip-path:polygon(13% 0,87% 0,100% 100%,0 100%)}
+#nums button::after{content:"";position:absolute;z-index:-1;left:-12vw;right:-12vw;top:100%;height:clamp(7px,1.3vmin,16px);background:#b9c3da}
+#nums button:active{transform:translateY(4px)}
+#nums .mix{--k:#ffca2c;--k2:#eda20f;color:var(--ink);font-size:clamp(30px,6.6vmin,84px)}
+#nums small{font:600 clamp(15px,2.5vmin,30px)/1 Fredoka,sans-serif}
+.dots{display:grid;grid-template-columns:repeat(var(--c),clamp(13px,min(2.7vmin,2.3vw),34px));gap:3px;padding:5px 9px;border-radius:12px;background:#fff8dc}
 .dots svg{width:100%;height:auto;overflow:visible}
-#pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.4vw,24px)}
-.many{width:88%;grid-template-columns:repeat(10,minmax(0,1fr))}
-#pages .btn{font-size:1.15em;min-height:56px}
-#objs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,24px)}
-#objs svg{width:clamp(30px,5vmin,54px);height:auto;stroke-width:initial;overflow:visible}
-#objs .btn{--edge:#8cc4a3}
-#objs [aria-pressed=true],#pages [aria-pressed=true]{background:var(--ink);color:#fff;--edge:#150a33}
+.many{width:84%;grid-template-columns:repeat(10,minmax(0,1fr))}
+#objs{display:flex;justify-content:center;gap:clamp(8px,1.4vw,24px)}
+#objs svg{width:clamp(36px,6vmin,66px);height:auto;stroke-width:initial;overflow:visible}
+#objs .btn{--edge:#4f9a4c;padding:.3em 1.3em}
+#pages [aria-pressed=true]{background:var(--ink);color:#fff;--edge:#150a33}#objs [aria-pressed=true]{box-shadow:0 0 0 clamp(4px,.8vmin,9px) var(--ink)}
 dialog{border:0;border-radius:36px;padding:clamp(18px,3.4vmin,40px);width:min(620px,calc(100% - 24px));max-height:calc(100% - 16px);color:var(--ink);background:#fff;overflow:auto}
 dialog::backdrop{background:rgb(43 26 90/.55)}
 dialog h2{font-size:1.5em;margin-bottom:.6em}
@@ -103,14 +106,17 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
  main.second{grid-template-rows:clamp(110px,17vmin,170px) minmax(0,1fr)}
  .model .whole .tray{grid-area:2/1/3/3}.model .whole i{grid-area:1/2}
 }
+@media(max-aspect-ratio:7/8) and (min-width:700px){#nums{grid-template-columns:repeat(3,minmax(0,1fr))!important}#nums button{font-size:8vmin}.dots{grid-template-columns:repeat(var(--c),2.300vmin)}.dots.many{width:80%;grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-aspect-ratio:12/10) and (min-width:700px){#nums{align-content:center;grid-auto-rows:minmax(0,27vmin)}#title{height:15vw}#top{grid-template-columns:1fr auto}#title{order:9;grid-column:1/-1}#pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:699px){
  body{height:auto;min-height:100%}
  main.end{grid-template-columns:minmax(0,1fr)}
  main.second{grid-template-rows:auto auto}
  .model{height:380px}
  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip .box{min-height:60px}
- #pages .btn{font-size:1em;padding:.3em;white-space:nowrap}
- #nums{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px;flex:none}#objs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #top{grid-template-columns:1fr auto}#title{order:9;grid-column:1/-1;height:17vw}
+ #pages{grid-template-columns:repeat(3,minmax(0,1fr))}#pages .btn{font-size:1em;padding:.3em;white-space:nowrap}
+ #nums{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr)}.dots{padding:4px 6px}.many{width:92%;gap:1px}
  header{flex-wrap:wrap}#say{flex:1 0 100%;order:3}.oops #say{flex:0 0 calc(100% - 1em);margin:.5em}#num{margin-right:auto}#pal{order:0}
  footer{grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;bottom:0;z-index:5;background:#5ccb7f}
 }
@@ -131,9 +137,14 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
  <path fill="#5ccb7f" d="M0 720C260 660 520 690 760 720S1080 720 1200 690V800H0Z"/>
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pal0" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol></svg>
+<svg id="street" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs><linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#def5ff"/></linearGradient></defs>
+ <path fill="url(#day)" d="M0 0H1440V810H0Z"/><g id="sky2"></g>
+ <path fill="#b5e59a" d="M0 470Q260 380 560 450T1100 430 1440 470V810H0Z"/><path fill="#9fd97f" d="M0 590Q360 540 760 580T1440 570V810H0Z"/><path fill="#86cd61" d="M0 720Q420 690 780 712T1440 706V810H0Z"/></svg>
 <section id="home">
- <div id="top"><button id="site" class="btn round" aria-label="All games" hidden><svg viewBox="0 0 24 24"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/></svg></button><svg id="star1" viewBox="0 0 100 100" aria-hidden="true"><use href="#pal0"/></svg><div><h1>Two Ways to Make It</h1><p>Pick a number to make.</p></div>
- <button id="back" class="btn" hidden>Go back</button><button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button><button id="grown" class="btn">Grown-ups</button></div>
+ <div id="top"><div><button id="house" class="btn round" aria-label="All games" title="All games" hidden><svg viewBox="0 0 24 24"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/></svg></button><button id="back" class="btn" hidden>Go back</button></div>
+ <h1 id="title" aria-label="Two Ways to Make It">Two Ways to Make It</h1>
+ <div><button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button><button id="grown" class="btn round" aria-label="For grown-ups" title="For grown-ups"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button></div></div>
  <div id="pages"></div>
  <div id="nums"></div>
  <div id="objs"></div>
@@ -155,6 +166,7 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
 <dialog id="dlg" aria-label="For grown-ups"><h2>For grown-ups</h2><div class="grid">
  <button id="range" class="btn"></button><button id="swap" class="btn"></button><button id="full" class="btn">Full screen</button><button id="close" class="btn">Done</button></div></dialog>
 <script src="sound.js" onerror="document.write('<script src=../up8games/games/sound.js><\/script>')"></script>
+<script src="art.js" onerror="document.write('<script src=../up8games/games/art.js><\/script>')"></script>
 <script>
 {
 const $=i=>document.getElementById(i), stage=$('stage'), game=[document.querySelector('header'),stage,document.querySelector('footer')];
@@ -261,15 +273,20 @@ function draw(){
 }
 
 // Start page
+$('title').innerHTML=Art.sign('Two Ways to Make It',['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5']);
+const cloud=(x,y,z)=>Art.T(x,y,z,Art.two('M-38 22A19 19 0 0 1-34-15A26 26 0 0 1 12-22A20 20 0 0 1 40 22Z','#fff','#d5e6fa',-3,-3));
+$('sky2').innerHTML=Art.T(96,300,1.300,[0,45,90,135,180,225,270,315].map(a=>Art.P('M-8-40L0-54 8-40Z','#f0a514',`transform="rotate(${a})"`)).join('')+Art.E(0,0,33,33,'#ffce35'))+cloud(330,250,1.500)+cloud(1130,236,1.700)+cloud(1390,390,1.200);
+document.fonts?.load('100px "Lilita One"').then(Art.fitSigns).catch(()=>{});
 function drawHome(){
+  Art.fitSigns();
   document.body.classList.remove('oops');
-  const K=[['#7442e8','#5527bd'],['#0a78cf','#07569a'],['#e0358a','#a51c61'],['#e0560a','#a63c00'],['#008f8c','#006664']];
+  const K=[['#7c5cf0','#5636c2'],['#2f8fe8','#1a66b4'],['#e0358a','#a51c61'],['#f0730a','#b75002'],['#0f9d96','#0a716c']],ROOF=[['#ff5476','#d23558'],['#8a5a35','#6d4425'],['#37415e','#262e47']];
   const [lo,hi]=PAGES[page];
   $('pages').innerHTML=PAGES.map(([a,b],i)=>`<button class="btn" data-page="${i}" aria-pressed="${i===page}">${a} to ${b}</button>`).join('');
-  $('nums').innerHTML=Array.from({length:hi-lo+1},(_,i)=>{const n=lo+i,k=K[(i+2*Math.floor(i/5))%5];
-    return `<button data-n="${n}" aria-label="Make ${n}" style="--k:${k[0]};--k2:${k[1]}">${n}<span class="dots ${n>10?'many':''}" style="--c:${n>10?10:Math.min(n,5)}">${pic(set.obj).repeat(n)}</span></button>`}).join('')
-    +(page?'':`<button class="mix" data-n="mix">Mix<small>2 to ${set.max}</small></button>`);
-  $('objs').innerHTML=OBJ.map(o=>`<button class="btn" data-o="${o}" aria-pressed="${set.obj===o}">${pic(o)}${cap(o)}</button>`).join('');
+  $('nums').innerHTML=Array.from({length:hi-lo+1},(_,i)=>{const n=lo+i,k=K[(i+2*Math.floor(i/5))%5],f=ROOF[(i+Math.floor(i/5))%3];
+    return `<button data-n="${n}" aria-label="Make ${n}" style="--k:${k[0]};--k2:${k[1]};--r:${f[0]};--r2:${f[1]}">${n}<span class="dots ${n>10?'many':''}" style="--c:${n>10?10:Math.min(n,5)}">${pic(set.obj).repeat(n)}</span></button>`}).join('')
+    +(page?'':`<button class="mix" data-n="mix" style="--r:#ff5476;--r2:#d23558">Mix<small>2 to ${set.max}</small></button>`);
+  $('objs').innerHTML=OBJ.map(o=>`<button class="btn" data-o="${o}" aria-pressed="${set.obj===o}" aria-label="${cap(o)}">${pic(o)}</button>`).join('');
   $('range').textContent=`Mix: 2 to ${set.max}`;
   $('swap').textContent=`Swapped parts: ${set.swap?'new way':'same way'}`;
   $('back').hidden=!S;
@@ -322,7 +339,7 @@ $('nums').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!guard(600))re
 $('pages').onclick=e=>{const i=e.target.closest('[data-page]')?.dataset.page;if(i===undefined)return;page=+i;draw();$('pages').children[page].focus({preventScroll:true})};
 $('objs').onclick=e=>{const o=e.target.closest('[data-o]')?.dataset.o;if(!o)return;set.obj=o;if(S){S.obj=o;past.forEach(x=>x.obj=o)}keep();draw();$('objs').querySelector(`[data-o="${o}"]`).focus()};
 // Opened from the games site (its frame adds #site): show a house button that goes back there
-if(location.hash.startsWith('#site')){$('site').hidden=false;$('site').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')}}
+if(location.hash.startsWith('#site')){$('house').hidden=false;$('house').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')}}
 $('grown').onclick=()=>$('dlg').showModal();
 $('close').onclick=()=>$('dlg').close();
 $('range').onclick=()=>{set.max=MAX[(MAX.indexOf(set.max)+1)%MAX.length];bag=[];keep();draw()};

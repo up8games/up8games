@@ -2,100 +2,101 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Patterns</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;place-content:center}
-.row{display:grid;gap:calc(var(--u)*1.2) 0;padding:calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*4);background:#9fdcd9}
-.tap,.gap{width:var(--s);height:var(--s);padding:6%}
-.gap{display:grid;place-items:center}.gap span{width:100%;height:100%;border-radius:24%;border:max(4px,calc(var(--u)*.45)) dashed #fff;display:grid;place-items:center;color:#fff;font-size:calc(var(--s)*.6);font-weight:700}
-.gap.now span{background:#fff;border-color:#2b1a5a;color:#2b1a5a}
-.lit svg{animation:hop .42s}
-@keyframes hop{40%{transform:translateY(-22%) scale(1.12)}}
-.tile .set{grid-auto-flow:column}.tile .set svg{width:calc(var(--u)*4.4)}
+.train{display:grid;gap:calc(var(--u)*1.4) 0;justify-content:center}
+.tap,.gap,.loco{width:var(--s);height:calc(var(--s)*1.28)}.loco{width:calc(var(--s)*1.5)}.train svg{width:100%;height:100%}
+.gap span{display:none}.lit .load{animation:hopp .42s}.fresh .load{animation:landed .5s}
+.load{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hopp{40%{transform:translateY(-22%) scale(1.1)}}@keyframes landed{from{transform:translateY(-70%)}60%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes choo{35%{transform:translateX(-5%)}70%{transform:translateX(-4%)}}.choo{animation:choo 1.6s ease-in-out}
+@keyframes puff{from{opacity:.95}to{transform:translate(26px,-46px) scale(1.9);opacity:0}}.puff{transform-box:fill-box;transform-origin:center;opacity:0}.choo .puff{animation:puff 1.3s ease-out}.choo .puff:nth-child(2){animation-delay:.3s}
 </style>
 </head>
 <body>
 <script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
 <script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$;
-const SETS=[['circle','square','triangle','heart'],['star','apple','car','flower'],['fish','ball','apple','star']];
-const nextSet=K.bag([0,1,2]);
+const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,C,sun,cloud,get:G,heart}=Pics;
+// Plain shapes, drawn like everything else. The rest are pictures
+const SHAPE={circle:b(C(50,50,42),'#ff5476','#d23558'),square:b(Q(10,10,80,80,15),'#2f9bff','#1f74cc'),triangle:b('M50 10L94 88H6Z','#ffc933','#eda20f')+`<path d="M50 10L94 88H6Z" fill="none" stroke="#ffc933" stroke-width="7" stroke-linejoin="round"/>`,heart:T(50,52,1.180,heart(0,0,1,'#9a5cf5','#7436cf'))};
+const NAMES={'🍎':'apple','🍌':'banana','🍇':'grapes','🍊':'orange','🐸':'frog','🦆':'duck','🐱':'cat','🐷':'pig','🚗':'car','🚌':'bus','🚲':'bike','⭐':'star','🌙':'moon','☀️':'sun','⚽':'ball','🎈':'balloon'};
+const SETS=[Object.keys(SHAPE),['🍎','🍌','🍇','🍊'],['🐸','🦆','🐱','🐷'],['⭐','🌙','☀️','🎈'],['🚗','⚽','🚌','🚲']],nextSet=K.bag(SETS);
+const draw1=(t,x,y,z)=>SHAPE[t]?T(x,y,z/100,T(-50,-50,1,SHAPE[t])):G(t,x,y,z),one=t=>`<svg viewBox="0 0 100 100" aria-hidden="true">${draw1(t,50,50,96)}</svg>`,word=t=>NAMES[t]||t;
 // 0 1 2 stand for the first, second and third picture of the pattern
 const LEVELS={two:[[0,1]],double:[[0,0,1],[0,1,1],[0,0,1,1]],three:[[0,1,2]]};
 LEVELS.mix=[...LEVELS.two,...LEVELS.double,...LEVELS.three];
-let level='two',unit,things,line,at,options,timer,solved,nextUnit;
-const SHOW={2:6,3:6,4:8}, BLANKS=2;
-const end=()=>line.length-BLANKS;
+let level='two',unit,things,line,at,options,timer,more,solved,nextUnit,fresh=-1;
+const SHOW={2:6,3:6,4:8},BLANKS=2,end=()=>line.length-BLANKS;
+// One wagon, 100 x 128, with its load. All wagons look the same, so only the load makes the pattern
+const WHEELS=[26,74].map(x=>E(x,112,12,12,'#37415e')+E(x,112,5,5,'#c9d2e4')).join('')+R(0,122,100,6,0,'#8b95b5');
+const wagon=(load,x='')=>`<svg viewBox="0 0 100 128" aria-hidden="true">${R(-6,96,112,6,3,'#5b6580')}<g class="load">${load}</g>${b(Q(4,70,92,34,9),'#1fb5a8','#128377')}${R(4,70,92,8,4,'#63d8cc')}${x}${WHEELS}</svg>`;
+const engine=`<svg viewBox="0 0 150 128" aria-hidden="true">${[[34,6,12],[30,8,9]].map(([x,y,r])=>`<circle class="puff" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}${R(22,22,22,34,5,'#37415e')}${R(16,16,34,11,5,'#5b6580')}${b('M10 104V66Q10 50 26 50H92V104Z','#ff5476','#d23558')}${b(Q(76,8,68,96,11),'#ff5476','#d23558')}${R(68,2,82,14,7,'#ffbf24')}${R(88,24,46,40,8,'#d8f3ff')}<svg x="88" y="24" width="46" height="40" viewBox="-110 -96 220 190" overflow="hidden">${Art.bust('dino')}</svg>${E(24,76,9,9,'#ffe08a')}${R(38,62,30,8,4,'#ff8fa3')}${P('M2 104H30L22 120H-6Z','#5b6580')}${[36,66].map(x=>E(x,112,12,12,'#37415e')+E(x,112,5,5,'#c9d2e4')).join('')}${E(114,106,18,18,'#37415e')}${E(114,106,8,8,'#c9d2e4')}${R(0,122,150,6,0,'#8b95b5')}</svg>`;
 
 function round(same){
-  stop(); K.clear();
-  if(!same){
-    unit=nextUnit();things=K.shuffle(SETS[nextSet()]);
-    line=Array.from({length:SHOW[unit.length]+BLANKS},(_,i)=>unit[i%unit.length]);
+  stop();clearTimeout(more);K.clear();
+  if(!same||!unit){
+    unit=nextUnit();things=K.shuffle(nextSet());line=Array.from({length:SHOW[unit.length]+BLANKS},(_,i)=>unit[i%unit.length]);
     // The easiest level has two answers, the others add a picture that is not in the pattern
-    options=K.shuffle(level==='two'?[0,1]:[0,1,2]);
-  }
-  at=end();solved=false;draw();answers();
-  K.ask(K.pic('pal')+'?','What comes next?','What comes next?',true);
-  K.onRead(()=>listen('What comes next?',true));
-  listen('What comes next?');
+    options=K.shuffle(level==='two'?[0,1]:[0,1,2])}
+  at=end();solved=false;fresh=-1;draw();answers();$('stage').onclick=tapped;
+  K.ask('','What comes next?','What comes next?',true);K.onRead(()=>listen('What comes next?'));listen('What comes next?');
 }
 function draw(){
-  $('stage').innerHTML='<div class="row">'+line.map((k,i)=>i<at||solved
-    ?`<button class="tap" data-i="${i}" aria-label="${things[k]}">${K.pic(things[k])}</button>`
-    :`<div class="gap ${i===at?'now':''}"><span>${i===at?'?':''}</span></div>`).join('')+'</div>';
+  $('stage').innerHTML='<div class="train">'+`<div class="loco">${engine}</div>`+line.map((k,i)=>i<at||solved
+    ?`<button class="tap ${i===fresh?'fresh':''}" data-i="${i}" aria-label="${word(things[k])}">${wagon(draw1(things[k],50,38,76))}</button>`
+    :`<div class="gap ${i===at?'now':''}">${wagon(i===at?`<rect x="15" y="4" width="70" height="66" rx="14" fill="#fff" stroke="#2b1a5a" stroke-width="5" stroke-dasharray="11 8"/>`+W('?',50,56,50,'#2b1a5a','font-family="Lilita One,sans-serif" text-anchor="middle"'):`<rect x="17" y="6" width="66" height="62" rx="14" fill="#fff" fill-opacity=".45" stroke="#7fb9b5" stroke-width="4" stroke-dasharray="11 8"/>`)}</div>`).join('')+'</div>';
   fit();
 }
 function fit(){
-  const row=$('stage').firstChild; if(!row)return;
-  const u=parseFloat(getComputedStyle(row).paddingLeft), w=$('stage').clientWidth-2*u, h=$('stage').clientHeight-2.6*u, n=line.length;
-  // One line whenever it fits. In a narrow window it breaks after a whole repeat, never in the middle of one
-  const half=Math.ceil(n/2/unit.length)*unit.length;
-  const {s,c}=K.best(w,h,n,w/n>56?[n]:[n,half]);
-  row.style.setProperty('--s',Math.min(s,h*.6)+'px');row.style.gridTemplateColumns=`repeat(${c},var(--s))`;
+  const row=$('stage').firstChild;if(!row||!line)return;
+  const w=$('stage').clientWidth*.99,h=$('stage').clientHeight*.92/1.28,n=line.length,half=Math.ceil(n/2/unit.length)*unit.length;
+  // One train, unless two rows make the wagons much bigger. Rows break after a whole repeat, never in the middle of one
+  const s1=Math.min(w/(n+1.5),h*.8),s2=Math.min(w/half,h/2.1),one=s1>s2*.6,s=one?s1:s2;
+  row.style.setProperty('--s',Math.floor(s)+'px');row.style.gridTemplateColumns=one?`auto repeat(${n},var(--s))`:`repeat(${half},var(--s))`;row.querySelector('.loco').hidden=!one;
 }
 function stop(){clearTimeout(timer)}
 function light(i){
-  const e=$('stage').querySelectorAll('.tap')[i]; if(!e)return;
-  e.classList.remove('lit');void e.offsetWidth;e.classList.add('lit');K.fx('note',line[i]);
+  const e=$('stage').querySelectorAll('.tap')[i];if(!e)return;
+  e.classList.remove('lit','fresh');void e.offsetWidth;e.classList.add('lit');K.fx('note',line[i]);
 }
 // Plays the pattern as a little tune: every picture has its own note
-function listen(after,force){
+function listen(after){
   stop();K.hush();let i=0;const upto=solved?line.length:at;
-  const step=()=>{if(i<upto){light(i++);timer=setTimeout(step,430)}else if(after)K.speak(after,force)};
-  timer=setTimeout(step,450);
+  const step=()=>{if(i<upto){light(i++);timer=setTimeout(step,430)}else if(after)K.speak(after)};timer=setTimeout(step,450);
 }
-function answers(){
-  K.choose(options.map(k=>({k,html:K.pic(things[k]),label:things[k],ok:k===line[at]})),right,wrong);
-}
+function answers(){K.choose(options.map(k=>({k,html:one(things[k]),label:word(things[k]),ok:k===line[at]})),right,wrong)}
 function right(){
-  stop();at++;
-  if(at<line.length){K.fx('good');draw();timer=setTimeout(()=>{answers();K.ask($('ask').innerHTML,'And what comes next?','And what comes next?')},650);return}
-  solved=true;draw();K.ask(K.pic('pal')+unit.map(k=>K.pic(things[k],'item')).join(''),'You finished the pattern!','You finished the pattern!',true);
-  K.onRead(()=>listen('You finished the pattern!',true));
-  K.won();timer=setTimeout(()=>listen(`${K.cheer()} You finished the pattern!`),900);
+  stop();fresh=at;at++;
+  if(at<line.length){K.fx('good');draw();$('choices').innerHTML='';more=setTimeout(()=>{stop();answers();K.ask('','What comes next?','And what comes next?')},650);return}
+  solved=true;draw();$('choices').innerHTML='';const t='You finished the pattern!';K.ask(K.pic('pal'),t,t,true);K.onRead(()=>listen(t));
+  K.won();K.fx('whoosh');$('stage').firstChild.classList.add('choo');timer=setTimeout(()=>listen(`${K.cheer()} ${t}`),1300);
 }
-function wrong(){K.speak('Good try! Listen again.');timer&&stop();timer=setTimeout(()=>listen('What comes next?'),1700)}
+function wrong(){stop();K.oops('Listen again.');timer=setTimeout(()=>listen('What comes next?'),2300)}
+function tapped(e){const el=e.target.closest('.tap');if(!el)return;stop();light(+el.dataset.i);K.speak(K.cap(el.getAttribute('aria-label'))+'!')}
 
-const mini=(ids,u)=>`<span class="set">${u.map(i=>K.pic(ids[i])).join('')}</span>`;
-const S=SETS[0];
-K.init({title:'Patterns',pickText:'Pick a pattern.',pickSay:'Pick a pattern.',
- colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',deep:'#0c7c79'},beat:.25,
+// ---------- The start page: a goods train. Every wagon carries its own pattern
+const load=(list,c,k,l)=>{const m=list.length,z=m>4?56:m>3?66:78,w=270/m;return `<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${R(-170,96,340,10,5,'#5b6580')}${list.map((t,i)=>draw1(t,-135+w*(i+.5),m>4?-4-(i%2)*6:-4,z+(m<4?12:4))).join('')}${b(Q(-146,30,292,76,18),c,k,-5,-5)}${R(-146,30,292,17,8,l)}${[-88,88].map(x=>E(x,108,29,29,'#37415e')+E(x,108,12,12,'#c9d2e4')).join('')}</svg>`};
+const tree=(x,y,z)=>T(x,y,z,R(-9,-20,18,70,5,'#a9662a')+o(-26,-36,32,'#45b04a','#2f8a38')+o(28,-40,34,'#45b04a','#2f8a38')+o(0,-66,42,'#58c553','#379238'));
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#a8ecf0"/>${sun(150,236,1.400)}${cloud(390,300,1.500)}${cloud(1010,250,1.700)}<path d="M0 500Q220 380 470 470T940 440 1440 480V810H0Z" fill="#8fdcc0"/>
+ <path d="M0 524Q360 500 760 520T1440 512V810H0Z" fill="#a6de7c"/><g class="far">${T(500,366,.62,`<svg width="300" height="256" viewBox="0 0 150 128" overflow="visible">${engine}</svg>`)}${[0,1,2].map(i=>T(684+i*112,366,1.240,`<svg width="100" height="128" viewBox="0 0 100 128" overflow="visible">${wagon(draw1(['circle','square','circle'][i],50,38,70))}</svg>`)).join('')}${[[508,336,15],[486,312,21],[452,290,27]].map(([x,y,r])=>E(x,y,r,r,'#fff','opacity=".92"')).join('')}<path d="M0 524H1440" stroke="#8b95b5" stroke-width="8"/></g>
+ ${tree(60,560,1.300)}${tree(1392,566,1.200)}<path d="M0 680Q360 630 760 666T1440 656V810H0Z" fill="#86cd61"/><path d="M0 752H1440V764H0Z" fill="#8b95b5"/>${Array.from({length:25},(_,i)=>R(i*60-6,764,34,13,4,'#a9662a')).join('')}<path d="M0 777H1440V810H0Z" fill="#6cb94b"/></svg>`;
+K.init({line:true,ladder:true,title:'Patterns',host:'dino',pickSay:'Load the train! Pick a pattern.',scene,
+ colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b5e6e2',deep:'#0c7c79',sign:['#ff5476','#ffbf24']},beat:.25,
  tune:[65,0,69,0,72,0,69,0, 65,0,69,0,72,0,69,0, 70,0,74,0,77,0,74,0, 72,0,70,0,69,0,67,0, 77,0,76,0,74,0,72,0, 70,0,69,0,70,0,72,0, 74,0,72,0,70,0,67,0, 65,0,0,69,65,0,0,0],
  bass:[41,41,46,48,41,46,48,41],
- tiles:()=>[
-  {value:'two',k:'#7442e8',k2:'#5527bd',label:'Two pictures',html:mini(S,[0,1])+mini(S,[0,1])},
-  {value:'double',k:'#e0358a',k2:'#a51c61',label:'Doubles',html:mini(S,[0,0,1])+mini(S,[0,0,1])},
-  {value:'three',k:'#0a78cf',k2:'#07569a',label:'Three pictures',html:mini(S,[0,1,2])+mini(S,[0,1,2])},
-  {value:'mix',k:'#e0560a',k2:'#a63c00',label:'Mix',html:mini(['star','apple'],[0,1])+mini(S,[0,1,1])+mini(['fish','ball','car'],[0,1,2])}],
- pick(v){level=v;nextUnit=K.bag(LEVELS[v]);round()},
- round,fit,leave:stop});
-$('stage').onclick=e=>{const b=e.target.closest('.tap');if(!b)return;stop();light(+b.dataset.i);K.speak(K.cap(b.getAttribute('aria-label'))+'!')};
+ picks:[{id:'two',label:'Two pictures',k:'#7c5cf0',k2:'#5636c2',art:load(['circle','square','circle','square'],'#8f72f5','#6a4ad6','#b9a5ff'),levels:1,total:5},{id:'double',label:'Doubles',k:'#e0358a',k2:'#a51c61',art:load(['🍎','🍎','🍌','🍎','🍎','🍌'],'#f05ca0','#c9377c','#ff9cc9'),levels:1,total:5},
+  {id:'three',label:'Three pictures',k:'#2f8fe8',k2:'#1a66b4',art:load(['🐸','🦆','🐱'],'#4aa3ff','#2878d6','#9acbff'),levels:1,total:5},{id:'mix',label:'All mixed up',k:'#f0730a',k2:'#b75002',art:load(['⭐','🚗','🍇','heart'],'#ff9a3d','#e0720f','#ffc890'),levels:1,total:5}],
+ play(v){level=v;unit=null;nextUnit=K.bag(LEVELS[v]);round()},
+ round,fit,leave(){stop();clearTimeout(more);$('stage').onclick=null}});
 }
 </script>
 </body>

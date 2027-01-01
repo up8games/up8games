@@ -2,9 +2,9 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>More or Less</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>More or Less</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3)}
@@ -12,79 +12,80 @@
 .side:not(:disabled):hover{transform:translateY(-4px)}.side:disabled{cursor:default}
 .heap{display:grid;grid-template-columns:repeat(var(--c),var(--s))}
 .heap span{width:var(--s);height:var(--s);padding:5%;transform:translate(var(--x),var(--y))}
-.heap svg{width:100%;height:100%;filter:drop-shadow(0 0 1px rgb(43 26 90/.45))}
+.heap svg{width:100%;height:100%}
 .side b{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*1.5);min-width:1.5em;padding:0 .25em;border-radius:.4em;background:#2b1a5a;color:#fff;font-size:calc(var(--u)*6.5);line-height:1.35;font-weight:700;animation:pop .4s}
-.tower{grid-template-rows:repeat(5,var(--s))}
-.tower span{transform:none;animation:pop .35s}
+.tower{grid-template-rows:repeat(5,var(--s))}.tower span{transform:none;animation:pop .35s}
 .extra{background:#ffe07a;border-radius:24%}
-.side.yes{outline:calc(var(--u)*.9) solid #0f9255}.side.no{opacity:.5;animation:shake .4s}
-.tile svg{width:calc(var(--u)*17)}.tile .two{display:flex;gap:calc(var(--u)*1)}.tile .two svg{width:calc(var(--u)*11)}
+.side.yes{outline:calc(var(--u)*.9) solid #1f9d55}.side.no{opacity:.5;animation:shake .4s}
 </style>
 </head>
 <body>
 <script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
 <script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$;
-const nextPair=K.bag([['star','apple'],['car','flower'],['fish','ball'],['apple','car'],['ball','star'],['flower','fish']]);
-const MAX=[5,10,20], GAP=[2,2,3]; // smallest difference, so the groups never look the same
+const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,sun,cloud,get:G}=Pics;
+const nextPair=K.bag([['⭐','🍎'],['🚗','🍌'],['🐠','⚽'],['🍎','🚗'],['🍓','🍊'],['🦆','🐸'],['🧁','🍩'],['🐝','🍓'],['🎈','⭐'],['🐱','🐶']]);
+const MAX=[5,10,20],GAP=[2,2,3]; // smallest difference, so the groups never look the same
 let mode='more',lv=0,nums,things,want,stage,jig,nextWant,nextLeft;
-const Q=()=>want==='more'?'Which has more?':'Which has less?';
+const Q1=()=>want==='more'?'Which has more?':'Which has less?';
 
 function round(same){
   K.clear();
-  if(!same){
-    const max=MAX[lv],gap=GAP[lv],low=lv===2?3:1;
-    const big=low+gap+Math.floor(Math.random()*(max-low-gap+1)), small=low+Math.floor(Math.random()*(big-gap-low+1));
-    nums=nextLeft()?[big,small]:[small,big]; things=K.shuffle(nextPair()); want=nextWant();
-    jig=nums.map(n=>Array.from({length:n},()=>[Math.random()*2-1,Math.random()*2-1]));
-  }
-  stage='ask';draw();
-  K.ask(K.pic(want==='more'?'tall':'short')+'?',Q(),Q());
+  if(!same||!nums){
+    const max=MAX[lv],gap=GAP[lv],low=lv===2?3:1,big=low+gap+Math.floor(Math.random()*(max-low-gap+1)),small=low+Math.floor(Math.random()*(big-gap-low+1));
+    nums=nextLeft()?[big,small]:[small,big];things=K.shuffle(nextPair());want=nextWant();jig=nums.map(n=>Array.from({length:n},()=>[Math.random()*2-1,Math.random()*2-1]))}
+  stage='ask';draw();$('stage').onclick=tapped;K.ask('',Q1(),Q1());
 }
 const goal=()=>nums.indexOf(want==='more'?Math.max(...nums):Math.min(...nums));
 function draw(){
-  const tower=stage!=='ask', small=Math.min(...nums), cols=MAX[lv]/5;
+  const tower=stage!=='ask',small=Math.min(...nums),cols=MAX[lv]/5;
   $('stage').innerHTML=nums.map((n,i)=>{
     const cells=tower
       // Towers: filled from the floor up, so the taller one has more. The extras stand out once it is solved
-      ?Array.from({length:5*cols},(_,c)=>{const k=(4-Math.floor(c/cols))*cols+c%cols;return k<n?`<span class="${stage==='done'&&k>=small?'extra':''}">${K.pic(things[i])}</span>`:'<i></i>'}).join('')
-      :jig[i].map(()=>`<span>${K.pic(things[i])}</span>`).join('');
+      ?Array.from({length:5*cols},(_,c)=>{const k=(4-Math.floor(c/cols))*cols+c%cols;return k<n?`<span class="${stage==='done'&&k>=small?'extra':''}">${K.em(things[i])}</span>`:'<i></i>'}).join('')
+      :jig[i].map(()=>`<span>${K.em(things[i])}</span>`).join('');
     return `<button class="side ${stage==='done'&&i===goal()?'yes':''} ${tower&&i!==goal()?'no':''}" data-i="${i}" ${stage==='done'||(tower&&i!==goal())?'disabled':''} aria-label="${i?'Right':'Left'} group${tower?', '+n:''}">${tower?`<b>${n}</b>`:''}<div class="heap ${tower?'tower':''}">${cells}</div></button>`}).join('');
   fit();
 }
 function fit(){
-  const side=$('stage').firstChild; if(!side)return;
+  const side=$('stage').firstChild;if(!side||!nums)return;
   const w=side.clientWidth*.9,h=side.clientHeight*.92,top=Math.max(...nums),cols=MAX[lv]/5,tower=stage!=='ask';
   // Both groups always use the same picture size: bigger pictures must never look like more
-  const {s,c}=tower?{s:Math.min(w*.66/cols,h/5),c:cols}:K.best(w,h,top,top>10?[4,5]:[2,3,4]);
-  const size=Math.min(s,h*.42);
+  const {s,c}=tower?{s:Math.min(w*.66/cols,h/5),c:cols}:K.best(w,h,top,top>10?[4,5]:[2,3,4]),size=Math.min(s,h*.42);
   document.querySelectorAll('.heap').forEach((e,i)=>{
     e.style.setProperty('--s',size+'px');e.style.setProperty('--c',tower?c:Math.min(c,nums[i]));
-    if(!tower)[...e.children].forEach((x,k)=>{x.style.setProperty('--x',jig[i][k][0]*size*.07+'px');x.style.setProperty('--y',jig[i][k][1]*size*.07+'px')});
-  });
+    if(!tower)[...e.children].forEach((x,k)=>{x.style.setProperty('--x',jig[i][k][0]*size*.07+'px');x.style.setProperty('--y',jig[i][k][1]*size*.07+'px')})});
 }
 function tapped(e){
-  const b=e.target.closest('.side'); if(!b||b.disabled||stage==='done'||!K.guard())return;
-  if(+b.dataset.i!==goal()){stage='help';draw();K.fx('no');K.say(Q());K.speak(`Good try! Look at the towers. ${Q()}`);return}
-  stage='done';draw();
-  const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than ${K.W[y]}.`;
-  K.ask(K.pic('pal')+x+K.pic(things[goal()],'item'),`${x} is ${want} than ${y}.`,said,true);
-  K.won();K.speak(`${K.cheer()} ${said}`);
+  const el=e.target.closest('.side');if(!el||el.disabled||stage==='done'||!K.guard())return;
+  if(+el.dataset.i!==goal()){stage='help';draw();K.say(Q1());return K.oops('Look at the towers.')}
+  stage='done';draw();const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than ${K.W[y]}.`;
+  K.ask(K.pic('pal'),`${x} is ${want} than ${y}.`,said,true);K.won();K.speak(`${K.cheer()} ${said}`);
 }
-K.init({title:'More or Less',pickText:'More, less, or both?',pickSay:'Do you want to find more, less, or both?',
- colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',deep:'#d27c00'},beat:.28,
+// ---------- The start page: a fruit market
+const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,dino=Art.bust('dino'),paw=(x,y,s,r=0)=>T(x,y,1,Art.paw('dino',0,0,s),r);
+const crate=(x,w,c,k,l)=>b(Q(x-w/2,52,w,90,10),c,k,-5,-4)+R(x-w/2,52,w,15,7,l)+L(`M${x-w/2+6} 92H${x+w/2-6}M${x-w/2+6} 118H${x+w/2-6}`,k,6);
+const heap=(t,x,rows,z,base=36)=>rows.map((n,r)=>Array.from({length:n},(_,i)=>G(t,x+(i-(n-1)/2)*z*.82,base-r*z*.7,z,(i*37+r*53)%30-15)).join('')).join('');
+const MORE=crate(-58,164,'#d98f52','#b8733a','#f0b57c'),arrow=(x,y)=>`<g>${G('👉',x,y,76,90)}</g>`;
+const PICK={
+ more:big(heap('🍎',-58,[3,3,2,1],58)+heap('🍌',92,[1],62)+MORE+crate(92,96,'#d98f52','#b8733a','#f0b57c')+G('⭐',18,-112,66,12)),
+ less:big(heap('🍌',-58,[3,3,2,1],58)+heap('🍎',92,[1],62)+MORE+crate(92,96,'#d98f52','#b8733a','#f0b57c')+G('⭐',92,-38,66,12)),
+ both:big(T(0,-26,.8,dino)+heap('🍓',-98,[2],54,44)+heap('🍊',84,[3,2],50,44)+crate(-98,92,'#d98f52','#b8733a','#f0b57c')+crate(74,140,'#d98f52','#b8733a','#f0b57c')+paw(-26,66,.62)+paw(20,66,.62))};
+const awning=(x,y,w,c)=>{const m=Math.round(w/46),s=w/m;return R(x+14,y+30,12,320,4,'#a9662a')+R(x+w-26,y+30,12,320,4,'#a9662a')+P(`M${x+20} ${y-54}H${x+w-20}L${x+w} ${y+20}H${x}Z`,c)+Array.from({length:m},(_,i)=>P(`M${x+20+i*(w-40)/m} ${y-54}h${(w-40)/m}L${x+(i+1)*s} ${y+20}h${-s}Z`,i%2?'#fff':c)+`<path d="M${x+i*s} ${y+18}h${s}v14a${s/2} ${s/2} 0 0 1 ${-s} 0Z" fill="${i%2?'#eef1fb':Art.tone(c,.88)}"/>`).join('')};
+const flags=Array.from({length:19},(_,i)=>{const x=i*80-10,y=246+Math.sin(i/18*Math.PI*3)**2*34;return P(`M${x} ${y}h46l-23 42Z`,['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5])}).join('');
+const house=(x,w,h,c,k)=>b(Q(x,560-h,w,h+40,6),c,k)+P(`M${x-14} ${566-h}L${x+w/2} ${486-h} ${x+w+14} ${566-h}Z`,'#e8795a')+[0,1].map(i=>R(x+w*.16+i*w*.4,590-h,w*.26,44,6,'#dff1ff')).join('');
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#ffd68a"/>${E(720,640,900,440,'#ffe3a8')}${cloud(300,200,1.400,'#fff','#ffeccb')}${cloud(1160,170,1.600,'#fff','#ffeccb')}${house(20,170,170,'#ffb3a0','#ec9580')}${house(220,150,120,'#bfe3ff','#9cc8ea')}${house(560,160,150,'#d7c8ff','#b9a5ee')}${house(760,150,110,'#ffe9b0','#ecd08a')}${house(1060,160,140,'#bff0d0','#97d6ae')}${house(1260,170,180,'#ffb3cf','#ea8fb0')}<path d="M0 560H1440V810H0Z" fill="#f0bd78"/><path d="M0 560H1440V574H0Z" fill="#fbd9a4"/><g class="far">${awning(60,384,360,'#ff5476')}${awning(540,384,360,'#3fc457')}${awning(1020,384,360,'#2f9bff')}</g>${flags}${L('M0 650H360M470 650H930M1060 650H1440M150 712H700M820 712H1330M0 770H520M640 770H1440','#dca35c',7)}</svg>`;
+K.init({line:true,ladder:true,title:'More or Less',host:'dino',pickSay:'Do you want to find more, or less? Pick one.',scene,
+ colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',hill:'#ffd9a3',deep:'#d27c00',sign:['#ff5476','#3fc457']},beat:.28,
  tune:[74,0,0,78,76,0,74,0, 71,0,74,0,79,0,0,0, 76,0,73,0,69,0,73,0, 74,0,78,0,74,0,0,0, 78,0,74,0,71,0,74,0, 79,0,78,0,76,0,74,0, 73,0,76,0,79,0,76,0, 78,0,76,0,74,0,0,0],
  bass:[50,43,45,50,47,43,45,50],
- pages:MAX.map(m=>'1 to '+m),
- tiles:()=>[
-  {value:'more',k:'#7442e8',k2:'#5527bd',label:'More',html:K.pic('tall')+'<span style="font-size:calc(var(--u)*5)">More</span>'},
-  {value:'less',k:'#0a78cf',k2:'#07569a',label:'Less',html:K.pic('short')+'<span style="font-size:calc(var(--u)*5)">Less</span>'},
-  {value:'both',k:'#d4337f',k2:'#9c1c58',label:'Both',html:`<span class="two">${K.pic('tall')}${K.pic('short')}</span><span style="font-size:calc(var(--u)*5)">Both</span>`}],
- pick(v,p){mode=v;lv=p;nextLeft=K.bag([0,0,1,1]);const w=K.bag(['more','less','more','less']);nextWant=()=>mode==='both'?w():mode;round()},
- round,fit});
-$('stage').onclick=tapped;
+ picks:[{id:'more',label:'More',k:'#7c5cf0',k2:'#5636c2',art:PICK.more,levels:3,total:5},{id:'less',label:'Less',k:'#2f8fe8',k2:'#1a66b4',art:PICK.less,levels:3,total:5},{id:'both',label:'More or less',k:'#e0358a',k2:'#a51c61',art:PICK.both,levels:3,total:5}],
+ play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1]);const w=K.bag(['more','less','more','less']);nextWant=()=>mode==='both'?w():mode;round()},
+ round,fit,leave(){$('stage').onclick=null}});
 }
 </script>
 </body>

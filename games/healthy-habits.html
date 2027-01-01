@@ -2,187 +2,237 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Healthy Habits</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Healthy Habits</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
-.wide footer{height:calc(var(--u)*18)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*16.5)}
-.rub.wide footer{height:calc(var(--u)*11)}
+.wide footer{height:calc(var(--u)*18)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*16.5);touch-action:none}
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
-.sam{height:100%;aspect-ratio:1;max-width:100%}.sam svg,.box svg,.scene{width:100%;height:100%}
-.sam svg,.box svg,.choice svg{border-radius:12%;overflow:hidden}
+.box svg,.choice svg,.scene{width:100%;height:100%}
 #boxes{display:flex;gap:calc(var(--u)*3);height:100%;align-items:center}
-.col{display:grid;justify-items:center;gap:calc(var(--u)*.6);font-size:max(18px,calc(var(--u)*2.9));font-weight:700}
-.box{width:min(calc(var(--u)*17.5),29vw);aspect-ratio:1;border-radius:calc(var(--u)*3);border:max(4px,calc(var(--u)*.5)) dashed #2486c4;display:grid;place-items:center;background:transparent;overflow:hidden}
-.box.now{border-color:#2b1a5a;background:#fff}.box.full{border:0;box-shadow:0 calc(var(--u)*.7) 0 var(--edge)}.box.new{animation:pop .4s}
-.box.lit{outline:calc(var(--u)*.9) solid #ffca2c;transform:scale(1.04)}
+.col{display:grid;justify-items:center;gap:calc(var(--u)*.8);font:400 max(19px,calc(var(--u)*3.3))/1 var(--show)}
+.box{width:min(calc(var(--u)*20),28vw);aspect-ratio:1;border-radius:calc(var(--u)*3);border:max(4px,calc(var(--u)*.55)) dashed #4aa7d8;display:grid;place-items:center;background:rgb(255 255 255/.5)}
+.set2 .box{width:min(calc(var(--u)*23.5),40vw)}
+.box.now{border-color:#ff8a2b;border-style:solid;background:#fff}.box.full{border:0;box-shadow:0 calc(var(--u)*.7) 0 var(--edge)}.box.new{animation:pop .4s}.box.over{background:#fffbe2;transform:scale(1.04)}
+.box.lit{outline:calc(var(--u)*.9) solid #ffca2c;transform:scale(1.05)}
 .choice.gone{visibility:hidden}.choice.miss{animation:shake .4s}
 .scene{display:block;overflow:hidden;touch-action:none;border-radius:calc(var(--u)*3)}#hold{height:100%;aspect-ratio:16/9;max-width:100%}
-.tile>.set{padding:0;overflow:hidden;width:calc(var(--u)*17);display:block}.tile>.set svg{width:100%}
-.five #boxes{gap:calc(var(--u)*1.4)}.five .box{width:min(calc(var(--u)*16),15.500vw)}.five .choice{width:calc(var(--u)*12.6)}.five #choices{gap:calc(var(--u)*1.1)}
+.set5 #boxes{gap:calc(var(--u)*1.4)}.set5 .box{width:min(calc(var(--u)*16.5),16vw)}.set5 .choice{width:calc(var(--u)*13.2)}.set5 #choices{gap:calc(var(--u)*1.1)}
+.set5 .col{font-size:max(17px,calc(var(--u)*2.8))}
+.foam{transform-box:fill-box;transform-origin:center;animation:pop .5s}
 </style>
 </head>
 <body class="wide">
 <script src="sound.js"></script>
-<script src="kit.js"></script>
+<script src="art.js"></script>
 <script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$;
-// ---------- The person changes with every task; all pictures are drawn again for that person
-const INK=People.INK,limb=People.limb;
-let P=People.LIST[0],SKIN=P.skin,SHIRT=P.shirt;
-const head=(x,y,s,face)=>People.head(P,x,y,s,face),body=(x,y,c=SHIRT)=>People.body(x,y,c);
-const say=t=>t.replace(/@/g,P.n).replace(/#/g,P.his);
-const brush=(x,y,r,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-10" y="-5" width="90" height="10" rx="5" fill="#2a7de1"/><rect x="-10" y="-17" width="30" height="13" rx="3" fill="#fff" stroke="#b7c7e6" stroke-width="1.500"/><path d="M-10-13h30" stroke="#7fe0d2" stroke-width="5"/></g>`;
-const hands=(wet='')=>`<g>${limb('M-6 190 62 128',SHIRT,34)}${limb('M206 190 138 128',SHIRT,34)}${limb('M40 148 84 114',SKIN,30)}${limb('M160 148 116 114',SKIN,30)}${[0,1,2].map(i=>limb(`M${78+i*5} ${104+i*10} ${104+i*5} ${92+i*11}`,SKIN,13)).join('')}${[0,1,2].map(i=>limb(`M${122-i*5} ${104+i*10} ${98-i*4} ${98+i*11}`,P.dark,13)).join('')}</g>${wet}`;
-const bub=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".93" stroke="#9fd4f2" stroke-width="2"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.22}" fill="#9fd4f2"/>`;
-const tap=`<path d="M100-6V22Q100 34 100 46" stroke="#9aa7bd" stroke-width="22" fill="none"/><rect x="74" y="-4" width="52" height="16" rx="8" fill="#77849c"/>`;
-const drop=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10C7-1 9 3 9 7A9 9 0 0 1-9 7C-9 3-7-1 0-10Z" fill="#4db4f0" stroke="#fff" stroke-width="1.500"/>`;
-const pic=(bg,x,v='0 0 200 200')=>`<svg viewBox="${v}" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/>${x}</svg>`;
-const cup=(x,y)=>`<path d="M${x-22} ${y}h44l-5 46h-34Z" fill="#ffca2c"/><rect x="${x-25}" y="${y-5}" width="50" height="11" rx="5" fill="#f0b000"/>`;
-const two=(a,b,bg='#d9f3ff')=>pic(bg,`<text x="82" y="104" font-size="104" text-anchor="middle" dominant-baseline="central">${a}</text><text x="152" y="${b==='💦'?60:144}" font-size="62" text-anchor="middle" dominant-baseline="central">${b}</text>`),one=(a,bg='#fff')=>pic(bg,`<text x="100" y="106" font-size="130" text-anchor="middle" dominant-baseline="central">${a}</text>`);
-const towelArt=(bg)=>pic(bg,'<path d="M40 40Q100 24 160 40L164 164Q100 180 36 164Z" fill="#ffca2c"/><path d="M37 138Q100 154 163 138M38 124Q100 140 162 124" stroke="#fff" stroke-width="7" fill="none"/>');
+const K=Kit,$=K.$,{P,L,E,R,T,two}=Art,{b,o,Q,bubble}=Pics,INK=People.INK;
+// ---------- The child changes with every round; all pictures are drawn again for that child
+let p=People.LIST[0],ART;
+const drop=(x,y,s=1)=>T(x,y,s,b('M0-12C7-2 10 3 10 8A10 10 0 0 1-10 8C-10 3-7-2 0-12Z','#5cc0f7','#2f93d6',-2,-1)+L('M-5 7Q-5 12-1 13','#fff',2.200,'opacity=".8"'));
+// Toothbrush, lying down, 190 long. The bristles are at the left
+const tbrush=(paste=1)=>b('M-92 4Q-92-6-82-6H-36Q-22-6-12-2T14 2H84Q96 2 96 11T84 20H12Q-4 20-18 15T-42 11H-82Q-92 11-92 4Z','#ef3b56','#c41f3c',0,-4)+L('M26 8H76','#fff',4,'opacity=".5"')+[0,1,2,3,4].map(i=>R(-88+i*10,-30,9,27,3,i%2?'#cfe6fb':'#fff')).join('')+(paste?b('M-90-29C-95-44-79-51-72-43C-66-55-50-53-48-43C-38-46-32-36-39-29Z','#4fd6c2','#2fb3a0',-2,-3)+L('M-80-39Q-72-45-64-40T-48-36','#fff',3,'opacity=".8"'):'');
+const tooth=(x,y,s,c)=>T(x,y,s,P('M-11-10Q-5-13 0-10 5-13 11-10C16-4 12 3 10 10Q7 14 5 9Q0 1-5 9Q-7 14-10 10C-12 3-16-4-11-10Z',c));
+const tube=()=>b('M-34-78H34L26 30Q26 36 20 36H-20Q-26 36-26 30Z','#3f9bff','#2878d6',-5,0)+R(-38,-88,76,16,5,'#2878d6')+P('M-31.500-44H31.500L28-4H-28Z','#fff')+tooth(0,-24,1.150,'#5cc0f7')+R(-14,35,28,12,3,'#e9eef8')+R(-8,46,16,10,2,'#c9d2e4');
+// A tap with water coming out at 0,0
+const faucet=(x,y,z,len)=>T(x,y,z,R(-9,4,18,len,6,'#8fd6fb')+R(-5,4,6,len,3,'#d5f1ff')+b('M120-44H22Q-14-44-14-10V4H14V-8Q14-16 24-16H120Z','#c3cee2','#94a4c2',-2,-5)+R(-18,0,36,9,4.500,'#7889a8')+R(44,-62,14,20,3,'#94a4c2')+R(26,-72,50,14,7,'#ef3b56'));
+// An open hand, fingers up. f -1: the other hand
+const palm=(x,y,z=1,f=1,r=0)=>T(x,y,1,`<g transform="scale(${f*z} ${z})">${b(Q(-27,24,54,90,10),p.shirt,p.sd)}${[[-20,-38,-27,-76],[-7,-42,-9,-90],[7,-42,10,-88],[20,-38,27,-72]].map(([a,c,d,e])=>L(`M${a} ${c}L${d} ${e}`,p.skin,14.500)).join('')}${L('M24 2L48-24',p.skin,15)}${b('M-28-8C-32-40-24-46 0-46S32-40 28-8C26 18 20 32 0 32S-26 18-28-8Z',p.skin,p.dark)}${L('M-13 4Q4 12 17-4',p.dark,3)}</g>`,r);
+const bubs=l=>l.map(a=>bubble(...a)).join('');
+const rose=(x,y,z)=>T(x,y,z,L('M0-70V-14','#8fa0bd',12)+b('M-46 8Q-42-20 0-20T46 8V14H-46Z','#c3cee2','#94a4c2')+R(-50,10,100,10,5,'#7889a8'));
+const rain=(x0,x1,y0,y1,n=7)=>Array.from({length:n},(_,i)=>{const x=x0+(x1-x0)*i/(n-1);return L(`M${x} ${y0+(i%2)*14}V${y1-(i%3)*16}`,'#8fd6fb',5,'stroke-dasharray="20 15"')}).join('');
+const towel=(x,y,z=1)=>T(x,y,z,b('M-60-46Q0-62 60-46L66 52Q0 68-66 52Z','#ffb52e','#e8930c')+L('M-62 26Q0 42 62 26M-61 10Q0 26 61 10','#fff',6));
+const kid=(x,y,z,opt)=>T(x,y,z,People.full(p,opt)),bath={wear:'bathers'};
+const HAIRFOAM=[[-30,-34,15],[-10,-50,18],[16,-48,17],[34,-30,14],[2,-30,15],[-22,-58,10],[30,-54,9],[0,-70,8]];
+const card=(bg,x)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g clip-path="url(#card)"><rect width="200" height="200" fill="${bg}"/>${x}</g></svg>`;
+const skin=t=>t.replaceAll('#f0bd92',p.skin).replaceAll('#d99d6f',p.dark),pic=(k,z=150,y=100)=>skin(Pics.get(k,100,y,z));
 const makeArt=()=>({
-  pick:pic('#cdeeff',body(92,112)+limb('M62 128Q40 150 50 182',SHIRT,20)+limb('M122 128 158 142 162 112',SHIRT,20)+head(92,72)+brush(160,80,90,.9)+limb('M154 110h14',SKIN,18)),
-  brush:pic('#cdeeff',body(92,136)+head(92,86,1.35,'brush')+brush(92,113,8,1.05)+limb('M196 198 166 126',SHIRT,24)+limb('M156 122h14',SKIN,20)+bub(74,118,7)+bub(66,128,5)+bub(112,130,6)),
-  away:pic('#cdeeff',body(66,112)+limb('M96 128Q118 150 134 122',SHIRT,20)+head(66,72)+brush(160,62,90,.85)+cup(160,112)+limb('M134 118l8-6',SKIN,18)+'<rect x="116" y="156" width="90" height="12" rx="6" fill="#a8683a"/>'),
-  wet:pic('#d9f3ff','<path d="M88 42h24v66H88Z" fill="#4db4f0" opacity=".85"/>'+tap+hands(drop(62,86)+drop(142,84)+drop(74,150,.9)+drop(128,154)+drop(100,172,.9))),
-  soap:pic('#d9f3ff',hands('<rect x="74" y="58" width="58" height="34" rx="14" fill="#ff9dbd"/><rect x="84" y="66" width="38" height="18" rx="9" fill="#ffc0d5"/>'+[[60,104,13],[78,124,16],[104,132,14],[128,122,17],[144,102,12],[98,106,12],[116,150,9],[50,70,8],[152,70,9],[138,44,7],[64,42,6]].map(b=>bub(...b)).join(''))),
-  dry:pic('#d9f3ff',hands()+'<path d="M56 76Q100 60 144 76L154 158Q100 172 46 158Z" fill="#ffca2c"/><path d="M50 138Q100 152 151 138M53 126Q100 140 149 126" stroke="#fff" stroke-width="6" fill="none"/>'+limb('M52 118 70 110',SKIN,22)+limb('M148 118 130 110',SKIN,22)),
-  tooth:pic('#fff',brush(54,150,-45,1.5)),
-  comb:pic('#fff','<g transform="rotate(-35 100 100)"><rect x="22" y="72" width="156" height="24" rx="10" fill="#e6305c"/>'+Array.from({length:12},(_,i)=>`<rect x="${28+i*12.300}" y="92" width="7" height="42" rx="3.500" fill="#e6305c"/>`).join('')+'</g>'),
-  bar:pic('#fff','<rect x="34" y="72" width="132" height="76" rx="30" fill="#ff9dbd"/><rect x="58" y="90" width="84" height="40" rx="18" fill="#ffc0d5"/>'+bub(48,64,15)+bub(78,48,11)+bub(150,58,18)+bub(122,40,9)+bub(168,92,10)),
-  paste:pic('#cdeeff',brush(36,140,0,1.6)+'<path d="M24 108q6-16 16-6 6-12 16 0 10-8 14 8Z" fill="#fff" stroke="#7fe0d2" stroke-width="4"/><g transform="rotate(24 110 60)"><rect x="66" y="40" width="104" height="44" rx="8" fill="#e6305c"/><rect x="48" y="50" width="20" height="24" rx="4" fill="#fff"/><rect x="92" y="54" width="52" height="14" rx="7" fill="#fff"/></g>'),
-  rinse:pic('#cdeeff',body(92,112)+limb('M122 128 152 130 138 104',SHIRT,20)+head(92,72)+'<g transform="translate(18 -14) scale(.9)">'+cup(128,98)+'</g>'+limb('M126 108h10',SKIN,18)+drop(166,70)+drop(178,92,.8)),
-  getsoap:pic('#d9f3ff',hands('<rect x="68" y="52" width="68" height="40" rx="16" fill="#ff9dbd"/><rect x="80" y="62" width="44" height="20" rx="10" fill="#ffc0d5"/>')),
-  rinseh:pic('#d9f3ff','<path d="M88 42h24v66H88Z" fill="#4db4f0" opacity=".85"/>'+tap+hands(bub(64,98,9)+bub(140,100,8)+drop(74,150,.9)+drop(128,154)+drop(100,172,.9)+bub(52,160,7))),
-  s1:one('🚿','#d9f3ff'),s2:two('🧼','🫧'),s3:two('🚿','💦'),s4:towelArt('#d9f3ff'),s5:one('👕','#e6f7e0'),towel:towelArt('#fff'),
-  f1:two('🧼','🖐️'),f2:two('🍎','💦'),f3:two('🍌','🔪','#fff3d6'),f4:pic('#fff3d6','<text x="66" y="86" font-size="52" text-anchor="middle" dominant-baseline="central">🍓</text><text x="104" y="74" font-size="54" text-anchor="middle" dominant-baseline="central">🍊</text><text x="140" y="88" font-size="50" text-anchor="middle" dominant-baseline="central">🍇</text><path d="M24 98H176Q170 168 126 172H74Q30 168 24 98Z" fill="#4db4f0"/><path d="M24 98H176l-3 16H27Z" fill="#2486c4"/>'),f5:two('😋','🥄','#fff3d6'),fruit:two('🍎','🍌','#fff'),
-  shoe:one('👟'),ball:one('⚽'),
-  cap:pic('#fff','<path d="M34 122C34 74 62 50 96 50S156 76 156 118Z" fill="#2a7de1"/><path d="M128 104Q176 104 188 128 160 132 34 126V116Z" fill="#1b5cb0"/><circle cx="96" cy="50" r="8" fill="#1b5cb0"/>'),
+  tb:card('#ffe08a',T(104,112,.98,tbrush(0),-32)+Pics.get('✨',48,44,46)),
+  paste:card('#bfe8ff',T(106,164,.98,tbrush())+T(66,76,.82,tube(),25)),
+  water:card('#cfeefc',T(106,160,.98,tbrush())+faucet(44,66,.9,54)+drop(20,104,.7)+drop(72,110,.8)),
+  brush:card('#ffd3de',People.head(p,92,98,1.680,'brush')+T(150,134,.78,tbrush(),-5)+bubs([[62,140,9],[78,152,7],[112,150,8],[54,124,5]])+L('M212 210L178 152',p.shirt,30)+E(174,146,16,14,p.skin)+L('M164 142h14M166 150h13',p.dark,2.600)),
+  smile:card('#ffe08a',People.head(p,100,104,1.720,'big')+Pics.get('✨',36,150,44)+Pics.get('✨',168,58,38)),
+  wet:card('#cfeefc',faucet(100,50,.86,70)+palm(62,150,.8)+palm(138,150,.8,-1)+drop(100,120,1)+drop(80,86,.7)+drop(124,90,.8)),
+  getsoap:card('#d3f3d8',palm(66,148,.94)+b(Q(112,92,66,92,15),'#ff9a3d','#dd7410')+R(122,118,46,36,8,'#fff')+bubble(145,136,11)+R(137,66,16,28,3,'#e9eef8')+b(Q(86,50,70,18,8),'#fff','#c9d2e4')+P('M88 66h14v10q-7 10-14 0Z','#ff8fb5')+E(74,112,13,9,'#ff8fb5')),
+  rub:card('#e0d6ff',palm(74,142,.94,1,26)+palm(126,142,.94,-1,-26)+bubs([[64,92,16],[92,76,20],[124,82,18],[146,104,14],[100,112,19],[74,120,12],[130,124,13],[46,70,9],[152,62,11],[108,48,9],[34,108,7]])),
+  rinse:card('#a9dcf5',faucet(100,50,.86,70)+palm(62,150,.8)+palm(138,150,.8,-1)+bubs([[58,128,12],[78,146,9],[140,130,12],[122,148,9],[100,130,11],[88,182,8],[112,186,9],[100,164,7]])+drop(100,106,.8)),
+  dry:card('#d3f3d8',palm(54,150,.84,1,12)+palm(146,150,.84,-1,-12)+towel(100,128,.9)+L('M52 126h16M52 138h16M148 126h-16M148 138h-16',p.skin,12)),
+  on:card('#cfeefc',rose(100,62,1.150)+rain(54,146,92,196,7)+drop(36,150,.9)+drop(164,156,.9)),
+  hair:card('#e0d6ff',kid(100,104,.98,{...bath,arms:'hair'})+T(100,104,.98,bubs(HAIRFOAM))),
+  soap:card('#ffd3de',kid(100,66,.94,{...bath,arms:'front'})+bubs([[76,124,13],[96,142,16],[122,126,14],[112,164,13],[82,168,11],[134,150,10],[62,148,8]])+T(114,152,.42,b('M-44-26H44Q50-26 50-20V20Q50 26 44 26H-44Q-50 26-50 20V-20Q-50-26-44-26Z','#ffd23c','#f2a50f'))),
+  rinseb:card('#a9dcf5',kid(100,106,.9,{...bath,arms:'wave',eyes:'shut'})+rose(100,26,.9)+rain(50,150,50,200,8)+bubs([[52,182,9],[148,178,10],[70,194,7]])),
+  dryb:card('#d3f3d8',kid(100,80,1,{...bath})+b('M58 130Q100 116 142 130L150 214H50Z','#ffb52e','#e8930c')+L('M54 176Q100 190 147 176M55 190Q100 204 148 190','#fff',6)+L('M64 132Q100 150 138 134','#e8930c',4)),
+  w_hair:card('#e0d6ff',People.head(p,100,118,1.450,'smile')+T(100,118,1.450,bubs(HAIRFOAM))),
+  w_face:card('#ffd3de',People.head(p,100,106,1.700,'smile','shut')+bubs([[44,124,15],[62,140,13],[154,122,14],[138,142,13],[100,152,12],[80,70,9],[120,66,8]])),
+  w_body:card('#ffe08a',kid(100,18,1.120,{...bath,arms:'front'})+bubs([[74,104,15],[98,122,18],[128,104,15],[116,146,14],[80,150,12]])),
+  w_arms:card('#d3f3d8',pic('💪',150)+bubs([[70,60,13],[90,92,15],[138,104,14],[120,136,12],[56,132,13]])),
+  w_legs:card('#cfeefc',pic('🦵',160)+bubs([[78,80,14],[106,106,15],[84,130,13],[130,148,12]])),
+  w_feet:card('#ffd3de',pic('🦶',150)+bubs([[74,82,14],[96,118,15],[132,128,14],[150,160,11],[70,148,12]])),
 });
-let ART=makeArt();
-function become(p){P=p;SKIN=p.skin;SHIRT=p.shirt;ART=makeArt()}
-// steps: [picture, sentence without First/Next/Last, short words for the adult]
+const SILLY={'🍕':'#ffe08a','📖':'#d3f3d8','📱':'#ffd3de','🧸':'#cfeefc','🐱':'#d3f3d8','👟':'#ffe08a','🍰':'#cfeefc','📺':'#ffd3de','🧦':'#cfeefc','🍩':'#d3f3d8'};
+const SNAME={'🍕':'a pizza','📖':'a book','📱':'a phone','🧸':'a teddy','🐱':'a cat','👟':'a shoe','🍰':'a cake','📺':'a TV','🧦':'a sock','🍩':'a doughnut'};
+const nextPerson=K.bag(People.LIST),become=q=>{p=q;ART=makeArt()};
+// steps: picture, what you do, one word for the card. two and three: which steps belong together in the short games
 const JOBS={
-  teeth:{label:'Brush teeth',q:'@ wants clean teeth. What does @ need?',need:['tooth','a toothbrush'],hold:'pick',got:'A toothbrush! Now @ can brush # teeth.',
-    all:[['pick','@ picks up the toothbrush','Pick up the toothbrush'],['paste','@ puts on some toothpaste','Put on toothpaste'],['brush','@ brushes # teeth','Brush teeth'],['rinse','@ rinses with water','Rinse'],['away','@ puts the toothbrush away','Put it away']],three:[0,2,4],two:[2,4],done:'Now @ has clean teeth!'},
-  hands:{label:'Wash hands',q:'@ has dirty hands. What does @ need?',need:['bar','soap'],hold:'getsoap',got:'Soap! Now @ can wash # hands.',
-    all:[['wet','@ wets # hands','Wet hands'],['getsoap','@ gets some soap','Get soap'],['soap','@ rubs # hands with the bubbles','Rub the bubbles'],['rinseh','@ rinses off the bubbles','Rinse'],['dry','@ dries # hands','Dry hands']],three:[2,3,4],two:[2,4],done:'Now @ has clean hands!'},
-  shower:{label:'Have a shower',q:'@ played football and is sweaty. What does @ need for a shower?',need:['towel','a towel'],hold:'towel',got:'A towel! Now @ can have a shower.',
-    all:[['s1','@ turns on the shower','Turn on the shower'],['s2','@ washes with soap','Wash with soap'],['s3','@ rinses off the soap','Rinse'],['s4','@ gets dry with a towel','Get dry'],['s5','@ puts on clean clothes','Put on clean clothes']],three:[1,2,3],two:[0,4],done:'Now @ feels fresh and clean!'},
-  fruit:{label:'Make a fruit salad',q:'@ is making a fruit salad. What does @ need?',need:['fruit','some fruit'],hold:'fruit',got:'Fruit! Now @ can make a fruit salad.',
-    all:[['f1','@ washes # hands','Wash hands'],['f2','@ washes the fruit','Wash the fruit'],['f3','@ cuts the fruit with a grown-up','Cut it with a grown-up'],['f4','@ puts the fruit in a bowl','Put it in a bowl'],['f5','@ eats the fruit salad. Yum','Eat it']],three:[1,2,4],two:[2,4],done:'Yum! Fruit is good for your body!'}};
-// The object that does not fit changes, so it is not always the same guess
-const nextOdd=K.bag([['comb','a comb'],['cap','a cap'],['shoe','a shoe'],['ball','a ball']]),nextPerson=K.bag(People.LIST);
-const ORDER=Object.keys(JOBS);
-let job,lv=0,phase,steps,placed,cards;
-const words=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','2','3','4','Last']})[steps.length],spoken=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','Next','Then','After that','Last']})[steps.length];
+  teeth:{label:'Brush teeth',k:'#2f8fe8',k2:'#1a66b4',done:'Clean teeth! What a big smile!',
+    all:[['tb','Get your toothbrush.','toothbrush'],['paste','Put on the toothpaste.','toothpaste'],['water','Add some water.','water'],['brush','Brush your teeth.','brush'],['smile','Now your teeth are clean.','clean teeth']],
+    two:[[1,3],[0,3],[3,4],[0,1]],three:[[0,1,3],[1,3,4],[0,3,4],[1,2,3]]},
+  hands:{label:'Wash hands',k:'#1f9d55',k2:'#14713c',done:'Clean hands! No more germs!',
+    all:[['wet','Wet your hands.','water'],['getsoap','Get some soap.','soap'],['rub','Rub your hands.','rub'],['rinse','Wash the soap off.','rinse'],['dry','Dry your hands.','dry']],
+    two:[[1,4],[2,4],[1,2],[0,4]],three:[[1,2,4],[0,1,4],[1,3,4],[1,2,3]]},
+  shower:{label:'Have a shower',k:'#8a5cf0',k2:'#5f34c4',done:'All clean! You smell so fresh!',
+    all:[['on','Turn on the water.','water on'],['hair','Wash your hair.','hair'],['soap','Wash your body.','body'],['rinseb','Wash the soap off.','rinse'],['dryb','Dry with a towel.','dry']],
+    three:[[0,2,4],[0,1,4],[2,3,4],[1,3,4]]}};
+const WASH={hair:['Wash your hair.','your hair',[[-30,-34,13],[-10,-50,16],[16,-48,15],[34,-30,12],[2,-32,13],[-22,-56,9],[28,-54,8]]],face:['Wash your face.','your face',[[-22,18,9],[22,18,9],[-30,6,7],[30,6,7],[0,34,8]]],body:['Wash your body.','your body',[[-14,62,12],[10,70,13],[-8,88,13],[16,96,11],[-16,110,10],[6,114,11]]],arms:['Wash your arms.','your arms',[[-38,76,10],[-44,96,10],[38,76,10],[44,96,10],[-34,62,8],[34,62,8]]],legs:['Wash your legs.','your legs',[[-16,150,10],[16,152,10],[-14,168,9],[14,170,9],[0,160,7]]],feet:['Wash your feet.','your feet',[[-20,190,10],[20,190,10],[-4,194,8],[6,188,7],[-32,194,7],[32,194,7]]]};
+const WROUNDS=[['hair','body'],['hair','face','feet'],['arms','body','legs'],['face','hair','feet']],nextSilly=K.bag(Object.keys(SILLY));
 
+let job,how,n=0,phase='',steps,placed,cards;
+const names=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','2','3','4','Last']})[steps.length],spoken=()=>({2:['First','Last'],3:['First','Next','Last'],5:['First','Next','Then','After that','Last']})[steps.length];
 function round(same){
-  // The teacher's Next goes from choosing the object to the pictures, and only then to the next job
-  if(!same){if(phase==='got')phase='order';else if(phase==='new')phase='need';else{job=ORDER[(ORDER.indexOf(job)+1)%ORDER.length];phase='need';become(nextPerson())}}
-  else if(phase!=='order'&&phase!=='strip')phase='need';else phase='order';
-  K.clear();K.onRead(null);document.body.classList.toggle('rub',lv===3);document.body.classList.remove('five');$('undo').hidden=lv===3||phase!=='order';
-  if(lv===3)return doIt();
-  phase==='need'?need():order();
+  if(!same){n++;become(nextPerson())}
+  K.clear();K.onRead(null);$('stage').onclick=null;
+  // The last round of every game: now you do it
+  const act=how==='do'||n===K.total;
+  document.body.classList.toggle('over',act);document.body.classList.remove('set5','set2');
+  act?doIt():how==='wash'?wash():order();
 }
-// Part 1: what does this person need?
-function need(){
-  const j=JOBS[job],odd=nextOdd();
-  $('stage').innerHTML=`<div class="sam">${pic('#cdeeff',body(100,118)+limb('M68 134Q46 156 58 190',SHIRT,20)+limb('M132 134Q154 156 142 190',SHIRT,20)+head(100,74))}</div>`;
-  K.ask('',say(j.q),say(j.q));
-  K.choose(K.shuffle([{html:ART[j.need[0]],label:j.need[1],ok:true},{html:ART[odd[0]],label:odd[1],ok:false}]),()=>{
-    phase='got';$('stage').innerHTML=`<div class="sam">${ART[j.hold]}</div>`;K.fx('good');K.ask(K.pic('pal'),say(j.got),say(j.got));K.ready();
-  },()=>K.speak(`That is ${odd[1]}. ${say(j.q)}`));
-}
-// Part 2: put the pictures in order
+// ---------- Put the pictures in order: drag them to the boxes, or tap them
 function order(){
-  const j=JOBS[job];steps=(lv===2?[0,1,2,3,4]:lv?j.three:j.two).map(i=>j.all[i].map(say));placed=0;
+  phase='order';const j=JOBS[job],set=how==='five'?[0,1,2,3,4]:j[how][(n-1)%j[how].length];
+  steps=set.map(i=>j.all[i]);placed=0;
   do cards=K.shuffle(steps.map((_,i)=>i));while(steps.length>2&&cards.every((c,i)=>c===i));
+  document.body.classList.toggle('set5',how==='five');document.body.classList.toggle('set2',how==='two');
   boxes();
   $('choices').innerHTML=cards.map(c=>`<button class="choice" data-s="${c}" aria-label="${steps[c][2]}">${ART[steps[c][0]]}${steps[c][2]}</button>`).join('');
-  $('choices').onclick=place;document.body.classList.toggle('five',lv===2);askNext();
+  const at=(x,y)=>[...document.querySelectorAll('.box')].findIndex(b=>K.inside(b,x,y));
+  K.drag($('choices'),'.choice',{can:()=>phase==='order',start:()=>K.fx('tick'),
+    over:(el,x,y)=>document.querySelectorAll('.box').forEach(b=>b.classList.toggle('over',!!el&&K.inside(b,x,y))),
+    drop:(el,x,y)=>at(x,y)>=0&&put(el,at(x,y),true),tap:el=>K.guard()&&put(el,+el.dataset.s===placed?placed:-1)});
+  ask();
 }
-const QUESTION=['first','next','last'],ask3=i=>`What does ${P.n} do ${QUESTION[i]}?`;
-const askNext=quiet=>{const q=ask3(placed===0?0:placed===steps.length-1?2:1);K.ask('',q,q,quiet)};
-function boxes(fresh){$('stage').innerHTML='<div id="boxes">'+steps.map((s,i)=>`<div class="col">${words()[i]}<div class="box ${i<placed?'full':i===placed?'now':''} ${i===fresh?'new':''}" data-b="${i}">${i<placed?ART[s[0]]:''}</div></div>`).join('')+'</div>'}
-function place(e){
-  const b=e.target.closest('[data-s]');if(!b||phase!=='order'||!K.guard())return;const s=+b.dataset.s;
-  if(s!==placed){b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');K.fx('no');K.speak(`Good try! ${ask3(placed===0?0:placed===steps.length-1?2:1)}`);return}
-  // The picture flies from its button into its box
-  const from=b.querySelector('svg').getBoundingClientRect();b.classList.add('gone');placed++;boxes();
-  const box=document.querySelector(`[data-b="${s}"]`),to=box.getBoundingClientRect(),art=box.firstElementChild;
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){box.style.overflow='visible';art.animate([{transform:`translate(${from.x+from.width/2-to.x-to.width/2}px,${from.y+from.height/2-to.y-to.height/2}px) scale(${from.width/to.width})`},{transform:'none'}],{duration:480,easing:'ease-out'}).onfinish=()=>{box.style.overflow=''}}
+const question=()=>placed===0?'What comes first?':placed===steps.length-1?'What comes last?':'What comes next?';
+const ask=(before='')=>{const q=question();K.ask('',q,`${before} ${q}`.trim());K.say(q)};
+function boxes(fresh){$('stage').innerHTML='<div id="boxes">'+steps.map((s,i)=>`<div class="col">${names()[i]}<div class="box ${i<placed?'full':i===placed?'now':''} ${i===fresh?'new':''}" data-b="${i}">${i<placed?ART[s[0]]:''}</div></div>`).join('')+'</div>'}
+function put(el,box,dragged){
+  const s=+el.dataset.s;
+  if(s!==placed||box!==placed){
+    // The right picture, dropped one box too far: it still goes to its own box
+    if(!(s===placed&&dragged)){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops(s>placed?'That one comes later.':s===placed?'Put it in the next box.':'Look at the next box.');return false}
+  }
+  const from=el.querySelector('svg').getBoundingClientRect();el.classList.add('gone');placed++;boxes(dragged?s:-1);
+  const b=document.querySelector(`[data-b="${s}"]`),to=b.getBoundingClientRect();
+  if(!dragged&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.firstElementChild.animate([{transform:`translate(${from.x+from.width/2-to.x-to.width/2}px,${from.y+from.height/2-to.y-to.height/2}px) scale(${from.width/to.width})`},{transform:'none'}],{duration:420,easing:'ease-out'});
   K.fx('pop',placed*3);
-  if(placed<steps.length)return askNext();
-  phase='strip';$('undo').hidden=true;$('choices').innerHTML='';setTimeout(()=>{if(phase==='strip'){K.won();strip()}},650);
+  if(placed<steps.length)ask(steps[s][1]);
+  else{phase='strip';setTimeout(()=>{if(phase==='strip'){$('choices').innerHTML='';K.won();strip()}},650)}
+  return true;
 }
-function undo(){if(phase!=='order'||!placed)return;placed--;$('choices').querySelector(`[data-s="${placed}"]`).classList.remove('gone');boxes();askNext()}
-// Part 3: the finished strip stays, and lights up while it is read. The speaker button reads it again
+// The finished row stays, and lights up while it is read. Tap a picture to hear only that one
 function strip(){
-  const w=spoken(),lines=steps.map((s,i)=>`${w[i]}, ${s[1]}.`),end=say(JOBS[job].done);
-  const read=f=>K.readAll([...lines,end],i=>{K.ask(K.pic('pal'),lines[i]||end,lines[i]||end,true);document.querySelectorAll('.box').forEach((b,k)=>b.classList.toggle('lit',k===i))},()=>document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit')),f);
-  K.onRead(()=>read(true));read();
-  // Tap a picture to hear only that one
-  $('stage').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||phase!=='strip')return;document.querySelectorAll('.box').forEach(x=>x.classList.toggle('lit',x===b));K.speak(lines[b.dataset.b],true)};
+  const w=spoken(),lines=steps.map((s,i)=>`${w[i]},| ${s[1]}`);
+  const read=()=>K.readAll(lines,i=>{K.ask(K.pic('pal'),lines[i].replace(/\| (.)/,(_,c)=>' '+c.toLowerCase()),lines[i],true);document.querySelectorAll('.box').forEach((b,k)=>b.classList.toggle('lit',k===i))},()=>document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit')));
+  K.onRead(read);read();
+  $('stage').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||phase!=='strip')return;document.querySelectorAll('.box').forEach(x=>x.classList.toggle('lit',x===b));K.speak(lines[b.dataset.b])};
 }
-// ---------- Do it: really brush and wash, by dragging or tapping
-const T0=(x,y)=>`<path d="M${x-29} ${y}Q${x-31} ${y+58} ${x} ${y+60} ${x+31} ${y+58} ${x+29} ${y}Z" fill="#fff" stroke="#c9d5ea" stroke-width="3"/>`;
-const mouth=()=>`<rect width="640" height="360" fill="${SKIN}"/><path d="M40 180Q60 24 320 24T600 180Q580 340 320 340T40 180Z" fill="#8d1f3d" stroke="#d8574f" stroke-width="20"/><ellipse cx="320" cy="296" rx="120" ry="30" fill="#ee7186"/>${[0,1,2,3,4,5,6].map(i=>T0(125+i*65,88-Math.sin((i+.5)/7*Math.PI)*22)).join('')}<g transform="translate(0 360) scale(1 -1)">${[0,1,2,3,4,5].map(i=>T0(157+i*65,92-Math.sin((i+.5)/6*Math.PI)*16)).join('')}</g>`;
-const palms=()=>`<rect width="640" height="360" fill="#d9f3ff"/><ellipse cx="320" cy="390" rx="380" ry="90" fill="#fff"/>${[1,-1].map(d=>`<g transform="translate(${d>0?186:454} 0) scale(${d} 1)"><path d="M-34 372V300h72v72Z" fill="${SHIRT}"/>${limb('M2 300V210',SKIN,92)}${[[-34,70],[-10,44],[16,50],[40,76]].map(([x,y])=>limb(`M${x} 190 ${x*1.25} ${y}`,SKIN,24)).join('')}${limb('M34 236 82 178',SKIN,26)}</g>`).join('')}`;
-const dirt=(x,y,c)=>`<path transform="translate(${x} ${y})" d="M-22 2C-26-14-10-20 2-18S26-12 22 4 8 20-4 18-18 16-22 2Z" fill="${c}"/>`;
-const germ=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0-25V25M-25 0H25M-18-18 18 18M18-18-18 18" stroke="#5aa52c" stroke-width="6" stroke-linecap="round"/><circle r="18" fill="#79c943"/><circle cx="-6" cy="-3" r="3.500" fill="${INK}"/><circle cx="6" cy="-3" r="3.500" fill="${INK}"/><path d="M-6 8q6-5 12 0" stroke="${INK}" stroke-width="2.500" fill="none"/></g>`;
-const foam=(x,y)=>bub(x-10,y+4,13)+bub(x+10,y+5,11)+bub(x+1,y-9,12);
-const TOOL={brush:brush(0,0,-35,1.9),soap:'<rect x="-46" y="-28" width="92" height="56" rx="24" fill="#ff9dbd"/><rect x="-28" y="-15" width="56" height="30" rx="14" fill="#ffc0d5"/>',water:drop(0,0,4),towel:'<path d="M-52-40Q0-56 52-40L60 40Q0 56-60 40Z" fill="#ffca2c"/><path d="M-57 18Q0 34 57 18" stroke="#fff" stroke-width="9" fill="none"/>'};
+// ---------- In the shower: what do you wash? One or two things do not belong in the shower
+const TILES=(w,h,c='#cdeefb')=>`<rect width="${w}" height="${h}" fill="${c}"/>`+L(Array.from({length:Math.ceil(w/64)},(_,i)=>`M${i*64+32} 0V${h}`).join('')+Array.from({length:Math.ceil(h/64)},(_,i)=>`M0 ${i*64+30}H${w}`).join(''),'#fff',3,'opacity=".75"');
+let todo;
+function wash(){
+  phase='wash';const good=WROUNDS[(n-1)%WROUNDS.length],bad=Array.from({length:4-good.length},nextSilly);todo=good.length;
+  $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="The shower">${TILES(640,360)}<path d="M0 330H640V360H0Z" fill="#9fd4ec"/>${T(320,20,1.300,'')+rose(320,40,1)}<g id="rain">${rain(246,394,66,340,10)}</g>${T(320,92,1.180,People.full(p,bath)+'<g id="suds"></g>')}<g id="shine"></g></svg></div>`;
+  K.ask('','What do you wash in the shower?','What do you wash in the shower?');
+  $('choices').innerHTML=K.shuffle([...good,...bad]).map(c=>`<button class="choice" data-c="${c}" aria-label="${WASH[c]?WASH[c][1]:SNAME[c]}">${WASH[c]?ART['w_'+c]:card(SILLY[c],Pics.get(c,100,100,140))}${WASH[c]?c:SNAME[c].replace(/^a /,'')}</button>`).join('');
+  const pick=el=>{
+    const c=el.dataset.c,w=WASH[c];if(phase!=='wash')return false;
+    if(!w){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('Not in the shower!');return false}
+    el.classList.add('gone');K.fx('drop');$('suds').insertAdjacentHTML('beforeend',`<g class="foam">${bubs(w[2])}</g>`);
+    if(--todo)K.speak(w[0]+' What else?');
+    else{phase='clean';K.speak(w[0]);setTimeout(()=>{if(phase!=='clean')return;$('choices').innerHTML='';$('suds').innerHTML='';$('shine').innerHTML=Pics.get('✨',200,120,80)+Pics.get('✨',446,100,70)+Pics.get('✨',440,240,56);K.won();K.ask(K.pic('pal'),'All clean!',`${K.cheer()} All clean!`)},1500)}
+    return true};
+  K.drag($('choices'),'.choice',{can:()=>phase==='wash',start:()=>K.fx('tick'),drop:(el,x,y)=>K.inside(document.querySelector('.scene'),x,y)&&pick(el),tap:el=>K.guard()&&pick(el)});
+}
+// ---------- Do it: really brush and wash, by rubbing with the mouse or a finger
+const germ=(x,y,i=0)=>T(x,y,1,[0,45,90,135].map(r=>L('M0-25V25',['#4f9a2c','#8a3fc0','#c9762a'][i%3],6,`transform="rotate(${r})"`)).join('')+o(0,0,19,['#7ed044','#b56cf0','#ff9f4a'][i%3])+E(-6,-3,3.800,4.800,INK)+E(6,-3,3.800,4.800,INK)+E(-7,-5,1.500,1.500,'#fff')+E(5,-5,1.500,1.500,'#fff')+L('M-6 8Q0 4 6 8',INK,2.800));
+const foam=(x,y)=>bubble(x-11,y+5,14)+bubble(x+12,y+6,12)+bubble(x+1,y-10,13),mud=(x,y)=>T(x,y,1,b('M-24 2C-28-15-11-22 2-19S28-13 24 4 9 22-4 19-20 17-24 2Z','#9a7048','#7a5532')),wet=(x,y)=>drop(x,y,1.800);
+const teethRow=(n,x,y,w,h,up)=>Array.from({length:n},(_,i)=>{const d=Math.sin((i+.5)/n*Math.PI),k=up?h+d*14:h+d*8;return b(Q(x+i*w,up?y-d*16:y-k+d*6,w-3,k,13),'#fff','#d6e0f1',-3,up?-4:-2)}).join('');
+const mouth=()=>`<defs><clipPath id="mth"><path d="M92 196C150 132 240 124 320 134C400 124 490 132 548 196C520 300 424 330 320 330S120 300 92 196Z"/></clipPath></defs><rect width="640" height="360" fill="${p.skin}"/>${b('M0 0H640V30C520 8 420 4 320 18C220 4 120 8 0 30Z',p.hair,p.hd)}${E(186,66,20,25,INK)+E(180,57,8.500,8.500,'#fff')+E(193,76,4,4,'#fff')+E(454,66,20,25,INK)+E(448,57,8.500,8.500,'#fff')+E(461,76,4,4,'#fff')}${E(70,140,40,25,'#ff5f86','opacity=".3"')+E(570,140,40,25,'#ff5f86','opacity=".3"')}${L('M306 94Q320 103 334 94',p.dark,8)}<path d="M66 194C130 112 236 100 320 114C404 100 510 112 574 194C548 320 436 352 320 352S92 320 66 194Z" fill="#e9748a"/><g clip-path="url(#mth)"><rect width="640" height="360" fill="#7a1733"/>${E(320,318,140,46,'#ff8fa3')}${teethRow(8,128,138,48,58,1)}${teethRow(7,152,330,48,46,0)}</g>`;
+const palms=()=>`${TILES(640,360)}<ellipse cx="320" cy="402" rx="420" ry="96" fill="#fff"/>${palm(190,238,2.100)}${palm(450,238,2.100,-1)}`;
+const showerBg=()=>`${TILES(640,360)}${rose(320,34,.9)}<path d="M0 334H640V360H0Z" fill="#9fd4ec"/>${T(320,112,1.500,People.full(p,bath))}`;
+const brushBg=()=>`<rect width="640" height="360" fill="#ffe9a8"/><ellipse cx="320" cy="330" rx="300" ry="26" fill="#f2cf6a"/>${T(372,250,2.300,tbrush(0))}`;
+const BR=[[184,180],[220,178],[256,180]],blob=(x,y)=>b(`M${x-26} ${y+14}C${x-34} ${y-16} ${x-8} ${y-26} ${x} ${y-12}C${x+10} ${y-26} ${x+34} ${y-14} ${x+26} ${y+14}Z`,'#4fd6c2','#2fb3a0');
+const TEETH=[[152,168],[200,158],[248,166],[296,152],[344,166],[392,154],[440,168],[486,172],[178,296],[232,302],[290,306],[348,304],[404,302],[452,294]],HANDS=[[160,140],[200,112],[232,150],[176,206],[224,222],[196,262],[480,140],[440,112],[408,150],[464,206],[416,222],[446,262]];
+const HAIRS=[[270,76],[304,52],[340,52],[372,78],[320,82]],BODYS=[[292,206],[340,204],[300,246],[346,250],[318,280],[256,236],[388,236]];
+// Each part: what you hold, where you rub, what goes away (from) and what comes (to)
 const RUB={
-  teeth:{bg:mouth,at:[[130,112],[190,92],[255,100],[320,86],[388,104],[452,94],[512,116],[166,246],[232,262],[300,252],[366,264],[436,252],[486,238]],
-    parts:[{tool:'brush',spot:(x,y,i)=>dirt(x,y,i%2?'#a9812f':'#8aa33a'),say:'Brush the dirty teeth! Move the brush up and down.'},{tool:'water',spot:foam,say:'Now rinse with water!'}]},
-  hands:{bg:palms,at:[[150,112],[182,82],[222,100],[176,190],[206,232],[170,262],[262,196],[418,100],[460,84],[492,118],[464,192],[432,232],[470,262],[378,196]],
-    parts:[{tool:'soap',spot:germ,say:'Look at the germs! Rub them with soap.'},{tool:'water',spot:foam,say:'Now rinse off the bubbles!'},{tool:'towel',spot:(x,y)=>drop(x,y,1.7),say:'Now dry the wet hands!'}]},
-  shower:{bg:()=>`<rect width="640" height="360" fill="#d9f3ff"/>${Array.from({length:8},(_,i)=>`<path d="M${i*80+40} 0V360M0 ${i*60+30}H640" stroke="#fff" stroke-width="3" opacity=".7"/>`).join('')}<g transform="translate(120 96) scale(2)">${body(100,106)}</g>${head(320,190,2.7)}`,at:[[256,190],[300,120],[350,122],[388,200],[276,246],[366,250],[320,210],[262,330],[330,336],[384,322]],
-    parts:[{tool:'soap',spot:(x,y)=>dirt(x,y,'#7a5a35'),say:'So much mud from football! Rub it with soap.'},{tool:'water',spot:foam,say:'Now rinse off the bubbles!'},{tool:'towel',spot:(x,y)=>drop(x,y,1.7),say:'Now get dry with the towel!'}]},
-  fruit:{bg:()=>`<rect width="640" height="360" fill="#fff3d6"/><rect x="40" y="26" width="560" height="308" rx="34" fill="#d9a066"/>${[['🍎',140,110],['🍐',320,110],['🍊',500,110],['🍓',140,250],['🍇',320,250],['🥝',500,250]].map(([t,x,y])=>`<text x="${x}" y="${y}" font-size="120" text-anchor="middle" dominant-baseline="central">${t}</text>`).join('')}`,at:[[120,100],[164,128],[306,128],[336,84],[480,100],[520,126],[124,236],[160,272],[302,240],[344,262],[484,238],[522,266]],
-    parts:[{tool:'water',spot:(x,y,i)=>dirt(x,y,i%2?'#7a5a35':'#94703f'),say:'The fruit is dirty. Wash it with water!'},{tool:'towel',spot:(x,y)=>drop(x,y,1.7),say:'Now dry the fruit!'}]}};
+  teeth:[{bg:brushBg,tool:'tube',at:BR,to:blob,say:'Put on the toothpaste.'},{tool:'water',at:BR,keep:1,to:(x,y)=>drop(x,y-4,1.300),say:'Add some water.'},{bg:mouth,tool:'brush',at:TEETH,from:germ,to:foam,say:'Brush your teeth! Get all the germs.'},{tool:'water',at:TEETH,from:foam,say:'Wash the foam off.'}],
+  hands:[{bg:palms,tool:'water',at:HANDS,keep:germ,to:wet,say:'Wet your hands.'},{tool:'soap',at:HANDS,from:germ,to:foam,say:'Rub with soap! Get all the germs.'},{tool:'water',at:HANDS,from:foam,to:wet,say:'Wash the soap off.'},{tool:'towel',at:HANDS,from:wet,say:'Dry your hands.'}],
+  shower:[{bg:showerBg,tool:'shampoo',at:HAIRS,to:foam,keep:0,say:'Wash your hair.'},{tool:'soap',at:BODYS,from:mud,to:foam,say:'Wash your body.'},{tool:'water',at:[...HAIRS,...BODYS],from:foam,to:wet,say:'Wash the soap off.'},{tool:'towel',at:[...HAIRS,...BODYS],from:wet,say:'Dry with a towel.'}]};
+const TOOL={brush:T(104,28,1.650,tbrush()),tube:T(0,-64,1.150,tube()),water:drop(0,0,4),soap:b('M-34-30H34Q52-30 52-12V12Q52 30 34 30H-34Q-52 30-52 12V-12Q-52-30-34-30Z','#ff9dbd','#ea7a9f')+R(-28,-14,56,28,13,'#ffc0d5')+bubble(40,-32,12)+bubble(58,-16,8),
+  shampoo:T(0,-50,1,b('M-26-26H26Q34-26 34-18V44Q34 52 26 52H-26Q-34 52-34 44V-18Q-34-26-26-26Z','#9a5cf5','#7436cf')+R(-14,-42,28,18,5,'#fff')+R(-24,-4,48,34,8,'#fff')+bubble(-7,13,9)+bubble(9,13,7),180),towel:towel(0,0,1)};
 let part,spots,lastAt;
 function doIt(){
-  phase='do';const j=JOBS[job];
-  part=-1;$('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${j.label}">${RUB[job].bg()}<g id="spots"></g><g id="tool" style="pointer-events:none"></g></svg></div>`;nextPart();
-  hook();
+  phase='do';part=-1;$('choices').innerHTML='';
+  $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${JOBS[job].label}"><g id="bg"></g><g id="to"></g><g id="from"></g><g id="tool" style="pointer-events:none"></g></svg></div>`;
+  nextPart(how==='do'?'':'Now you do it! ');hook();
 }
-function nextPart(){
-  const r=RUB[job],p=r.parts[++part];
-  if(!p){$('tool').innerHTML='';finish();return}
-  spots=r.at.map(([x,y])=>({x,y,life:1}));
-  $('spots').innerHTML=spots.map((s,i)=>`<g>${p.spot(s.x,s.y,i)}</g>`).join('');
-  $('tool').innerHTML=TOOL[p.tool];move(560,300);K.ask(`<svg viewBox="-60 -60 120 120"><g transform="scale(.8)">${TOOL[p.tool]}</g></svg>`,p.say,p.say);
+function nextPart(before=''){
+  const r=RUB[job],q=r[++part];if(!q)return finish();
+  if(q.bg){$('bg').innerHTML=q.bg();$('to').innerHTML=''}
+  if(q.keep===undefined)$('to').innerHTML='';
+  spots=q.at.map(([x,y])=>({x,y,life:1}));
+  $('from').innerHTML=spots.map((s,i)=>`<g>${(q.from||(typeof q.keep==='function'?q.keep:()=>''))(s.x,s.y,i)}</g>`).join('');
+  $('to').insertAdjacentHTML('beforeend',spots.map((s,i)=>`<g class="new" opacity="0">${q.to?q.to(s.x,s.y,i):''}</g>`).join(''));
+  $('tool').innerHTML=TOOL[q.tool];move(540,280);K.ask('',q.say,before+q.say);K.say(q.say);
 }
 const move=(x,y)=>$('tool').setAttribute('transform',`translate(${x} ${y})`);
-function finish(){phase='done';const j=JOBS[job];const d=say(j.done);K.ask(K.pic('pal'),d,d,true);K.won();K.speak(`${K.cheer()} ${d}`);
-  $('spots').innerHTML=[[150,80],[320,60],[500,90],[230,270],[420,260]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="52" text-anchor="middle" dominant-baseline="central">✨</text>`).join('')}
+function finish(){
+  phase='done';$('tool').innerHTML='';const d=JOBS[job].done;
+  $('to').innerHTML=[[120,70,90],[320,52,60],[524,84,80],[92,250,60],[548,262,66]].map(([x,y,z])=>`<g class="foam">${Pics.get('✨',x,y,z)}</g>`).join('');$('from').innerHTML='';
+  K.ask(K.pic('pal'),d,d,true);K.won();K.speak(`${K.cheer()} ${d}`);
+}
 function rub(x,y,amount){
-  let hit=false;spots.forEach((s,i)=>{if(s.life<=0||Math.hypot(s.x-x,s.y-y)>50)return;s.life-=amount;hit=true;const g=$('spots').children[i];g.style.opacity=Math.max(0,.25+s.life*.75);if(s.life<=0){g.style.opacity=0;K.fx('pop',spots.filter(s=>s.life<=0).length)}});
-  if(hit&&spots.every(s=>s.life<=0)){const me=part;spots=[];setTimeout(()=>{if(phase==='do'&&part===me&&$('spots')){K.fx('good');nextPart()}},450)}
+  const q=RUB[job][part],news=$('to').querySelectorAll('.new');let hit=false;
+  spots.forEach((s,i)=>{if(s.life<=0||Math.hypot(s.x-x,s.y-y)>52)return;s.life=Math.max(0,s.life-amount);hit=true;
+    if(q.from)$('from').children[i].style.opacity=s.life?.25+s.life*.75:0;if(news[i])news[i].setAttribute('opacity',(1-s.life).toFixed(2));if(!s.life)K.fx('pop',spots.filter(s=>!s.life).length)});
+  if(hit&&spots.every(s=>!s.life)){const me=part;spots=[];setTimeout(()=>{if(phase==='do'&&part===me&&$('from')){K.fx('good');$('to').querySelectorAll('.new').forEach(g=>g.classList.remove('new'));nextPart()}},500)}
 }
 function hook(){
   const s=document.querySelector('.scene');let down=false;
-  const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+  const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
   s.onpointerdown=e=>{if(phase!=='do')return;const [x,y]=at(e);down=true;try{s.setPointerCapture(e.pointerId)}catch{}lastAt=[x,y];move(x,y);rub(x,y,.5)};
-  s.onpointermove=e=>{if(phase!=='do')return;const [x,y]=at(e);
-    move(x,y);if(!down)return;
+  s.onpointermove=e=>{if(phase!=='do')return;const [x,y]=at(e);move(x,y);if(!down)return;
     // Check along the way too, so a fast rub does not jump over a spot
-    const d=Math.hypot(x-lastAt[0],y-lastAt[1]),n=Math.max(1,Math.ceil(d/24));for(let i=1;i<=n&&spots.length;i++)rub(lastAt[0]+(x-lastAt[0])*i/n,lastAt[1]+(y-lastAt[1])*i/n,d/n/110);lastAt=[x,y]};
+    const d=Math.hypot(x-lastAt[0],y-lastAt[1]),m=Math.max(1,Math.ceil(d/24));for(let i=1;i<=m&&spots.length;i++)rub(lastAt[0]+(x-lastAt[0])*i/m,lastAt[1]+(y-lastAt[1])*i/m,d/m/110);lastAt=[x,y]};
   s.onpointerup=s.onpointercancel=()=>{down=false};
 }
-const tile=(id,art,k,k2)=>({value:id,k,k2,label:JOBS[id].label,html:`<span class="set">${ART[art]}</span><span class="lbl">${JOBS[id].label}</span>`});
-K.init({mid:true,total:8,title:'Healthy Habits',pickText:'Clean, fresh and healthy.',pickSay:'What do you want to do? Pick one.',
- colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',deep:'#2486c4'},beat:.3,
+// ---------- The start page: the bear in the bathroom
+become(People.LIST[3]);
+const bear=(...x)=>Art.bust('bear')+x.join(''),pawB=(x,y,r=0)=>T(0,0,1,Art.paw('bear',x,y,1.050),r),face=(x,o='-150 -130 300 262')=>`<svg viewBox="${o}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`;
+const BEAR={
+  teeth:face(bear(P('M-34 47Q0 40 34 47Q34 74 0 74T-34 47Z','#fff',`stroke="#4a2712" stroke-width="5"`)+L('M-32 59H32M-15 47V72M0 46V73M15 47V72','#c9d5ea',3),T(66,70,1.080,tbrush(),-6),bubs([[-46,62,13],[-30,80,10],[30,82,11],[-58,44,8],[48,34,8]]),pawB(126,84,-4),bubs([[-118,-70,16],[120,-84,12],[-130,-20,9]]))),
+  hands:face(bear(b('M-150 88H150V160H-150Z','#fff','#d3e4f2')+R(-150,80,300,20,10,'#eef6fc'),pawB(-44,78,-6),pawB(44,78,6),bubs([[-24,62,17],[6,50,20],[34,66,16],[-4,82,15],[-52,52,10],[62,48,11],[14,24,8],[-22,30,7]]),T(118,64,.72,b(Q(-30,-16,60,76,14),'#58c553','#3f9a32')+R(-20,6,40,30,7,'#fff')+bubble(0,21,10)+R(-8,-38,16,24,3,'#e9eef8')+b(Q(-52,-54,62,17,8),'#fff','#c9d2e4')))),
+  shower:face(rain(-132,132,-96,90,8)+T(0,24,.92,bear(bubs([[-58,-66,22],[-22,-84,26],[22,-84,25],[60,-64,21],[0,-62,22],[-40,-98,14],[44,-100,12],[2,-112,13]])))+rose(0,-116,.9)+drop(-96,-20,1.100)+drop(102,-30,1.200)+drop(-78,-74,.8)+b('M-150 84H150V160H-150Z','#ffb3c8','#ee8aa6')+R(-150,76,300,20,10,'#ffd0de')+Pics.get('🦆',-108,48,70)+pawB(-26,84)+pawB(56,84))};
+const mini=(a,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z/200})">${a.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`,strip2=(j,ids,z)=>`<svg viewBox="0 0 250 120" aria-hidden="true">${ids.map((i,k)=>mini(ART[JOBS[j].all[i][0]],125+(k-(ids.length-1)/2)*(z+8)-z/2,60-z/2,z)).join('')}</svg>`;
+const DOICON={teeth:T(40,18,.74,tbrush(),-8)+bubs([[6,44,11],[24,52,8],[-10,30,7]]),hands:T(0,0,.62,`<g>${b('M-34-30H34Q52-30 52-12V12Q52 30 34 30H-34Q-52 30-52 12V-12Q-52-30-34-30Z','#ff9dbd','#ea7a9f')}</g>`)+bubs([[34,-22,14],[52,2,10],[16,-38,9],[-30,-30,8]]),shower:T(0,-4,.62,rose(0,0,1))+T(0,0,.62,rain(-40,40,26,84,5))};
+const doArt=j=>`<svg viewBox="0 0 250 120" aria-hidden="true">${T(150,58,1.050,DOICON[j])}${T(78,70,1.100,Pics.get('👉',0,0,76,-24))}</svg>`;
+const sub=j=>[j==='shower'?{id:'wash',label:'What do you wash?',k:'#e0358a',k2:'#a51c61',art:`<svg viewBox="0 0 250 120" aria-hidden="true">${mini(ART.w_hair,12,10,100)+mini(ART.w_body,122,10,100)}</svg>`}:{id:'two',label:'First and last',k:'#e0358a',k2:'#a51c61',art:strip2(j,j==='teeth'?[1,3]:[1,4],104)},
+  {id:'three',label:'3 steps',k:'#f0730a',k2:'#b75002',art:strip2(j,JOBS[j].three[0],74)},{id:'five',label:'5 steps',total:3,k:'#7c4ff2',k2:'#5527bd',art:strip2(j,[0,1,2,3,4],42)},{id:'do',label:'Do it!',total:3,k:'#1f9d55',k2:'#14713c',art:doArt(j)}];
+const TILE=Array.from({length:17},(_,i)=>`M${i*90} 0V640`).join('')+Array.from({length:8},(_,i)=>`M0 ${i*90+10}H1440`).join('');
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#8fdcf5"/>${L(TILE,'#fff',5,'opacity=".34"')}<path d="M0 0H1440V120Q720 210 0 120Z" fill="#fff" opacity=".2"/>
+ ${T(150,300,1,R(-92,-112,184,214,22,'#fff')+R(-78,-98,156,186,14,'#bfeaff')+P('M-78 30Q-20 0 30 24T78 18V74Q78 88 64 88H-64Q-78 88-78 74Z','#7ed06a')+Pics.sun(30,-50,.5)+R(-4,-98,8,186,0,'#fff')+R(-78,-10,156,8,0,'#fff'))}
+ ${T(1290,300,1,R(-84,-104,168,200,84,'#fff')+R(-70,-90,140,172,70,'#dff5ff')+L('M-34-34L14-70M-38 2L44-60','#fff',10,'opacity=".8"'))}
+ <path d="M0 640H1440V810H0Z" fill="#ffe3b8"/><path d="M0 630H1440V652H0Z" fill="#fff"/><path d="M0 652H1440V664H0Z" fill="#e9c48b"/>${bubs([[420,200,26],[470,150,14],[1010,190,22],[1060,250,12],[40,470,18],[1400,500,24],[720,250,16]])}</svg>`;
+const KIND=[['teeth','Do you want to put two steps in order, three steps, five steps, or do it?'],['hands','Do you want to put two steps in order, three steps, five steps, or do it?'],['shower','What do you wash? Or three steps, five steps, or do it?']];
+K.init({line:true,title:'Healthy Habits',host:'bear',pickSay:'Brush teeth, wash hands, or have a shower? Pick one.',scene,
+ colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#dff3ff',hill:'#bfe6fb',sign:['#ff5476','#ffbf24']},beat:.3,
  tune:[72,0,0,72,76,0,72,0, 77,0,0,77,76,0,0,0, 74,0,0,74,77,0,74,0, 76,0,0,72,67,0,0,0, 72,0,76,0,79,0,76,0, 81,0,79,0,77,0,0,0, 79,0,76,0,74,0,71,0, 72,0,0,0,72,0,0,0],bass:[48,53,50,48,48,53,55,48],
- pages:['First, Last','3 steps','5 steps','Do it!'],
- tiles:()=>[tile('teeth','brush','#7442e8','#5527bd'),tile('hands','soap','#0f9255','#0a6e3f'),tile('shower','s3','#d4337f','#9c1c58'),tile('fruit','f4','#c2410c','#8f2d05')],
- pick(v,p){job=v;lv=p;phase='new';become(nextPerson());round()},round,undo,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('rub','five')}});
+ picks:KIND.map(([id,say])=>({id,say,label:JOBS[id].label,k:JOBS[id].k,k2:JOBS[id].k2,art:BEAR[id],sub:sub(id)})),
+ play(v,lv,s){job=v;how=s;n=0;round()},round,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('over','set5','set2')}});
 }
 </script>
 </body>

@@ -2,83 +2,86 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Spell It</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<title>Spell It</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;justify-items:center;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:calc(var(--u)*1.5)}
-#pic{height:100%;min-height:0;aspect-ratio:1;max-width:100%}#pic svg{width:100%;height:100%}
-#word{display:flex;gap:calc(var(--u)*1);height:calc(var(--u)*12)}
-#word i{width:calc(var(--u)*10.5);border-radius:calc(var(--u)*2.2);border:max(3px,calc(var(--u)*.45)) dashed #d4517e;display:grid;place-items:center;font:700 calc(var(--u)*8.5)/1 Fredoka,sans-serif;padding-bottom:.08em}
-#word .now{background:#fff;border-color:#2b1a5a}#word .full{background:#fff;border:0;box-shadow:0 calc(var(--u)*.6) 0 var(--edge);animation:pop .35s}
+#pic{height:100%;min-height:0;aspect-ratio:1;max-width:100%;padding:calc(var(--u)*1.6);border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}#pic svg{width:100%;height:100%}#pic.yay{animation:pop .5s}
+#word{display:flex;gap:calc(var(--u)*1);height:calc(var(--u)*11)}
+#word i{width:calc(var(--u)*10);border-radius:calc(var(--u)*2.2);border:max(3px,calc(var(--u)*.45)) dashed #d4517e;display:grid;place-items:center;font:700 calc(var(--u)*8.2)/1 Fredoka,sans-serif;padding-bottom:.08em}
+#word .now{background:#fff;border-color:var(--ink)}#word .full{background:#fff;border:0;box-shadow:0 calc(var(--u)*.6) 0 var(--edge);animation:pop .35s}
 .pickword .choice{width:auto;min-width:calc(var(--u)*19);padding-inline:calc(var(--u)*2.4)}.choice{padding-bottom:calc(var(--u)*1.8);font-size:calc(var(--u)*7)}
-.choice.used{visibility:hidden}.choice.miss{animation:shake .4s}.choice.help{outline:calc(var(--u)*.6) solid #0f9255}
-.tile .set{font-size:calc(var(--u)*5);color:#2b1a5a;grid-auto-flow:column;gap:calc(var(--u)*.8);padding:calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*1.5)}
+.choice.used{visibility:hidden}.choice.miss{animation:shake .4s}.choice.help{outline:calc(var(--u)*.6) solid #1f9d55}
 </style>
 </head>
 <body>
 <script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
 <script src="kit.js"></script>
 <script>
 {
-const K=Kit,$=K.$;
-// word, picture, two wrong spellings
+const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,D,sun,cloud,get:G}=Pics,letter=K.letter;
+// word, picture, two wrong spellings. Level 1: cat, level 2: milk, level 3: frog
 const WORDS=[
  [['cat','🐱','cet','cad'],['dog','🐶','dug','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef'],
   ['log','🪵','lig','lof'],['nut','🥜','nat','nuk'],['pot','🍲','pof','pib'],['bag','🎒','bav','beg'],['gem','💎','gam','gep'],['lip','👄','lep','lib'],['bin','🗑️','ben','bim'],['pin','📌','pon','pim'],['win','🏆','wen','wim'],['hug','🤗','heg','hup'],['red','🔴','rad','rel'],['ten','🔟','tun','tep'],['man','👨','mon','mam'],['kid','🧒','ked','kib'],['hot','🥵','het','hob'],['sad','😢','sed','sab'],['cab','🚕','ceb','cag'],['run','🏃','ren','rup'],['tap','🚰','tep','tav']],
  [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['bolt','🔩','balt','botl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
   ['nest','🪺','nast','nets'],['king','🤴','keng','kign'],['ring','💍','reng','rign'],['fish','🐟','fesh','fihs'],['bath','🛁','beth','baht'],['rock','🪨','reck','rok'],['pink','🩷','penk','pikn'],['wink','😉','wenk','wikn'],['bank','🏦','benk','bakn'],['ball','⚽','boll','bal'],['wolf','🐺','walf','wofl'],['cold','🥶','celd','codl'],['left','⬅️','laft','letf'],['tick','✔️','teck','tik']],
  [['frog','🐸','freg','forg'],['crab','🦀','creb','crob'],['flag','🚩','fleg','falg'],['drum','🥁','drem','durm'],['plug','🔌','pleg','pulg'],['sled','🛷','slad','seld'],['ship','🚢','shep','sihp'],['shop','🏪','shup','sohp'],['stop','🛑','stap','sotp'],['swim','🏊','swem','siwm'],['clap','👏','clep','calp'],['chip','🍟','chep','cihp'],['grin','😁','gren','girn'],['drip','💧','drep','dirp'],['trap','🪤','trep','tarp']]];
-const next=WORDS.map(w=>K.bag(w)); const kinds=K.bag(['pick','jumble','type']);
-let mode='pick',lv=0,w,kind,letters,done,miss;
-const letter=K.letter;
+const next=WORDS.map(w=>K.bag(w));let mode='pick',lv=1,w,letters,done,miss;
 function round(same){
-  K.clear();if(!same){w=next[lv]();kind=mode==='mix'?kinds():mode}
-  $('choices').className=kind==='pick'?'pickword':'';done=0;miss=0;
-  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(kind==='jumble'?`<div id="word"></div>`:kind==='type'?'<div id="name"></div>':'');
-  if(kind==='type'){K.ask('⌨️','Listen and type the word.',`Type the word ${w[0]}.`);return K.type(w[0],$('name'),won)}
-  if(kind==='pick'){
+  K.clear();if(!same||!w)w=next[lv-1]();
+  $('choices').className=mode==='pick'?'pickword':'';done=0;miss=0;
+  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(mode==='jumble'?'<div id="word"></div>':mode==='type'?'<div id="name"></div>':'');
+  if(mode==='type'){K.ask('','Listen and type the word.',`Type the word ${w[0]}.`);return K.type(w[0],$('name'),won)}
+  if(mode==='pick'){
     K.ask('','Which word is right?',`Which one says ${w[0]}?`);
-    K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.speak(`Good try! Listen. ${K.cap(w[0])}. Which one says ${w[0]}?`));
-  }else{
-    do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
-    draw();K.ask('','Tap the letters in order.',`Spell ${w[0]}. What letter comes first?`);
-    $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');
-    $('choices').onclick=tap;
-  }
+    return K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.oops('Listen to the word.',`Listen. ${K.cap(w[0])}.`))}
+  do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
+  draw();K.ask('','Tap the letters in order.',`Spell ${w[0]}. What letter comes first?`);
+  $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');$('choices').onclick=tap;
 }
 function draw(){$('word').innerHTML=[...w[0]].map((c,i)=>`<i class="${i<done?'full':i===done?'now':''}" ${i<done-1?'style="animation:none"':''}>${i<done?c:''}</i>`).join('')}
 function tap(e){
-  const b=e.target.closest('[data-l]');if(!b||b.classList.contains('used')||!K.guard(250))return;
-  const c=letters[b.dataset.l];
+  const el=e.target.closest('[data-l]');if(!el||el.classList.contains('used')||!K.guard(250))return;
+  const c=letters[el.dataset.l];
   if(c!==w[0][done]){
-    miss++;K.fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
-    K.speak(`Good try! That is| ${letter(c)}. Listen. ${K.cap(w[0])}.`);
+    miss++;K.fx('no');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.speak(`Oops! That is| ${letter(c)}. Listen. ${K.cap(w[0])}.`);
     // After two tries the right letter gets a green ring
     if(miss>1)[...$('choices').children].find(x=>!x.classList.contains('used')&&letters[x.dataset.l]===w[0][done])?.classList.add('help');
-    return;
-  }
+    return}
   miss=0;document.querySelectorAll('.help').forEach(x=>x.classList.remove('help'));
-  b.classList.add('used');K.fx('pop',done*2);done++;draw();
-  if(done<w[0].length){K.speak(letter(c)+'.');return}
+  el.classList.add('used');K.fx('pop',done*2);done++;draw();
+  if(done<w[0].length)return K.speak(letter(c)+'.');
   $('choices').onclick=null;won();
 }
 function won(){
-  const t=`${K.cap(w[0])}! ${[...w[0]].map(c=>letter(c)+'.').join(' ')} ${K.cap(w[0])}.`;
-  K.ask(K.pic('pal'),w[0],t,true);K.won();K.speak(`${K.cheer()} ${t}`);
+  const t=`${K.cap(w[0])}! ${[...w[0]].map(c=>letter(c)+'.').join(' ')} ${K.cap(w[0])}.`;$('pic').classList.add('yay');
+  if(mode!=='pick')$('choices').innerHTML='';K.ask(K.pic('pal'),w[0],t,true);K.won();K.speak(`${K.cheer()} ${t}`);
 }
-const show=(...a)=>a.map(x=>`<span class="set">${x}</span>`).join('');
-K.init({mid:true,title:'Spell It',pickText:'Pick it, unjumble it or type it.',pickSay:'Do you want to pick the word, unjumble it, or type it?',
- colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',deep:'#d4517e'},beat:.26,
+// ---------- The start page: a garden full of bees
+const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,fox=Art.bust('fox'),SHOW='font-family="Lilita One,sans-serif" text-anchor="middle"';
+const cube=(t,x,y,z,c,k,r=0)=>T(x,y,z,b(Q(-34,-34,68,68,13),c,k,-5,-5)+R(-24,-24,44,44,8,'#fff','opacity=".22"')+W(t,-2,17,52,'#fff',SHOW),r);
+const board=(t,x,y,c,k,r)=>T(x,y,1,L('M0 10V130','#a9662a',13)+b(Q(-62,-34,124,68,15),c,k)+R(-54,-26,106,48,9,'#fff')+W(t,-1,16,46,'#2b1a5a',SHOW),r);
+const PICK={
+ pick:big(G('🐱',0,-68,148)+board('cat',-72,44,'#ffb52e','#e8930c',-5)+board('cet',76,52,'#ffb52e','#e8930c',5)),
+ jumble:big(cube('a',-58,-84,1.020,'#ff5476','#d23558',-16)+cube('t',38,-98,1.100,'#2f9bff','#1f74cc',13)+cube('c',-6,-18,1.060,'#3fc457','#2c9a41',-6)+G('🐝',112,-52,62)+G('🐝',-118,-20,54,8)+b('M-86 30Q-118 78-88 140H88Q118 78 86 30Z','#ffbf24','#e8960c')+b(Q(-98,14,196,26,13),'#ffd968','#f0a81c')+P('M-74 40Q-66 74-50 58T-26 62-2 54 22 70 44 54 74 40Z','#fff0b8','opacity=".8"')+R(-50,82,100,42,10,'#fff')+W('abc',0,115,34,'#e8930c',SHOW)),
+ type:big(T(0,-10,.9,fox)+b('M-136 66H136L150 140H-150Z','#5b6580','#3c456e')+[['q','w','e','r','t','y','u'],['a','s','d','f','g','h'],['z','x','c','v','b']].map((l,i)=>l.map((c,j)=>{const wd=34,x0=-(l.length*wd)/2+j*wd;return R(x0+2,72+i*21,wd-4,18,5,['c','a','t'].includes(c)?'#ffbf24':'#fff')+W(c,x0+wd/2,86+i*21,15,'#2b1a5a','font-family="Fredoka,sans-serif" font-weight="700" text-anchor="middle"')}).join('')).join('')+T(-100,62,1,Art.paw('fox',0,0,.74))+T(100,62,1,Art.paw('fox',0,0,.74)))};
+const flower=(x,y,z,c)=>T(x,y,z,L('M0 0V70','#4aa84a',7)+P('M0 50Q22 34 30 46Q18 62 0 60Z','#5dbb55')+[0,72,144,216,288].map(a=>E(0,-19,13,16,c,`transform="rotate(${a})"`)).join('')+E(0,0,11,11,'#ffd23c')),trail=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 17"/>`;
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="morn" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb5"/><stop offset=".6" stop-color="#ffc9c0"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient></defs><rect width="1440" height="810" fill="url(#morn)"/>${sun(1330,330,1.500)}${cloud(330,290,1.700,'#fff','#ffd9e4')}${cloud(1080,250,1.400,'#fff','#ffd9e4')}
+ ${L('M-20 96Q120 80 250 128','#9a5a30',24)}${o(30,70,62,'#58c553','#3f9f3c')}${o(140,60,50,'#58c553','#3f9f3c')}${o(240,112,40,'#58c553','#3f9f3c')}${T(168,232,1.150,L('M0-98V-66','#9a5a30',9)+[[0,-54,34],[0,-26,54],[0,8,64],[0,42,54],[0,70,32]].map(([x,y,r],i)=>b(Q(x-r,y-17,r*2,36,18),i%2?'#ffbf24':'#ffd257',i%2?'#e8960c':'#f0a81c')).join('')+E(0,24,17,17,'#6b3d14'))}
+ <path d="M0 560Q260 470 560 540T1100 520 1440 550V810H0Z" fill="#a6de7c"/>${Array.from({length:13},(_,i)=>b(`M${i*118-20} 520L${i*118+10} 486 ${i*118+40} 520V640H${i*118-20}Z`,'#fff','#e6dff2')).join('')}<path d="M0 560H1440M0 606H1440" stroke="#f4effb" stroke-width="17"/><path d="M0 630Q360 580 760 622T1440 610V810H0Z" fill="#86cd61"/>
+ ${[[70,610,1.300,'#ff5476'],[380,632,1,'#9a5cf5'],[700,624,1,'#fff'],[1060,630,1.100,'#ff5476'],[1380,604,1.300,'#9a5cf5'],[560,640,.8,'#ff8420'],[1230,640,.8,'#fff'],[216,640,.8,'#fff']].map(f=>flower(...f)).join('')}<path d="M0 810Q420 690 780 728T1440 712V810Z" fill="#6cb94b"/>
+ ${trail('M250 250Q340 190 420 260T560 300')}${G('🐝',590,306,86)}${trail('M1190 210Q1120 270 1040 300')}${G('🐝',1010,316,70)}</svg>`;
+K.init({line:true,title:'Spell It',host:'fox',pickSay:'Let\'s spell some words! Pick a game.',scene,
+ colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',hill:'#ffc9d9',deep:'#d4517e',sign:['#ff5476','#ffbf24']},beat:.26,
  tune:[67,0,67,71,74,0,71,0, 72,0,72,76,79,0,76,0, 74,0,71,0,67,0,71,0, 69,0,0,0,74,0,0,0, 79,0,76,0,72,0,76,0, 74,0,71,0,67,0,0,0, 69,0,72,0,71,0,69,0, 67,0,0,62,67,0,0,0],bass:[43,48,43,50,48,43,50,43],
- pages:['cat (CVC)','milk (CVCC)','frog (CCVC)'],
- tiles:p=>{const a=[['cat','cet'],['milk','melk'],['frog','freg']][p],j=[['t','c','a'],['l','m','k','i'],['o','f','g','r']][p];return[
-  {value:'pick',k:'#7442e8',k2:'#5527bd',label:'Pick the word',html:show(...a)+'<span class="lbl">Pick the word</span>'},
-  {value:'jumble',k:'#0a78cf',k2:'#07569a',label:'Unjumble',html:`<span class="set">${j.map(x=>`<span>${x}</span>`).join('')}</span><span style="font-size:calc(var(--u)*7)">🔀</span><span class="lbl">Unjumble</span>`},
-  {value:'type',k:'#0f9255',k2:'#0a6e3f',label:'Type it',html:show(a[0])+'<span style="font-size:calc(var(--u)*7)">⌨️</span><span class="lbl">Type it</span>'},
-  {value:'mix',k:'#c2410c',k2:'#8f2d05',label:'Mix',html:'<span style="font-size:calc(var(--u)*10)">🎲</span><span class="lbl">Mix</span>'}]},
- pick(v,p){mode=v;lv=p;round()},round});
+ picks:[{id:'pick',label:'Pick the word',k:'#7c5cf0',k2:'#5636c2',art:PICK.pick,levels:3,total:5},{id:'jumble',label:'Mixed up letters',k:'#2f8fe8',k2:'#1a66b4',art:PICK.jumble,levels:3,total:5},{id:'type',label:'Type it',k:'#1f9d55',k2:'#14713c',art:PICK.type,levels:3,total:5}],
+ play(v,l){mode=v;lv=l;w=null;round()},round});
 }
 </script>
 </body>
