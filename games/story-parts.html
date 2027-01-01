@@ -25,6 +25,7 @@ button.view{cursor:pointer}
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -150,8 +151,7 @@ const world=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
  <path d="M0 560Q200 430 420 520T860 500 1180 440 1440 480V810H0Z" fill="#8f6fe6"/>${T(1230,352,2.700,T(-50,-50,1,D['🏰']))}<path d="M0 600Q260 500 560 566T1440 540V810H0Z" fill="#6cc46a"/>${[[60,540,2],[150,560,1.500],[1390,560,1.900],[1040,540,1.100]].map(([x,y,z])=>tree(x,y+40,z)).join('')}${G('🍄',246,584,58)}
  <path d="M-40 690Q340 560 720 680Q1100 560 1480 690V810H-40Z" fill="#b5359a"/><path d="M-20 680Q350 556 720 672V810H-20Z" fill="#fff7ea"/><path d="M1460 680Q1090 556 720 672V810H1460Z" fill="#f6ead6"/>${L(LINE(60,716,560,-76)+LINE(820,716,560,-76)+LINE(40,760,600,-76)+LINE(800,760,600,-76),'#dccdf0',7)}<path d="M720 672V810" stroke="#dcc9b0" stroke-width="6"/></svg>`;
 K.init({line:true,title:'Story Parts',host:'fox',pickSay:'Who is it? Where are they? Or make your own story! Pick one.',scene:world,
- colors:{bg:'#9d7bf5',ray:'#ab8df8',soft:'#ece5ff',hill:'#d6c8fb',deep:'#7450d3',sign:['#ff5476','#ffbf24']},beat:.3,
- tune:[72,0,76,0,79,0,76,0, 77,0,74,0,71,0,0,0, 72,0,76,0,79,0,84,0, 83,0,79,0,76,0,0,0, 81,0,77,0,72,0,77,0, 79,0,76,0,72,0,0,0, 74,0,77,0,76,0,74,0, 72,0,67,0,72,0,0,0],bass:[48,55,48,52,53,48,55,48],
+ colors:{bg:'#9d7bf5',ray:'#ab8df8',soft:'#ece5ff',hill:'#d6c8fb',deep:'#7450d3',sign:['#ff5476','#ffbf24']},
  picks:[{id:'what',label:'Who or where?',k:'#2f8fe8',k2:'#1a66b4',art:PICK.what,levels:3,total:5},{id:'build',label:'Build a sentence',k:'#f0730a',k2:'#b75002',art:PICK.build,levels:2,total:5},{id:'make',label:'Make a story',k:'#1f9d55',k2:'#14713c',art:PICK.make,levels:2,total:3}],
  play(v,l){mode=v;lv=l;round()},round,leave(){story=[];live++;K.onRead(null);$('stage').onclick=null;cls()}});
 }

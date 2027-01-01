@@ -19,6 +19,7 @@ canvas{display:block;max-width:100%;max-height:100%;border-radius:calc(var(--u)*
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -208,9 +209,8 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
  <path d="M860 560Q1100 470 1440 520V810H860Z" fill="#4f7d5a"/>${tall(1330,470,1.300)}${tall(960,520,1)}
  <g class="far">${T(720,520,1,b('M-96 90V6H96V90Z','#ffe3ad','#f2c987')+b('M-120 10L-74-56H74L120 10Z','#e0573f','#b93c28')+BOX(-20,26,40,40,5,'#8fd6ff'))}</g>${T(560,540,1,BOX(-5,-20,10,110,3,'#8b95b5')+`<path d="M0-74L40-34 0 6-40-34Z" fill="#ffca2c" stroke="#fff" stroke-width="5"/>`+BOX(-5,-56,10,28,4,'#2b1a5a')+E(0,-18,6,6,'#2b1a5a'))}
  <path d="M0 640Q60 618 120 640T240 640 360 640 480 640 600 640 720 640 840 640 960 640 1080 640 1200 640 1320 640 1440 640V810H0Z" fill="#4aa9e0"/><path d="M0 690Q60 668 120 690T240 690 360 690 480 690 600 690 720 690 840 690 960 690 1080 690 1200 690 1320 690 1440 690V810H0Z" fill="#2f8fce"/><path d="M0 745Q60 725 120 745T240 745 360 745 480 745 600 745 720 745 840 745 960 745 1080 745 1200 745 1320 745 1440 745V810H0Z" fill="#2478b5"/></svg>`;
-K.init({line:true,title:'Wild Weather',host:'bunny',pickSay:'What is the weather? What do you do? Pick a game.',scene,
- colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b4e6e3',sign:['#ff8420','#2f9bff']},beat:.34,
- tune:[69,0,0,0,72,0,76,0, 74,0,72,0,69,0,0,0, 67,0,0,0,71,0,74,0, 72,0,71,0,67,0,0,0, 65,0,0,0,69,0,72,0, 76,0,74,0,72,0,0,0, 71,0,0,0,74,0,71,0, 69,0,0,0,0,0,0,0],bass:[45,45,43,43,41,48,43,45],
+K.init({line:true,music:'calm',title:'Wild Weather',host:'bunny',pickSay:'What is the weather? What do you do? Pick a game.',scene,
+ colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b4e6e3',sign:['#ff8420','#2f9bff']},
  picks:[{id:'guess',label:'What is it?',k:'#7c5cf0',k2:'#5636c2',art:PICK.guess,levels:2,total:5},{id:'safe',label:'Stay safe',k:'#f0730a',k2:'#b75002',art:PICK.safe,levels:2,total:5},{id:'bag',label:'Pack a bag',k:'#1f9d55',k2:'#14713c',art:PICK.bag,levels:2,total:1}],
  play(v,l){mode=v;lv=l;$('stage').innerHTML='';round()},round,fit,leave(){run++;live++;quiet();K.onRead(null);document.body.classList.remove('pack','wide')}});
 }

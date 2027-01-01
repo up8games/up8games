@@ -19,6 +19,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -96,8 +97,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><r
  <path d="M0 560Q300 500 700 540T1440 520V810H0Z" fill="#bfe6a0"/>${[[40,330,150],[1270,300,190]].map(([x,y,w])=>b(Q(x,y,w,290,6),'#b8c6e0','#97a8c8')+[0,1,2,3].map(r=>[0,1,2].map(c=>R(x+16+c*(w/3-4),y+20+r*62,w/3-22,36,4,(r+c)%3?'#dff1ff':'#ffe9a8')).join('')).join('')).join('')}
  ${crane(230,600,.84)}${crane(1210,600,.76,-1)}${bricks(-30,640,5,3)}${bricks(1130,640,5,3)}<path d="M0 640H1440V810H0Z" fill="#e8c48c"/><path d="M0 640H1440V656H0Z" fill="#f6dcae"/><path d="M560 640Q720 540 880 640Z" fill="#d9ab6a"/>${cone(470,606,.8)}${cone(980,606,.8)}${L('M0 712H300M420 712H760M900 712H1440M120 764H620M760 764H1300','#d4ab70',7)}</svg>`;
 K.init({line:true,title:'Fix the Sentence',host:'fox',pickSay:'Let\'s fix some sentences! Pick a game.',scene,
- colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',hill:'#b9e0fa',deep:'#2486c4',sign:['#ff5476','#ffbf24']},beat:.29,
- tune:[74,0,71,0,67,0,71,0, 74,0,76,74,71,0,0,0, 72,0,69,0,66,0,69,0, 71,0,67,0,62,0,0,0, 67,0,71,0,74,0,79,0, 78,0,76,0,74,0,0,0, 72,0,76,0,74,0,69,0, 71,0,69,0,67,0,0,0],bass:[43,43,50,43,48,50,50,43],
+ colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',hill:'#b9e0fa',deep:'#2486c4',sign:['#ff5476','#ffbf24']},
  picks:[{id:'cap',label:'Capital letters',k:'#7c5cf0',k2:'#5636c2',art:PICK.cap,levels:2,total:5},{id:'end',label:'End marks',k:'#e0358a',k2:'#a51c61',art:PICK.end,levels:2,total:5},{id:'order',label:'Word order',k:'#1f9d55',k2:'#14713c',art:PICK.order,levels:2,total:5},{id:'fix',label:'Fix it all',k:'#f0730a',k2:'#b75002',art:PICK.fix,levels:2,total:5}],
  play(v,l){mode=v;lv=l;s=null;round()},round});
 }

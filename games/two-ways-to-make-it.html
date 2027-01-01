@@ -166,6 +166,7 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
 <dialog id="dlg" aria-label="For grown-ups"><h2>For grown-ups</h2><div class="grid">
  <button id="range" class="btn"></button><button id="swap" class="btn"></button><button id="full" class="btn">Full screen</button><button id="close" class="btn">Done</button></div></dialog>
 <script src="place.js" onerror="document.write('<script src=../up8games/games/place.js><\/script>')"></script>
+<script src="music.js" onerror="document.write('<script src=../up8games/games/music.js><\/script>')"></script>
 <script src="sound.js" onerror="document.write('<script src=../up8games/games/sound.js><\/script>')"></script>
 <script src="art.js" onerror="document.write('<script src=../up8games/games/art.js><\/script>')"></script>
 <script>
@@ -216,10 +217,6 @@ const {fx,hush}=Sound, speak=t=>Sound.speak(t);
 const CHEER=['Great job!','Well done!','You did it!']; let cheers=0;
 const warm=()=>repeat()?`Good try! ${message(true)}`:!home&&(S.phase==='end'||!left())?`${CHEER[cheers++%3]} ${message(true)}`:message(true);
 
-// Music: a small made-up tune. The sound itself lives in sound.js, which all games share
-const A=[76,0,79,0,76,0,72,0, 74,0,76,74,72,0,69,0, 72,0,69,0,72,74,76,0, 74,0,0,79,74,0,0,0],
-      B=[81,0,79,76,79,0,76,0, 72,0,76,0,81,0,79,0, 77,0,76,0,74,0,72,0, 74,76,74,71,72,0,0,0];
-Sound.tune([...A,...A.slice(0,24),74,0,71,0,72,0,0,0,...B,...A.slice(0,24),74,0,71,0,72,0,0,0],[48,45,53,55],.3);
 Sound.voice('all','two-ways-to-make-it');
 
 // Drawing

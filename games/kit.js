@@ -234,7 +234,7 @@ function sort(cards,bins,done){
 function best(w,h,n,cols){let s=0,c=1;for(const k of cols){const v=Math.min(w/k,h/Math.ceil(n/k));if(v>s+.5){s=v;c=k}}return{s:Math.floor(s),c}}
 
 function init(game){
-  G=game;G.host||='bear';G.colors.sign||=['#ff5476','#ffbf24'];total=game.total||10;document.body.classList.toggle('mid',!!game.mid);document.body.classList.toggle('line',!!game.line);Sound.tune(game.tune,game.bass,game.beat);Sound.voice('all',game.title.toLowerCase().replace(/ /g,'-'));
+  G=game;G.host||='bear';G.colors.sign||=['#ff5476','#ffbf24'];total=game.total||10;document.body.classList.toggle('mid',!!game.mid);document.body.classList.toggle('line',!!game.line);Sound.music(game.music||'fun');Sound.voice('all',game.title.toLowerCase().replace(/ /g,'-'));
   const r=document.documentElement.style;for(const k of ['bg','ray','soft','deep','hill'])if(game.colors[k])r.setProperty('--'+k,game.colors[k]);
   const btn=(id,ic,t,x='')=>`<button id="${id}" class="btn round" aria-label="${t}" title="${t}" ${x}>${icon(ic)}</button>`,MUTE='<button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button>';
   document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SPRITES}</svg>

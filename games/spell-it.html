@@ -18,6 +18,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -79,8 +80,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
  ${[[70,610,1.300,'#ff5476'],[380,632,1,'#9a5cf5'],[700,624,1,'#fff'],[1060,630,1.100,'#ff5476'],[1380,604,1.300,'#9a5cf5'],[560,640,.8,'#ff8420'],[1230,640,.8,'#fff'],[216,640,.8,'#fff']].map(f=>flower(...f)).join('')}<path d="M0 810Q420 690 780 728T1440 712V810Z" fill="#6cb94b"/>
  ${trail('M250 250Q340 190 420 260T560 300')}${G('🐝',590,306,86)}${trail('M1190 210Q1120 270 1040 300')}${G('🐝',1010,316,70)}</svg>`;
 K.init({line:true,title:'Spell It',host:'fox',pickSay:'Let\'s spell some words! Pick a game.',scene,
- colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',hill:'#ffc9d9',deep:'#d4517e',sign:['#ff5476','#ffbf24']},beat:.26,
- tune:[67,0,67,71,74,0,71,0, 72,0,72,76,79,0,76,0, 74,0,71,0,67,0,71,0, 69,0,0,0,74,0,0,0, 79,0,76,0,72,0,76,0, 74,0,71,0,67,0,0,0, 69,0,72,0,71,0,69,0, 67,0,0,62,67,0,0,0],bass:[43,48,43,50,48,43,50,43],
+ colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',hill:'#ffc9d9',deep:'#d4517e',sign:['#ff5476','#ffbf24']},
  picks:[{id:'pick',label:'Pick the word',k:'#7c5cf0',k2:'#5636c2',art:PICK.pick,levels:3,total:5},{id:'jumble',label:'Mixed up letters',k:'#2f8fe8',k2:'#1a66b4',art:PICK.jumble,levels:3,total:5},{id:'type',label:'Type it',k:'#1f9d55',k2:'#14713c',art:PICK.type,levels:3,total:5}],
  play(v,l){mode=v;lv=l;w=null;round()},round});
 }

@@ -21,6 +21,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -81,9 +82,7 @@ const flags=Array.from({length:19},(_,i)=>{const x=i*80-10,y=246+Math.sin(i/18*M
 const house=(x,w,h,c,k)=>b(Q(x,560-h,w,h+40,6),c,k)+P(`M${x-14} ${566-h}L${x+w/2} ${486-h} ${x+w+14} ${566-h}Z`,'#e8795a')+[0,1].map(i=>R(x+w*.16+i*w*.4,590-h,w*.26,44,6,'#dff1ff')).join('');
 const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#ffd68a"/>${E(720,640,900,440,'#ffe3a8')}${cloud(300,200,1.400,'#fff','#ffeccb')}${cloud(1160,170,1.600,'#fff','#ffeccb')}${house(20,170,170,'#ffb3a0','#ec9580')}${house(220,150,120,'#bfe3ff','#9cc8ea')}${house(560,160,150,'#d7c8ff','#b9a5ee')}${house(760,150,110,'#ffe9b0','#ecd08a')}${house(1060,160,140,'#bff0d0','#97d6ae')}${house(1260,170,180,'#ffb3cf','#ea8fb0')}<path d="M0 560H1440V810H0Z" fill="#f0bd78"/><path d="M0 560H1440V574H0Z" fill="#fbd9a4"/><g class="far">${awning(60,384,360,'#ff5476')}${awning(540,384,360,'#3fc457')}${awning(1020,384,360,'#2f9bff')}</g>${flags}${L('M0 650H360M470 650H930M1060 650H1440M150 712H700M820 712H1330M0 770H520M640 770H1440','#dca35c',7)}</svg>`;
 K.init({line:true,ladder:true,title:'More or Less',host:'dino',pickSay:'Do you want to find more, or less? Pick one.',scene,
- colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',hill:'#ffd9a3',deep:'#d27c00',sign:['#ff5476','#3fc457']},beat:.28,
- tune:[74,0,0,78,76,0,74,0, 71,0,74,0,79,0,0,0, 76,0,73,0,69,0,73,0, 74,0,78,0,74,0,0,0, 78,0,74,0,71,0,74,0, 79,0,78,0,76,0,74,0, 73,0,76,0,79,0,76,0, 78,0,76,0,74,0,0,0],
- bass:[50,43,45,50,47,43,45,50],
+ colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',hill:'#ffd9a3',deep:'#d27c00',sign:['#ff5476','#3fc457']},
  picks:[{id:'more',label:'More',k:'#7c5cf0',k2:'#5636c2',art:PICK.more,levels:3,total:5},{id:'less',label:'Less',k:'#2f8fe8',k2:'#1a66b4',art:PICK.less,levels:3,total:5},{id:'both',label:'More or less',k:'#e0358a',k2:'#a51c61',art:PICK.both,levels:3,total:5}],
  play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1],'side');const w=K.bag(['more','less','more','less'],'want');nextWant=()=>mode==='both'?w():mode;round()},
  round,fit,leave(){$('stage').onclick=null}});

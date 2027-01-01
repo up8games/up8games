@@ -25,6 +25,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -156,8 +157,7 @@ const tree=(x,y,z)=>T(x,y,z,R(-11,0,22,90,6,'#a9662a')+o(-34,-10,40,'#45b04a','#
 const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#ffd28a"/>${E(720,620,900,430,'#ffdf9f')}${E(720,640,640,300,'#ffe9b8')}${cloud(200,230,1.700,'#fff','#ffe3c0')}${cloud(1210,210,1.500,'#fff','#ffe3c0')}
  <path d="M0 540Q260 450 560 520T1100 500 1440 530V810H0Z" fill="#a6de7c"/>${tree(60,470,1.500)}${tree(1400,470,1.600)}${slide(1160,470,1.250)}${T(290,456,1.300,L('M-74 92L-44-56M74 92L44-56M-52-56H52','#7c5cf0',11)+L('M-24-54V42M20-54V42','#6b7899',4)+R(-34,40,64,11,5,'#ffbf24'))}<path d="M0 620Q360 570 760 612T1440 600V810H0Z" fill="#86cd61"/><path d="M0 810Q420 690 780 728T1440 712V810Z" fill="#6cb94b"/></svg>`;
 K.init({line:true,title:'Show Respect',host:'bear',pickSay:'How do you show respect? Pick a game.',scene,
- colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',hill:'#ffd9c2',sign:['#ff5476','#7c5cf0']},beat:.3,
- tune:[67,0,72,0,76,0,72,0, 74,0,77,0,76,0,0,0, 72,0,69,0,72,0,77,0, 76,0,74,0,72,0,0,0, 79,0,76,0,72,0,76,0, 77,0,74,0,69,0,0,0, 71,0,74,0,79,0,77,0, 76,0,74,0,72,0,0,0],bass:[48,55,53,48,48,50,55,48],
+ colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',hill:'#ffd9c2',sign:['#ff5476','#7c5cf0']},
  picks:[{id:'pair',label:'Kind or not?',k:'#7c5cf0',k2:'#5636c2',art:PICK.pair,levels:2,total:[5,3]},{id:'ask',label:'What do you do?',k:'#1f9d55',k2:'#14713c',art:PICK.ask,levels:2,total:5},{id:'do',label:'Do it!',k:'#e0358a',k2:'#a51c61',art:PICK.do,levels:1,total:5}],
  play(v,l){mode=v;lv=l;n=K.stars;now=null;round()},round,leave(){open=false;live++;$('stage').onclick=null;document.body.classList.remove('act','over','wide')}});
 }

@@ -95,6 +95,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 </div>
 <div id="mute"><button data-sound="sound"></button><button data-sound="music"></button></div>
 <script src="games/place.js"></script>
+<script src="games/music.js"></script>
 <script src="games/sound.js"></script>
 <script src="games/art.js"></script>
 <script>
@@ -142,9 +143,7 @@ function stage(){
 $('sign').innerHTML=`<svg viewBox="0 0 640 150" aria-hidden="true">${title(320,108,128)}</svg>`;
 $('stalls').innerHTML=SUBJECTS.map((s,i)=>`<button data-s="${s.id}" aria-label="${s.name}"${i%2?'':' class="row"'}>${stall(s)}</button>`).join('');
 $('stalls').onclick=e=>{const b=e.target.closest('[data-s]');if(b){Sound.fx('open');location.hash=b.dataset.s}};
-// A happy tune for the home page, and a small note for every stall and game the mouse points at
-Sound.tune([67,0,72,0,76,0,74,72, 74,0,71,0,67,0,0,0, 69,0,72,0,77,0,76,74, 76,0,72,0,0,0,0,0, 67,0,72,0,76,0,79,76, 77,0,74,0,71,0,74,0, 76,0,79,0,74,0,71,0, 72,0,0,72,72,0,0,0,
- 81,0,81,79,77,0,76,0, 79,0,79,77,76,0,72,0, 77,0,77,76,74,0,71,0, 72,0,74,0,76,0,0,0, 81,0,81,79,77,0,81,0, 79,0,76,0,72,0,76,0, 74,0,77,0,76,0,74,0, 72,0,67,0,72,0,0,0],[48,55,53,48,48,50,55,48,53,48,55,45,53,48,55,48],.235);
+// A small note for every stall and game the mouse points at
 let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
 // Now and then one of the animals blinks
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{
@@ -167,7 +166,7 @@ function show(){
   if(s!==sub){sub=s;at=0}
   if(g)at=s.games.indexOf(g);
   stage();
-  // The tune stops while a game plays its own music
+  // The music stops while a game plays its own music
   if(!g)return Sound.rest(false);
   setTimeout(()=>{if($('play'))Sound.rest(true)},450);
   $('all').hidden=true;

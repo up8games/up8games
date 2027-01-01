@@ -19,6 +19,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -91,9 +92,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><r
  <path d="M0 524Q360 500 760 520T1440 512V810H0Z" fill="#a6de7c"/><g class="far">${T(500,366,.62,`<svg width="300" height="256" viewBox="0 0 150 128" overflow="visible">${engine}</svg>`)}${[0,1,2].map(i=>T(684+i*112,366,1.240,`<svg width="100" height="128" viewBox="0 0 100 128" overflow="visible">${wagon(draw1(['circle','square','circle'][i],50,38,70))}</svg>`)).join('')}${[[508,336,15],[486,312,21],[452,290,27]].map(([x,y,r])=>E(x,y,r,r,'#fff','opacity=".92"')).join('')}<path d="M0 524H1440" stroke="#8b95b5" stroke-width="8"/></g>
  ${tree(60,560,1.300)}${tree(1392,566,1.200)}<path d="M0 680Q360 630 760 666T1440 656V810H0Z" fill="#86cd61"/><path d="M0 752H1440V764H0Z" fill="#8b95b5"/>${Array.from({length:25},(_,i)=>R(i*60-6,764,34,13,4,'#a9662a')).join('')}<path d="M0 777H1440V810H0Z" fill="#6cb94b"/></svg>`;
 K.init({line:true,ladder:true,title:'Patterns',host:'dino',pickSay:'Load the train! Pick a pattern.',scene,
- colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b5e6e2',deep:'#0c7c79',sign:['#ff5476','#ffbf24']},beat:.25,
- tune:[65,0,69,0,72,0,69,0, 65,0,69,0,72,0,69,0, 70,0,74,0,77,0,74,0, 72,0,70,0,69,0,67,0, 77,0,76,0,74,0,72,0, 70,0,69,0,70,0,72,0, 74,0,72,0,70,0,67,0, 65,0,0,69,65,0,0,0],
- bass:[41,41,46,48,41,46,48,41],
+ colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b5e6e2',deep:'#0c7c79',sign:['#ff5476','#ffbf24']},
  picks:[{id:'two',label:'Two pictures',k:'#7c5cf0',k2:'#5636c2',art:load(['circle','square','circle','square'],'#8f72f5','#6a4ad6','#b9a5ff'),levels:1,total:5},{id:'double',label:'Doubles',k:'#e0358a',k2:'#a51c61',art:load(['🍎','🍎','🍌','🍎','🍎','🍌'],'#f05ca0','#c9377c','#ff9cc9'),levels:1,total:5},
   {id:'three',label:'Three pictures',k:'#2f8fe8',k2:'#1a66b4',art:load(['🐸','🦆','🐱'],'#4aa3ff','#2878d6','#9acbff'),levels:1,total:5},{id:'mix',label:'All mixed up',k:'#f0730a',k2:'#b75002',art:load(['⭐','🚗','🍇','heart'],'#ff9a3d','#e0720f','#ffc890'),levels:1,total:5}],
  play(v){level=v;unit=null;nextUnit=K.bag(LEVELS[v],v);round()},

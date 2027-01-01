@@ -47,17 +47,12 @@ for(const e of ['pointerdown','touchend','keydown','click'])document.addEventLis
 document.addEventListener('visibilitychange',()=>{if(ac)wake();if(document.hidden)hush()});
 
 const hz=m=>440*2**((m-69)/12);
-// A soft wooden note, a plucked string, a bubble and a puff of air
-function note(m,t,vol,len,to=bus){
+// For the effects: a soft wooden note, a bubble and a puff of air
+function note(m,t,vol,len,to=fxb){
   for(const [k,v] of [[1,1],[4,.16]]){
     const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz(m)*k;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+len/k**.5);
     o.connect(g).connect(to);o.start(t);o.stop(t+len)}
-}
-function pluck(m,t,vol,len,to=bus){
-  const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(700,t+len*.7);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+len);
-  o.connect(f).connect(g).connect(to);o.start(t);o.stop(t+len);
 }
 function bubble(a,b,t,vol,len,to=fxb){
   const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);
@@ -70,28 +65,30 @@ function air(a,b,t,vol,len,to=fxb,type='bandpass',q=.9){
   s.connect(f).connect(g).connect(to);s.start(t,Math.random()*.5);s.stop(t+len);
 }
 
-// ---------- Music: a tune (eight steps in a bar, 0 is silence) and a bass note for every bar. The chords are found from those
-let T=null,at=0,next=0;
-function tune(lead,bass,beat){
-  const used=[...lead,...bass].filter(Boolean).map(n=>n%12),MAJ=[0,2,4,5,7,9,11];let key=0,low=1e9;
-  for(let k=0;k<12;k++){const s=MAJ.map(x=>(x+k)%12),bad=used.filter(n=>!s.includes(n)).length+(bass[0]%12===k?0:.5);if(bad<low){low=bad;key=k}}
-  const has=n=>MAJ.includes((n-key+120)%12);
-  T={lead,bass,beat,chords:bass.map(r=>[0,has(r+4)?4:3,has(r+7)?7:6].map(i=>55+(r+i-55+120)%12))};at=0;next=0;if(ac)tick();
+// ---------- Music: a playlist, the songs are in music.js. Every song is played once before one comes back, also when the player goes to another game
+let mood='fun',song=null,at=0,from=0,last=-1,lane=null,playNote; // lane: the channel of this kind of music
+function nextSong(){
+  const all=Music[mood],k='up8-songs-'+mood;let left=[];
+  try{const q=JSON.parse(sessionStorage.getItem(k)||'{}');left=(q.left||[]).filter(i=>i<all.length);last=q.last??last}catch{}
+  if(!left.length){left=all.map((_,i)=>i);for(let i=left.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[left[i],left[j]]=[left[j],left[i]]}if(left.length>1&&left[0]===last)left.push(left.shift())}
+  last=left.shift();try{sessionStorage.setItem(k,JSON.stringify({left,last}))}catch{}
+  return Music.make(all[last]);
+}
+// The kind of music: fun, or calm for bedtime and for the weather
+function music(kind){
+  if(kind===mood)return;mood=kind;song=null;
+  if(lane){const old=lane;lane=null;old.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>old.disconnect(),3000)}
+  if(ac)tick();
 }
 function tick(){
-  if(!ac||ac.state!=='running'||!T)return;
+  if(!ac||ac.state!=='running'||typeof Music==='undefined')return;
   const now=ac.currentTime;
-  bus.gain.setTargetAtTime(!set.music?0:talking()?.14:.9,now,.12); // softer while the voice reads
+  bus.gain.setTargetAtTime(!set.music?0:talking()?.08:.5,now,.12); // softer while the voice reads
   if(!set.music)return;
-  if(next<now)next=now+.08;
-  while(next<now+.6){
-    const n=T.lead[at%T.lead.length],bar=Math.floor(at/8)%T.bass.length,step=at%8,t=next+(step%2?T.beat*.1:0);
-    if(n)note(n,t,.08,.7);
-    if(step===0)note(T.bass[bar],t,.11,1);else if(step===4)note(T.bass[bar]+7,t,.07,.8);
-    if(step===2||step===6)T.chords[bar].forEach((c,i)=>pluck(c,t+i*.016,.026,.34));
-    if(step%2)air(7000,6000,t,.010,.05,bus,'highpass');
-    at++;next+=T.beat;
-  }
+  if(!lane){lane=ac.createGain();lane.connect(bus);playNote=Music.band(ac,lane)}
+  if(!song||at>=song.list.length&&now>from+song.len+1.4){song=nextSong();at=0;from=now+.12}
+  const n=song.list[at];if(n&&from+n.t<now)from=now+.06-n.t; // after a pause it goes on where it was
+  while(at<song.list.length&&from+song.list[at].t<now+.6){const e=song.list[at++];playNote(e,from+e.t)}
 }
 
 // ---------- Effects
@@ -169,5 +166,5 @@ function readAll(list,on,done){
 // For games with their own sounds: null while the sound is off or the browser still blocks it
 const out=()=>set.sound&&ac?.state==='running'?{ac,to:fxb}:null;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>{show();wake()}):setTimeout(()=>{show();wake()});
-return{show,tune,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state}};
+return{show,music,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state},get song(){return song?.name}};
 })();

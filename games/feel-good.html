@@ -33,6 +33,7 @@
 </head>
 <body>
 <script src="place.js"></script>
+<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -179,10 +180,9 @@ const stars=Array.from({length:26},(_,i)=>E(1030+(i*97)%400,30+(i*61)%330,2.500+
 const park=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dayline"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".26" stop-color="#9be2ff"/><stop offset=".55" stop-color="#8fd0ff"/><stop offset=".74" stop-color="#ffab8a"/><stop offset=".9" stop-color="#5b56a8"/><stop offset="1" stop-color="#39397f"/></linearGradient></defs><rect width="1440" height="810" fill="url(#dayline)"/>${stars}${cloud(330,250,1.900)}${cloud(740,210,1.400,'#fff','#d8e6fb')}${G('🌙',1310,230,150)}
  <path d="M0 560Q240 470 500 540T980 520 1440 540V810H0Z" fill="#8fd97c"/><path d="M0 650Q300 590 640 640T1440 620V810H0Z" fill="#6fc35c"/>${tree(70,500,1.700)}${tree(1390,500,1.700)}${tree(720,520,1.100)}<path d="M0 810Q420 700 760 740T1440 720V810Z" fill="#5db04b"/></svg>`;
 K.init({line:true,title:'Feel Good',host:'bear',pickSay:'What makes you feel good? Pick one.',scene:park,
- colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#dff7f2',hill:'#b9ebe1',sign:['#ff5476','#ffbf24']},beat:.31,
- tune:[67,0,0,71,74,0,71,0, 72,0,0,76,74,0,0,0, 76,0,0,74,71,0,67,0, 69,0,0,71,69,0,0,0, 67,0,0,71,74,0,79,0, 78,0,0,76,74,0,0,0, 72,0,0,71,69,0,66,0, 67,0,0,0,67,0,0,0],bass:[43,48,52,50,43,47,50,43],
+ colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#dff7f2',hill:'#b9ebe1',sign:['#ff5476','#ffbf24']},
  picks:[{id:'day',label:'My day',k:'#f0730a',k2:'#b75002',art:MOOD.day,levels:2,total:5},{id:'charge',label:'Charge up',k:'#1f9d55',k2:'#14713c',art:MOOD.charge,levels:2,total:5},{id:'sort',label:'Too much?',k:'#e0358a',k2:'#a51c61',art:MOOD.much,levels:2,total:3},...(typeof Room==='undefined'?[]:[{id:'sleep',label:'Sleep well',k:'#4a5fc9',k2:'#2f3f9c',art:MOOD.sleep,levels:3,total:1}])],
- play(v,l){mode=v;lv=l;n=K.stars;need=null;if(v==='charge')p=nextPerson();round()},round,leave(){live++;room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
+ play(v,l){mode=v;lv=l;n=K.stars;need=null;Sound.music(v==='sleep'?'calm':'fun');if(v==='charge')p=nextPerson();round()},round,leave(){live++;Sound.music('fun');room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
 }
 </script>
 </body>
