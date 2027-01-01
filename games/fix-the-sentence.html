@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Fix the Sentence</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;justify-items:center;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:calc(var(--u)*2)}
+#pic{height:100%;min-height:0;aspect-ratio:1;max-width:100%}#pic svg{width:100%;height:100%}
+#line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u)*.8);font-size:calc(var(--u)*6.4);font-weight:700;line-height:1}
+#line button,#line b{padding:.12em .28em .24em;border-radius:.35em;font-weight:700}
+#line button{background:#fff;box-shadow:0 calc(var(--u)*.6) 0 var(--edge)}#line button.miss{animation:shake .4s}#line button.help{outline:calc(var(--u)*.5) solid #0f9255}
+#line em{font-style:normal;color:#0f9255}#line .fixed{background:#d6f7e3;animation:pop .4s}
+#line .end{min-width:1.15em;min-height:1.2em;text-align:center;border:max(3px,calc(var(--u)*.4)) dashed #2486c4;background:#fff}#line .end.full{border:0;background:#d6f7e3;color:#0f9255;animation:pop .4s}
+.choice{width:calc(var(--u)*16);grid-auto-flow:column;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1.5) calc(var(--u)*.8);font-size:calc(var(--u)*9)}.choice svg{height:calc(var(--u)*6)}
+.tile .set{color:#2b1a5a;padding:calc(var(--u)*1) calc(var(--u)*2.5) calc(var(--u)*2);font-size:calc(var(--u)*9)}
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+// sentence, end mark, picture. A capital letter in the data marks a word that needs one
+const S=[
+ ['The dog can run','.','🐕'],['The sun is hot','.','☀️'],['My fish can swim','.','🐠'],['Sam has a red bus','.','🚌'],['The frog is green','.','🐸'],['My dog is Max','.','🐶'],['We like to read','.','📚'],['The cat is asleep','.','🐱'],
+ ['Where is my hat','?','🎩'],['Can a pig fly','?','🐷'],['What is in the box','?','📦'],['Who is at the door','?','🚪'],['Can I have an apple','?','🍎'],['How old are you','?','🎂'],['Do you like milk','?','🥛'],
+ ['Stop','!','🛑'],['Look out','!','⚠️'],['We won','!','🏆'],['Hooray','!','🎉'],['Help me','!','🆘'],['What a big shark','!','🦈']];
+const FACE={'.':'🙂','?':'🤔','!':'😲'},WHY={'.':'It tells us something, so it ends with a full stop.','?':'It asks something, so it ends with a question mark.','!':'We say it with a big feeling, so it ends with an exclamation mark.'};
+const NAME={'.':'Full stop','?':'Question mark','!':'Exclamation mark'};
+// Every end mark comes up equally often, and short shouts are only used for the end mark
+const bags=Object.fromEntries(['.','?','!'].map(m=>[m,K.bag(S.filter(s=>s[1]===m))])), nextMark=K.bag(['.','?','!']);
+const nextCap=K.bag(S.filter(s=>s[0].split(' ').length>2));
+let mode='cap',s,words,fixed,phase;
+const needs=w=>/^[A-Z]/.test(w), full=()=>s[0]+s[1];
+function round(same){
+  K.clear();
+  if(!same)s=mode==='end'?bags[nextMark()]():nextCap();
+  words=s[0].split(' ');fixed=mode==='end'?words.map(()=>true):words.map(()=>false);phase=mode==='end'?'end':'cap';
+  $('stage').innerHTML=`<div id="pic">${K.em(s[2])}</div><div id="line"></div>`;
+  $('line').onclick=tapWord;draw();
+  if(phase==='cap')askCap();else askEnd();
+}
+function draw(now){
+  $('line').innerHTML=words.map((w,i)=>phase==='cap'&&!fixed[i]?`<button data-w="${i}">${w.toLowerCase()}</button>`
+    :`<b class="${i===now?'fixed':''}">${needs(w)&&mode!=='end'?`<em>${w[0]}</em>${w.slice(1)}`:w}</b>`).join('')
+    +(mode==='cap'?`<b>${s[1]}</b>`:`<b class="end ${phase==='done'?'full':''}">${phase==='done'?s[1]:''}</b>`);
+}
+const left=()=>words.filter((w,i)=>needs(w)&&!fixed[i]).length;
+function askCap(){K.ask('<span>a → A</span>','Tap the word that needs a capital letter.',`${s[0]}. Tap the word that needs a capital letter.`)}
+function tapWord(e){
+  const b=e.target.closest('[data-w]');if(!b||phase!=='cap'||!K.guard())return;
+  const i=+b.dataset.w,w=words[i];
+  if(!needs(w)){
+    K.fx('no');const n=words.findIndex((w,k)=>needs(w)&&!fixed[k]);
+    document.querySelectorAll('#line .help,#line .miss').forEach(x=>x.classList.remove('help','miss'));void b.offsetWidth;
+    b.classList.add('miss');$('line').querySelector(`[data-w="${n}"]`).classList.add('help');
+    K.speak(n===0?'Good try! The first word needs a capital letter.':words[n]==='I'?'Good try! The word I is always a capital.':'Good try! A name needs a capital letter.');return;
+  }
+  fixed[i]=true;const why=i===0?'The first word starts with a capital letter.':w==='I'?'The word I is always a capital.':`${w} is a name. Names start with a capital letter.`;
+  if(left()){K.fx('pop',4);draw(i);K.speak(`Yes! ${why} Find one more.`);K.say('Find one more word that needs a capital letter.');$('cap').textContent='One more word needs a capital letter.';return}
+  if(mode==='cap'){phase='done';draw(i);finish(why)}
+  else{phase='end';draw(i);K.fx('good');K.speak(`Yes! ${why} Now, what goes at the end?`);askEnd(true)}
+}
+function askEnd(quiet){
+  K.ask(['.','?','!'].map(m=>`<span>${m}</span>`).join(''),'What goes at the end?',`${s[1]==='.'?s[0]+'.':full()} What goes at the end?`,quiet);
+  K.choose(['.','?','!'].map(m=>({m,html:`<span>${m}</span>${K.em(FACE[m])}`,label:NAME[m],ok:m===s[1]})),()=>{phase='done';draw();finish(WHY[s[1]])},
+    ()=>K.speak(s[1]==='?'?`Good try! Is it asking something? ${full()}`:s[1]==='!'?`Good try! Say it with a big feeling! ${full()}`:`Good try! It tells us something. ${full()}`));
+}
+function finish(why){K.ask(K.pic('pal')+K.em(s[2]),full(),full(),true);K.won();K.speak(`${K.cheer()} ${why} ${full()}`)}
+K.init({title:'Fix the Sentence',pickText:'Capital letters and end marks.',pickSay:'Do you want to fix capital letters, or end marks?',
+ colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',deep:'#2486c4'},beat:.29,
+ tune:[74,0,71,0,67,0,71,0, 74,0,76,74,71,0,0,0, 72,0,69,0,66,0,69,0, 71,0,67,0,62,0,0,0, 67,0,71,0,74,0,79,0, 78,0,76,0,74,0,0,0, 72,0,76,0,74,0,69,0, 71,0,69,0,67,0,0,0],bass:[43,43,50,43,48,50,50,43],
+ tiles:()=>[{value:'cap',k:'#7442e8',k2:'#5527bd',label:'Capital letters',html:'<span class="set">Aa</span><span class="lbl">Capital letters</span>'},
+  {value:'end',k:'#d4337f',k2:'#9c1c58',label:'End marks',html:'<span class="set" style="letter-spacing:.12em">.?!</span><span class="lbl">End marks</span>'},
+  {value:'both',k:'#c2410c',k2:'#8f2d05',label:'Both',html:'<span class="set">A b.</span><span class="lbl">Both</span>'}],
+ pick(v){mode=v;round()},round});
+}
+</script>
+</body>
+</html>

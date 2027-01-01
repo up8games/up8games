@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Healthy Habits</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+.wide footer{height:calc(var(--u)*18)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*16.5)}
+.rub.wide footer{height:calc(var(--u)*11)}
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.sam{height:100%;aspect-ratio:1;max-width:100%}.sam svg,.box svg,.scene{width:100%;height:100%}
+.sam svg,.box svg,.choice svg{border-radius:12%;overflow:hidden}
+#boxes{display:flex;gap:calc(var(--u)*3);height:100%;align-items:center}
+.col{display:grid;justify-items:center;gap:calc(var(--u)*.6);font-size:max(18px,calc(var(--u)*2.9));font-weight:700}
+.box{width:min(calc(var(--u)*17.5),29vw);aspect-ratio:1;border-radius:calc(var(--u)*3);border:max(4px,calc(var(--u)*.5)) dashed #2486c4;display:grid;place-items:center;background:transparent;overflow:hidden}
+.box.now{border-color:#2b1a5a;background:#fff}.box.full{border:0;box-shadow:0 calc(var(--u)*.7) 0 var(--edge)}.box.new{animation:pop .4s}
+.box.lit{outline:calc(var(--u)*.9) solid #ffca2c;transform:scale(1.04)}
+.choice.gone{visibility:hidden}.choice.miss{animation:shake .4s}
+.scene{display:block;overflow:hidden;touch-action:none;border-radius:calc(var(--u)*3)}#hold{height:100%;aspect-ratio:16/9;max-width:100%}
+.tile>.set{padding:0;overflow:hidden;width:calc(var(--u)*17);display:block}.tile>.set svg{width:100%}
+</style>
+</head>
+<body class="wide">
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+// ---------- Sam. The same child in every picture: same face, hair, and teal shirt
+const SKIN='#c98b5e',HAIR='#3b241a',SHIRT='#14a39a',INK='#2b1a5a';
+const head=(x,y,s=1,face='smile')=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-34" cy="4" r="8" fill="${SKIN}"/><circle cx="34" cy="4" r="8" fill="${SKIN}"/><path d="M-34 -4C-34 -30-18-40 0-40S34-30 34-4V8C34 28 18 38 0 38S-34 28-34 8Z" fill="${SKIN}"/><path d="M-37 2C-44-34-20-50 2-48 28-50 42-30 37 2 32-8 30-16 22-20 8-12-14-12-26-18-32-14-34-8-37 2Z" fill="${HAIR}"/>${
+  face==='sleep'?`<path d="M-20 4q7 7 14 0M6 4q7 7 14 0" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M-6 20q6 4 12 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  :`<ellipse cx="-13" cy="2" rx="4.500" ry="6" fill="${INK}"/><ellipse cx="13" cy="2" rx="4.500" ry="6" fill="${INK}"/><circle cx="-11.500" r="1.700" fill="#fff"/><circle cx="14.500" r="1.700" fill="#fff"/>`+(face==='brush'?`<rect x="-15" y="13" width="30" height="15" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.500"/><path d="M-15 20.500H15" stroke="${INK}" stroke-width="1.500"/>`:`<path d="M-12 15Q0 29 12 15Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`)}<circle cx="-23" cy="14" r="5" fill="#e0705a" opacity=".45"/><circle cx="23" cy="14" r="5" fill="#e0705a" opacity=".45"/></g>`;
+const limb=(d,c,w=16)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const body=(x,y,c=SHIRT)=>`<path d="M${x-36} 204V${y+26}Q${x-36} ${y} ${x-10} ${y}H${x+10}Q${x+36} ${y} ${x+36} ${y+26}V204Z" fill="${c}"/>`;
+const brush=(x,y,r,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-10" y="-5" width="90" height="10" rx="5" fill="#2a7de1"/><rect x="-10" y="-17" width="30" height="13" rx="3" fill="#fff" stroke="#b7c7e6" stroke-width="1.500"/><path d="M-10-13h30" stroke="#7fe0d2" stroke-width="5"/></g>`;
+const pillow=`<rect x="36" y="44" width="128" height="74" rx="24" fill="#fff"/>`;
+const stripes=(x,y,w,h)=>Array.from({length:Math.ceil(w/14)},(_,i)=>`<rect x="${x+i*14}" y="${y}" width="5" height="${h}" fill="#fff" opacity=".75"/>`).join('');
+// Pyjama top, used on Sam and on its own
+const pj=(y=104,h=100)=>`<g><path d="M64 ${y+h}V${y+26}Q64 ${y} 90 ${y}H110Q136 ${y} 136 ${y+26}V${y+h}Z" fill="#7b62e0"/>${stripes(70,y+8,64,h-8)}</g>`;
+const bed=(quilt,who)=>`<rect width="200" height="200" fill="#2f3a78"/><circle cx="168" cy="32" r="15" fill="#ffe27d"/><circle cx="174" cy="27" r="13" fill="#2f3a78"/><rect x="18" y="30" width="134" height="60" rx="16" fill="#a8683a" transform="translate(15 0)"/>${pillow}${who}<path d="M22 204V${quilt+12}Q22 ${quilt} 36 ${quilt}H164Q178 ${quilt} 178 ${quilt+12}V204Z" fill="#ff8a3d"/><path d="M22 ${quilt+18}V${quilt+12}Q22 ${quilt} 36 ${quilt}H164Q178 ${quilt} 178 ${quilt+12}V${quilt+18}Z" fill="#ffd9a8"/>`;
+const hands=(wet='')=>`<g>${limb('M-6 190 62 128','#14a39a',34)}${limb('M206 190 138 128','#14a39a',34)}${limb('M40 148 84 114',SKIN,30)}${limb('M160 148 116 114',SKIN,30)}${[0,1,2].map(i=>limb(`M${78+i*5} ${104+i*10} ${104+i*5} ${92+i*11}`,SKIN,13)).join('')}${[0,1,2].map(i=>limb(`M${122-i*5} ${104+i*10} ${98-i*4} ${98+i*11}`,'#b97b50',13)).join('')}</g>${wet}`;
+const bub=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".93" stroke="#9fd4f2" stroke-width="2"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.22}" fill="#9fd4f2"/>`;
+const tap=`<path d="M100-6V22Q100 34 100 46" stroke="#9aa7bd" stroke-width="22" fill="none"/><rect x="74" y="-4" width="52" height="16" rx="8" fill="#77849c"/>`;
+const drop=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10C7-1 9 3 9 7A9 9 0 0 1-9 7C-9 3-7-1 0-10Z" fill="#4db4f0" stroke="#fff" stroke-width="1.500"/>`;
+const pic=(bg,x,v='0 0 200 200')=>`<svg viewBox="${v}" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/>${x}</svg>`;
+const cup=(x,y)=>`<path d="M${x-22} ${y}h44l-5 46h-34Z" fill="#ffca2c"/><rect x="${x-25}" y="${y-5}" width="50" height="11" rx="5" fill="#f0b000"/>`;
+const ART={
+  pick:pic('#cdeeff',body(92,112)+limb('M62 128Q40 150 50 182',SHIRT,20)+limb('M122 128 158 142 162 112',SHIRT,20)+head(92,72)+brush(160,80,90,.9)+limb('M154 110h14',SKIN,18)),
+  brush:pic('#cdeeff',body(92,136)+head(92,86,1.35,'brush')+brush(92,113,8,1.05)+limb('M196 198 166 126',SHIRT,24)+limb('M156 122h14',SKIN,20)+bub(74,118,7)+bub(66,128,5)+bub(112,130,6)),
+  away:pic('#cdeeff',body(66,112)+limb('M96 128Q118 150 134 122',SHIRT,20)+head(66,72)+brush(160,62,90,.85)+cup(160,112)+limb('M134 118l8-6',SKIN,18)+'<rect x="116" y="156" width="90" height="12" rx="6" fill="#a8683a"/>'),
+  wet:pic('#d9f3ff','<path d="M88 42h24v66H88Z" fill="#4db4f0" opacity=".85"/>'+tap+hands(drop(62,86)+drop(142,84)+drop(74,150,.9)+drop(128,154)+drop(100,172,.9))),
+  soap:pic('#d9f3ff',hands('<rect x="74" y="58" width="58" height="34" rx="14" fill="#ff9dbd"/><rect x="84" y="66" width="38" height="18" rx="9" fill="#ffc0d5"/>'+[[60,104,13],[78,124,16],[104,132,14],[128,122,17],[144,102,12],[98,106,12],[116,150,9],[50,70,8],[152,70,9],[138,44,7],[64,42,6]].map(b=>bub(...b)).join(''))),
+  dry:pic('#d9f3ff',hands()+'<path d="M56 76Q100 60 144 76L154 158Q100 172 46 158Z" fill="#ffca2c"/><path d="M50 138Q100 152 151 138M53 126Q100 140 149 126" stroke="#fff" stroke-width="6" fill="none"/>'+limb('M52 118 70 110',SKIN,22)+limb('M148 118 130 110',SKIN,22)),
+  pj:pic('#e6defe',pj(112,70)+limb('M70 130 52 166','#7b62e0',20)+limb('M130 130 148 166','#7b62e0',20)+limb('M52 166v4',SKIN,17)+limb('M148 166v4',SKIN,17)+'<path d="M68 180h64v24H68Z" fill="#6a50cf"/>'+head(100,70)+'<circle cx="168" cy="36" r="15" fill="#ffca2c"/><circle cx="175" cy="31" r="13" fill="#e6defe"/>'),
+  into:pic('#2f3a78',bed(152,pj(100,90)+limb('M70 118 54 146','#7b62e0',19)+limb('M130 118 146 146','#7b62e0',19)+head(100,64))),
+  quilt:pic('#2f3a78',bed(112,head(100,82,1,'sleep'))+`<text x="160" y="76" font-size="26" font-weight="700" fill="#fff">z</text><text x="176" y="60" font-size="18" font-weight="700" fill="#fff">z</text>`),
+  tooth:pic('#fff',brush(54,150,-45,1.5)),
+  comb:pic('#fff','<g transform="rotate(-35 100 100)"><rect x="22" y="72" width="156" height="24" rx="10" fill="#e6305c"/>'+Array.from({length:12},(_,i)=>`<rect x="${28+i*12.300}" y="92" width="7" height="42" rx="3.500" fill="#e6305c"/>`).join('')+'</g>'),
+  bar:pic('#fff','<rect x="34" y="72" width="132" height="76" rx="30" fill="#ff9dbd"/><rect x="58" y="90" width="84" height="40" rx="18" fill="#ffc0d5"/>'+bub(48,64,15)+bub(78,48,11)+bub(150,58,18)+bub(122,40,9)+bub(168,92,10)),
+  spoon:pic('#fff','<g transform="rotate(40 100 100)"><ellipse cx="100" cy="50" rx="26" ry="36" fill="#9aa7bd"/><ellipse cx="100" cy="48" rx="17" ry="26" fill="#c6cfdd"/><rect x="92" y="80" width="16" height="104" rx="8" fill="#9aa7bd"/></g>'),
+  pjs:pic('#fff','<g transform="translate(0 -74)">'+limb('M70 124 40 158','#7b62e0',28)+limb('M130 124 160 158','#7b62e0',28)+pj(100,74)+'</g><path d="M66 112h68l8 74h-32l-10-46-10 46H58Z" fill="#6a50cf"/>'),
+  cap:pic('#fff','<path d="M34 122C34 74 62 50 96 50S156 76 156 118Z" fill="#2a7de1"/><path d="M128 104Q176 104 188 128 160 132 34 126V116Z" fill="#1b5cb0"/><circle cx="96" cy="50" r="8" fill="#1b5cb0"/>'),
+};
+// steps: [picture, sentence without First/Next/Last, short words for the adult]
+const JOBS={
+  teeth:{label:'Brush teeth',q:'Help Sam brush his teeth. What does he need?',need:['tooth','a toothbrush'],not:['comb','a comb'],hold:'pick',got:'A toothbrush! Now Sam can brush his teeth.',
+    three:[['pick','Sam picks up the toothbrush','Pick up the toothbrush'],['brush','Sam brushes his teeth','Brush teeth'],['away','Sam puts the toothbrush away','Put it away']],two:[1,2],done:'Now Sam has clean teeth!'},
+  hands:{label:'Wash hands',q:'Help Sam wash his hands. What does he need?',need:['bar','soap'],not:['spoon','a spoon'],hold:'soap',got:'Soap! Now Sam can wash his hands.',
+    three:[['wet','Sam wets his hands','Wet hands'],['soap','Sam washes with soap and rinses','Wash and rinse'],['dry','Sam dries his hands','Dry hands']],two:[1,2],done:'Now Sam has clean hands!'},
+  bed:{label:'Get ready for bed',q:'Help Sam get ready for bed. What does he need?',need:['pjs','pyjamas'],not:['cap','a cap'],hold:'pj',got:'Pyjamas! Now Sam can get ready for bed.',
+    three:[['pj','Sam puts on his pyjamas','Put on pyjamas'],['into','Sam gets into bed','Get into bed'],['quilt','Sam pulls up the blanket','Pull up the blanket']],two:[0,1],done:'Good night, Sam!'}};
+const ORDER=Object.keys(JOBS);
+let job,lv=0,phase,steps,placed,cards;
+const words=()=>steps.length===2?['First','Last']:['First','Next','Last'];
+
+function round(same){
+  // The teacher's Next goes from choosing the object to the pictures, and only then to the next job
+  if(!same){if(phase==='got')phase='order';else if(phase==='new')phase='need';else{job=ORDER[(ORDER.indexOf(job)+1)%3];phase='need'}}
+  else if(phase!=='order'&&phase!=='strip')phase='need';else phase='order';
+  K.clear();K.onRead(null);document.body.classList.toggle('rub',lv===2);$('undo').hidden=lv===2||phase!=='order';
+  if(lv===2)return doIt();
+  phase==='need'?need():order();
+}
+// Part 1: what does Sam need?
+function need(){
+  const j=JOBS[job];
+  $('stage').innerHTML=`<div class="sam">${pic('#cdeeff',body(100,118)+limb('M68 134Q46 156 58 190',SHIRT,20)+limb('M132 134Q154 156 142 190',SHIRT,20)+head(100,74))}</div>`;
+  K.ask('<span>?</span>',j.q,j.q);
+  K.choose(K.shuffle([{html:ART[j.need[0]],label:j.need[1],ok:true},{html:ART[j.not[0]],label:j.not[1],ok:false}]),()=>{
+    phase='got';$('stage').innerHTML=`<div class="sam">${ART[j.hold]}</div>`;K.fx('good');K.ask(K.pic('pal'),j.got,j.got);K.ready();
+  },()=>K.speak(`That is ${j.not[1]}. ${j.q}`));
+}
+// Part 2: put the pictures in order
+function order(){
+  const j=JOBS[job];steps=lv?j.three:j.two.map(i=>j.three[i]);placed=0;
+  do cards=K.shuffle(steps.map((_,i)=>i));while(steps.length===3&&cards.every((c,i)=>c===i));
+  boxes();
+  $('choices').innerHTML=cards.map(c=>`<button class="choice" data-s="${c}" aria-label="${steps[c][2]}">${ART[steps[c][0]]}${steps[c][2]}</button>`).join('');
+  $('choices').onclick=place;askNext();
+}
+const QUESTION=['What does Sam do first?','What does Sam do next?','What does Sam do last?'];
+const askNext=quiet=>{const q=QUESTION[placed===0?0:placed===steps.length-1?2:1];K.ask(`<span>${words()[placed]}?</span>`,q,q,quiet)};
+function boxes(fresh){$('stage').innerHTML='<div id="boxes">'+steps.map((s,i)=>`<div class="col">${words()[i]}<div class="box ${i<placed?'full':i===placed?'now':''} ${i===fresh?'new':''}" data-b="${i}">${i<placed?ART[s[0]]:''}</div></div>`).join('')+'</div>'}
+function place(e){
+  const b=e.target.closest('[data-s]');if(!b||phase!=='order'||!K.guard())return;const s=+b.dataset.s;
+  if(s!==placed){b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');K.fx('no');K.speak(`Good try! ${QUESTION[placed===0?0:placed===steps.length-1?2:1]}`);return}
+  // The picture flies from its button into its box
+  const from=b.querySelector('svg').getBoundingClientRect();b.classList.add('gone');placed++;boxes();
+  const box=document.querySelector(`[data-b="${s}"]`),to=box.getBoundingClientRect(),art=box.firstElementChild;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){box.style.overflow='visible';art.animate([{transform:`translate(${from.x+from.width/2-to.x-to.width/2}px,${from.y+from.height/2-to.y-to.height/2}px) scale(${from.width/to.width})`},{transform:'none'}],{duration:480,easing:'ease-out'}).onfinish=()=>{box.style.overflow=''}}
+  K.fx('pop',placed*3);
+  if(placed<steps.length)return askNext();
+  phase='strip';$('undo').hidden=true;$('choices').innerHTML='';setTimeout(()=>{if(phase==='strip'){K.won();strip()}},650);
+}
+function undo(){if(phase!=='order'||!placed)return;placed--;$('choices').querySelector(`[data-s="${placed}"]`).classList.remove('gone');boxes();askNext()}
+// Part 3: the finished strip stays, and lights up while it is read. The speaker button reads it again
+function strip(){
+  const w=words(),lines=steps.map((s,i)=>`${w[i]}, ${s[1]}.`),end=JOBS[job].done;
+  const read=f=>K.readAll([...lines,end],i=>{K.ask(K.pic('pal'),lines[i]||end,lines[i]||end,true);document.querySelectorAll('.box').forEach((b,k)=>b.classList.toggle('lit',k===i))},()=>document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit')),f);
+  K.onRead(()=>read(true));read();
+  // Tap a picture to hear only that one
+  $('stage').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||phase!=='strip')return;document.querySelectorAll('.box').forEach(x=>x.classList.toggle('lit',x===b));K.speak(lines[b.dataset.b],true)};
+}
+// ---------- Do it: really brush, wash and tuck in, by dragging or tapping
+const T0=(x,y)=>`<path d="M${x-29} ${y}Q${x-31} ${y+58} ${x} ${y+60} ${x+31} ${y+58} ${x+29} ${y}Z" fill="#fff" stroke="#c9d5ea" stroke-width="3"/>`;
+const mouth=`<rect width="640" height="360" fill="${SKIN}"/><path d="M40 180Q60 24 320 24T600 180Q580 340 320 340T40 180Z" fill="#8d1f3d" stroke="#d8574f" stroke-width="20"/><ellipse cx="320" cy="296" rx="120" ry="30" fill="#ee7186"/>${[0,1,2,3,4,5,6].map(i=>T0(125+i*65,88-Math.sin((i+.5)/7*Math.PI)*22)).join('')}<g transform="translate(0 360) scale(1 -1)">${[0,1,2,3,4,5].map(i=>T0(157+i*65,92-Math.sin((i+.5)/6*Math.PI)*16)).join('')}</g>`;
+const palms=`<rect width="640" height="360" fill="#d9f3ff"/><ellipse cx="320" cy="390" rx="380" ry="90" fill="#fff"/>${[1,-1].map(d=>`<g transform="translate(${d>0?186:454} 0) scale(${d} 1)"><path d="M-34 372V300h72v72Z" fill="${SHIRT}"/>${limb('M2 300V210',SKIN,92)}${[[-34,70],[-10,44],[16,50],[40,76]].map(([x,y])=>limb(`M${x} 190 ${x*1.25} ${y}`,SKIN,24)).join('')}${limb('M34 236 82 178',SKIN,26)}</g>`).join('')}`;
+const dirt=(x,y,c)=>`<path transform="translate(${x} ${y})" d="M-22 2C-26-14-10-20 2-18S26-12 22 4 8 20-4 18-18 16-22 2Z" fill="${c}"/>`;
+const germ=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0-25V25M-25 0H25M-18-18 18 18M18-18-18 18" stroke="#5aa52c" stroke-width="6" stroke-linecap="round"/><circle r="18" fill="#79c943"/><circle cx="-6" cy="-3" r="3.500" fill="${INK}"/><circle cx="6" cy="-3" r="3.500" fill="${INK}"/><path d="M-6 8q6-5 12 0" stroke="${INK}" stroke-width="2.500" fill="none"/></g>`;
+const foam=(x,y)=>bub(x-10,y+4,13)+bub(x+10,y+5,11)+bub(x+1,y-9,12);
+const TOOL={brush:brush(0,0,-35,1.9),soap:'<rect x="-46" y="-28" width="92" height="56" rx="24" fill="#ff9dbd"/><rect x="-28" y="-15" width="56" height="30" rx="14" fill="#ffc0d5"/>',water:drop(0,0,4),towel:'<path d="M-52-40Q0-56 52-40L60 40Q0 56-60 40Z" fill="#ffca2c"/><path d="M-57 18Q0 34 57 18" stroke="#fff" stroke-width="9" fill="none"/>'};
+const RUB={
+  teeth:{bg:mouth,at:[[130,112],[190,92],[255,100],[320,86],[388,104],[452,94],[512,116],[166,246],[232,262],[300,252],[366,264],[436,252],[486,238]],
+    parts:[{tool:'brush',spot:(x,y,i)=>dirt(x,y,i%2?'#a9812f':'#8aa33a'),say:'Brush the dirty teeth! Move the brush up and down.'},{tool:'water',spot:foam,say:'Now rinse with water!'}]},
+  hands:{bg:palms,at:[[150,112],[182,82],[222,100],[176,190],[206,232],[170,262],[262,196],[418,100],[460,84],[492,118],[464,192],[432,232],[470,262],[378,196]],
+    parts:[{tool:'soap',spot:germ,say:'Look at the germs! Rub them with soap.'},{tool:'water',spot:foam,say:'Now rinse off the bubbles!'},{tool:'towel',spot:(x,y)=>drop(x,y,1.7),say:'Now dry the wet hands!'}]}};
+let part,spots,quiltY,lastAt;
+function doIt(){
+  phase='do';const j=JOBS[job];
+  if(job==='bed'){
+    quiltY=190;
+    $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="-78 0 356 200" aria-label="Sam in bed"></svg></div>`;drawBed();
+    K.ask('<span>👆</span>','Pull up the blanket for Sam.','Sam is in bed. Pull up the blanket!');
+  }else{part=-1;$('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${j.label}">${RUB[job].bg}<g id="spots"></g><g id="tool" style="pointer-events:none"></g></svg></div>`;nextPart()}
+  hook();
+}
+function drawBed(done){const s=document.querySelector('.scene');s.innerHTML=`<rect x="-78" width="356" height="200" fill="#2f3a78"/>`+bed(quiltY,pj(112,90)+head(100,82,1,done?'sleep':'smile')).replace(/^<rect[^>]*>/,'')+(done?`<text x="170" y="82" font-size="30" font-weight="700" fill="#fff">z z</text>`:`<path d="M100 ${quiltY-6}v-22m-10 10 10-10 10 10" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
+function nextPart(){
+  const r=RUB[job],p=r.parts[++part];
+  if(!p){$('tool').innerHTML='';finish();return}
+  spots=r.at.map(([x,y])=>({x,y,life:1}));
+  $('spots').innerHTML=spots.map((s,i)=>`<g>${p.spot(s.x,s.y,i)}</g>`).join('');
+  $('tool').innerHTML=TOOL[p.tool];move(560,300);K.ask(`<svg viewBox="-60 -60 120 120"><g transform="scale(.8)">${TOOL[p.tool]}</g></svg>`,p.say,p.say);
+}
+const move=(x,y)=>$('tool').setAttribute('transform',`translate(${x} ${y})`);
+function finish(){phase='done';const j=JOBS[job];K.ask(K.pic('pal'),j.done,j.done,true);K.won();K.speak(`${K.cheer()} ${j.done}`);
+  if(job!=='bed')$('spots').innerHTML=[[150,80],[320,60],[500,90],[230,270],[420,260]].map(([x,y])=>`<text x="${x}" y="${y}" font-size="52" text-anchor="middle" dominant-baseline="central">✨</text>`).join('')}
+function rub(x,y,amount){
+  let hit=false;spots.forEach((s,i)=>{if(s.life<=0||Math.hypot(s.x-x,s.y-y)>50)return;s.life-=amount;hit=true;const g=$('spots').children[i];g.style.opacity=Math.max(0,.25+s.life*.75);if(s.life<=0){g.style.opacity=0;K.fx('pop',spots.filter(s=>s.life<=0).length)}});
+  if(hit&&spots.every(s=>s.life<=0)){const me=part;spots=[];setTimeout(()=>{if(phase==='do'&&part===me&&job!=='bed'&&$('spots')){K.fx('good');nextPart()}},450)}
+}
+function hook(){
+  const s=document.querySelector('.scene');let down=false,grab=0;
+  const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+  const lift=y=>{quiltY=Math.max(112,Math.min(quiltY,y));const done=quiltY<=116;drawBed(done);if(done){down=false;finish()}};
+  s.onpointerdown=e=>{if(phase!=='do')return;const [x,y]=at(e);down=true;try{s.setPointerCapture(e.pointerId)}catch{}lastAt=[x,y];
+    if(job==='bed'){grab=quiltY-y;if(y>quiltY-34){K.fx('pop',Math.round((190-quiltY)/12));lift(quiltY-14)}}else{move(x,y);rub(x,y,.5)}};
+  s.onpointermove=e=>{if(phase!=='do')return;const [x,y]=at(e);
+    if(job==='bed'){if(down)lift(y+grab);return}
+    move(x,y);if(!down)return;
+    // Check along the way too, so a fast rub does not jump over a spot
+    const d=Math.hypot(x-lastAt[0],y-lastAt[1]),n=Math.max(1,Math.ceil(d/24));for(let i=1;i<=n&&spots.length;i++)rub(lastAt[0]+(x-lastAt[0])*i/n,lastAt[1]+(y-lastAt[1])*i/n,d/n/110);lastAt=[x,y]};
+  s.onpointerup=s.onpointercancel=()=>{down=false};
+}
+const tile=(id,art,k,k2)=>({value:id,k,k2,label:JOBS[id].label,html:`<span class="set">${ART[art]}</span><span class="lbl">${JOBS[id].label}</span>`});
+K.init({title:'Healthy Habits',pickText:'Help Sam!',pickSay:'Let\'s help Sam. Do you want to brush teeth, wash hands, or get ready for bed?',
+ colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',deep:'#2486c4'},beat:.3,
+ tune:[72,0,0,72,76,0,72,0, 77,0,0,77,76,0,0,0, 74,0,0,74,77,0,74,0, 76,0,0,72,67,0,0,0, 72,0,76,0,79,0,76,0, 81,0,79,0,77,0,0,0, 79,0,76,0,74,0,71,0, 72,0,0,0,72,0,0,0],bass:[48,53,50,48,48,53,55,48],
+ pages:['First, Last','Add a step','Do it!'],
+ tiles:()=>[tile('teeth','brush','#7442e8','#5527bd'),tile('hands','soap','#0f9255','#0a6e3f'),tile('bed','quilt','#d4337f','#9c1c58')],
+ pick(v,p){job=v;lv=p;phase='new';round()},round,undo,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('rub')}});
+}
+</script>
+</body>
+</html>

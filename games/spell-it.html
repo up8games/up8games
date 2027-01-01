@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Spell It</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;justify-items:center;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:calc(var(--u)*1.5)}
+#pic{height:100%;min-height:0;aspect-ratio:1;max-width:100%}#pic svg{width:100%;height:100%}
+#word{display:flex;gap:calc(var(--u)*1);height:calc(var(--u)*12)}
+#word i{width:calc(var(--u)*10.5);border-radius:calc(var(--u)*2.2);border:max(3px,calc(var(--u)*.45)) dashed #d4517e;display:grid;place-items:center;font:700 calc(var(--u)*8.5)/1 Fredoka,sans-serif;padding-bottom:.08em}
+#word .now{background:#fff;border-color:#2b1a5a}#word .full{background:#fff;border:0;box-shadow:0 calc(var(--u)*.6) 0 var(--edge);animation:pop .35s}
+.pickword .choice{width:auto;min-width:calc(var(--u)*19);padding-inline:calc(var(--u)*2.4)}.choice{padding-bottom:calc(var(--u)*1.8);font-size:calc(var(--u)*7)}
+.choice.used{visibility:hidden}.choice.miss{animation:shake .4s}.choice.help{outline:calc(var(--u)*.6) solid #0f9255}
+.tile .set{font-size:calc(var(--u)*5);color:#2b1a5a;grid-auto-flow:column;gap:calc(var(--u)*.8);padding:calc(var(--u)*1) calc(var(--u)*1.6) calc(var(--u)*1.5)}
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+// word, picture, two wrong spellings
+const WORDS=[
+ [['cat','🐱','cet','cad'],['dog','🐶','dag','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef']],
+ [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['bolt','🔩','balt','botl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok']]];
+const next=WORDS.map(w=>K.bag(w)); const kinds=K.bag(['pick','jumble','pick','jumble']);
+let mode='pick',lv=0,w,kind,letters,done,miss;
+const letter=c=>c.toUpperCase();
+function round(same){
+  K.clear();if(!same){w=next[lv]();kind=mode==='mix'?kinds():mode}
+  $('choices').className=kind==='pick'?'pickword':'';done=0;miss=0;
+  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(kind==='jumble'?`<div id="word"></div>`:'');
+  if(kind==='pick'){
+    K.ask(K.em(w[1])+'?',`Which one says ${w[0]}?`,`Which one says ${w[0]}?`);
+    K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.speak(`Good try! Listen. ${K.cap(w[0])}. Which one says ${w[0]}?`));
+  }else{
+    do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
+    draw();K.ask(K.em(w[1])+'?',`Spell ${w[0]}. Tap the letters in order.`,`Spell ${w[0]}. What letter comes first?`);
+    $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');
+    $('choices').onclick=tap;
+  }
+}
+function draw(){$('word').innerHTML=[...w[0]].map((c,i)=>`<i class="${i<done?'full':i===done?'now':''}" ${i<done-1?'style="animation:none"':''}>${i<done?c:''}</i>`).join('')}
+function tap(e){
+  const b=e.target.closest('[data-l]');if(!b||b.classList.contains('used')||!K.guard(250))return;
+  const c=letters[b.dataset.l];
+  if(c!==w[0][done]){
+    miss++;K.fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
+    K.speak(`Good try! That is ${letter(c)}. Listen. ${K.cap(w[0])}.`);
+    // After two tries the right letter gets a green ring
+    if(miss>1)[...$('choices').children].find(x=>!x.classList.contains('used')&&letters[x.dataset.l]===w[0][done])?.classList.add('help');
+    return;
+  }
+  miss=0;document.querySelectorAll('.help').forEach(x=>x.classList.remove('help'));
+  b.classList.add('used');K.fx('pop',done*2);done++;draw();
+  if(done<w[0].length){K.speak(letter(c));return}
+  $('choices').onclick=null;won();
+}
+function won(){
+  const t=`${K.cap(w[0])}! ${[...w[0]].map(letter).join(', ')}. ${K.cap(w[0])}.`;
+  K.ask(K.pic('pal')+`<span>${w[0]}</span>`,`${w[0]}`,t,true);K.won();K.speak(`${K.cheer()} ${t}`);
+}
+const show=(...a)=>a.map(x=>`<span class="set">${x}</span>`).join('');
+K.init({title:'Spell It',pickText:'Pick the word, or unjumble it.',pickSay:'Do you want to pick the word, or unjumble the letters?',
+ colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',deep:'#d4517e'},beat:.26,
+ tune:[67,0,67,71,74,0,71,0, 72,0,72,76,79,0,76,0, 74,0,71,0,67,0,71,0, 69,0,0,0,74,0,0,0, 79,0,76,0,72,0,76,0, 74,0,71,0,67,0,0,0, 69,0,72,0,71,0,69,0, 67,0,0,62,67,0,0,0],bass:[43,48,43,50,48,43,50,43],
+ pages:['cat (CVC)','milk (CVCC)'],
+ tiles:p=>{const a=[['cat','cet'],['milk','melk']][p],j=[['t','c','a'],['l','m','k','i']][p];return[
+  {value:'pick',k:'#7442e8',k2:'#5527bd',label:'Pick the word',html:show(...a)+'<span class="lbl">Pick the word</span>'},
+  {value:'jumble',k:'#0a78cf',k2:'#07569a',label:'Unjumble',html:`<span class="set">${j.map(x=>`<span>${x}</span>`).join('')}</span><span style="font-size:calc(var(--u)*7)">🔀</span><span class="lbl">Unjumble</span>`},
+  {value:'mix',k:'#c2410c',k2:'#8f2d05',label:'Both',html:show(a[0])+`<span class="set">${j.map(x=>`<span>${x}</span>`).join('')}</span><span class="lbl">Both</span>`}]},
+ pick(v,p){mode=v;lv=p;round()},round});
+}
+</script>
+</body>
+</html>

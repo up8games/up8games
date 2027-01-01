@@ -13,7 +13,10 @@ const ICON={
   talk:'<path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M17 9c1.500 2 1.500 4 0 6M20 6c3 4 3 8 0 12"/>',
   music:'<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="slash" d="M3 3l18 18"/>',
   again:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',
+  undo:'<path d="M9 5 4 10l5 5"/><path d="M4 10h10a5 5 0 0 1 0 10h-3"/>',
   next:'<path d="M4 12h15M13 6l6 6-6 6"/>'};
+// Any emoji as a picture that scales like the drawn ones
+const em=(e,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="53" font-size="80" text-anchor="middle" dominant-baseline="central">${e}</text></svg>`;
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // A bag gives every value once before any repeats, and never the same twice running
@@ -32,12 +35,29 @@ function voices(){
   const rate=v=>{const l=v.lang.replace('_','-');return (KIND.test(v.name)?8:0)+(WARM.test(v.name)?6:0)+(l==='en-AU'?5:l==='en-GB'?2:0)};
   return synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!ODD.test(v.name)).sort((a,b)=>rate(b)-rate(a)).slice(0,8);
 }
+let reading=0; // goes up when a new reading starts, so an older one stops by itself
 function speak(t,force){
+  reading++;
   if(!synth||!(force||set.voice))return;
   if(synth.speaking||synth.pending)synth.cancel();
-  utter=new SpeechSynthesisUtterance(t);
+  utter=voiced(t); synth.speak(utter);
+}
+// Reads lines one by one and tells the game which one, so it can light up the picture. Works with the voice off too
+function readAll(list,on,done,force){
+  const me=++reading, loud=synth&&(force||set.voice); synth?.cancel();
+  const step=i=>{
+    if(me!==reading)return; if(i>=list.length)return done?.();
+    on?.(i); let went=false;
+    const go=()=>{if(went)return;went=true;clearTimeout(tm);setTimeout(()=>step(i+1),220)}, tm=setTimeout(go,loud?2500+list[i].length*130:1600);
+    if(loud){utter=voiced(list[i]);utter.onend=go;synth.speak(utter)}
+  };
+  setTimeout(()=>step(0),80);
+}
+const hush=()=>{reading++;synth?.cancel()};
+function voiced(t){
+  const utter=new SpeechSynthesisUtterance(t);
   const v=voices(), pick=v.find(x=>x.name===set.who)||v[0]; if(pick)utter.voice=pick;
-  utter.lang=pick?pick.lang:'en-AU'; utter.rate=.88; utter.pitch=1.2; synth.speak(utter);
+  utter.lang=pick?pick.lang:'en-AU'; utter.rate=.88; utter.pitch=1.2; return utter;
 }
 
 let TUNE=[0],BASS=[48],BEAT=.3;
@@ -97,7 +117,7 @@ function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').text
 function showStars(){$('stars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',stars+' of 5 stars')}
 
 function home(){
-  synth?.cancel(); inGame=false; onRead=null; G.leave?.();
+  hush(); inGame=false; onRead=null; G.leave?.();
   $('home').hidden=false;$('game').hidden=true;document.body.classList.remove('play');
   $('pages').innerHTML=(G.pages||[]).map((p,i)=>`<button class="btn" data-p="${i}" aria-pressed="${i===page}">${p}</button>`).join('');
   $('pages').hidden=!G.pages;
@@ -118,12 +138,14 @@ function choose(list,right,wrong){
     else{b.disabled=true;b.classList.add('no');fx('no');wrong(c)}
   };
 }
-const clear=()=>{$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
+let scored=false;
+const clear=()=>{scored=false;$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
 // Round finished: one more reward star, and the Next button appears
 function won(){
-  stars=Math.min(5,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===5?'win':'good');
-  $('next').disabled=false;$('next').classList.add('show');
+  scored=true;stars=Math.min(5,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===5?'win':'good');ready();
 }
+// Shows Next without a star, for the middle of a round
+function ready(){$('next').disabled=false;$('next').classList.add('show')}
 // As large as fits: n pictures in a w x h space, trying the given numbers of columns
 function best(w,h,n,cols){let s=0,c=1;for(const k of cols){const v=Math.min(w/k,h/Math.ceil(n/k));if(v>s+.5){s=v;c=k}}return{s:Math.floor(s),c}}
 
@@ -138,7 +160,7 @@ function init(game){
   <section id="game" hidden><div class="bar"><button id="back" class="btn round" aria-label="Choose again" title="Choose again">${icon('levels')}</button><div class="title"><h1 id="ask"></h1><p id="cap" aria-live="polite"></p></div>
    <div id="stars" role="img"></div><button class="btn round talk" aria-label="Read to me" title="Read to me">${icon('talk')}</button><button class="btn round music" aria-label="Music" title="Music">${icon('music')}</button></div>
    <main id="stage"></main>
-   <footer><button id="again" class="btn round" aria-label="Start this one again" title="Start this one again">${icon('again')}</button><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
+   <footer><div id="left"><button id="again" class="btn round" aria-label="Start this one again" title="Start this one again">${icon('again')}</button><button id="undo" class="btn round" aria-label="Undo" title="Undo" hidden>${icon('undo')}</button></div><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
   <section id="party" hidden><div>${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}</div><button id="on" aria-label="Keep playing">${icon('next')}</button></section>
   <dialog id="dlg" aria-label="For grown-ups"><h2>For grown-ups</h2><div><button id="voice" class="btn"></button><button id="other" class="btn">Try a different voice</button><button id="fx" class="btn"></button><button id="full" class="btn">Full screen</button><button id="close" class="btn">Done</button></div></dialog>`);
   showMusic();
@@ -149,7 +171,8 @@ function init(game){
   $('tiles').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('click');play(G.tiles(page)[b.dataset.t].value)};
   $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;page=+b.dataset.p;fx('click');home();$('pages').children[page].focus({preventScroll:true})};
   $('back').onclick=()=>{if(guard(500)){fx('click');home()}};
-  $('again').onclick=()=>{if(guard(600)){fx('click');if($('next').disabled===false){stars--;showStars()}G.round(true)}};
+  $('again').onclick=()=>{if(guard(600)){fx('click');if(scored){stars--;showStars()}G.round(true)}};
+  if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
   $('next').onclick=()=>{
     if($('next').disabled||!guard(700))return;
     if(stars<5){fx('click');return G.round()}
@@ -167,5 +190,7 @@ function init(game){
   new ResizeObserver(()=>{if(inGame)G.fit?.()}).observe($('stage'));
   home();
 }
-return{init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
+// For games with their own sounds: null while effects are off or the browser still blocks sound
+const out=()=>set.fx&&ac?.state==='running'?{ac,to:fxb}:null;
+return{em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
 })();

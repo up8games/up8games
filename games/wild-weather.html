@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Wild Weather</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.wide footer{height:calc(var(--u)*14.5)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*13.5)}
+canvas{display:block;max-width:100%;max-height:100%;border-radius:calc(var(--u)*2.5);background:#234;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}
+.tile .set{grid-auto-flow:column}.tile .set svg{width:calc(var(--u)*6)}
+</style>
+</head>
+<body class="wide">
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,W=960,H=540,R=Math.random;
+const IS={
+  fire:{name:'bushfire',e:'🔥',what:'A bushfire is a big fire in the bush. It is hot and smoky.'},
+  flood:{name:'flood',e:'🌊',what:'In a flood, water covers the land and the roads.'},
+  storm:{name:'thunderstorm',e:'⛈️',what:'A thunderstorm has lightning, thunder and rain.'}};
+// What to do: the first option is the safe one. Written after the usual Australian advice: leave early, stay out of flood water, go inside
+const DO={
+  fire:[['There is a bushfire near your house. What should you do?',['🚗','Leave early with a grown-up'],['👀','Stay and watch'],['⚽','Keep playing'],'Leave early with a grown-up.'],
+    ['You see smoke and fire. What should you do?',['🗣️','Tell a grown-up'],['🙈','Hide'],['🔥','Go closer'],'Tell a grown-up straight away.'],
+    ['The fire is big. Who can help?',['🚒','Firefighters. Call 000'],['🍕','The pizza shop'],['🎮','A video game'],'Call triple zero, and firefighters will help.']],
+  flood:[['Water is over the road. What should you do?',['✋','Stop. Stay out'],['🚗','Drive through it'],['🚲','Ride through it'],'Stop and stay out. If it is flooded, forget it.'],
+    ['The water is getting higher. Where should you go?',['⛰️','Up high with a grown-up'],['🏊','Into the water'],['🛏️','To bed'],'Go up high with a grown-up.'],
+    ['You see flood water. What should you do?',['🧑‍🤝‍🧑','Stay back with a grown-up'],['🤽','Play in it'],['🎣','Go fishing'],'Stay back. Flood water can be deep and fast.']],
+  storm:[['You are outside and you hear thunder. What should you do?',['🏠','Go inside'],['🌳','Stand under a tree'],['⚽','Keep playing'],'When thunder roars, go indoors.'],
+    ['You are swimming and a storm comes. What should you do?',['🏃','Get out and go inside'],['🏊','Keep swimming'],['🏖️','Sit on the beach'],'Get out of the water and go inside.'],
+    ['You are inside and there is a storm. What should you do?',['🛋️','Stay inside'],['🪁','Fly a kite'],['☂️','Go for a walk'],'Stay inside until the storm is over.']]};
+const nextKind=K.bag(Object.keys(IS)),nextDo=Object.fromEntries(Object.keys(DO).map(k=>[k,K.bag(DO[k])])),turns=K.bag(['guess','safe','guess','safe']);
+let mode='guess',opts=2,turn,kind,task,others;
+
+function round(same){
+  K.clear();
+  if(!same){kind=nextKind();turn=mode==='both'?turns():mode;task=nextDo[kind]();others=K.shuffle(Object.keys(IS).filter(k=>k!==kind))}
+  if(!$('film'))$('stage').innerHTML=`<canvas id="film" width="${W}" height="${H}" role="img"></canvas>`;
+  $('film').setAttribute('aria-label',turn==='guess'?'Moving picture of wild weather':'Moving picture of a '+IS[kind].name);
+  film(kind);fit();turn==='guess'?guess():safe();
+}
+function fit(){const c=$('film');if(!c)return;const s=Math.min($('stage').clientWidth/W,$('stage').clientHeight/H);c.style.width=W*s+'px';c.style.height=H*s+'px'}
+// Reads the question, then every answer while it lights up
+function readOut(q,names){const f=force=>K.readAll([q,...names],i=>[...$('choices').children].forEach((b,k)=>b.classList.toggle('lit',k===i-1)),()=>document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit')),force);K.onRead(()=>f(true));f()}
+const unlit=()=>document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit'));
+function guess(){
+  const list=K.shuffle([kind,...others.slice(0,opts-1)]), q='What is happening?';
+  K.ask('👀?',q,q,true);
+  K.choose(list.map(k=>({html:K.em(IS[k].e)+K.cap(IS[k].name),label:IS[k].name,ok:k===kind})),()=>{
+    unlit();const t=`It is a ${IS[kind].name}!`;K.ask(K.pic('pal')+K.em(IS[kind].e),t,`${t} ${IS[kind].what}`,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${t} ${IS[kind].what}`);
+  },()=>{unlit();K.speak('Good try! Look and listen again. What is happening?')});
+  readOut(q,list.map(k=>K.cap(IS[k].name)+'?'));
+}
+function safe(){
+  const [q,good,b1,b2,why]=task, list=K.shuffle([good,b1,b2].slice(0,opts));
+  K.ask(K.em(IS[kind].e)+'?',q,q,true);
+  K.choose(list.map(o=>({html:K.em(o[0])+o[1],label:o[1],ok:o===good})),()=>{
+    unlit();K.ask(K.pic('pal')+K.em(good[0]),why,why,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${why}`);
+  },()=>{unlit();K.speak('Good try! That is not safe. What should you do?')});
+  readOut(q,list.map(o=>o[1]+'?'));
+}
+
+// ---------- The moving pictures, drawn live. Lightning glows softly and slowly: it never flashes quickly
+let run=0;
+const soft=(c,n=64)=>{const k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d'),g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.45)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,n,n);return k};
+const PUFF={red:soft('255,70,10'),orange:soft('255,140,20'),yellow:soft('255,225,120'),smoke:soft('62,48,46'),ash:soft('120,84,66'),dark:soft('38,44,60'),grey:soft('92,102,122'),glow:soft('205,215,255')};
+const sky=(x,...c)=>{const g=x.createLinearGradient(0,0,0,H);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));x.fillStyle=g;x.fillRect(0,0,W,H)};
+const hill=(x,y,a,f,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=20)x.lineTo(i,y+Math.sin(i*f)*a+Math.sin(i*f*2.7+1)*a*.4);x.lineTo(W,H);x.fill()};
+const forest=(n,y,h)=>Array.from({length:n},(_,i)=>({x:(i+.5)*W/n+(R()-.5)*W/n*.7,y:y+R()*14,h:h*(.75+R()*.5),b:Array.from({length:7},()=>[(R()-.5)*.62,.62+R()*.38,.16+R()*.12]),p:R()*6}));
+// A gum tree: bent trunk, two branches and loose leafy clumps
+function tree(x,t,time,wind,trunk,leaf){
+  const s=Math.sin(time*1.6+t.p)*wind*t.h;x.strokeStyle=trunk;x.lineCap='round';
+  const line=(a,b,c,d,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a,(b+d)/2,c,d);x.stroke()};
+  line(t.x,t.y,t.x+s*.7,t.y-t.h*.75,t.h*.05);line(t.x,t.y-t.h*.35,t.x-t.h*.22+s*.7,t.y-t.h*.72,t.h*.03);line(t.x,t.y-t.h*.42,t.x+t.h*.24+s*.7,t.y-t.h*.78,t.h*.03);
+  x.fillStyle=leaf;for(const [a,b,r] of t.b){x.beginPath();x.ellipse(t.x+a*t.h+s*b,t.y-b*t.h,r*t.h,r*t.h*.62,a,0,7);x.fill()}
+}
+function house(x,X,Y,s,wall,roof,lit){
+  x.fillStyle=wall;x.fillRect(X,Y-90*s,170*s,90*s);x.fillStyle=roof;x.beginPath();x.moveTo(X-16*s,Y-88*s);x.lineTo(X+36*s,Y-146*s);x.lineTo(X+136*s,Y-146*s);x.lineTo(X+186*s,Y-88*s);x.fill();
+  x.fillStyle=lit;x.fillRect(X+16*s,Y-68*s,38*s,30*s);x.fillRect(X+116*s,Y-68*s,38*s,30*s);x.fillStyle=roof;x.fillRect(X+70*s,Y-66*s,32*s,66*s);
+}
+const puff=(x,p,X,Y,s,a)=>{if(a<=0)return;x.globalAlpha=Math.min(1,a);x.drawImage(PUFF[p],X-s/2,Y-s/2,s,s)};
+function rain(x,d,t,a,slant){x.globalAlpha=a;x.strokeStyle='#dbe8f5';x.lineWidth=1.6;x.beginPath();for(const r of d){const y=(r[1]+t*r[2])%(H+60)-40,X=(r[0]-y*slant+W*2)%(W+60)-30;x.moveTo(X,y);x.lineTo(X-slant*r[3],y+r[3])}x.stroke();x.globalAlpha=1}
+const drops=n=>Array.from({length:n},()=>[R()*W,R()*H,620+R()*420,16+R()*20]);
+
+const SCENE={
+  fire(){
+    const back=forest(13,372,110),front=forest(7,430,190),fl=Array.from({length:420},()=>({x:R()*W,d:R(),v:.6+R()*.7,s:34+R()*56,b:R()<.5})),sm=Array.from({length:38},()=>({x:R()*W,d:R(),v:.05+R()*.07,s:200+R()*240})),em=Array.from({length:60},()=>[R()*W,R(),.1+R()*.2,R()*6]);
+    return(x,t)=>{
+      sky(x,'#3a2422','#8a3a1c','#f08a2c','#ffc266');puff(x,'yellow',700,210,190,.8);puff(x,'orange',700,210,380,.5);x.globalAlpha=1;
+      hill(x,330,20,.008,'#4b2a22');
+      for(const s of sm){const k=(s.d+t*s.v)%1;puff(x,k<.35?'ash':'smoke',s.x+k*170-60,380-k*400,s.s*(.5+k),.75*Math.sin(k*Math.PI))}x.globalAlpha=1;
+      for(const b of back)tree(x,b,t,.02,'#20110e','#2a1712');
+      x.globalCompositeOperation='lighter';
+      for(const f of fl)if(f.b)flame(f,384,.9);
+      x.globalCompositeOperation='source-over';x.globalAlpha=1;hill(x,412,8,.012,'#1d0f0c');
+      for(const b of front)tree(x,b,t,.025,'#120a08','#1a0e0b');
+      x.globalCompositeOperation='lighter';
+      for(const f of fl)if(!f.b)flame(f,452,1.25);
+      for(const e of em){const k=(e[1]+t*e[2])%1;puff(x,'yellow',e[0]+Math.sin(t*2+e[3])*24+k*90,450-k*430,9,(1-k)*.9)}
+      x.globalCompositeOperation='source-over';x.globalAlpha=1;hill(x,488,6,.02,'#0e0706');
+      function flame(f,y,m){const k=(f.d+t*f.v)%1,X=f.x+Math.sin(t*3+f.d*40)*9*k,s=f.s*m*(1-k*.7);if(k>.97)return;
+        // Long licks of flame that get thinner and redder as they rise; some spots burn higher than others
+        const tall=.55+.45*Math.sin(f.x*.019+t*.7)**2,w=s*.62,h=s*2.1*tall;x.globalAlpha=(1-k)*.5;x.drawImage(PUFF[k<.16?'yellow':k<.55?'orange':'red'],X-w/2,y+14-k*190*m*tall-h*.62,w,h)}
+    }},
+  flood(){
+    const trees=forest(6,392,170),rn=drops(150),bits=Array.from({length:7},()=>[R()*W,R()*70+20,14+R()*26,18+R()*16]);
+    return(x,t)=>{
+      sky(x,'#5b6878','#8795a3','#b3bcc2');hill(x,300,16,.007,'#6d7f78');hill(x,345,8,.011,'#5b7058');
+      for(const b of trees)if(b.x<250||b.x>820)tree(x,b,t,.03,'#4b3a2e','#48633f');
+      house(x,300,400,1.15,'#d9cdb8','#8c4a3a','#ffe9a8');house(x,590,388,.95,'#b8cad6','#4e5a6e','#ffe9a8');
+      const up=Math.min(1,t/9),y=436-up*68; // the water slowly comes up
+      // road sign, half under water
+      x.fillStyle='#8b8f96';x.fillRect(806,300,8,160);x.save();x.translate(810,296);x.rotate(Math.PI/4);x.fillStyle='#ffca2c';x.fillRect(-32,-32,64,64);x.strokeStyle='#2b2b2b';x.lineWidth=4;x.strokeRect(-27,-27,54,54);x.restore();
+      x.fillStyle='#2b2b2b';x.font='700 44px Fredoka,sans-serif';x.textAlign='center';x.fillText('!',810,312);
+      const wave=(Y,a,f,v,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=12)x.lineTo(i,Y+Math.sin(i*f+t*v)*a+Math.sin(i*f*2.3-t*v*.7)*a*.5);x.lineTo(W,H);x.fill()};
+      wave(y,4,.018,1.5,'#8b7356');
+      // a car, floating once the water is high enough
+      const cy=Math.min(446,y+24)+Math.sin(t*1.5)*3*up,cx=150+up*40+Math.sin(t*.4)*12;x.save();x.translate(cx,cy);x.rotate(Math.sin(t*1.1)*.04*up-.05*up);
+      x.fillStyle='#c93a3a';x.beginPath();x.roundRect(-78,-34,156,40,14);x.fill();x.beginPath();x.moveTo(-48,-32);x.lineTo(-28,-64);x.lineTo(30,-64);x.lineTo(52,-32);x.fill();x.fillStyle='#cfe3ee';x.beginPath();x.moveTo(-37,-34);x.lineTo(-22,-57);x.lineTo(-2,-57);x.lineTo(-2,-34);x.fill();x.beginPath();x.moveTo(5,-34);x.lineTo(5,-57);x.lineTo(26,-57);x.lineTo(40,-34);x.fill();x.fillStyle='#26262c';for(const w of [-46,46]){x.beginPath();x.arc(w,6,15,0,7);x.fill()}x.restore();
+      wave(y+16,5,.014,-1.9,'rgba(128,104,76,.93)');
+      for(const b of bits){const X=(b[0]+t*b[3])%(W+80)-40,Y=y+30+b[1]+Math.sin(t*1.6+b[0])*3;x.save();x.translate(X,Y);x.rotate(Math.sin(t+b[0])*.15);x.fillStyle='#4f3a28';x.beginPath();x.roundRect(-b[2],-4,b[2]*2,8,4);x.fill();x.restore()}
+      wave(y+56,6,.011,2.3,'rgba(112,90,65,.72)');wave(y+108,7,.009,-2.1,'rgba(97,77,55,.75)');
+      x.strokeStyle='rgba(255,255,255,.24)';x.lineWidth=3;x.beginPath();for(let i=0;i<26;i++){const X=(i*79+t*34)%(W+80)-40,Y=y+26+(i*37)%130;x.moveTo(X,Y);x.quadraticCurveTo(X+18,Y-5,X+38,Y)}x.stroke();
+      rain(x,rn,t,.42,.12);
+    }},
+  storm(){
+    const trees=forest(7,440,190),rn=drops(230),cl=Array.from({length:46},()=>({x:R()*W*1.3,y:R()*170-30,s:230+R()*230,v:10+R()*16,d:R()<.55})); let bolt,last=-9,nextAt=1.6;
+    const strike=()=>{let X=180+R()*600,Y=110;const p=[[X,Y]],side=[];while(Y<400){X+=(R()-.5)*76;Y+=24+R()*26;p.push([X,Y]);if(R()<.3&&side.length<3){const b=[[X,Y]];let a=X,c=Y,d=R()<.5?-1:1;for(let i=0;i<4;i++){a+=d*(14+R()*22);c+=14+R()*18;b.push([a,c])}side.push(b)}}return[p,...side]};
+    return(x,t)=>{
+      if(t>=nextAt){bolt=strike();last=t;nextAt=t+5+R()*2.5;thunder(.7)}
+      const g=Math.max(0,1-(t-last)/1.1); // one soft glow that fades for more than a second
+      sky(x,'#1b2233','#343f57','#5d6a80');hill(x,392,14,.008,'#26303a');
+      for(const c of cl)puff(x,c.d?'dark':'grey',((c.x+t*c.v)%(W*1.3))-W*.15,c.y,c.s,.85);
+      if(g>0&&bolt){const [X]=bolt[0][0];puff(x,'glow',X,110,620,g*.32);x.globalAlpha=g;x.lineJoin='round';x.lineCap='round';
+        bolt.forEach((b,i)=>{for(const [w,c] of [[i?8:14,'rgba(170,190,255,.35)'],[i?2:4.5,'#f6f4ff']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();b.forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.stroke()}})}
+      x.globalAlpha=1;hill(x,438,9,.012,'#1c2a22');house(x,400,452,.9,'#54586a','#2b2d3c','#ffd777');
+      for(const b of trees)if(b.x<370||b.x>590)tree(x,b,t*1.9,.07,'#15181c','#1e2f28');
+      hill(x,484,5,.02,'#131d18');rain(x,rn,t,.5,.3);
+    }},
+};
+function film(k){
+  const me=++run,x=$('film').getContext('2d'),draw=SCENE[k](),t0=performance.now();noise(k);
+  const frame=()=>{if(me!==run)return;if(!document.hidden){x.globalAlpha=1;draw(x,(performance.now()-t0)/1000+.01)}requestAnimationFrame(frame)};frame();
+}
+// ---------- Weather sounds, kept low so the voice stays clear
+let snd=[],hiss;
+function quiet(){snd.forEach(g=>{try{g.gain.setTargetAtTime(0,g.context.currentTime,.15);setTimeout(()=>g.disconnect(),900)}catch{}});snd=[]}
+function buffer(ac){if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}return hiss}
+function layer(o,type,f,vol,q=.7){const s=o.ac.createBufferSource(),b=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;g.gain.setTargetAtTime(vol,o.ac.currentTime,.5);s.connect(b).connect(g).connect(o.to);s.start(0,R()*2);snd.push(g)}
+function noise(k){
+  quiet();const me=run;
+  setTimeout(()=>{const o=K.out();if(!o||me!==run)return;
+    if(k==='fire'){layer(o,'lowpass',260,.13);layer(o,'bandpass',900,.025);crackle(me)}
+    if(k==='flood'){layer(o,'lowpass',520,.1);layer(o,'bandpass',1800,.02)}
+    if(k==='storm'){layer(o,'bandpass',2600,.035);layer(o,'lowpass',380,.06)}},350);
+}
+function burst(f,vol,len,delay=0){const o=K.out();if(!o)return;const t=o.ac.currentTime+delay,s=o.ac.createBufferSource(),b=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.25,len*.2));g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(g).connect(o.to);s.start(t,R());s.stop(t+len)}
+function crackle(me){if(me!==run)return;burst(1500+R()*2500,.05+R()*.08,.03+R()*.03);setTimeout(()=>crackle(me),60+R()*260)}
+function thunder(d){burst(150,.5,2.6,d)}
+
+const set=(...a)=>`<span class="set">${a.map(x=>K.em(x)).join('')}</span>`;
+K.init({title:'Wild Weather',pickText:'Bushfires, floods and thunderstorms.',pickSay:'Do you want to guess the weather, or find out how to stay safe?',
+ colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',deep:'#0c7c79'},beat:.34,
+ tune:[69,0,0,0,72,0,76,0, 74,0,72,0,69,0,0,0, 67,0,0,0,71,0,74,0, 72,0,71,0,67,0,0,0, 65,0,0,0,69,0,72,0, 76,0,74,0,72,0,0,0, 71,0,0,0,74,0,71,0, 69,0,0,0,0,0,0,0],bass:[45,45,43,43,41,48,43,45],
+ pages:['2 choices','3 choices'],
+ tiles:()=>[{value:'guess',k:'#7442e8',k2:'#5527bd',label:'What is happening?',html:set('🔥','🌊','⛈️')+'<span class="lbl">What is happening?</span>'},
+  {value:'safe',k:'#0f9255',k2:'#0a6e3f',label:'What should you do?',html:set('🏠','✋','🚒')+'<span class="lbl">What should you do?</span>'},
+  {value:'both',k:'#c2410c',k2:'#8f2d05',label:'Both',html:set('⛈️','🏠')+'<span class="lbl">Both</span>'}],
+ pick(v,p){mode=v;opts=p+2;round()},round,fit,leave(){run++;quiet();K.onRead(null)}});
+}
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ section{position:relative;height:100%}
 #home{display:flex;flex-direction:column;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*4) calc(var(--u)*4)}
 #home h1{font-size:calc(var(--u)*6);font-weight:700;line-height:1}#home p{font-size:calc(var(--u)*2.5)}
 #pages{display:flex;justify-content:center;gap:calc(var(--u)*1.5)}
-#pages .btn{flex:0 1 calc(var(--u)*20);font-size:calc(var(--u)*2.7)}#pages [aria-pressed=true]{background:var(--ink);color:#fff}
+#pages .btn{white-space:nowrap;flex:0 1 calc(var(--u)*20);font-size:calc(var(--u)*2.7)}#pages [aria-pressed=true]{background:var(--ink);color:#fff}
 #tiles{flex:1;min-height:0;display:flex;justify-content:center;gap:calc(var(--u)*2.4)}
 .tile{flex:1;max-width:calc(var(--u)*30);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*1.5);border-radius:calc(var(--u)*4);background:var(--k);box-shadow:0 calc(var(--u)*1) 0 var(--k2);color:#fff;font-size:calc(var(--u)*11);font-weight:700;line-height:1}
 .tile:active{transform:translateY(calc(var(--u)*.7));box-shadow:0 calc(var(--u)*.3) 0 var(--k2)}
@@ -56,3 +56,10 @@ dialog .btn{background:#ece5ff;min-height:56px}#close{background:#e6305c;color:#
 @media(hover:hover){.btn:hover,.choice:not(:disabled):hover{filter:brightness(.95)}.tile:hover,#next:hover,#on:hover{filter:brightness(1.07)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-aspect-ratio:12/10){:root{--u:min(1.25vw,1.1vh)}#tiles{flex-wrap:wrap}.tile{flex:0 1 44%;max-width:none}#home{padding-inline:calc(var(--u)*3)}footer{grid-template-columns:calc(var(--u)*11) minmax(0,1fr) calc(var(--u)*14)}}
+#left{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1)}
+.tile .lbl{font-size:max(17px,calc(var(--u)*3));text-align:center}.tile>svg{width:calc(var(--u)*13)}
+/* Games that use .wide on the body have bigger answer cards with a small word for the adult */
+.wide footer{height:calc(var(--u)*17.5)}.wide .choice{width:calc(var(--u)*17);height:calc(var(--u)*15.5);padding:calc(var(--u)*.9);font-size:max(14px,calc(var(--u)*1.9));line-height:1.05;grid-template-rows:minmax(0,1fr) auto;gap:calc(var(--u)*.5);font-weight:600}
+.wide .choice svg{width:100%;height:100%;min-height:0;overflow:hidden;border-radius:calc(var(--u)*1.5)}.choice.lit{outline:calc(var(--u)*.6) solid #2b1a5a}
+/* A phone held upright: answers on their own row, above the small buttons and Next */
+@media(max-width:600px) and (max-aspect-ratio:1/1){footer{height:auto!important;grid-template:"c c" auto "l n" auto/1fr auto!important;gap:calc(var(--u)*2)}#choices{grid-area:c;flex-wrap:wrap}#left{grid-area:l;gap:12px}#next{grid-area:n}.wide .choice{width:calc(var(--u)*23)!important}.pickword .choice{min-width:0!important;padding-inline:calc(var(--u)*2)!important}}
