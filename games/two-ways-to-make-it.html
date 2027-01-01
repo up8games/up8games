@@ -192,7 +192,7 @@ let S=null, past=[], mix=false, bag=[], home=true, page=0;
 const now=()=>S.phase==='first'?S.a:S.b;
 const left=()=>{const m=now();return S.n-m.g.length-m.y.length};
 // On screen: numbers only, 5 + 1 = 6. The voice says it in words.
-const sum=(m,aloud)=>aloud?`${cap(W[m.g.length])} and ${W[m.y.length]} make ${W[S.n]}.`:`${m.g.length} + ${m.y.length} = ${S.n}`;
+const sum=(m,aloud)=>aloud?`${cap(W[m.g.length])} and${S.n>10?'|':''} ${W[m.y.length]}${S.n>10?'|':''} make ${W[S.n]}.`:`${m.g.length} + ${m.y.length} = ${S.n}`;
 // '' = a new way, 'same' = made already, 'swap' = the same parts in the other boxes
 function repeat(){
   if(S.phase!=='second'||left())return '';

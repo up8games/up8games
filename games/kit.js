@@ -148,6 +148,7 @@ function type(word,el,done){
   $('choices').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&guard(120))keyFn?.(b.dataset.k)};
 }
 // Put word cards in order. Each empty box is as wide as its word
+const bare=w=>w.replace(/[.?!]/g,'');
 function order(text,el,done){
   const words=text.split(' ');let at=0,miss=0,mix;do mix=shuffle(words);while(mix.join(' ')===text);
   el.classList.add('boxes','words');const draw=()=>el.innerHTML=boxes(words,at,true);draw();
@@ -155,10 +156,10 @@ function order(text,el,done){
   $('choices').onclick=e=>{
     const b=e.target.closest('[data-i]');if(!b||b.classList.contains('used')||!guard(250))return;const w=mix[b.dataset.i];
     if(w!==words[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
-      speak(`Good try! That says ${w.replace(/[.?!]/,'')}. `+(at===0?'The first word has a capital letter.':at===words.length-1?'Look for the last word.':'What comes next?'));
+      speak(`Good try! That says| ${bare(w)}. `+(at===0?'The first word has a capital letter.':at===words.length-1?'Look for the last word.':'What comes next?'));
       if(miss>1)[...$('choices').querySelectorAll('.chip')].find(x=>!x.classList.contains('used')&&mix[x.dataset.i]===words[at]).classList.add('help');return}
     miss=0;$('choices').querySelectorAll('.help').forEach(x=>x.classList.remove('help'));b.classList.add('used');fx('pop',at);at++;draw();
-    if(at<words.length)return speak(w);
+    if(at<words.length)return speak(bare(w));
     $('choices').onclick=null;$('choices').innerHTML='';done();
   };
 }
@@ -251,5 +252,5 @@ function init(game){
   document.fonts?.load('100px "Lilita One"').then(Art.fitSigns).catch(()=>{});document.fonts?.ready.then(Art.fitSigns);
   home();
 }
-return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
+return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),parts:(i,j)=>{const x=G.picks[i],y=x?.sub?x.sub[j]:x;return y&&{sub:!!x.sub,levels:y.levels||1}},drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
 })();

@@ -59,7 +59,7 @@ function draw(now){
     +(mode==='cap'?`<b>${s[1]}</b>`:`<b class="end ${phase==='done'?'full':''}">${phase==='done'?s[1]:''}</b>`);
 }
 const left=()=>words.filter((w,i)=>needs(w)&&!fixed[i]).length;
-function askCap(){K.ask('','Tap the word that needs a capital letter.',`${s[0]}. Tap the word that needs a capital letter.`)}
+function askCap(){K.ask('','Tap the word that needs a capital letter.',`${full()} Tap the word that needs a capital letter.`)}
 function tapWord(e){
   const el=e.target.closest('[data-w]');if(!el||phase!=='cap'||!K.guard())return;
   const i=+el.dataset.w,w=words[i];
@@ -75,7 +75,7 @@ function tapWord(e){
 }
 function askEnd(quiet){
   const list=lv===1?MARKS.filter(m=>m===s[1]||m===(s[1]==='.'?'?':'.')):MARKS;
-  K.ask('','What goes at the end?',`${s[1]==='.'?s[0]+'.':full()} What goes at the end?`,quiet);
+  K.ask('','What goes at the end?',`${full()} What goes at the end?`,quiet);
   K.choose(list.map(m=>({m,html:`<span>${m}</span>${K.em(FACE[m])}`,label:NAME[m],ok:m===s[1]})),()=>{phase='done';$('choices').innerHTML='';draw();finish(WHY[s[1]])},c=>K.oops(`${USE[c.m]} ${HERE[s[1]]}`));
 }
 function finish(why){K.ask(K.pic('pal'),full(),full(),true);K.won();K.speak(`${K.cheer()} ${why} ${full()}`)}

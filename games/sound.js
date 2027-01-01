@@ -113,9 +113,12 @@ function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[ki
 // ---------- The voice. Recorded lines come from a voice file; the device's own voice only helps out when a line is missing.
 // A bar | in a line joins two recordings without a pause
 const PACK={},made={};let waiting=null;
+const cut=t=>(t.match(/[^.?!|]+[.?!]*\|?/g)||[]).filter(s=>/[a-z0-9]/i.test(s));
 const key=s=>s.toLowerCase().replace(/[^a-z0-9?' ]+/g,' ').replace(/\s+/g,' ').trim();
 const add=p=>Object.assign(PACK,p);
 const pack=src=>{waiting=new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>{waiting=null;r()};document.head.append(s);setTimeout(r,6000)})};
+// Can every part of this line be said with a recording? Always yes while there are no recordings at all
+const can=t=>!Object.keys(PACK).length||cut(t).every(s=>PACK[key(s)]);
 const clip=k=>made[k]||=ac.decodeAudioData(Uint8Array.from(atob(PACK[k]),c=>c.charCodeAt(0)).buffer);
 let reading=0,playing=[],until=0,heard; // reading goes up when something new is said, so an older line stops by itself
 const talking=()=>!!(synth?.speaking||ac&&ac.currentTime<until);
@@ -133,7 +136,7 @@ function device(t,me,done){
 }
 function utter(t,me,done){
   if(waiting)return waiting.then(()=>{if(me===reading)utter(t,me,done)});
-  const parts=(t.match(/[^.?!|]+[.?!]*\|?/g)||[]).filter(s=>/[a-z0-9]/i.test(s)),keys=parts.map(key);
+  const parts=cut(t),keys=parts.map(key);
   if(ac?.state==='running'&&keys.length&&keys.every(k=>PACK[k]))return Promise.all(keys.map(clip)).then(b=>{
     if(me!==reading)return;let w=ac.currentTime+.03;
     b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.connect(vob);s.start(w);playing.push(s);w+=x.duration+(parts[i].includes('|')?0:.14)});
@@ -152,5 +155,5 @@ function readAll(list,on,done){
 // For games with their own sounds: null while the sound is off or the browser still blocks it
 const out=()=>set.sound&&ac?.state==='running'?{ac,to:fxb}:null;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>{show();wake()}):setTimeout(()=>{show();wake()});
-return{show,tune,fx,speak,readAll,hush,wake,rest,out,add,pack,key,talking,get on(){return{...set}},get state(){return ac?.state}};
+return{show,tune,fx,speak,readAll,hush,wake,rest,out,add,pack,key,can,talking,get on(){return{...set}},get state(){return ac?.state}};
 })();

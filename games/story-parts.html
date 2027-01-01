@@ -72,13 +72,17 @@ const PREP={beach:'at',castle:'at',school:'at',farm:'on',sea:'in'},inPlace=p=>`$
 // Word-card sentences. Each one fits the picture. Level 1 is short, level 2 is longer
 const LINES=[(w,p)=>`The ${w} is ${inPlace(p)}.`,(w,p,x)=>`The ${w} ${EVENTS[x][0]}.`,w=>`I can see ${WHO[who][0]}.`,(w,p)=>`Look at the ${w} ${inPlace(p)}!`,(w,p)=>`Is the ${w} ${inPlace(p)}?`,(w,p,x)=>`The ${w} ${EVENTS[x][0]} ${inPlace(p)}.`];
 const nextLine=[K.bag([0,1,2]),K.bag([3,4,5])];
+// Every character has its own three places and three things that happen. So each sentence can be recorded in one go
+const WHOS=Object.keys(WHO),pick3=(l,a,b)=>[0,1,2].map(j=>l[(a+j*b)%l.length]),placesOf=w=>pick3(Object.keys(PLACES),WHOS.indexOf(w)*5,5),eventsOf=w=>pick3(Object.keys(EVENTS),WHOS.indexOf(w)*4,5);
+const longOf=w=>{const i=WHOS.indexOf(w),e=['key','book','pizza','drum','bike','kite'];return[['school',e[i%6]],['space',e[(i+3)%6]]]};
 let mode='what',lv=1,kind,who,spot,ev,form,story=[],solved,live=0;
 const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)},cls=(...on)=>['wide','over','hopp'].forEach(c=>document.body.classList.toggle(c,on.includes(c)));
 function round(same){
   live++;K.clear();K.onRead(null);$('stage').onclick=null;solved=false;
-  if(!same){kind=nextKind();who=nextWho();spot=nextPlace();ev=nextEvent();form=nextLine[lv-1]?.();if(mode==='build'&&form===5){spot=K.shuffle(['school','space'])[0];ev=K.shuffle(['key','book','pizza','drum','bike','kite'])[0]}}
+  if(!same){kind=nextKind();who=nextWho();spot=nextPlace();ev=nextEvent();form=nextLine[lv-1]?.();if(mode==='build'){spot=form===3?placesOf(who)[0]:form===4?placesOf(who)[1]:K.shuffle(placesOf(who))[0];ev=K.shuffle(eventsOf(who))[0];if(form===5)[spot,ev]=K.shuffle(longOf(who))[0]}}
   ({what:[what,find,what][lv-1],build,make})[mode]();
 }
+const named=w=>`${K.cap(w?WHO[who][0]:PLACES[spot][0])}! ${IS[kind]}`; // "A dragon! A character is who is in the story."
 // 1. Is it a character or a setting? Level 2: find it in the picture. Level 3: say what it is and type the name
 function what(){
   cls('wide');const w=kind==='who',q='Is it a character or a setting?';
@@ -86,13 +90,13 @@ function what(){
   K.choose([{html:PERSON+'<span>Character</span>',label:'Character',ok:w},{html:LAND+'<span>Setting</span>',label:'Setting',ok:!w}],()=>{
     const t=`${K.cap(w?WHO[who][0]:PLACES[spot][0])} is a ${w?'character':'setting'}!`;
     if(lv===3)return later(()=>nameIt(w,t),600);
-    $('choices').innerHTML='';K.ask(K.pic('pal'),t,`${t} ${IS[kind]}`,true);K.won();K.speak(`${K.cheer()} ${t} ${IS[kind]}`)},()=>K.oops(w?'Who is in a story? A character.':'A place is a setting.'));
+    $('choices').innerHTML='';K.ask(K.pic('pal'),t,named(w),true);K.won();K.speak(`${K.cheer()} ${named(w)}`)},()=>K.oops(w?'Who is in a story? A character.':'A place is a setting.'));
 }
 function nameIt(w,t){
   cls();const word=last((w?WHO[who]:PLACES[spot])[0]),v=$('stage').firstChild;
   $('stage').innerHTML='<div class="two"></div>';$('stage').firstChild.append(v);$('stage').firstChild.insertAdjacentHTML('beforeend','<div id="name"></div>');
-  K.ask('',`Type the word ${word}.`,`Yes! Now type the word ${word}.`);
-  K.type(word,$('name'),()=>{K.ask(K.pic('pal'),t,`${t} ${IS[kind]}`,true);K.won();K.speak(`${K.cheer()} ${K.cap(word)}! ${t}`)});
+  K.ask('',`Type the word ${word}.`,`Yes! Now type the word. ${K.cap(word)}.`);
+  K.type(word,$('name'),()=>{K.ask(K.pic('pal'),t,named(w),true);K.won();K.speak(`${K.cheer()} ${K.cap(word)}! ${IS[kind]}`)});
 }
 function find(){
   cls('over');const w=kind==='who',q=w?'Who is in the story? Tap the character.':'Where are they? Tap the setting.';
@@ -101,7 +105,7 @@ function find(){
     const v=$('stage').firstChild;if(solved||!v.contains(e.target)||!K.guard())return;
     if(!!e.target.closest('[data-who]')!==w)return K.oops(w?'Look for who is in the story.':'Tap the place around them.');
     solved=true;v.classList.add(w?'just-who':'just-where');const t=w?`${K.cap(the(WHO[who][0]))} is the character!`:`${K.cap(PLACES[spot][0])} is the setting!`;
-    K.ask(K.pic('pal'),t,`${t} ${IS[kind]}`,true);K.won();K.speak(`${K.cheer()} ${t} ${IS[kind]}`)};
+    K.ask(K.pic('pal'),t,named(w),true);K.won();K.speak(`${K.cheer()} ${named(w)}`)};
 }
 const scene=(p,w,x)=>`<div class="view">${place(p,`<g class="who">${x&&x!=='rain'?G(EVENTS[x][1],UP.includes(x)?212:216,UP.includes(x)?64:142,UP.includes(x)?74:62):''}${x==='rain'?G('🌧️',140,36,90):''}${stand(w,138,172,.82)}</g>`)}</div>`;
 // 2. Put the word cards in order
@@ -113,13 +117,13 @@ function build(){
 // 3. Pick a character, a setting and something that happens. Every answer is right. Level 2: write a sentence about it
 function make(){
   cls('wide');story=[];
-  const sets=[WHO,PLACES,EVENTS].map(x=>K.shuffle(Object.keys(x)).slice(0,3)),img=[card,k=>place(k),k=>K.em(EVENTS[k][1])],name=[k=>WHO[k][0],k=>PLACES[k][0],k=>EVENTS[k][0]],q=['Who is in your story?','Where are they?','What happens?'];
+  const from=[()=>WHOS,()=>placesOf(story[0]),()=>eventsOf(story[0])],img=[card,k=>place(k),k=>K.em(EVENTS[k][1])],name=[k=>WHO[k][0],k=>PLACES[k][0],k=>EVENTS[k][0]],q=['Who is in your story?','Where are they?','What happens?'];
   const step=()=>{
     const i=story.length;if(i===3)return lv===2?writeIt():tell();
     $('stage').innerHTML='<div class="slots">'+[0,1,2].map(n=>`<div class="box3 ${n<i?'full':n===i?'now':''}">${n<i?img[n](story[n]):n===i?'?':''}</div>`).join('')+'</div>';
-    K.ask('',q[i],q[i],true);const list=sets[i],lit=j=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===j));
+    K.ask('',q[i],q[i],true);const list=K.shuffle(from[i]()).slice(0,3),lit=j=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===j));
     K.choose(list.map(k=>({k,html:img[i](k)+`<span>${K.cap(name[i](k))}</span>`,label:name[i](k),ok:true})),c=>{lit(-1);K.hush();K.fx('pop',i*3);K.onRead(null);story.push(c.k);later(step,550)});
-    const read=()=>K.readAll([q[i],...list.map(k=>K.cap(name[i](k))+'?')],j=>lit(j-1),()=>lit(-1));K.onRead(read);read()};
+    const read=()=>K.readAll([q[i],...list.map(k=>K.cap(name[i](k))+'.')],j=>lit(j-1),()=>lit(-1));K.onRead(read);read()};
   step();
 }
 function tell(){
@@ -131,7 +135,7 @@ function writeIt(){
   cls();const [w,p,x]=story,bank=[...new Set(['The',last(WHO[w][0]),...EVENTS[x][0].split(' '),'is',...inPlace(p).split(' ')])],q='Write a sentence about your story.';
   $('stage').innerHTML=`<div class="desk">${scene(p,w,x)}<div><div id="bank" class="chips"></div><div id="paper" aria-label="Your sentence"></div></div></div>`;
   K.ask('',q,q+' You can type, or tap the words.');
-  K.write(K.shuffle(bank),$('bank'),$('paper'),t=>{cls('over');$('stage').innerHTML=scene(p,w,x);K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)});
+  K.write(K.shuffle(bank),$('bank'),$('paper'),t=>{cls('over');$('stage').innerHTML=scene(p,w,x);const said=Sound.can(t)?t:Sound.can(t.replace(/ /g,'| '))?t.replace(/ /g,'| '):'You wrote a story!';K.ask(K.pic('pal'),t,said,true);K.won();K.speak(`${K.cheer()} ${said}`)});
 }
 // ---------- The start page: story land, on the pages of a big book
 const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,fox=Art.bust('fox'),paw=(x,y,s=1,r=0)=>T(x,y,1,Art.paw('fox',0,0,s),r);

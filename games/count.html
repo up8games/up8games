@@ -71,7 +71,7 @@ function question(){
 }
 function right(){
   clearTimeout(walk);solved=true;asking=false;badges(true);$('choices').innerHTML='';
-  K.ask(show(),`${n} ${name(n)}!`,`${K.cap(K.W[n])} ${name(n)}!`,true);K.won();K.speak(`${K.cheer()} ${K.cap(K.W[n])} ${name(n)}!`);
+  K.ask(show(),`${n} ${name(n)}!`,`${K.cap(K.W[n])}!`,true);K.won();K.speak(`${K.cheer()} ${K.cap(K.W[n])}!`);
 }
 // A wrong answer brings the numbers back as help
 function wrong(){clearTimeout(walk);badges(true);K.say(`How many ${name(2)}?`);K.oops('Look at the last number.')}

@@ -63,7 +63,7 @@ function fit(){
 function tapped(e){
   const el=e.target.closest('.side');if(!el||el.disabled||stage==='done'||!K.guard())return;
   if(+el.dataset.i!==goal()){stage='help';draw();K.say(Q1());return K.oops('Look at the towers.')}
-  stage='done';draw();const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than ${K.W[y]}.`;
+  stage='done';draw();const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than| ${K.W[y]}.`;
   K.ask(K.pic('pal'),`${x} is ${want} than ${y}.`,said,true);K.won();K.speak(`${K.cheer()} ${said}`);
 }
 // ---------- The start page: a fruit market

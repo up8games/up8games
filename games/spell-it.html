@@ -37,12 +37,12 @@ function round(same){
   K.clear();if(!same||!w)w=next[lv-1]();
   $('choices').className=mode==='pick'?'pickword':'';done=0;miss=0;
   $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(mode==='jumble'?'<div id="word"></div>':mode==='type'?'<div id="name"></div>':'');
-  if(mode==='type'){K.ask('','Listen and type the word.',`Type the word ${w[0]}.`);return K.type(w[0],$('name'),won)}
+  if(mode==='type'){K.ask('','Type the word.',`Type the word. ${K.cap(w[0])}.`);return K.type(w[0],$('name'),won)}
   if(mode==='pick'){
-    K.ask('','Which word is right?',`Which one says ${w[0]}?`);
+    K.ask('','Find the word.',`Find the word. ${K.cap(w[0])}.`);
     return K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.oops('Listen to the word.',`Listen. ${K.cap(w[0])}.`))}
   do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
-  draw();K.ask('','Tap the letters in order.',`Spell ${w[0]}. What letter comes first?`);
+  draw();K.ask('','Tap the letters in order.',`${K.cap(w[0])}. What letter comes first?`);
   $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');$('choices').onclick=tap;
 }
 function draw(){$('word').innerHTML=[...w[0]].map((c,i)=>`<i class="${i<done?'full':i===done?'now':''}" ${i<done-1?'style="animation:none"':''}>${i<done?c:''}</i>`).join('')}
