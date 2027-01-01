@@ -8,13 +8,35 @@
 <link rel="stylesheet" href="kit.css">
 <style>
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
-.wide footer{height:calc(var(--u)*15.5)}.wide .choice{width:calc(var(--u)*21);height:calc(var(--u)*14.5);font-size:max(15px,calc(var(--u)*2.1))}
-canvas{display:block;max-width:100%;max-height:100%;border-radius:calc(var(--u)*3);background:#234;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}
+.ph{overflow:hidden;width:100%;height:100%}
+/* The film is large. The answers stand next to it, or under it when the window is tall */
+#film{position:relative;overflow:hidden;border-radius:calc(var(--u)*3);background:#b9cdd8;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}
+#film>*{width:100%;height:100%;object-fit:cover;display:block;animation:see .4s}@keyframes see{from{opacity:0}}
+.seen .choice{cursor:default}.seen .choice:not(.yes){display:none}.choice .tick{display:none}.choice.yes .tick{display:block;position:absolute;right:calc(var(--u)*-1);top:calc(var(--u)*-1.4);width:max(38px,calc(var(--u)*5.6));height:max(38px,calc(var(--u)*5.6));border-radius:99px;background:#fff;color:#0f9255;box-shadow:0 calc(var(--u)*.4) 0 var(--edge);padding:calc(var(--u)*.9);fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.side .choice{position:relative;animation:pop .4s}.side .choice.no{animation:shake .4s}.side .choice .ph{width:100%;height:100%;border-radius:calc(var(--u)*1.7)}nobr{white-space:nowrap}.long{font-size:.83em}.side .choice span{text-wrap:balance}
+@media(min-aspect-ratio:12/10){
+ .two .bar{min-height:calc(var(--u)*7.4)}
+ .side #game{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) calc(var(--u)*36);column-gap:calc(var(--u)*2.2)}
+ .side .bar{grid-column:1/-1}.side #stage{grid-row:2/4}.side footer{display:contents}
+ .side #choices{grid-area:2/2;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.8);min-height:0}.side #left{grid-area:3/2;justify-self:start;align-self:center}.side #next{grid-area:3/2}
+ .side .choice{width:100%;flex:0 1 calc(var(--u)*14.4);height:auto;min-height:0;padding:calc(var(--u)*.9);container-type:size;grid-template:minmax(0,1fr)/auto minmax(0,1fr);gap:calc(var(--u)*1.5);justify-items:start;text-align:left;font-size:calc(var(--u)*2.7);line-height:1.12}
+ .side .choice .ph{width:calc(var(--u)*12.4);width:min(calc(var(--u)*16.8),133.3cqh)}
+}
+@media(max-aspect-ratio:12/10){
+ .side #game{row-gap:calc(var(--u)*2.2)}
+ .side footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.side #choices{grid-area:c;flex-wrap:nowrap;gap:calc(var(--u)*1.6)}.side #left{grid-area:l}.side #next{grid-area:n}
+ .side .choice{flex:0 1 min(calc(var(--u)*34),24.5vh);width:auto;height:auto;padding:calc(var(--u)*.9) calc(var(--u)*.9) calc(var(--u)*1.3);grid-template:auto auto/minmax(0,1fr);gap:calc(var(--u)*1);font-size:max(15px,calc(var(--u)*2.7));line-height:1.1;align-content:start}.side .choice .ph{height:auto;aspect-ratio:4/3}
+}
+/* A window that is about square: the buttons stand next to the answers, so the film can be larger */
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:12/10){
+ .side #game{row-gap:calc(var(--u)*2.6)}.side footer{grid-template:"l c n" auto/minmax(0,1fr) auto minmax(0,1fr)!important;align-items:end}.side #left{justify-self:start}.side #next{justify-self:end}
+ .side .choice{flex:0 1 auto;width:min(calc(var(--u)*34),24.5vh)}
+}
 /* The bag for an emergency */
-#bag{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*4);height:100%;width:100%}#sack{position:relative;height:100%;aspect-ratio:1.05;max-width:60%}#sack>svg{width:100%;height:100%}#sack.over{transform:scale(1.03)}
-.pack footer{height:calc(var(--u)*14.5)}#shelf{display:flex;justify-content:center;gap:calc(var(--u)*1.2)}#shelf .item{flex:none;width:calc(var(--u)*12.4);height:calc(var(--u)*13.5)}#shelf .used{visibility:hidden}
-.cell{animation:pop .5s;transform-box:fill-box;transform-origin:center}
-@media(max-aspect-ratio:12/10){#shelf{flex-wrap:wrap}.pack footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.pack #choices{grid-area:c}.pack #left{grid-area:l}.pack #next{grid-area:n}#shelf .item{width:calc(var(--u)*22);height:calc(var(--u)*17)}#sack{max-width:86%}}
+#sack{height:100%;aspect-ratio:1.06;max-width:96%}#sack>svg{width:100%;height:100%}#sack.over{transform:scale(1.03)}#sack .cell{animation:pop .45s;transform-box:fill-box;transform-origin:center}
+.pack footer{height:calc(var(--u)*15)}#shelf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*13)));justify-content:center;gap:calc(var(--u)*1.2);width:100%}#shelf .item{height:calc(var(--u)*14);font-size:max(13px,calc(var(--u)*1.75))}#shelf .used{visibility:hidden}
+@media(max-aspect-ratio:12/10){#shelf{grid-template-columns:repeat(calc(var(--n)/2),minmax(0,calc(var(--u)*22)))}.pack footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.pack #choices{grid-area:c}.pack #left{grid-area:l}.pack #next{grid-area:n}#shelf .item{height:calc(var(--u)*18)}}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:12/10){#shelf .item{height:calc(var(--u)*14.5)}.pack footer{gap:calc(var(--u)*1.2)!important}}
 </style>
 </head>
 <body>
@@ -25,181 +47,162 @@ canvas{display:block;max-width:100%;max-height:100%;border-radius:calc(var(--u)*
 <script src="people.js"></script>
 <script src="pics.js"></script>
 <script src="kit.js"></script>
+<script src="weather-cards.js"></script>
+<script src="weather/list.js"></script>
 <script>
 {
-const K=Kit,$=K.$,{P,L,E,T,two}=Art,{b,o,Q,cloud,get:G}=Pics,BOX=Art.R,W=960,H=540,R=Math.random;
+const K=Kit,$=K.$,{P,L,E,T}=Art,{b,Q,cloud,get:G}=Pics,BOX=Art.R,R=Math.random,S=WEATHER;
+// ---------- 1. What is it? a: the small word in front. facts: one is told after every right answer, a new one each time. after: what the photo of level 3 shows, and where to look (after4: the same for photo 4). far: kinds that look too much alike to ask together
 const IS={
-  fire:{name:'bushfire',e:'🔥',what:'A bushfire is a big fire in the bush. It is hot and smoky.'},
-  flood:{name:'flood',e:'🌊',what:'In a flood, water covers the land and the roads.'},
-  storm:{name:'thunderstorm',e:'⛈️',what:'A thunderstorm has lightning, thunder and rain.'}};
-// What do you do? [what you see, the safe answer, two others, why]. After the usual Australian advice: leave early, stay out of flood water, go inside
-const DO={
-  fire:[['There is a bushfire near your house.',['🚗','Leave early with a grown-up'],['👀','Stay and watch'],['⚽','Keep playing'],'Leave early with a grown-up.'],
-    ['You see smoke and fire.',['🗣️','Tell a grown-up'],['🙈','Hide'],['🔥','Go closer'],'Tell a grown-up right away.'],
-    ['The fire is big. Who can help?',['🚒','Firefighters'],['🍕','The pizza shop'],['🎮','A video game'],'Call triple zero. Firefighters will help.'],
-    ['It is smoky outside.',['🏠','Go in and shut the door'],['🏃','Run in the smoke'],['⚽','Play outside'],'Go inside. Shut the doors and windows.'],
-    ['You find matches.',['🗣️','Tell a grown-up'],['🔥','Light them'],['🎒','Keep them'],'Do not touch matches. Tell a grown-up.']],
-  flood:[['Water is over the road.',['✋','Stop'],['🚗','Drive in the water'],['🚲','Ride in the water'],'Stop. Stay out of the water.'],
-    ['The water is getting higher.',['⛰️','Go up high with a grown-up'],['🏊','Go in the water'],['🛏️','Go to bed'],'Go up high with a grown-up.'],
-    ['You see flood water.',['🧑‍🤝‍🧑','Stay back with a grown-up'],['🤽','Play in it'],['🎣','Go fishing'],'Stay back. The water is deep and fast.'],
-    ['Your ball is in the flood water.',['🗣️','Tell a grown-up'],['🏊','Swim to get it'],['🦶','Walk in'],'Leave the ball. Tell a grown-up.'],
-    ['Someone is stuck in the water.',['📞','Call triple zero'],['🏊','Jump in'],['🙈','Hide'],'Stay out of the water. Call triple zero.'],
-    ['You touched dirty flood water.',['🧼','Wash your hands'],['👅','Lick your hands'],['🍎','Eat a snack'],'The water is dirty. Wash your hands with soap.']],
-  storm:[['You are outside. You hear thunder.',['🏠','Go inside'],['🌳','Stand under a tree'],['⚽','Keep playing'],'When you hear thunder, go inside.'],
-    ['You are swimming. A storm comes.',['🏃','Get out and go inside'],['🏊','Keep swimming'],['🏖️','Sit on the beach'],'Get out of the water. Go inside.'],
-    ['You are inside. There is a storm.',['🛋️','Stay inside'],['🪁','Fly a kite'],['☂️','Go for a walk'],'Stay inside until the storm is over.'],
-    ['The thunder is loud. You feel scared.',['🤗','Sit with a grown-up'],['🏃','Run outside'],['🌳','Climb a tree'],'It is okay to feel scared. Sit with a grown-up.'],
-    ['You are in the car. A storm comes.',['🚗','Stay in the car'],['🚪','Get out'],['🌳','Go under a tree'],'Stay in the car until the storm is over.'],
-    ['A power line is on the ground.',['✋','Stay far away'],['👉','Touch it'],['🦘','Jump over it'],'Stay far away. Tell a grown-up.']]};
-// The bag you pack before the weather comes. [picture, name, why]
-const NEED=[['water','water','You need clean water.'],['🔦','torch','A torch helps in the dark.'],['🩹','first aid','It helps when you are hurt.'],['📞','phone','You can call for help.'],['🥫','food','You need food that lasts.'],['🧥','warm jacket','It keeps you warm.'],['💊','medicine','Some people need medicine.'],['📻','radio','The radio tells you the news.']],
- LEAVE=[['📺','TV'],['🛋️','couch'],['🛏️','bed'],['🚲','bike'],['🍦','ice cream'],['🪑','chair'],['🎹','piano'],['🎈','balloon']];
-const nextKind=K.bag(Object.keys(IS)),nextDo=Object.fromEntries(Object.keys(DO).map(k=>[k,K.bag(DO[k])])),need=K.bag(NEED),leave=K.bag(LEAVE);
-let mode='guess',lv=1,kind,task,others,live=0;
+  fire:{name:'bushfire',a:'a ',facts:['A bushfire is a big fire in the bush.','Fire is very hot.','Wind makes a fire move fast.','Firefighters put out the fire.'],after:['The fire burnt the trees.','Look at the black trees.']},
+  flood:{name:'flood',a:'a ',facts:['In a flood, water covers the land.','Too much rain can make a flood.','Flood water is deep and fast.','Flood water is dirty.'],after:['The water left mud behind.','Look at all the mud.']},
+  storm:{name:'thunderstorm',a:'a ',facts:['A thunderstorm has lightning and thunder.','Lightning is very bright.','Thunder is the sound of lightning.','Dark clouds can bring a storm.'],after:['The strong wind broke the tree.','Look at the broken tree.'],after4:['The strong wind broke the umbrella.','Look at the broken umbrella.']},
+  hail:{name:'hail',a:'',facts:['Hail is ice that falls from the sky.','Hail is hard. It can hurt.'],far:['snow','storm']},
+  cyclone:{name:'cyclone',a:'a ',facts:['A cyclone is a very big storm.','A cyclone has very strong wind.'],far:['storm','tornado','dust','flood']},
+  snow:{name:'snowstorm',a:'a ',facts:['In a snowstorm, the wind blows the snow.','A snowstorm is very cold.'],far:['hail','storm']},
+  tornado:{name:'tornado',a:'a ',facts:['A tornado is wind that spins.','A tornado spins very fast.'],far:['cyclone','storm','dust']},
+  drought:{name:'drought',a:'a ',facts:['In a drought, there is no rain for a long time.','The ground is very dry.'],far:['dust','fire']},
+  dust:{name:'dust storm',a:'a ',facts:['In a dust storm, the wind blows the dust.','It is hard to see in a dust storm.'],far:['drought','tornado','fire','cyclone','storm']}};
+const clips=ks=>ks.flatMap(k=>Array.from({length:S.clips[k]||0},(_,i)=>({k,src:`${k}-${i+1}.mp4`}))),BIG=['fire','flood','storm'];
+const LOOK=[clips(BIG),clips(Object.keys(IS).filter(k=>!BIG.includes(k))),BIG.flatMap(k=>Array.from({length:S.after[k]||0},(_,i)=>({k,src:`after-${k}-${i+1}.webp`})))];
+// ---------- 2. Stay safe. After the usual Australian advice: leave early, stay out of flood water, go inside when you hear thunder.
+// [the picture, what you see, the safe answer, [another answer, why not] two times, why]. An answer is the name of a photo; = puts other words with it
+const ACT={tell:'Tell a grown-up',forest:'Go and look',hide:'Hide',leave:'Leave with a grown-up',toys:'Stay and play',sleep:'Go to sleep',firefighters:'Firefighters',cook:'A cook',dog:'A dog',stayin:'Stay inside',soccer:'Play soccer',openwin:'Open the window',lightmatch:'Light them',pocket:'Keep them',pourwater:'Put water on it',walkaway:'Walk away',wood:'Put wood on it',mow:'Cut the grass',campfire:'Make a campfire',picnic:'Have a picnic',rake:'Rake them up',far:'Stay away',climb:'Climb on it',pickup:'Pick it up',lollies:'Give it lollies',stop:'Stop',drivewater:'Drive in the water',bikewater:'Ride in the water',uphill:'Go up high',swim:'Go for a swim',fish:'Go fishing',playin:'Play inside',puddle:'Play in the water',slide:'Go on the slide',wade:'Walk in',call:'Call triple zero',wash:'Wash your hands',eat:'Eat a snack',rubeyes:'Rub your eyes',turnback:'Go another way',bike:'Ride past it',reach:'Touch it',boots:'Wear boots',barefoot:'Go with bare feet',socks:'Wear socks',helpers:'Go with the helpers',tv:'Watch TV',goin:'Go inside',undertree:'Stand under a tree',towel:'Get out',jump:'Jump over it',rainwalk:'Go for a walk',kite:'Fly a kite',hug:'Hug a grown-up',runout:'Run outside',carseat:'Stay in the car',cardoor:'Get out',catch:'Catch it',torch:'Use a torch',candle:'Light a candle',toybox:'Bring them inside',trampoline:'Jump on the trampoline',gohome:'Go home',sandcastle:'Build a sandcastle',handin:'Put your hand in',jumpin:'Jump in'};
+const DO=[
+ ['f_smoke','You see smoke in the bush.','tell',['forest','Stay away from the smoke.'],['hide','Do not hide. Tell someone.'],'Tell a grown-up right away.','camp'],
+ ['f_near','A bushfire is near your house.','leave',['toys','It is not safe to stay.'],['sleep','It is not safe to stay.'],'Leave early with a grown-up.','fire'],
+ ['f_help','The fire is big. Who can help?','firefighters',['cook','A cook makes food.'],['dog','A dog can\'t put out a fire.'],'Call triple zero. Firefighters will help.','fire'],
+ ['f_haze','It is smoky outside.','stayin',['soccer','Smoke makes you cough.'],['openwin','Then the smoke comes in.'],'Stay inside. Shut the doors and windows.'],
+ ['f_match','You find matches.','tell',['lightmatch','Matches can burn you.'],['pocket','Matches are not a toy.'],'Do not touch matches. Tell a grown-up.'],
+ ['f_camp','The campfire is still hot.','pourwater',['walkaway','A hot fire can start again.'],['wood','Then the fire gets bigger.'],'A grown-up puts water on the fire.','camp'],
+ ['f_grass','Long, dry grass burns fast. What helps?','mow',['campfire','A fire near dry grass is not safe.'],['picnic','That does not stop a fire.'],'A grown-up cuts the grass.'],
+ ['f_leaves','Dry leaves burn fast. What helps?','rake',['campfire','A fire near dry leaves is not safe.'],['leaveit=Leave them there','Dry leaves can burn.'],'Clean up the dry leaves.'],
+ ['f_black','The fire is over. The trees are black.','far',['climb=Climb a tree','A burnt tree can fall.'],['picnic','The ground can still be hot.'],'Stay away. Burnt trees can fall.'],
+ ['f_koala','A koala needs help after the fire.','tell',['pickup','A koala can scratch you.'],['lollies','Koalas do not eat lollies.'],'Tell a grown-up. An animal doctor can help.'],
+ ['w_road','Water is over the road.','stop',['drivewater','Water can push a car away.'],['bikewater','Water can push you over.'],'Stop. Stay out of flood water.','flood'],
+ ['w_river','The river is high and fast.','uphill',['swim','The water is too fast.'],['fish','You can fall in.'],'Go up high with a grown-up.','flood'],
+ ['w_play','The playground is under water.','playin',['puddle','Flood water is dirty.'],['slide','Flood water can be deep.'],'Play inside. Flood water is not for playing.'],
+ ['w_ball','Your ball is in the flood water.','tell',['wade','Flood water can be deep.'],['swim=Swim to it','The water is too fast.'],'Leave the ball. Tell a grown-up.','flood'],
+ ['w_car','A car is stuck in the water.','call',['wade','Flood water can be deep.'],['swim=Swim to the car','The water is too fast.'],'Call triple zero. Helpers will come.','flood'],
+ ['w_hands','You have mud on your hands.','wash',['eat','Mud can make you sick.'],['rubeyes','Mud hurts your eyes.'],'Wash your hands with soap.'],
+ ['w_sign','The sign says: road closed.','turnback',['bike','The road is not safe.'],['jump=Jump over it','The road is not safe.'],'The road is not safe. Go another way.'],
+ ['w_drain','Water runs fast into a drain.','far',['handin','The water can pull you in.'],['puddle','The water can pull you in.'],'Stay away. Fast water can pull you in.','flood'],
+ ['w_mud','The flood is over. There is mud.','boots',['barefoot','Sharp things can be in the mud.'],['socks','Your socks get wet.'],'Boots keep your feet safe.'],
+ ['w_boat','Helpers come with a boat.','helpers',['hide','Then they can\'t find you.'],['tv','It is time to go.'],'Go with the helpers. They keep you safe.','flood'],
+ ['w_house','Water is coming to the house.','leave',['tv','It is time to go.'],['sleep','It is not safe to stay.'],'Leave early with a grown-up.','flood'],
+ ['s_thunder','You are outside. You hear thunder.','goin',['undertree','Lightning can hit a tree.'],['kite','Lightning can hit a kite.'],'When you hear thunder, go inside.','storm'],
+ ['s_pool','You are in the pool. A storm comes.','towel',['swim=Keep swimming','Water is not safe in a storm.'],['jumpin','Water is not safe in a storm.'],'Get out of the water. Go inside.','storm'],
+ ['s_window','You are inside. A storm is outside.','stayin',['rainwalk','It is not safe outside.'],['kite','It is not safe outside.'],'Stay inside until the storm is over.','storm'],
+ ['s_scared','The thunder is loud. You feel scared.','hug',['runout','It is not safe outside.'],['undertree','Lightning can hit a tree.'],'It is okay to feel scared. Sit with a grown-up.','storm'],
+ ['s_car','You are in the car. A storm comes.','carseat',['cardoor','The car is a safe place.'],['undertree','Lightning can hit a tree.'],'Stay in the car until the storm is over.','storm'],
+ ['s_line','A power line is on the ground.','far=Stay far away',['reach','It can hurt you very badly.'],['jump=Jump over it','It can hurt you very badly.'],'Stay far away. Tell a grown-up.'],
+ ['s_hail','Hail is falling. Hail is ice.','goin',['catch','Hail is hard. It can hurt.'],['trampoline','Hail is hard. It can hurt.'],'Go inside until the hail stops.','hail'],
+ ['s_dark','The lights go out.','torch',['candle','A candle can start a fire.'],['runout','It is not safe outside.'],'A torch helps you see in the dark.'],
+ ['s_tree','A tree fell on the road.','far',['onlog=Climb on it','The tree can move.'],['bike','More branches can fall.'],'Stay away. Tell a grown-up.'],
+ ['s_soccer','You play soccer. You hear thunder.','goin',['soccer=Keep playing','Lightning can hit you.'],['undertree','Lightning can hit a tree.'],'Stop the game. Go inside.','storm'],
+ ['s_wind','A storm is coming. Your toys are outside.','toybox',['trampoline','The wind is too strong.'],['kite','The wind is too strong.'],'Strong wind can blow your toys away.','wind'],
+ ['s_beach','You are at the beach. Dark clouds come.','gohome',['swim','Water is not safe in a storm.'],['sandcastle','A storm is coming.'],'Go home before the storm comes.','wind']
+].filter(x=>S.sit.includes(x[0])).map(([id,t,good,b1,b2,why,sound])=>({src:id+(S.films.includes(id)?'.mp4':'.webp'),t,good:[good],bad:[b1,b2],why,sound}));
+// ---------- 3. The bag you pack before the weather comes: [thing, its name, why or why not]
+const NEED=[['water','water','You need clean water.'],['torch','torch','A torch helps in the dark.'],['firstaid','first aid kit','It helps when you are hurt.'],['phone','phone','You can call for help.'],['food','tins of food','You need food that lasts.'],['jacket','warm jacket','It keeps you warm.'],['medicine','medicine','Some people need medicine.'],['radio','radio','The radio tells you the news.'],['batteries','batteries','A torch needs batteries.'],['blanket','blanket','A blanket keeps you warm.'],['raincoat','raincoat','It keeps you dry.'],['boots','boots','Boots keep your feet dry.'],['hat','hat','A hat keeps the sun off.'],['toothbrush','toothbrush','You need clean teeth.']],
+ LEAVE=[['tv','TV','That is too big for a bag.'],['couch','couch','That is too big for a bag.'],['bed','bed','That is too big for a bag.'],['bike','bike','That is too big for a bag.'],['icecream','ice cream','Ice cream melts.'],['chair','chair','That is too big for a bag.'],['piano','piano','That is too big for a bag.'],['balloons','balloons','You do not need that now.'],['lamp','lamp','That is too big for a bag.'],['guitar','guitar','That is too big for a bag.'],['cake','cake','You need food that lasts.'],['fishbowl','fish bowl','The water can spill.']];
+const next={look:LOOK.map((l,i)=>K.bag(l,'look'+i)),safe:K.bag(DO,'safe'),need:K.bag(NEED,'need'),leave:K.bag(LEAVE,'leave')},fact=Object.fromEntries(Object.keys(IS).map(k=>[k,K.bag(IS[k].facts,k)]));
+let mode='look',lv=1,task,order,live=0;
 const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
-function round(same){
-  K.clear();K.onRead(null);live++;const c=document.body.classList;c.toggle('wide',mode!=='bag');c.toggle('pack',mode==='bag');
-  if(mode==='bag')return bag();
-  if(!same){kind=nextKind();task=nextDo[kind]();others=K.shuffle(Object.keys(IS).filter(k=>k!==kind))}
-  if(!$('film'))$('stage').innerHTML=`<canvas id="film" width="${W}" height="${H}" role="img"></canvas>`;
-  $('film').setAttribute('aria-label',mode==='guess'?'Moving picture of wild weather':'Moving picture of a '+IS[kind].name);
-  film(kind);fit();mode==='guess'?guess():safe();
+
+// ---------- The films and the large photos are real, everything small is drawn (weather-cards.js)
+const {card,kind:sign,thing}=Cards;
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg>';
+// A film or a large photo. What comes next is fetched while the child is still answering, so it is there at once
+const kept=new Map();
+function media(src){
+  let m=kept.get(src);if(m)return m;
+  m=document.createElement(src.endsWith('.mp4')?'video':'img');m.alt='';
+  if(m.play){for(const a of ['muted','loop','playsinline'])m.setAttribute(a,'');m.muted=true;m.preload='auto'}
+  m.src='weather/'+src;kept.set(src,m);
+  if(kept.size>5){const [k,old]=kept.entries().next().value;kept.delete(k);if(old.play){old.pause();old.removeAttribute('src');old.load()}}
+  return m;
 }
-function fit(){const c=$('film');if(!c)return;const s=Math.min($('stage').clientWidth/W,$('stage').clientHeight/H);c.style.width=W*s+'px';c.style.height=H*s+'px'}
-// Reads the question, then every answer while it lights up
-function readOut(q,names){const f=()=>K.readAll([q,...names],i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i-1)),unlit);K.onRead(f);f()}
-const unlit=()=>document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')),answer=(k,t)=>K.em(k)+`<span>${t}</span>`;
-function guess(){
-  const list=K.shuffle([kind,...others.slice(0,lv)]),q='What is the weather?';
+const roll=()=>{const v=$('film')?.firstChild;if(v?.play&&v.paused)v.play().catch(()=>{})};
+document.addEventListener('pointerdown',roll); // some phones only play a film after a tap
+function show(src,label){
+  if(!$('film'))$('stage').innerHTML='<div id="film" role="img"></div>';
+  const f=$('film');f.setAttribute('aria-label',label);if(f.firstChild!==media(src))f.replaceChildren(media(src));fit();roll();
+}
+function fit(){const f=$('film');if(!f)return;const s=Math.min($('stage').clientWidth/16,$('stage').clientHeight/9);f.style.width=16*s+'px';f.style.height=9*s+'px'}
+
+function round(same){
+  K.clear();K.onRead(null);live++;const c=document.body.classList;c.toggle('side',mode!=='bag');c.toggle('two',mode==='safe');c.toggle('pack',mode==='bag');$('choices').classList.remove('seen');
+  if(mode==='bag')return bag();
+  const from=mode==='safe'?next.safe:next.look[lv-1];
+  if(!same||!task){task=from();order=null}
+  mode==='safe'?safe():look();
+  setTimeout(()=>media(from.peek().src),900);
+}
+// Shows the answers, reads them one by one, and keeps the right one on the screen
+function choices(q,list,right){
   K.ask('',q,q,true);
-  K.choose(list.map(k=>({html:answer(IS[k].e,K.cap(IS[k].name)),label:IS[k].name,ok:k===kind})),()=>{
-    unlit();$('choices').innerHTML='';const t=`It is a ${IS[kind].name}!`;K.ask(K.em(IS[kind].e),t,`${t} ${IS[kind].what}`,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${t} ${IS[kind].what}`)},()=>{unlit();K.oops('Look and listen.')});
-  readOut(q,list.map(k=>K.cap(IS[k].name)+'?'));
+  K.choose(list.map(x=>({html:x.pic+`<span${/\w{10}/.test(x.t)?' class="long"':''}>${x.t.replace('grown-up','<nobr>grown-up</nobr>')}</span>${TICK}`,label:x.t,ok:x.ok,no:x.no})),()=>{
+    unlit();$('choices').classList.add('seen');K.onRead(null);K.won();right()},x=>{unlit();K.oops(x.no)});
+  const f=()=>K.readAll([q,...list.map(x=>x.t+'?')],i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i-1)),unlit);K.onRead(f);f();
+}
+const unlit=()=>document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));
+function look(){
+  const {k,src}=task,me=IS[k],was=lv===3;
+  order||=K.shuffle([k,...K.shuffle((lv===2?Object.keys(IS):BIG).filter(x=>x!==k&&!me.far?.includes(x))).slice(0,lv===1?1:2)]);
+  const left=was&&(me['after'+src.match(/\d+/)]||me.after);
+  show(src,was?'A photo of what is left after the wild weather':'A film of wild weather');noise(was?'':{hail:'hail',fire:'fire',flood:'flood',storm:'storm',drought:''}[k]??'wind');
+  choices(was?'What happened here?':'What do you see?',order.map(x=>({pic:sign(x),t:K.cap(IS[x].name),ok:x===k,no:was?left[1]:`That is not ${IS[x].a}${IS[x].name}.`})),()=>{
+    const t=`It ${was?'was':'is'} ${me.a}${me.name}!`,f=was?left[0]:fact[k]();K.ask('',t,`${t} ${f}`,true);K.speak(`${K.cheer()} ${t} ${f}`)});
 }
 function safe(){
-  const [t,good,b1,b2,why]=task,list=K.shuffle([good,b1,b2].slice(0,lv+1)),q=/\?$/.test(t)?t:t+' What do you do?';
-  K.ask('',q,q,true);
-  K.choose(list.map(x=>({html:answer(...x),label:x[1],ok:x===good})),()=>{
-    unlit();$('choices').innerHTML='';K.ask(K.em(good[0]),why,why,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${why}`)},()=>{unlit();K.oops('That is not safe.')});
-  readOut(q,list.map(x=>x[1]+'?'));
+  const {src,t,good,bad,why,sound}=task,one=([x,no],ok)=>{const [id,words]=x.split('=');return{pic:card(id),t:words||ACT[id],ok,no}};
+  order||=K.shuffle([one(good,true),...K.shuffle(bad).slice(0,lv).map(x=>one(x,false))]);
+  show(src,t);noise(sound||'');
+  choices(/\?$/.test(t)?t:t+' What do you do?',order,()=>{K.ask('',why,why,true);K.speak(`${K.cheer()} ${why}`)});
 }
-// Pack the bag: what do you need when the weather is wild?
+// Pack the bag: what do you need when the weather is wild? The things stick out of it
+const sack=inn=>`<svg viewBox="-170 -162 340 326" aria-hidden="true">${P('M-34-84Q-34-148 0-148T34-84','none','stroke="#a51c3c" stroke-width="14"')}${L('M-128-20Q-164 50-138 122M128-20Q164 50 138 122','#a51c3c',17)}${P('M-124-36Q-126-96-72-96H72Q126-96 124-36Z','#8e1c38')}${inn.map((x,i)=>`<g${i===inn.length-1?' class="cell"':''}>${Cards.thingAt(x[0],[0,-50,50,-94,94][i],[-98,-94,-94,-84,-84][i],84,[0,-7,7,-15,15][i])}</g>`).reverse().join('')}${b('M-128-54Q0-30 128-54L136 130Q138 158 108 158H-108Q-138 158-136 130Z','#ff5476','#d23558')}${L('M-122-38Q0-15 122-38','#ffbf24',7,'stroke-dasharray="1 11"')}${b(Q(-82,34,164,98,22),'#ff7a94','#e0506e')}${BOX(-60,52,120,9,4,'#c62f50')}${G('⭐',0,97,54)}</svg>`;
 function bag(){
-  run++;quiet();const m=lv===1?3:4,good=Array.from({length:m},need),bad=Array.from({length:lv===1?2:3},leave),list=K.shuffle([...good,...bad]),inn=[];
-  const SACK=full=>`<svg viewBox="-170 -150 340 320" aria-hidden="true">${P('M-60-112Q-60-146 0-146T60-112','none','stroke="#a51c3c" stroke-width="17"')}${b('M-120-60Q-120-118-50-118H50Q120-118 120-60L132 130Q134 158 104 158H-104Q-134 158-132 130Z','#ff5476','#d23558')}${P('M-96-84Q0-112 96-84L92-44Q0-66-92-44Z','#8e1c38')}${inn.map((x,i)=>`<g ${i===inn.length-1?'class="cell"':''}>${G(x[0],[-66,-22,24,68][i],-84,74,[-10,6,-6,12][i])}</g>`).join('')}${b('M-112-58Q0-34 112-58L116 20Q0 44-116 20Z','#ff7a94','#e0506e')}${b(Q(-78,44,156,92,20),'#ff7a94','#e0506e')}${BOX(-18,8,36,34,9,'#ffbf24')}${BOX(-58,64,116,9,4,'#c62f50')}${G('⭐',0,106,54)}</svg>`;
-  $('stage').innerHTML=`<div id="bag"><div id="sack">${SACK()}</div></div>`;const q='Pack your bag. What do you need?';K.ask('',q,`Wild weather is coming! ${q}`);
-  $('choices').innerHTML=`<div id="shelf">${list.map((x,i)=>`<button class="item in" data-i="${i}" aria-label="${x[1]}" style="animation-delay:${i*.05}s">${K.em(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
+  quiet();const m=lv===1?4:5,good=Array.from({length:m},next.need),bad=Array.from({length:lv===1?2:3},next.leave),list=K.shuffle([...good,...bad]),inn=[];
+  $('stage').innerHTML='<div id="sack" role="img" aria-label="Your bag">'+sack([])+'</div>';const q='Pack your bag. What do you need?';K.ask('',q,`Wild weather is coming! ${q}`);
+  $('choices').innerHTML=`<div id="shelf" style="--n:${list.length}">${list.map((x,i)=>`<button class="item in" data-i="${i}" aria-label="${x[1]}" style="animation-delay:${i*.05}s">${thing(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
   const put=el=>{
     const x=list[el.dataset.i];if(el.classList.contains('used')||inn.length===m)return false;
-    if(!good.includes(x)){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('You do not need that now.');return false}
-    inn.push(x);el.classList.add('used');K.fx('drop');$('sack').innerHTML=SACK();
+    if(!good.includes(x)){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops(x[2]);return false}
+    inn.push(x);el.classList.add('used');K.fx('drop');$('sack').innerHTML=sack(inn);
     if(inn.length<m){K.speak(`${K.cap(x[1])}. ${x[2]}`);return true}
-    later(()=>{$('choices').innerHTML='';const t='Your bag is ready!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${x[2]} ${K.cheer()} ${t}`)},450);return true};
+    later(()=>{$('choices').innerHTML='';const t='Your bag is ready!';K.ask('',t,t,true);K.won();K.speak(`${x[2]} ${K.cheer()} ${t}`)},450);return true};
   K.drag($('choices'),'.item',{start:el=>{K.fx('tick');K.speak(K.cap(list[el.dataset.i][1])+'.')},over:(el,x,y)=>$('sack')?.classList.toggle('over',!!el&&K.inside($('sack'),x,y)),drop:(el,x,y)=>K.inside($('sack'),x,y)&&put(el),tap:el=>K.guard(200)&&put(el)});
 }
 
-// ---------- The moving pictures, drawn live. Lightning glows softly and slowly: it never flashes quickly
-let run=0;
-const soft=(c,n=64)=>{const k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d'),g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.45)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,n,n);return k};
-const PUFF={red:soft('255,70,10'),orange:soft('255,140,20'),yellow:soft('255,225,120'),smoke:soft('62,48,46'),ash:soft('120,84,66'),dark:soft('38,44,60'),grey:soft('92,102,122'),glow:soft('205,215,255')};
-const skyOf=(x,...c)=>{const g=x.createLinearGradient(0,0,0,H);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));x.fillStyle=g;x.fillRect(0,0,W,H)};
-const hill=(x,y,a,f,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=20)x.lineTo(i,y+Math.sin(i*f)*a+Math.sin(i*f*2.7+1)*a*.4);x.lineTo(W,H);x.fill()};
-const forest=(n,y,h)=>Array.from({length:n},(_,i)=>({x:(i+.5)*W/n+(R()-.5)*W/n*.7,y:y+R()*14,h:h*(.75+R()*.5),b:Array.from({length:7},()=>[(R()-.5)*.62,.62+R()*.38,.16+R()*.12]),p:R()*6}));
-// A gum tree: bent trunk, two branches and loose leafy clumps
-function tree(x,t,time,wind,trunk,leaf){
-  const s=Math.sin(time*1.6+t.p)*wind*t.h;x.strokeStyle=trunk;x.lineCap='round';
-  const line=(a,b,c,d,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a,(b+d)/2,c,d);x.stroke()};
-  line(t.x,t.y,t.x+s*.7,t.y-t.h*.75,t.h*.05);line(t.x,t.y-t.h*.35,t.x-t.h*.22+s*.7,t.y-t.h*.72,t.h*.03);line(t.x,t.y-t.h*.42,t.x+t.h*.24+s*.7,t.y-t.h*.78,t.h*.03);
-  x.fillStyle=leaf;for(const [a,b,r] of t.b){x.beginPath();x.ellipse(t.x+a*t.h+s*b,t.y-b*t.h,r*t.h,r*t.h*.62,a,0,7);x.fill()}
-}
-function house(x,X,Y,s,wall,roof,lit){
-  x.fillStyle=wall;x.fillRect(X,Y-90*s,170*s,90*s);x.fillStyle=roof;x.beginPath();x.moveTo(X-16*s,Y-88*s);x.lineTo(X+36*s,Y-146*s);x.lineTo(X+136*s,Y-146*s);x.lineTo(X+186*s,Y-88*s);x.fill();
-  x.fillStyle=lit;x.fillRect(X+16*s,Y-68*s,38*s,30*s);x.fillRect(X+116*s,Y-68*s,38*s,30*s);x.fillStyle=roof;x.fillRect(X+70*s,Y-66*s,32*s,66*s);
-}
-const puff=(x,p,X,Y,s,a)=>{if(a<=0)return;x.globalAlpha=Math.min(1,a);x.drawImage(PUFF[p],X-s/2,Y-s/2,s,s)};
-function rain(x,d,t,a,slant){x.globalAlpha=a;x.strokeStyle='#dbe8f5';x.lineWidth=1.6;x.beginPath();for(const r of d){const y=(r[1]+t*r[2])%(H+60)-40,X=(r[0]-y*slant+W*2)%(W+60)-30;x.moveTo(X,y);x.lineTo(X-slant*r[3],y+r[3])}x.stroke();x.globalAlpha=1}
-const drops=n=>Array.from({length:n},()=>[R()*W,R()*H,620+R()*420,16+R()*20]);
-
-const SCENE={
-  fire(){
-    const back=forest(13,372,110),front=forest(7,430,190),fl=Array.from({length:420},()=>({x:R()*W,d:R(),v:.6+R()*.7,s:34+R()*56,b:R()<.5})),sm=Array.from({length:38},()=>({x:R()*W,d:R(),v:.05+R()*.07,s:200+R()*240})),em=Array.from({length:60},()=>[R()*W,R(),.1+R()*.2,R()*6]);
-    return(x,t)=>{
-      skyOf(x,'#3a2422','#8a3a1c','#f08a2c','#ffc266');puff(x,'yellow',700,210,190,.8);puff(x,'orange',700,210,380,.5);x.globalAlpha=1;
-      hill(x,330,20,.008,'#4b2a22');
-      for(const s of sm){const k=(s.d+t*s.v)%1;puff(x,k<.35?'ash':'smoke',s.x+k*170-60,380-k*400,s.s*(.5+k),.75*Math.sin(k*Math.PI))}x.globalAlpha=1;
-      for(const b of back)tree(x,b,t,.02,'#20110e','#2a1712');
-      x.globalCompositeOperation='lighter';
-      for(const f of fl)if(f.b)flame(f,384,.9);
-      x.globalCompositeOperation='source-over';x.globalAlpha=1;hill(x,412,8,.012,'#1d0f0c');
-      for(const b of front)tree(x,b,t,.025,'#120a08','#1a0e0b');
-      x.globalCompositeOperation='lighter';
-      for(const f of fl)if(!f.b)flame(f,452,1.25);
-      for(const e of em){const k=(e[1]+t*e[2])%1;puff(x,'yellow',e[0]+Math.sin(t*2+e[3])*24+k*90,450-k*430,9,(1-k)*.9)}
-      x.globalCompositeOperation='source-over';x.globalAlpha=1;hill(x,488,6,.02,'#0e0706');
-      function flame(f,y,m){const k=(f.d+t*f.v)%1,X=f.x+Math.sin(t*3+f.d*40)*9*k,s=f.s*m*(1-k*.7);if(k>.97)return;
-        // Long licks of flame that get thinner and redder as they rise; some spots burn higher than others
-        const tall=.55+.45*Math.sin(f.x*.019+t*.7)**2,w=s*.62,h=s*2.1*tall;x.globalAlpha=(1-k)*.5;x.drawImage(PUFF[k<.16?'yellow':k<.55?'orange':'red'],X-w/2,y+14-k*190*m*tall-h*.62,w,h)}
-    }},
-  flood(){
-    const trees=forest(6,392,170),rn=drops(150),bits=Array.from({length:7},()=>[R()*W,R()*70+20,14+R()*26,18+R()*16]);
-    return(x,t)=>{
-      skyOf(x,'#5b6878','#8795a3','#b3bcc2');hill(x,300,16,.007,'#6d7f78');hill(x,345,8,.011,'#5b7058');
-      for(const b of trees)if(b.x<250||b.x>820)tree(x,b,t,.03,'#4b3a2e','#48633f');
-      house(x,300,400,1.15,'#d9cdb8','#8c4a3a','#ffe9a8');house(x,590,388,.95,'#b8cad6','#4e5a6e','#ffe9a8');
-      const up=Math.min(1,t/9),y=436-up*68; // the water slowly comes up
-      // road sign, half under water
-      x.fillStyle='#8b8f96';x.fillRect(806,300,8,160);x.save();x.translate(810,296);x.rotate(Math.PI/4);x.fillStyle='#ffca2c';x.fillRect(-32,-32,64,64);x.strokeStyle='#2b2b2b';x.lineWidth=4;x.strokeRect(-27,-27,54,54);x.restore();
-      x.fillStyle='#2b2b2b';x.font='700 44px Fredoka,sans-serif';x.textAlign='center';x.fillText('!',810,312);
-      const wave=(Y,a,f,v,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=12)x.lineTo(i,Y+Math.sin(i*f+t*v)*a+Math.sin(i*f*2.3-t*v*.7)*a*.5);x.lineTo(W,H);x.fill()};
-      wave(y,4,.018,1.5,'#8b7356');
-      // a car, floating once the water is high enough
-      const cy=Math.min(446,y+24)+Math.sin(t*1.5)*3*up,cx=150+up*40+Math.sin(t*.4)*12;x.save();x.translate(cx,cy);x.rotate(Math.sin(t*1.1)*.04*up-.05*up);
-      x.fillStyle='#c93a3a';x.beginPath();x.roundRect(-78,-34,156,40,14);x.fill();x.beginPath();x.moveTo(-48,-32);x.lineTo(-28,-64);x.lineTo(30,-64);x.lineTo(52,-32);x.fill();x.fillStyle='#cfe3ee';x.beginPath();x.moveTo(-37,-34);x.lineTo(-22,-57);x.lineTo(-2,-57);x.lineTo(-2,-34);x.fill();x.beginPath();x.moveTo(5,-34);x.lineTo(5,-57);x.lineTo(26,-57);x.lineTo(40,-34);x.fill();x.fillStyle='#26262c';for(const w of [-46,46]){x.beginPath();x.arc(w,6,15,0,7);x.fill()}x.restore();
-      wave(y+16,5,.014,-1.9,'rgba(128,104,76,.93)');
-      for(const b of bits){const X=(b[0]+t*b[3])%(W+80)-40,Y=y+30+b[1]+Math.sin(t*1.6+b[0])*3;x.save();x.translate(X,Y);x.rotate(Math.sin(t+b[0])*.15);x.fillStyle='#4f3a28';x.beginPath();x.roundRect(-b[2],-4,b[2]*2,8,4);x.fill();x.restore()}
-      wave(y+56,6,.011,2.3,'rgba(112,90,65,.72)');wave(y+108,7,.009,-2.1,'rgba(97,77,55,.75)');
-      x.strokeStyle='rgba(255,255,255,.24)';x.lineWidth=3;x.beginPath();for(let i=0;i<26;i++){const X=(i*79+t*34)%(W+80)-40,Y=y+26+(i*37)%130;x.moveTo(X,Y);x.quadraticCurveTo(X+18,Y-5,X+38,Y)}x.stroke();
-      rain(x,rn,t,.42,.12);
-    }},
-  storm(){
-    const trees=forest(7,440,190),rn=drops(230),cl=Array.from({length:46},()=>({x:R()*W*1.3,y:R()*170-30,s:230+R()*230,v:10+R()*16,d:R()<.55})); let bolt,last=-9,nextAt=1.6;
-    const strike=()=>{let X=180+R()*600,Y=110;const p=[[X,Y]],side=[];while(Y<400){X+=(R()-.5)*76;Y+=24+R()*26;p.push([X,Y]);if(R()<.3&&side.length<3){const b=[[X,Y]];let a=X,c=Y,d=R()<.5?-1:1;for(let i=0;i<4;i++){a+=d*(14+R()*22);c+=14+R()*18;b.push([a,c])}side.push(b)}}return[p,...side]};
-    return(x,t)=>{
-      if(t>=nextAt){bolt=strike();last=t;nextAt=t+5+R()*2.5;thunder(.7)}
-      const g=Math.max(0,1-(t-last)/1.1); // one soft glow that fades for more than a second
-      skyOf(x,'#1b2233','#343f57','#5d6a80');hill(x,392,14,.008,'#26303a');
-      for(const c of cl)puff(x,c.d?'dark':'grey',((c.x+t*c.v)%(W*1.3))-W*.15,c.y,c.s,.85);
-      if(g>0&&bolt){const [X]=bolt[0][0];puff(x,'glow',X,110,620,g*.32);x.globalAlpha=g;x.lineJoin='round';x.lineCap='round';
-        bolt.forEach((b,i)=>{for(const [w,c] of [[i?8:14,'rgba(170,190,255,.35)'],[i?2:4.5,'#f6f4ff']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();b.forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.stroke()}})}
-      x.globalAlpha=1;hill(x,438,9,.012,'#1c2a22');house(x,400,452,.9,'#54586a','#2b2d3c','#ffd777');
-      for(const b of trees)if(b.x<370||b.x>590)tree(x,b,t*1.9,.07,'#15181c','#1e2f28');
-      hill(x,484,5,.02,'#131d18');rain(x,rn,t,.5,.3);
-    }},
-};
-function film(k){
-  const me=++run,x=$('film').getContext('2d'),draw=SCENE[k](),t0=performance.now();noise(k);
-  const frame=()=>{if(me!==run)return;if(!document.hidden){x.globalAlpha=1;draw(x,(performance.now()-t0)/1000+.01)}requestAnimationFrame(frame)};frame();
-}
-// ---------- Weather sounds, kept low so the voice stays clear
-let snd=[],hiss;
-function quiet(){snd.forEach(g=>{try{g.gain.setTargetAtTime(0,g.context.currentTime,.15);setTimeout(()=>g.disconnect(),900)}catch{}});snd=[]}
+// ---------- The sound of the weather, made here and kept low so the voice stays clear
+let snd=[],hiss,run=0;
+function quiet(){run++;snd.forEach(g=>{try{g.gain.setTargetAtTime(0,g.context.currentTime,.15);setTimeout(()=>g.disconnect(),900)}catch{}});snd=[]}
 function buffer(ac){if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}return hiss}
-function layer(o,type,f,vol,q=.7){const s=o.ac.createBufferSource(),b=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;g.gain.setTargetAtTime(vol,o.ac.currentTime,.5);s.connect(b).connect(g).connect(o.to);s.start(0,R()*2);snd.push(g)}
+function layer(o,type,f,vol,sway=0){
+  const t=o.ac.currentTime,s=o.ac.createBufferSource(),q=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);s.loop=true;q.type=type;q.frequency.value=f;q.Q.value=.7;g.gain.value=0;g.gain.setTargetAtTime(vol,t,.5);s.connect(q).connect(g).connect(o.to);s.start(0,R()*2);snd.push(g);
+  if(sway){const w=o.ac.createOscillator(),d=o.ac.createGain();w.frequency.value=.16;d.gain.value=f*sway;w.connect(d).connect(q.frequency);w.start()} // the wind comes and goes
+}
 function noise(k){
-  quiet();const me=run;
+  quiet();if(!k)return;const me=run;
   setTimeout(()=>{const o=K.out();if(!o||me!==run)return;
     if(k==='fire'){layer(o,'lowpass',260,.13);layer(o,'bandpass',900,.025);crackle(me)}
+    if(k==='camp')crackle(me);
     if(k==='flood'){layer(o,'lowpass',520,.1);layer(o,'bandpass',1800,.02)}
-    if(k==='storm'){layer(o,'bandpass',2600,.035);layer(o,'lowpass',380,.06)}},350);
+    if(k==='storm'){layer(o,'bandpass',2600,.035);layer(o,'lowpass',380,.06);roar(me,1400)}
+    if(k==='wind'){layer(o,'bandpass',520,.11,.55);layer(o,'bandpass',1500,.02,.4)}
+    if(k==='hail'){layer(o,'bandpass',2600,.02);patter(me)}},350);
 }
-function burst(f,vol,len,delay=0){const o=K.out();if(!o)return;const t=o.ac.currentTime+delay,s=o.ac.createBufferSource(),b=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.25,len*.2));g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(g).connect(o.to);s.start(t,R());s.stop(t+len)}
-function crackle(me){if(me!==run)return;burst(1500+R()*2500,.05+R()*.08,.03+R()*.03);setTimeout(()=>crackle(me),60+R()*260)}
-function thunder(d){burst(150,.5,2.6,d)}
+function burst(type,f,vol,len){const o=K.out();if(!o)return;const t=o.ac.currentTime,s=o.ac.createBufferSource(),q=o.ac.createBiquadFilter(),g=o.ac.createGain();s.buffer=buffer(o.ac);q.type=type;q.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.25,len*.2));g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(q).connect(g).connect(o.to);s.start(t,R());s.stop(t+len)}
+function crackle(me){if(me!==run)return;burst('lowpass',1500+R()*2500,.05+R()*.08,.03+R()*.03);setTimeout(()=>crackle(me),60+R()*260)}
+function patter(me){if(me!==run)return;burst('bandpass',2200+R()*3800,.05+R()*.1,.02+R()*.02);setTimeout(()=>patter(me),25+R()*85)}
+function roar(me,ms){setTimeout(()=>{if(me!==run)return;burst('lowpass',150,.5,2.6);roar(me,6000+R()*4000)},ms)}
 
-// ---------- The start page: fire, flood and storm, with the bunny who reads the weather
+// ---------- The start page: fire, flood and storm, with the bunny who reads the weather. The TV shows real pictures
 const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,bun=(x,y,s)=>T(x,y,s,Art.bust('bunny')),paw=(x,y,s=.7,r=0)=>T(x,y,1,Art.paw('bunny',0,0,s),r);
 const PICK={
- guess:big(b(Q(-148,-138,296,214,24),'#4a4080','#322a5e')+BOX(-132,-122,264,182,14,'#8fd6ff')+P('M-132 60V0Q-60-26 0-4T132-12V60Z','#8fd97c')+G('🔥',-94,-78,70)+G('⛈️',94,-76,84)+G('🌊',-92,18,72)+b('M-60 76H60L74 132H-74Z','#3c3369','#2a2350')+bun(24,62,.66)+paw(-38,104,.72)+paw(86,104,.72)),
+ guess:big(b(Q(-148,-138,296,214,24),'#4a4080','#322a5e')+BOX(-132,-122,264,182,14,'#8fd6ff')+`<svg x="-132" y="-122" width="264" height="182" viewBox="0 0 264 182"><image href="weather/tv.webp" width="264" height="182" preserveAspectRatio="xMidYMid slice"/></svg>`+b('M-60 76H60L74 132H-74Z','#3c3369','#2a2350')+bun(24,62,.66)+paw(-38,104,.72)+paw(86,104,.72)),
  safe:big(b('M-118 132V-20H118V132Z','#ffe3ad','#f2c987')+b('M-148-10L-92-104H92L148-10Z','#e0573f','#b93c28')+BOX(56,-134,30,44,4,'#b93c28')+BOX(-74,6,148,104,12,'#fff')+`<g clip-path="url(#pane)">${BOX(-64,16,128,86,7,'#ffd98a')}${bun(0,78,.5)}</g>`+BOX(-82,104,164,13,6,'#c9814a')+paw(-36,104,.5)+paw(36,104,.5)+L('M-130-130L-138-108M-96-138L-104-116M128-132L120-110M104-116L98-98','#dff1ff',6)),
  bag:big(P('M-44-96Q-44-132 0-132T44-96','none','stroke="#a51c3c" stroke-width="15"')+G('🔦',-62,-92,84,-16)+G('water',58,-88,70,10)+G('🩹',2,-98,66,-8)+b('M-104-50Q-104-88-50-88H50Q104-88 104-50L116 140H-116Z','#ff5476','#d23558')+b('M-98-52Q0-28 98-52L102 20Q0 44-102 20Z','#ff7a94','#e0506e')+BOX(-16,8,32,30,8,'#ffbf24')+G('⭐',0,88,56))};
 const drop=(x,y)=>`M${x} ${y}l-9 30`,tall=(x,y,z,c='#3a2a22')=>T(x,y,z,L('M0 90V-20M0 40L-26 4M0 26L28-10',c,10)+[[-30,-10,26],[2,-38,32],[34,-22,26],[0,0,24]].map(([a,d,r])=>E(a,d,r,r*.72,'#4d6b3c')).join(''));
@@ -209,10 +212,12 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
  <path d="M860 560Q1100 470 1440 520V810H860Z" fill="#4f7d5a"/>${tall(1330,470,1.300)}${tall(960,520,1)}
  <g class="far">${T(720,520,1,b('M-96 90V6H96V90Z','#ffe3ad','#f2c987')+b('M-120 10L-74-56H74L120 10Z','#e0573f','#b93c28')+BOX(-20,26,40,40,5,'#8fd6ff'))}</g>${T(560,540,1,BOX(-5,-20,10,110,3,'#8b95b5')+`<path d="M0-74L40-34 0 6-40-34Z" fill="#ffca2c" stroke="#fff" stroke-width="5"/>`+BOX(-5,-56,10,28,4,'#2b1a5a')+E(0,-18,6,6,'#2b1a5a'))}
  <path d="M0 640Q60 618 120 640T240 640 360 640 480 640 600 640 720 640 840 640 960 640 1080 640 1200 640 1320 640 1440 640V810H0Z" fill="#4aa9e0"/><path d="M0 690Q60 668 120 690T240 690 360 690 480 690 600 690 720 690 840 690 960 690 1080 690 1200 690 1320 690 1440 690V810H0Z" fill="#2f8fce"/><path d="M0 745Q60 725 120 745T240 745 360 745 480 745 600 745 720 745 840 745 960 745 1080 745 1200 745 1320 745 1440 745V810H0Z" fill="#2478b5"/></svg>`;
-K.init({line:true,music:'calm',title:'Wild Weather',host:'bunny',pickSay:'What is the weather? What do you do? Pick a game.',scene,
+K.init({line:true,music:'calm',title:'Wild Weather',host:'bunny',pickSay:'Guess the weather, stay safe, or pack a bag. Pick a game.',scene,
  colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b4e6e3',sign:['#ff8420','#2f9bff']},
- picks:[{id:'guess',label:'What is it?',k:'#7c5cf0',k2:'#5636c2',art:PICK.guess,levels:2,total:5},{id:'safe',label:'Stay safe',k:'#f0730a',k2:'#b75002',art:PICK.safe,levels:2,total:5},{id:'bag',label:'Pack a bag',k:'#1f9d55',k2:'#14713c',art:PICK.bag,levels:2,total:1}],
- play(v,l){mode=v;lv=l;$('stage').innerHTML='';round()},round,fit,leave(){run++;live++;quiet();K.onRead(null);document.body.classList.remove('pack','wide')}});
+ picks:[{id:'look',label:'What is it?',k:'#7c5cf0',k2:'#5636c2',art:PICK.guess,levels:3,total:5},{id:'safe',label:'Stay safe',k:'#f0730a',k2:'#b75002',art:PICK.safe,levels:2,total:5},{id:'bag',label:'Pack a bag',k:'#1f9d55',k2:'#14713c',art:PICK.bag,levels:2,total:1}],
+ play(v,l){mode=v;lv=l;task=null;$('stage').innerHTML='';round()},round,fit,leave(){live++;quiet();$('film')?.firstChild?.pause?.();K.onRead(null);$('choices').classList.remove('seen');document.body.classList.remove('pack','side','two')}});
+// Ready for the first question: its film or photo
+for(const f of [next.look[0],next.safe])setTimeout(()=>media(f.peek().src),1200);
 }
 </script>
 </body>

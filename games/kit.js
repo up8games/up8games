@@ -24,15 +24,20 @@ const ICON={
 const em=(e,cls='')=>typeof Pics!=='undefined'&&Pics.has(e)?Pics.svg(e,cls):`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="53" font-size="80" text-anchor="middle" dominant-baseline="central">${e}</text></svg>`;
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-// A bag gives every value once before any repeats, and never the same twice running
+// A bag gives every value once before any repeats, and never the same twice running. It remembers what was shown, also the next day.
+// bag.peek() tells what comes next, so a game can fetch its picture in time
 const SEEN='up8-seen';let seen={},bags=0;try{seen=JSON.parse(localStorage.getItem(SEEN))||{}}catch{}
 function bag(list,name=bags++){
-  const id=`${document.title}/${name}/${list.length}`;let last;
-  return()=>{
-    let rest=list.map((_,i)=>i).filter(i=>!seen[id]?.includes(i));
-    if(!rest.length){seen[id]=[];rest=list.map((_,i)=>i).filter(i=>i!==last||list.length<2)}
-    last=rest[Math.random()*rest.length|0];(seen[id]||=[]).push(last);try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch{}
-    return list[last]};
+  const id=`${document.title}/${name}/${list.length}`,all=list.map((_,i)=>i);let last,next=-1;
+  const choose=()=>{
+    let rest=all.filter(i=>!seen[id]?.includes(i));
+    if(!rest.length){ // all shown: start again. In a long list, the half that came last stays away the longest
+      const n=all.length;seen[id]=n>5?seen[id].slice(-(n>>1)):[];
+      rest=all.filter(i=>n>5?!seen[id].includes(i):i!==last||n<2)}
+    return rest[Math.random()*rest.length|0]};
+  const take=()=>{last=next<0?choose():next;next=-1;(seen[id]||=[]).push(last);try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch{}return list[last]};
+  take.peek=()=>list[next<0?next=choose():next];
+  return take;
 }
 
 // Music, effects, the voice and the two mute buttons live in sound.js, which the home page uses too
