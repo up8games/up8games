@@ -16,7 +16,8 @@
 #room canvas{width:100%;height:100%;display:block}
 #left2{display:flex;align-items:center;gap:calc(var(--u)*.3)}#left2 svg{width:calc(var(--u)*4.6);transition:filter .3s,opacity .3s}#left2 .off{filter:grayscale(1) brightness(.75);opacity:.35}
 #ring{position:absolute;border-radius:50%;border:max(4px,calc(var(--u)*.6)) solid #fff;translate:-50% -50%;pointer-events:none;animation:ring 1.1s ease-in-out infinite}
-#night{position:absolute;inset:0;pointer-events:none}#night svg{width:100%;height:100%}
+#halo{position:absolute;width:25%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 238 200/.7),rgb(255 226 170/.3) 42%,transparent);opacity:0;transition:opacity .35s}#halo.on{opacity:1}
+#night{position:absolute;inset:0;pointer-events:none}#night svg{width:100%;height:100%;filter:drop-shadow(0 0 .5vmin #c9ff7a) drop-shadow(0 0 1.2vmin rgb(190 255 110/.6))}
 .dark.line #cap,.dark.line #ask{color:#fff}.dark #game{background:#1b2350}
 @keyframes ring{50%{transform:scale(1.14)}}
 /* My day */
@@ -96,26 +97,31 @@ function sort(){
    [{k:'#2fb8a8',k2:'#137a6e',html:face('big'),label:'Feels good'},{k:'#ff8a5c',k2:'#c4481a',html:face('sad','shut',L('M-22-60q-9-9 0-15t0-15M0-64q-9-9 0-15t0-15M22-60q-9-9 0-15t0-15'.replace(/-60|-64/g,y=>y),'#ff5476',0)),label:'Too much'}],
    yes=>{const t='You know what feels good!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
 }
-// ---------- 3. Sleep well: a real room at night. Turn off everything that keeps us awake. Bulbs show how many are left
-const THINGS={tv:'The TV is off.',lamp:'The lamp is off.',ipad:'The iPad is off.',music:'The music is off.',window:'The curtains are closed.',phone:'The phone is off.',game:'The game is off.',light:'The big light is off.'};
-const NUM=['zero','one','two','three','four','five','six','seven','eight'];let room;
+// ---------- 3. Sleep well: a real room in the evening. Turn off everything that keeps us awake, then close the curtains. Bulbs show how many are left
+const THINGS={tv:'The TV is off.',lamp:'The lamp is off.',ipad:'The iPad is off.',music:'The music is off.',phone:'The phone is off.',game:'The game is off.',light:'The big light is off.'};
+const NUM=['zero','one','two','three','four','five','six','seven'];let room;
 function sleep(){
-  const m=(lv===1?[3,4,5]:[6,7,8])[n-1]||5,always=lv===1?['light']:[],rest=K.shuffle(Object.keys(THINGS).filter(k=>!always.includes(k))),on=[...always,...rest].slice(0,m);let miss=0,wait=false;
+  const m=(lv===1?[3,4,5]:[5,6,7])[n-1]||5,always=lv===1?['light']:[],rest=K.shuffle(Object.keys(THINGS).filter(k=>!always.includes(k))),on=[...always,...rest].slice(0,m);let miss=0,wait=false,open=true;
   document.body.classList.add('dark');$('stage').innerHTML='<div id="room"></div>';room=null;
   const bulbs=()=>`<span id="left2">${Array.from({length:m},(_,i)=>K.em('💡',i<on.length?'':'off')).join('')}</span>`;
-  const show=(quiet,before='')=>{const t=`${on.length} left`;K.ask(bulbs(),t,`${before}${NUM[on.length]} left.`,quiet)};
+  const ring=k=>{const q=room.box(k);$('ring')?.remove();if(q)$('room').insertAdjacentHTML('beforeend',`<i id="ring" style="left:${q.x*100}%;top:${q.y*100}%;width:${Math.max(q.w*116,10)}%;aspect-ratio:1"></i>`)};
+  const glow=()=>$('halo')?.classList.toggle('on',on.includes('light'));
   K.ask(bulbs(),`${m} things are on.`,`Time to sleep! ${K.cap(NUM[m])} things are on.| Turn them off.`);
-  const me=live;Room.load().then(()=>{if(me!==live||!$('room'))return;room=Room.mount($('room'),{on:[...on]})});
+  const me=live;Room.load().then(()=>{if(me!==live||!$('room'))return;room=Room.mount($('room'),{on:[...on,'window'],moon:1.3});const q=room.box('light');$('room').insertAdjacentHTML('beforeend',`<i id="halo" style="left:${q.x*100}%;top:${(q.y+q.h*.1)*100}%"></i>`);glow()});
+  const night=()=>{wait=true;K.ask('','It is dark and quiet.','Now it is dark and quiet.',true);
+    later(()=>{$('room').insertAdjacentHTML('beforeend',`<div id="night"><svg viewBox="0 0 640 360">${[[34,34,1],[64,18,.7],[104,30,1.200],[146,16,.8],[176,40,.7],[524,34,.9],[560,62,.7],[588,26,1.200],[612,70,.8]].map(([x,y,z],i)=>`<g class="cell" style="animation-delay:${i*.12}s">${T(x,y,z,P('M0-8L2.300-2.700 8-2.400 3.600 1.300 5 7 0 3.900-5 7-3.600 1.300-8-2.400-2.300-2.700Z','#eaffb8'),i*25)}</g>`).join('')}</svg></div>`);const t='Good night! Sleep well.';K.ask(K.em('🌙'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)},3000)};
   $('stage').onclick=e=>{
-    if(!room||wait||!on.length||!K.inside($('room'),e.clientX,e.clientY)||!K.guard(250))return;
+    if(!room||wait||!K.inside($('room'),e.clientX,e.clientY)||!K.guard(250))return;
     const k=room.hit(e.clientX,e.clientY),i=on.indexOf(k);
-    if(i<0){miss++;K.fx('click');if(miss>1)hint();return K.speak(k&&!THINGS[k]?'That can stay.':'Look for a light or a screen.')}
-    miss=0;$('ring')?.remove();on.splice(i,1);room.set(k,false);K.fx('pop',m-on.length);
-    if(on.length){show(true);return K.speak(`${THINGS[k]} ${K.cap(NUM[on.length])} left.`)}
-    wait=true;K.ask('','It is dark and quiet.',`${THINGS[k]} Now it is dark and quiet.`);
-    later(()=>{$('room').insertAdjacentHTML('beforeend',`<div id="night"><svg viewBox="0 0 640 360">${[[90,50,3],[170,30,2],[250,64,2.500],[420,36,2],[500,70,3],[570,30,2.500],[330,24,2]].map(([x,y,r])=>`<circle class="cell" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}</svg></div>`);const t='Good night! Sleep well.';K.ask(K.em('🌙'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)},2400)};
-  // After two misses a ring shows one thing that is still on
-  const hint=()=>{const q=room.box(on[0]);$('ring')?.remove();if(q)$('room').insertAdjacentHTML('beforeend',`<i id="ring" style="left:${q.x*100}%;top:${q.y*100}%;width:${Math.max(q.w*116,10)}%;aspect-ratio:1"></i>`)};
+    // The curtains may be closed at any time
+    if(k==='window'&&open){open=false;miss=0;$('ring')?.remove();room.set('window',false);K.fx('whoosh');if(!on.length)night();return K.speak('The curtains are closed.'+(on.length?'':' Now it is dark and quiet.'))}
+    if(!on.length){K.fx('click');ring('window');return K.speak('Now close the curtains.')}
+    // After two misses a ring shows one thing that is still on
+    if(i<0){miss++;K.fx('click');if(miss>1)ring(on[0]);return K.speak(k&&!THINGS[k]&&k!=='window'?'That can stay.':'Look for a light or a screen.')}
+    miss=0;$('ring')?.remove();on.splice(i,1);room.set(k,false);glow();K.fx('pop',m-on.length);
+    if(on.length){K.ask(bulbs(),`${on.length} left`,`${K.cap(NUM[on.length])} left.`,true);return K.speak(`${THINGS[k]} ${K.cap(NUM[on.length])} left.`)}
+    if(!open){night();return K.speak(`${THINGS[k]} Now it is dark and quiet.`)}
+    K.ask('','Now close the curtains.','Now close the curtains.',true);K.speak(`${THINGS[k]} Now close the curtains.`);later(()=>{if(open)ring('window')},4000)};
 }
 // ---------- 4. My day: do it! Five things from morning to night, and every one fills the battery
 const kid=(x,y,z,opt={})=>T(x,y,z,People.full(p,opt)),finger=(x,y)=>`<g class="poke">${G('👉',x,y,64,-135)}</g>`;

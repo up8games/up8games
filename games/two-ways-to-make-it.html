@@ -201,13 +201,14 @@ function repeat(){
 }
 function message(aloud){
   if(home)return 'Pick a number to make.';
-  if(S.phase==='end')return `Both ways make ${S.n}!`;
+  const n=aloud?W[S.n]:S.n;
+  if(S.phase==='end')return `Both ways make ${n}!`;
   const rep=repeat();
   if(rep==='same')return 'You already made that way. Try another.';
   if(rep)return 'Those parts are just swapped. Try another.';
   if(!left())return sum(now(),aloud);
-  if(S.phase==='first')return `Make ${S.n}. Tap a part box.`;
-  return left()===S.n?`Way 1 is saved. Make ${S.n} a new way.`:`Make ${S.n} a new way.`;
+  if(S.phase==='first')return `Make ${n}. Tap a part box.`;
+  return left()===S.n?`Way 1 is saved. Make ${n} a new way.`:`Make ${n} a new way.`;
 }
 
 const {fx,hush}=Sound, speak=t=>Sound.speak(t);
@@ -218,6 +219,7 @@ const warm=()=>repeat()?`Good try! ${message(true)}`:!home&&(S.phase==='end'||!l
 const A=[76,0,79,0,76,0,72,0, 74,0,76,74,72,0,69,0, 72,0,69,0,72,74,76,0, 74,0,0,79,74,0,0,0],
       B=[81,0,79,76,79,0,76,0, 72,0,76,0,81,0,79,0, 77,0,76,0,74,0,72,0, 74,76,74,71,72,0,0,0];
 Sound.tune([...A,...A.slice(0,24),74,0,71,0,72,0,0,0,...B,...A.slice(0,24),74,0,71,0,72,0,0,0],[48,45,53,55],.3);
+Sound.voice('all','two-ways-to-make-it');
 
 // Drawing
 const pic=(o,g)=>`<svg viewBox="0 0 100 100" ${g?'class="ghost"':''} aria-hidden="true">${g?$(o).innerHTML:`<use href="#${o}"/>`}</svg>`;

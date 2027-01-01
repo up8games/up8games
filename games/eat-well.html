@@ -28,7 +28,9 @@
 @keyframes spin{to{transform:rotate(360deg)}}.whirl{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
 @keyframes dive{from{transform:translateY(-110px)}}.dive{animation:dive .45s ease-in}
 #go{width:auto;height:calc(var(--u)*10);padding:0 calc(var(--u)*5);background:#e6305c;box-shadow:0 calc(var(--u)*.9) 0 #ad1a40;color:#fff;font:400 calc(var(--u)*5)/1 var(--show);display:block}
-@media(max-aspect-ratio:12/10){#pack{flex-direction:column;gap:calc(var(--u)*3)}#lunch{width:100%;height:auto;max-height:55%}#list{width:auto;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*3)}#list>b{grid-column:1/-1}#shelf{flex-wrap:wrap}.food footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.food #choices{grid-area:c}.food #left{grid-area:l}.food #next{grid-area:n;position:static}#side{width:auto;min-height:calc(var(--u)*9)}#shelf .item{width:calc(var(--u)*22);height:calc(var(--u)*17)}.hold{width:100%;height:auto}}
+@media(max-aspect-ratio:12/10){#pack{flex-direction:column;gap:calc(var(--u)*3)}#lunch{width:100%;height:auto;max-height:55%}#list{width:auto;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*3)}#list>b{grid-column:1/-1}#shelf{flex-wrap:wrap}.food footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.food #choices{grid-area:c}.food #left{grid-area:l}.food #next{grid-area:n;position:static}#side{width:auto;min-height:calc(var(--u)*9)}#shelf .item{width:calc(var(--u)*22);height:calc(var(--u)*17)}#stage{container-type:size}.hold{width:min(100cqw,177cqh);height:auto}#list~.hold{width:min(100cqw,(100cqh - var(--u)*21)*1.77)}}
+/* Nearly square windows are not tall enough for two rows of cards */
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:12/10){body:not(.six) #shelf:has(.item:nth-child(5)) .item{width:calc(var(--u)*15.2);height:calc(var(--u)*15.5)}#list{grid-template-columns:repeat(3,auto)}#list~.hold{width:min(100cqw,(100cqh - var(--u)*17)*1.77)}}
 </style>
 </head>
 <body>

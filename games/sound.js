@@ -110,16 +110,27 @@ const FX={
 };
 function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[kind](ac.currentTime+.01,i)}
 
-// ---------- The voice. Recorded lines come from a voice file; the device's own voice only helps out when a line is missing.
+// ---------- The voice. Recorded lines come in small files per game; the device's own voice only helps out when a line has no recording.
 // A bar | in a line joins two recordings without a pause
-const PACK={},made={};let waiting=null;
+const RECORDED=false; // true as soon as the folder voice/ holds the recordings (made with tools/record-voice.py)
+const PACK={},WHERE={},files={};let made={},ready=null;
 const cut=t=>(t.match(/[^.?!|]+[.?!]*\|?/g)||[]).filter(s=>/[a-z0-9]/i.test(s));
-const key=s=>s.toLowerCase().replace(/[^a-z0-9?' ]+/g,' ').replace(/\s+/g,' ').trim();
+const key=s=>s.toLowerCase().replace(/[^a-z0-9?' ]+/g,' ').replace(/\s+/g,' ').trim()+(/\|\s*$/.test(s)?'|':'');
+// A word in the middle of a line sounds different from the same word at the end. Is there no recording for the middle, then the other one will do
+const known=k=>PACK[k]||WHERE[k],find=s=>{const k=key(s);return known(k)?k:k.replace('|','')};
 const add=p=>Object.assign(PACK,p);
-const pack=src=>{waiting=new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>{waiting=null;r()};document.head.append(s);setTimeout(r,6000)})};
+const load=f=>files[f]||=new Promise(r=>{const s=document.createElement('script');s.src=`voice/${f}.js`;s.onload=s.onerror=r;document.head.append(s)});
+// The first file of a game has the lines it uses most, and says in which file the others are. Those come in quietly, one by one
+const where=(game,list)=>list.forEach((keys,i)=>keys.forEach(k=>WHERE[k]??=`${game}-${i+2}`));
+async function voice(...games){
+  if(!RECORDED)return;
+  await(ready=Promise.all(games.map(load)));ready=null;
+  for(const f of new Set(Object.values(WHERE)))await load(f);
+}
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 // Can every part of this line be said with a recording? Always yes while there are no recordings at all
-const can=t=>!Object.keys(PACK).length||cut(t).every(s=>PACK[key(s)]);
-const clip=k=>made[k]||=ac.decodeAudioData(Uint8Array.from(atob(PACK[k]),c=>c.charCodeAt(0)).buffer);
+const can=t=>!RECORDED||cut(t).every(s=>known(find(s)));
+const clip=k=>{if(Object.keys(made).length>90)made={};return made[k]||=ac.decodeAudioData(Uint8Array.from(atob(PACK[k]),c=>c.charCodeAt(0)).buffer)};
 let reading=0,playing=[],until=0,heard; // reading goes up when something new is said, so an older line stops by itself
 const talking=()=>!!(synth?.speaking||ac&&ac.currentTime<until);
 function hush(){reading++;playing.forEach(s=>{try{s.stop()}catch{}});playing=[];until=0;synth?.cancel()}
@@ -134,14 +145,17 @@ function device(t,me,done){
   const go=()=>{if(went)return;went=true;clearTimeout(tm);if(me===reading)done?.()},tm=setTimeout(go,2500+t.length*130);
   if(v)u.voice=v;u.lang=v?v.lang:'en-AU';u.rate=.9;u.pitch=1.04;u.onend=go;synth.speak(u);
 }
-function utter(t,me,done){
-  if(waiting)return waiting.then(()=>{if(me===reading)utter(t,me,done)});
-  const parts=cut(t),keys=parts.map(key);
-  if(ac?.state==='running'&&keys.length&&keys.every(k=>PACK[k]))return Promise.all(keys.map(clip)).then(b=>{
+function utter(t,me,done,turn=0){
+  const mine=f=>()=>{if(me===reading)f()},parts=cut(t),keys=parts.map(find),need=keys.filter(k=>!PACK[k]&&WHERE[k]).map(k=>load(WHERE[k]));
+  if(turn<2&&(ready||need.length))return within(Promise.all([ready,...need]),6000).then(mine(()=>utter(t,me,done,turn+1)));
+  const help=()=>{Sound.missing?.(t);device(t.replace(/\|/g,' ').replace(/\s+/g,' '),me,done)};
+  if(!keys.length||!keys.every(k=>PACK[k]))return help();
+  // The browser still holds the sound back: give it a moment, and leave the line out if it stays quiet
+  if(ac?.state!=='running'){wake();return setTimeout(mine(()=>ac?.state==='running'?utter(t,me,done,2):setTimeout(mine(()=>done?.()),800)),400)}
+  Promise.all(keys.map(clip)).then(b=>{
     if(me!==reading)return;let w=ac.currentTime+.03;
-    b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.connect(vob);s.start(w);playing.push(s);w+=x.duration+(parts[i].includes('|')?0:.14)});
-    until=w;setTimeout(()=>{if(me===reading)done?.()},(w-ac.currentTime)*1000)});
-  Sound.missing?.(t);device(t.replace(/\|/g,' ').replace(/\s+/g,' '),me,done);
+    b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.connect(vob);s.start(w);playing.push(s);w+=x.duration+(parts[i].includes('|')?0:.3)});
+    until=w-.3;setTimeout(mine(()=>done?.()),(until-ac.currentTime)*1000)},mine(help));
 }
 function speak(t,done){hush();if(!t||!set.sound)return;utter(t,reading,done)}
 // Reads lines one by one and tells the game which one, so it can light up the picture. Works with the sound off too
@@ -155,5 +169,5 @@ function readAll(list,on,done){
 // For games with their own sounds: null while the sound is off or the browser still blocks it
 const out=()=>set.sound&&ac?.state==='running'?{ac,to:fxb}:null;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>{show();wake()}):setTimeout(()=>{show();wake()});
-return{show,tune,fx,speak,readAll,hush,wake,rest,out,add,pack,key,can,talking,get on(){return{...set}},get state(){return ac?.state}};
+return{show,tune,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state}};
 })();
