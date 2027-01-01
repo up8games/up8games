@@ -32,6 +32,7 @@
  .side #game{row-gap:calc(var(--u)*2.6)}.side footer{grid-template:"l c n" auto/minmax(0,1fr) auto minmax(0,1fr)!important;align-items:end}.side #left{justify-self:start}.side #next{justify-self:end}
  .side .choice{flex:0 1 auto;width:min(calc(var(--u)*34),24.5vh)}
 }
+@media(min-aspect-ratio:12/10){.post{display:none}}
 /* The bag for an emergency */
 #sack{height:100%;aspect-ratio:1.06;max-width:96%}#sack>svg{width:100%;height:100%}#sack.over{transform:scale(1.03)}#sack .cell{animation:pop .45s;transform-box:fill-box;transform-origin:center}
 .pack footer{height:calc(var(--u)*15)}#shelf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*13)));justify-content:center;gap:calc(var(--u)*1.2);width:100%}#shelf .item{height:calc(var(--u)*14);font-size:max(13px,calc(var(--u)*1.75))}#shelf .used{visibility:hidden}
@@ -208,9 +209,9 @@ const PICK={
 const drop=(x,y)=>`M${x} ${y}l-9 30`,tall=(x,y,z,c='#3a2a22')=>T(x,y,z,L('M0 90V-20M0 40L-26 4M0 26L28-10',c,10)+[[-30,-10,26],[2,-38,32],[34,-22,26],[0,0,24]].map(([a,d,r])=>E(a,d,r,r*.72,'#4d6b3c')).join(''));
 const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="wild"><stop offset="0" stop-color="#ff9a4a"/><stop offset=".24" stop-color="#ffc98a"/><stop offset=".46" stop-color="#9fd0ea"/><stop offset=".68" stop-color="#7d93c4"/><stop offset="1" stop-color="#4b4a8c"/></linearGradient><clipPath id="pane"><rect x="-64" y="16" width="128" height="86" rx="7"/></clipPath></defs><rect width="1440" height="810" fill="url(#wild)"/>
  ${[[60,150,2.300],[230,90,1.800],[330,190,1.400]].map(([x,y,z])=>cloud(x,y,z,'#a5705c','#8a5646')).join('')}${[[1060,110,2.300],[1260,160,2.700],[1420,90,2.200]].map(([x,y,z])=>cloud(x,y,z,'#6c6cae','#55558f')).join('')}${G('⚡',1160,330,170,8)}${G('⚡',1370,300,120,-8)}${L(Array.from({length:26},(_,i)=>drop(980+(i*71)%460,250+(i*53)%260)).join(''),'#cfe3ff',5,'opacity=".7"')}
- <path d="M0 520Q160 440 330 500T620 560V810H0Z" fill="#7a4632"/>${[[40,470,130],[140,430,170],[250,455,140],[345,490,110]].map(([x,y,z])=>G('🔥',x,y,z)).join('')}<path d="M0 560Q200 500 420 560T760 620V810H0Z" fill="#5d3527"/>${tall(90,520,1.300)}${tall(400,540,1.100)}
- <path d="M860 560Q1100 470 1440 520V810H860Z" fill="#4f7d5a"/>${tall(1330,470,1.300)}${tall(960,520,1)}
- <g class="far">${T(720,520,1,b('M-96 90V6H96V90Z','#ffe3ad','#f2c987')+b('M-120 10L-74-56H74L120 10Z','#e0573f','#b93c28')+BOX(-20,26,40,40,5,'#8fd6ff'))}</g>${T(560,540,1,BOX(-5,-20,10,110,3,'#8b95b5')+`<path d="M0-74L40-34 0 6-40-34Z" fill="#ffca2c" stroke="#fff" stroke-width="5"/>`+BOX(-5,-56,10,28,4,'#2b1a5a')+E(0,-18,6,6,'#2b1a5a'))}
+ <path d="M0 520Q160 440 330 490Q520 545 690 690V810H0Z" fill="#7a4632"/>${[[40,470,130],[140,430,170],[250,455,140],[345,490,110]].map(([x,y,z])=>G('🔥',x,y,z)).join('')}<path d="M0 570Q200 520 400 580Q560 630 680 720V810H0Z" fill="#5d3527"/>${tall(90,520,1.300)}${tall(400,540,1.100)}
+ <path d="M770 690Q960 520 1160 500T1440 510V810H770Z" fill="#4f7d5a"/>${tall(1330,470,1.300)}${tall(960,520,1)}
+ <g class="far">${T(720,520,1,b('M-96 90V6H96V90Z','#ffe3ad','#f2c987')+b('M-120 10L-74-56H74L120 10Z','#e0573f','#b93c28')+BOX(-20,26,40,40,5,'#8fd6ff'))}</g><g class="post">${T(560,540,1,BOX(-5,-20,10,110,3,'#8b95b5')+`<path d="M0-74L40-34 0 6-40-34Z" fill="#ffca2c" stroke="#fff" stroke-width="5"/>`+BOX(-5,-56,10,28,4,'#2b1a5a')+E(0,-18,6,6,'#2b1a5a'))}</g>
  <path d="M0 640Q60 618 120 640T240 640 360 640 480 640 600 640 720 640 840 640 960 640 1080 640 1200 640 1320 640 1440 640V810H0Z" fill="#4aa9e0"/><path d="M0 690Q60 668 120 690T240 690 360 690 480 690 600 690 720 690 840 690 960 690 1080 690 1200 690 1320 690 1440 690V810H0Z" fill="#2f8fce"/><path d="M0 745Q60 725 120 745T240 745 360 745 480 745 600 745 720 745 840 745 960 745 1080 745 1200 745 1320 745 1440 745V810H0Z" fill="#2478b5"/></svg>`;
 K.init({line:true,music:'calm',title:'Wild Weather',host:'bunny',pickSay:'Guess the weather, stay safe, or pack a bag. Pick a game.',scene,
  colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',hill:'#b4e6e3',sign:['#ff8420','#2f9bff']},
