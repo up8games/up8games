@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>More or Less</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3)}
+.side{position:relative;display:grid;place-content:center;min-height:0;border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.9) 0 var(--edge);transition:transform .15s}
+.side:not(:disabled):hover{transform:translateY(-4px)}.side:disabled{cursor:default}
+.heap{display:grid;grid-template-columns:repeat(var(--c),var(--s))}
+.heap span{width:var(--s);height:var(--s);padding:5%;transform:translate(var(--x),var(--y))}
+.heap svg{width:100%;height:100%;filter:drop-shadow(0 0 1px rgb(43 26 90/.45))}
+.side b{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*1.5);min-width:1.5em;padding:0 .25em;border-radius:.4em;background:#2b1a5a;color:#fff;font-size:calc(var(--u)*6.5);line-height:1.35;font-weight:700;animation:pop .4s}
+.tower{grid-template-rows:repeat(5,var(--s))}
+.tower span{transform:none;animation:pop .35s}
+.extra{background:#ffe07a;border-radius:24%}
+.side.yes{outline:calc(var(--u)*.9) solid #0f9255}.side.no{opacity:.5;animation:shake .4s}
+.tile svg{width:calc(var(--u)*17)}.tile .two{display:flex;gap:calc(var(--u)*1)}.tile .two svg{width:calc(var(--u)*11)}
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+const nextPair=K.bag([['star','apple'],['car','flower'],['fish','ball'],['apple','car'],['ball','star'],['flower','fish']]);
+const MAX=[5,10,20], GAP=[2,2,3]; // smallest difference, so the groups never look the same
+let mode='more',lv=0,nums,things,want,stage,jig,nextWant,nextLeft;
+const Q=()=>want==='more'?'Which has more?':'Which has less?';
+
+function round(same){
+  K.clear();
+  if(!same){
+    const max=MAX[lv],gap=GAP[lv],low=lv===2?3:1;
+    const big=low+gap+Math.floor(Math.random()*(max-low-gap+1)), small=low+Math.floor(Math.random()*(big-gap-low+1));
+    nums=nextLeft()?[big,small]:[small,big]; things=K.shuffle(nextPair()); want=nextWant();
+    jig=nums.map(n=>Array.from({length:n},()=>[Math.random()*2-1,Math.random()*2-1]));
+  }
+  stage='ask';draw();
+  K.ask(K.pic(want==='more'?'tall':'short')+'?',Q(),Q());
+}
+const goal=()=>nums.indexOf(want==='more'?Math.max(...nums):Math.min(...nums));
+function draw(){
+  const tower=stage!=='ask', small=Math.min(...nums), cols=MAX[lv]/5;
+  $('stage').innerHTML=nums.map((n,i)=>{
+    const cells=tower
+      // Towers: filled from the floor up, so the taller one has more. The extras stand out once it is solved
+      ?Array.from({length:5*cols},(_,c)=>{const k=(4-Math.floor(c/cols))*cols+c%cols;return k<n?`<span class="${stage==='done'&&k>=small?'extra':''}">${K.pic(things[i])}</span>`:'<i></i>'}).join('')
+      :jig[i].map(()=>`<span>${K.pic(things[i])}</span>`).join('');
+    return `<button class="side ${stage==='done'&&i===goal()?'yes':''} ${tower&&i!==goal()?'no':''}" data-i="${i}" ${stage==='done'||(tower&&i!==goal())?'disabled':''} aria-label="${i?'Right':'Left'} group${tower?', '+n:''}">${tower?`<b>${n}</b>`:''}<div class="heap ${tower?'tower':''}">${cells}</div></button>`}).join('');
+  fit();
+}
+function fit(){
+  const side=$('stage').firstChild; if(!side)return;
+  const w=side.clientWidth*.9,h=side.clientHeight*.92,top=Math.max(...nums),cols=MAX[lv]/5,tower=stage!=='ask';
+  // Both groups always use the same picture size: bigger pictures must never look like more
+  const {s,c}=tower?{s:Math.min(w*.66/cols,h/5),c:cols}:K.best(w,h,top,top>10?[4,5]:[2,3,4]);
+  const size=Math.min(s,h*.42);
+  document.querySelectorAll('.heap').forEach((e,i)=>{
+    e.style.setProperty('--s',size+'px');e.style.setProperty('--c',tower?c:Math.min(c,nums[i]));
+    if(!tower)[...e.children].forEach((x,k)=>{x.style.setProperty('--x',jig[i][k][0]*size*.07+'px');x.style.setProperty('--y',jig[i][k][1]*size*.07+'px')});
+  });
+}
+function tapped(e){
+  const b=e.target.closest('.side'); if(!b||b.disabled||stage==='done'||!K.guard())return;
+  if(+b.dataset.i!==goal()){stage='help';draw();K.fx('no');K.say(Q());K.speak(`Good try! Look at the towers. ${Q()}`);return}
+  stage='done';draw();
+  const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than ${K.W[y]}.`;
+  K.ask(K.pic('pal')+x+K.pic(things[goal()],'item'),`${x} is ${want} than ${y}.`,said,true);
+  K.won();K.speak(`${K.cheer()} ${said}`);
+}
+K.init({title:'More or Less',pickText:'More, less, or both?',pickSay:'Do you want to find more, less, or both?',
+ colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',deep:'#d27c00'},beat:.28,
+ tune:[74,0,0,78,76,0,74,0, 71,0,74,0,79,0,0,0, 76,0,73,0,69,0,73,0, 74,0,78,0,74,0,0,0, 78,0,74,0,71,0,74,0, 79,0,78,0,76,0,74,0, 73,0,76,0,79,0,76,0, 78,0,76,0,74,0,0,0],
+ bass:[50,43,45,50,47,43,45,50],
+ pages:MAX.map(m=>'1 to '+m),
+ tiles:()=>[
+  {value:'more',k:'#7442e8',k2:'#5527bd',label:'More',html:K.pic('tall')+'<span style="font-size:calc(var(--u)*5)">More</span>'},
+  {value:'less',k:'#0a78cf',k2:'#07569a',label:'Less',html:K.pic('short')+'<span style="font-size:calc(var(--u)*5)">Less</span>'},
+  {value:'both',k:'#d4337f',k2:'#9c1c58',label:'Both',html:`<span class="two">${K.pic('tall')}${K.pic('short')}</span><span style="font-size:calc(var(--u)*5)">Both</span>`}],
+ pick(v,p){mode=v;lv=p;nextLeft=K.bag([0,0,1,1]);const w=K.bag(['more','less','more','less']);nextWant=()=>mode==='both'?w():mode;round()},
+ round,fit});
+$('stage').onclick=tapped;
+}
+</script>
+</body>
+</html>

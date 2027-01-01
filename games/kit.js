@@ -1,0 +1,171 @@
+// Shared by the UP8games games: start page, header, voice, music, sound effects, answers and reward stars.
+// A game calls Kit.init({...}) once, then uses the helpers it returns.
+const Kit=(()=>{
+const SPRITES=`<symbol id="pal" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="star" viewBox="0 0 100 100"><path d="M50 10 62 37 91 40 69 60 76 89 50 74 24 89 31 60 9 40 38 37Z" fill="#ff5a5f" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 10 62 37 91 40 69 60 76 89 50 74Z" fill="#e23d4f"/><path class="d" d="M43 42 49 29" stroke="#ffd0cb" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="apple" viewBox="0 0 100 100"><path d="M50 32C36 20 10 26 11 54 12 78 30 94 42 90 48 88 52 88 58 90 70 94 88 78 89 54 90 26 64 20 50 32Z" fill="#e8313f" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 30C49 20 52 13 57 7" fill="none" stroke="#5b3216" stroke-width="6" stroke-linecap="round"/><path class="d" d="M58 20C64 8 76 7 84 10 80 21 70 26 58 20Z" fill="#8fd14a" stroke="#fff" stroke-width="3"/><path class="d" d="M23 54C22 44 27 38 34 36" fill="none" stroke="#ffb7b5" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="fish" viewBox="0 0 100 100"><path d="M8 52C20 24 50 20 70 44L92 26C88 42 88 62 92 78L70 60C50 84 20 80 8 52Z" fill="#ff7a1a" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M44 30C52 44 52 60 44 74" fill="none" stroke="#fff" stroke-width="7"/><circle class="d" cx="26" cy="46" r="5.5" fill="#24143f"/></symbol><symbol id="car" viewBox="0 0 100 100"><path d="M8 70V52C8 47 12 45 18 44L30 26C32 23 34 22 38 22H62C66 22 68 23 70 26L81 44C89 45 92 48 92 54V70Z" fill="#1684e0" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M30 44 39 30H47V44ZM53 30H62L71 44H53Z" fill="#d9f1ff"/><g class="d" fill="#24143f" stroke="#fff" stroke-width="5"><circle cx="28" cy="71" r="11"/><circle cx="72" cy="71" r="11"/></g></symbol><symbol id="flower" viewBox="0 0 100 100"><circle cx="50" cy="22" r="23" fill="#fff"/><circle cx="74" cy="36" r="23" fill="#fff"/><circle cx="74" cy="64" r="23" fill="#fff"/><circle cx="50" cy="78" r="23" fill="#fff"/><circle cx="26" cy="64" r="23" fill="#fff"/><circle cx="26" cy="36" r="23" fill="#fff"/><circle cx="50" cy="22" r="18" fill="#e0358a"/><circle cx="74" cy="36" r="18" fill="#e0358a"/><circle cx="74" cy="64" r="18" fill="#e0358a"/><circle cx="50" cy="78" r="18" fill="#e0358a"/><circle cx="26" cy="64" r="18" fill="#e0358a"/><circle cx="26" cy="36" r="18" fill="#e0358a"/><circle cx="50" cy="50" r="17" fill="#ffca2c"/></symbol><symbol id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#7442e8" stroke="#fff" stroke-width="7"/><path d="M22 26C44 40 44 60 22 74M78 26C56 40 56 60 78 74" fill="none" stroke="#ffca2c" stroke-width="9"/></symbol><symbol id="circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#e8313f" stroke="#fff" stroke-width="8"/></symbol><symbol id="square" viewBox="0 0 100 100"><rect x="13" y="13" width="74" height="74" rx="13" fill="#1684e0" stroke="#fff" stroke-width="8"/></symbol><symbol id="triangle" viewBox="0 0 100 100"><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#fff" stroke-width="20" stroke-linejoin="round" paint-order="stroke"/><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#ffc21f" stroke-width="6" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 100 100"><path d="M50 86C10 58 8 42 12 30 18 12 42 12 50 30 58 12 82 12 88 30 92 42 90 58 50 86Z" fill="#a02bd1" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/></symbol><symbol id="tall" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="short" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="hand" viewBox="0 0 100 100"><path d="M38 52V18a9 9 0 0 1 18 0v24l22 5c8 2 11 8 10 15l-3 20c-1 7-6 11-13 11H52c-6 0-10-2-14-7L20 64c-7-9 3-18 11-12Z" fill="#fff" stroke="#2b1a5a" stroke-width="6" stroke-linejoin="round"/></symbol>`;
+const W=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+for(let i=21;i<30;i++)W.push('twenty-'+W[i-20]);
+W.push('thirty');
+const cap=s=>s[0].toUpperCase()+s.slice(1), $=i=>document.getElementById(i);
+const pic=(id,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><use href="#${id}"/></svg>`;
+const ICON={
+  home:'<path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/>',
+  levels:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
+  talk:'<path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M17 9c1.500 2 1.500 4 0 6M20 6c3 4 3 8 0 12"/>',
+  music:'<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="slash" d="M3 3l18 18"/>',
+  again:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',
+  next:'<path d="M4 12h15M13 6l6 6-6 6"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// A bag gives every value once before any repeats, and never the same twice running
+function bag(list){let b=[],last;return()=>{if(!b.length){b=shuffle(list);if(b.length>1&&b.at(-1)===last)b.unshift(b.pop())}return last=b.pop()}}
+
+// Sound and voice choices are shared by all games on this device
+let set={music:true,voice:true,fx:true,who:''};
+try{const s=JSON.parse(localStorage.getItem('up8')||'{}');set={music:s.music!==false,voice:s.voice!==false,fx:s.fx!==false,who:typeof s.who==='string'?s.who:''}}catch{}
+const keep=()=>{try{localStorage.setItem('up8',JSON.stringify(set))}catch{}};
+
+// Voice: the device's own, warmest first, a little higher and slower for young children
+const synth=window.speechSynthesis; let utter;
+const WARM=/natural|premium|enhanced|neural/i, KIND=/karen|natasha|matilda|google uk english female|samantha|sonia|libby|jenny|aria|ava|allison|serena|kate|moira|tessa|catherine|zira|hazel/i;
+const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|junior|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak/i;
+function voices(){
+  const rate=v=>{const l=v.lang.replace('_','-');return (KIND.test(v.name)?8:0)+(WARM.test(v.name)?6:0)+(l==='en-AU'?5:l==='en-GB'?2:0)};
+  return synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!ODD.test(v.name)).sort((a,b)=>rate(b)-rate(a)).slice(0,8);
+}
+function speak(t,force){
+  if(!synth||!(force||set.voice))return;
+  if(synth.speaking||synth.pending)synth.cancel();
+  utter=new SpeechSynthesisUtterance(t);
+  const v=voices(), pick=v.find(x=>x.name===set.who)||v[0]; if(pick)utter.voice=pick;
+  utter.lang=pick?pick.lang:'en-AU'; utter.rate=.88; utter.pitch=1.2; synth.speak(utter);
+}
+
+let TUNE=[0],BASS=[48],BEAT=.3;
+// Sound: music and effects are made by the browser itself, nothing is downloaded
+let ac,bus,fxb,at=0,next=0;
+function wake(){
+  if(document.hidden){ac?.suspend();return}
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();bus=ac.createGain();fxb=ac.createGain();bus.connect(ac.destination);fxb.connect(ac.destination);setInterval(tick,150)}
+  if(ac.state!=='running')ac.resume().then(tick,()=>{});else tick();
+}
+function note(m,t,vol,len,to=bus){
+  for(const [k,v] of [[1,1],[4,.18]]){
+    const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=440*2**((m-69)/12)*k;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+len/k**.5);
+    o.connect(g).connect(to);o.start(t);o.stop(t+len);
+  }
+}
+function tick(){
+  if(!ac||ac.state!=='running')return;
+  const now=ac.currentTime;
+  bus.gain.setTargetAtTime(!set.music?0:synth?.speaking?.18:1,now,.1); // quieter while the voice reads
+  if(!set.music)return;
+  if(next<now)next=now+.08;
+  while(next<now+.6){
+    const n=TUNE[at%TUNE.length], bar=Math.floor(at/8)%BASS.length, step=at%8;
+    if(n)note(n,next,.08,.7);
+    if(step===0)note(BASS[bar],next,.11,1); else if(step===4)note(BASS[bar]+7,next,.07,.8);
+    at++; next+=BEAT;
+  }
+}
+// Each effect is a few notes: [pitch, start, length, loudness]
+const FX={
+  click:()=>[[84,0,.09,.09]],
+  pop:i=>[[[60,62,64,67,69,72,74,76,79,81][i%10],0,.28,.22]],
+  note:i=>[[[60,67,72,76][i],0,.45,.24]],
+  good:()=>[[72,0,.3,.17],[76,.09,.3,.17],[79,.18,.3,.17],[84,.27,.7,.2]],
+  no:()=>[[57,0,.22,.17],[53,.15,.4,.17]],
+  win:()=>[[67,0,.3,.17],[72,.1,.3,.17],[76,.2,.3,.17],[79,.3,.3,.17],[76,.42,.25,.15],[79,.52,.3,.17],[84,.64,1,.22],[72,.64,1,.13]],
+};
+function fx(kind,i=0){
+  if(!set.fx)return; wake(); if(!ac)return;
+  const t=ac.currentTime+.01; for(const [m,d,len,vol] of FX[kind](i))note(m,t+d,vol,len,fxb);
+}
+// Browsers only allow sound after a click, so it starts with the first one
+document.addEventListener('click',wake,true);
+document.addEventListener('visibilitychange',()=>{if(ac)wake()});
+const showMusic=()=>document.querySelectorAll('.music').forEach(b=>b.setAttribute('aria-pressed',set.music));
+
+const CHEER=['Great job!','Well done!','You did it!','Super!']; let cheers=0;
+const cheer=()=>CHEER[cheers++%CHEER.length];
+
+let G, stars=0, line='', page=0, onRead=null, quiet=0, inGame=false;
+const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
+
+// pic: what the students see. text: one short line for the adult. said: what the voice reads
+function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;if(!quietly)speak(line)}
+function showStars(){$('stars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',stars+' of 5 stars')}
+
+function home(){
+  synth?.cancel(); inGame=false; onRead=null; G.leave?.();
+  $('home').hidden=false;$('game').hidden=true;document.body.classList.remove('play');
+  $('pages').innerHTML=(G.pages||[]).map((p,i)=>`<button class="btn" data-p="${i}" aria-pressed="${i===page}">${p}</button>`).join('');
+  $('pages').hidden=!G.pages;
+  $('tiles').innerHTML=G.tiles(page).map((t,i)=>`<button class="tile" data-t="${i}" aria-label="${t.label}" style="--k:${t.k};--k2:${t.k2}">${t.html}</button>`).join('');
+  line=G.pickSay;
+}
+function play(v){
+  inGame=true;stars=0;showStars();$('home').hidden=true;$('game').hidden=false;document.body.classList.add('play');
+  G.pick(v,page);
+}
+// Answer buttons. A wrong one fades out, so the choice gets easier and nobody gets stuck
+function choose(list,right,wrong){
+  $('choices').innerHTML=list.map((c,i)=>`<button class="choice" data-c="${i}" aria-label="${c.label}">${c.html}</button>`).join('');
+  $('choices').onclick=e=>{
+    const b=e.target.closest('[data-c]'); if(!b||b.disabled||!guard())return;
+    const c=list[b.dataset.c];
+    if(c.ok){$('choices').onclick=null;b.classList.add('yes');right(c)}
+    else{b.disabled=true;b.classList.add('no');fx('no');wrong(c)}
+  };
+}
+const clear=()=>{$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
+// Round finished: one more reward star, and the Next button appears
+function won(){
+  stars=Math.min(5,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===5?'win':'good');
+  $('next').disabled=false;$('next').classList.add('show');
+}
+// As large as fits: n pictures in a w x h space, trying the given numbers of columns
+function best(w,h,n,cols){let s=0,c=1;for(const k of cols){const v=Math.min(w/k,h/Math.ceil(n/k));if(v>s+.5){s=v;c=k}}return{s:Math.floor(s),c}}
+
+function init(game){
+  G=game;TUNE=game.tune;BASS=game.bass;BEAT=game.beat;
+  const r=document.documentElement.style;for(const k of ['bg','ray','soft','deep'])r.setProperty('--'+k,game.colors[k]);
+  document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SPRITES}</svg>
+  <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(720 380)">${Array.from({length:15},(_,i)=>`<path d="M0 0 1800-110V110Z" transform="rotate(${i*24})"/>`).join('')}</g></svg>
+  <section id="home"><div class="bar"><button id="site" class="btn round" aria-label="All games" title="All games" hidden>${icon('home')}</button>${pic('pal','big')}<div class="title"><h1>${game.title}</h1><p>${game.pickText}</p></div>
+   <button class="btn round talk" aria-label="Read to me" title="Read to me">${icon('talk')}</button><button class="btn round music" aria-label="Music" title="Music">${icon('music')}</button><button id="grown" class="btn">Grown-ups</button></div>
+   <div id="pages"></div><div id="tiles"></div></section>
+  <section id="game" hidden><div class="bar"><button id="back" class="btn round" aria-label="Choose again" title="Choose again">${icon('levels')}</button><div class="title"><h1 id="ask"></h1><p id="cap" aria-live="polite"></p></div>
+   <div id="stars" role="img"></div><button class="btn round talk" aria-label="Read to me" title="Read to me">${icon('talk')}</button><button class="btn round music" aria-label="Music" title="Music">${icon('music')}</button></div>
+   <main id="stage"></main>
+   <footer><button id="again" class="btn round" aria-label="Start this one again" title="Start this one again">${icon('again')}</button><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
+  <section id="party" hidden><div>${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}${pic('pal')}</div><button id="on" aria-label="Keep playing">${icon('next')}</button></section>
+  <dialog id="dlg" aria-label="For grown-ups"><h2>For grown-ups</h2><div><button id="voice" class="btn"></button><button id="other" class="btn">Try a different voice</button><button id="fx" class="btn"></button><button id="full" class="btn">Full screen</button><button id="close" class="btn">Done</button></div></dialog>`);
+  showMusic();
+  const labels=()=>{$('voice').textContent=synth?`Voice: ${set.voice?'on':'off'}`:'No voice here';$('voice').disabled=$('other').disabled=!synth;$('fx').textContent=`Sound effects: ${set.fx?'on':'off'}`};
+  labels();
+  document.querySelectorAll('.music').forEach(b=>b.onclick=()=>{set.music=!set.music;keep();showMusic();wake()});
+  document.querySelectorAll('.talk').forEach(b=>{b.onclick=()=>onRead?onRead():speak(line,true)});
+  $('tiles').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('click');play(G.tiles(page)[b.dataset.t].value)};
+  $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;page=+b.dataset.p;fx('click');home();$('pages').children[page].focus({preventScroll:true})};
+  $('back').onclick=()=>{if(guard(500)){fx('click');home()}};
+  $('again').onclick=()=>{if(guard(600)){fx('click');if($('next').disabled===false){stars--;showStars()}G.round(true)}};
+  $('next').onclick=()=>{
+    if($('next').disabled||!guard(700))return;
+    if(stars<5){fx('click');return G.round()}
+    G.leave?.();$('party').hidden=false;fx('win');speak('Hooray! Five stars!');$('on').focus();
+  };
+  $('on').onclick=()=>{if(!guard(700))return;fx('click');$('party').hidden=true;stars=0;showStars();G.round()};
+  $('grown').onclick=()=>$('dlg').showModal(); $('close').onclick=()=>$('dlg').close();
+  $('voice').onclick=()=>{set.voice=!set.voice;if(!set.voice)synth.cancel();keep();labels()};
+  $('fx').onclick=()=>{set.fx=!set.fx;keep();labels();fx('good')};
+  $('other').onclick=()=>{const v=voices();if(v.length<2){$('other').textContent='No other voices on this device';return}
+    const i=v.findIndex(x=>x.name===set.who);set.who=v[(Math.max(i,0)+1)%v.length].name;keep();speak("Hello! Let's play.",true)};
+  if(!document.fullscreenEnabled)$('full').hidden=true;
+  $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{$('full').textContent='Full screen is blocked here'})};
+  if(location.hash==='#site'){$('site').hidden=false;$('site').onclick=()=>{synth?.cancel();parent.postMessage('all-games','*')}}
+  new ResizeObserver(()=>{if(inGame)G.fit?.()}).observe($('stage'));
+  home();
+}
+return{init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
+})();

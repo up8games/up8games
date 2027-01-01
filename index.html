@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>UP8games</title>
+<meta name="claude:search" content="A bright start page for classroom learning games. One game at a time is shown big on a sunburst stage with a large Play button; a row of picture buttons below picks another game. Made for a computer shown on a whiteboard. Games: Two Ways to Make It (number bonds), Count, Patterns, and More or Less. Also known as a games dashboard, menu or launcher.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* --u is the size everything follows: 1% of the 16:9 stage that fits this window */
+:root{--ink:#2b1a5a;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:light;margin:0;overflow:hidden;background:#ffc21f;color:var(--ink);font:600 20px/1.1 Fredoka,ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+svg{display:block;overflow:visible}h1,p{margin:0}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:6px solid var(--ink);outline-offset:5px}
+#all{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);overflow:hidden}
+#rays{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}#rays g{fill:var(--ray)}
+#all>*:not(#rays){position:relative}
+#logo{display:flex;align-items:center;gap:calc(var(--u)*1);padding:calc(var(--u)*2) calc(var(--u)*3.2) 0;font-size:max(24px,calc(var(--u)*3.2));font-weight:700}
+#logo svg{width:max(42px,calc(var(--u)*5.4))}
+#stage{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*7);padding:0 4vw}
+#art{flex:none;width:calc(var(--u)*29);height:calc(var(--u)*29);padding:calc(var(--u)*3);border-radius:calc(var(--u)*5);background:var(--card);box-shadow:0 calc(var(--u)*1.2) 0 var(--card2);transform:rotate(-4deg)}
+#art svg{width:100%;height:100%}
+#txt{width:calc(var(--u)*33)}
+h1{font-size:calc(var(--u)*6.7);font-weight:700;line-height:.98;text-wrap:balance}
+#go{margin-top:calc(var(--u)*2.8);min-width:calc(var(--u)*23);height:calc(var(--u)*9.2);padding:0 calc(var(--u)*4);border-radius:99px;background:#e6305c;box-shadow:0 calc(var(--u)*1) 0 #ad1a40;color:#fff;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);font-size:calc(var(--u)*4.2);font-weight:700}
+#go svg{width:calc(var(--u)*5)}
+#go:active{transform:translateY(calc(var(--u)*.7));box-shadow:0 calc(var(--u)*.3) 0 #ad1a40}
+#dock{justify-self:center;margin:calc(var(--u)*2.2) 16px calc(var(--u)*2.8);display:flex;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.1) calc(var(--u)*1.5);border-radius:calc(var(--u)*3);background:#fff;box-shadow:0 calc(var(--u)*.7) 0 var(--dock)}
+#dock>*{--t:min(calc(var(--u)*8.2),calc(78vw/var(--n)));flex:none;width:var(--t);height:var(--t);padding:calc(var(--t)*.13);border-radius:calc(var(--t)*.25)}
+#dock svg{width:100%;height:100%}
+#dock [aria-pressed=true]{outline:calc(var(--u)*.6) solid var(--ink);outline-offset:0;transform:translateY(calc(var(--u)*-1.5)) scale(1.12);margin:0 calc(var(--u)*.7)}
+#dock span{background:#f4efe2}#dock span svg{opacity:.28}
+@media(hover:hover){#go:hover{background:#d3264f}#art:hover{transform:rotate(-2deg) scale(1.02)}#dock button:not([aria-pressed=true]):hover{transform:translateY(calc(var(--u)*-.8))}}
+@media(prefers-reduced-motion:no-preference){#art,#dock button{transition:transform .2s}}
+/* A narrow or tall window: picture above the name */
+@media(max-aspect-ratio:12/10){
+ :root{--u:min(1.55vw,1.12vh)}
+ #txt{width:auto!important}#stage{flex-direction:column;gap:calc(var(--u)*4)}
+ #txt{width:auto;text-align:center}#go{margin-inline:auto}
+}
+#play{position:fixed;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pal" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="star" viewBox="0 0 100 100"><path d="M50 10 62 37 91 40 69 60 76 89 50 74 24 89 31 60 9 40 38 37Z" fill="#ff5a5f" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 10 62 37 91 40 69 60 76 89 50 74Z" fill="#e23d4f"/><path class="d" d="M43 42 49 29" stroke="#ffd0cb" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="ways" viewBox="0 0 200 200"><path d="M75 82 50 110M125 82 150 110" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="38" y="25" width="124" height="66" rx="20" fill="#4c20b3"/><rect x="38" y="18" width="124" height="66" rx="20" fill="#7442e8"/><text x="100" y="68" text-anchor="middle" font-size="50" font-weight="700" fill="#fff">4</text><rect x="4" y="113" width="88" height="72" rx="20" fill="#0a6e3f"/><rect x="4" y="106" width="88" height="72" rx="20" fill="#0f9255"/><rect x="108" y="113" width="88" height="72" rx="20" fill="#dd9d00"/><rect x="108" y="106" width="88" height="72" rx="20" fill="#ffca2c"/><use href="#star" x="27" y="120" width="42" height="42"/><use href="#star" x="113" y="114" width="27" height="27"/><use href="#star" x="163" y="114" width="27" height="27"/><use href="#star" x="138" y="143" width="27" height="27"/></symbol><symbol id="apple" viewBox="0 0 100 100"><path d="M50 32C36 20 10 26 11 54 12 78 30 94 42 90 48 88 52 88 58 90 70 94 88 78 89 54 90 26 64 20 50 32Z" fill="#e8313f" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 30C49 20 52 13 57 7" fill="none" stroke="#5b3216" stroke-width="6" stroke-linecap="round"/><path class="d" d="M58 20C64 8 76 7 84 10 80 21 70 26 58 20Z" fill="#8fd14a" stroke="#fff" stroke-width="3"/><path class="d" d="M23 54C22 44 27 38 34 36" fill="none" stroke="#ffb7b5" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="count" viewBox="0 0 200 200"><use href="#apple" x="6" y="88" width="84" height="84"/><use href="#apple" x="110" y="88" width="84" height="84"/><use href="#apple" x="58" y="14" width="84" height="84"/></symbol><symbol id="beads" viewBox="0 0 200 200"><path d="M6 62H194M6 138H194" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="28" cy="62" r="21" fill="#ff5a5f" stroke="#fff" stroke-width="6"/><circle cx="76" cy="62" r="21" fill="#ffca2c" stroke="#fff" stroke-width="6"/><circle cx="124" cy="62" r="21" fill="#ff5a5f" stroke="#fff" stroke-width="6"/><circle cx="172" cy="62" r="21" fill="#ffca2c" stroke="#fff" stroke-width="6"/><circle cx="28" cy="138" r="21" fill="#1684e0" stroke="#fff" stroke-width="6"/><circle cx="76" cy="138" r="21" fill="#ff7a1a" stroke="#fff" stroke-width="6"/><circle cx="124" cy="138" r="21" fill="#1684e0" stroke="#fff" stroke-width="6"/><circle cx="172" cy="138" r="21" fill="#ff7a1a" stroke="#fff" stroke-width="6"/></symbol><symbol id="more" viewBox="0 0 200 200"><rect x="34" y="142" width="50" height="38" rx="9" fill="#1684e0" stroke="#fff" stroke-width="6"/><rect x="34" y="104" width="50" height="38" rx="9" fill="#1684e0" stroke="#fff" stroke-width="6"/><rect x="34" y="66" width="50" height="38" rx="9" fill="#1684e0" stroke="#fff" stroke-width="6"/><rect x="34" y="28" width="50" height="38" rx="9" fill="#1684e0" stroke="#fff" stroke-width="6"/><rect x="116" y="142" width="50" height="38" rx="9" fill="#ff5a5f" stroke="#fff" stroke-width="6"/><rect x="116" y="104" width="50" height="38" rx="9" fill="#ff5a5f" stroke="#fff" stroke-width="6"/></symbol></svg>
+<div id="all">
+ <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(560 420)"><path d="M0 0 1800 -110V110Z" transform="rotate(0)"/><path d="M0 0 1800 -110V110Z" transform="rotate(24)"/><path d="M0 0 1800 -110V110Z" transform="rotate(48)"/><path d="M0 0 1800 -110V110Z" transform="rotate(72)"/><path d="M0 0 1800 -110V110Z" transform="rotate(96)"/><path d="M0 0 1800 -110V110Z" transform="rotate(120)"/><path d="M0 0 1800 -110V110Z" transform="rotate(144)"/><path d="M0 0 1800 -110V110Z" transform="rotate(168)"/><path d="M0 0 1800 -110V110Z" transform="rotate(192)"/><path d="M0 0 1800 -110V110Z" transform="rotate(216)"/><path d="M0 0 1800 -110V110Z" transform="rotate(240)"/><path d="M0 0 1800 -110V110Z" transform="rotate(264)"/><path d="M0 0 1800 -110V110Z" transform="rotate(288)"/><path d="M0 0 1800 -110V110Z" transform="rotate(312)"/><path d="M0 0 1800 -110V110Z" transform="rotate(336)"/></g></svg>
+ <div id="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pal"/></svg>UP8games</div>
+ <main id="stage">
+  <button id="art" tabindex="-1" aria-hidden="true"></button>
+  <div id="txt"><h1 id="name" aria-live="polite"></h1><button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Play</button></div>
+ </main>
+ <nav id="dock" aria-label="Games"></nav>
+</div>
+<script>
+{
+// To add a game: put its file in games/, draw a 200 x 200 <symbol> above, and add a line here.
+// id is the file name and the link (#id). bg, ray, dock: the stage. card, card2: the picture card.
+const GAMES=[
+ {id:'two-ways-to-make-it',name:'Two Ways to Make It',pic:'ways',bg:'#ffc21f',ray:'#ffd250',dock:'#dd9d00',card:'#ff8fb6',card2:'#e0638f'},
+ {id:'count',name:'Count',pic:'count',bg:'#4fc46a',ray:'#66d07e',dock:'#2c9a47',card:'#c9f2a5',card2:'#93cf66'},
+ {id:'patterns',name:'Patterns',pic:'beads',bg:'#16a7a3',ray:'#2bb5b1',dock:'#0c7c79',card:'#8f6bf2',card2:'#6a45cf'},
+ {id:'more-or-less',name:'More or Less',pic:'more',bg:'#ffa62b',ray:'#ffb54d',dock:'#d27c00',card:'#7fd0ff',card2:'#4ba6dc'},
+];
+const SLOTS=6; // pale places keep the row full until there are six games
+const $=i=>document.getElementById(i), pic=p=>`<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#${p}"/></svg>`;
+let at=0;
+function stage(){
+  const g=GAMES[at];
+  for(const k of ['bg','ray','dock','card','card2'])$('all').style.setProperty('--'+k,g[k]);
+  $('name').textContent=g.name; $('art').innerHTML=pic(g.pic); $('go').setAttribute('aria-label','Play '+g.name);
+  $('dock').style.setProperty('--n',Math.max(GAMES.length,SLOTS)+1);
+  $('dock').innerHTML=GAMES.map((g,i)=>`<button data-i="${i}" aria-label="${g.name}" aria-pressed="${i===at}" style="background:${g.card}">${pic(g.pic)}</button>`).join('')
+    +'<span aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#pal"/></svg></span>'.repeat(Math.max(0,SLOTS-GAMES.length));
+}
+$('dock').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;at=+b.dataset.i;stage();$('dock').children[at].focus({preventScroll:true})};
+$('go').onclick=$('art').onclick=()=>{location.hash=GAMES[at].id};
+addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d||$('all').hidden)return;
+  at=(at+d+GAMES.length)%GAMES.length; stage();
+});
+function show(){
+  const i=GAMES.findIndex(g=>'#'+g.id===location.hash), g=GAMES[i], old=$('play');
+  if(old&&old.dataset.id===g?.id)return;
+  old?.remove(); $('all').hidden=!!g;
+  if(!g)return;
+  at=i; stage();
+  const f=document.createElement('iframe');
+  f.id='play';f.dataset.id=g.id;f.title=g.name;f.allow='fullscreen; autoplay';f.src=`games/${g.id}.html#site`;
+  document.body.append(f);
+}
+addEventListener('hashchange',show);
+// The house button inside a game asks to come back here
+addEventListener('message',e=>{if(e.data==='all-games'&&e.source===$('play')?.contentWindow){location.hash='';show()}});
+stage();show();
+}
+</script>
+</body>
+</html>

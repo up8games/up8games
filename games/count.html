@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Count</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-content:center}
+.tap{width:var(--s);height:var(--s);padding:5%;transform:translate(var(--x),var(--y))}
+.tap svg{transition:transform .15s}.tap:not(.done):hover svg{transform:scale(1.06)}
+.tap b{position:absolute;right:0;bottom:0;width:50%;height:50%;box-shadow:0 0 0 max(2px,calc(var(--s)*.03)) #fff;border-radius:50%;background:#2b1a5a;color:#fff;display:grid;place-items:center;font-size:calc(var(--s)*.31);font-weight:700;animation:pop .35s}
+.tap .tick{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.now{z-index:1}.now b{background:#e6305c}
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+const THINGS={star:['star','stars'],apple:['apple','apples'],fish:['fish','fish'],car:['car','cars'],flower:['flower','flowers'],ball:['ball','balls']};
+const nextThing=K.bag(Object.keys(THINGS));
+// Each level leans to its own numbers, so "up to 20" is not full of ones and twos
+const LOW={5:1,10:3,20:8,30:15};
+let max=5,nextN,n,thing,done,asking,solved,spot,walk=0;
+const name=k=>THINGS[thing][k===1?0:1];
+
+function round(same){
+  stop(); K.clear();
+  if(!same){n=nextN();thing=nextThing();spot=Array.from({length:n},()=>[Math.random()*2-1,Math.random()*2-1])}
+  done=[];asking=solved=false;
+  $('stage').innerHTML=Array.from({length:n},(_,i)=>`<button class="tap" data-i="${i}" aria-label="${K.cap(THINGS[thing][0])}">${K.pic(thing)}</button>`).join('');
+  fit();
+  K.ask(K.pic('hand')+K.pic(thing,'item'),`Tap every ${THINGS[thing][0]} once.`,n===1?`Tap the ${name(1)}.`:`Tap the ${name(2)}, one by one. Let's count!`);
+}
+function fit(){
+  const st=$('stage'),w=st.clientWidth,h=st.clientHeight;
+  const {s,c}=K.best(w*.94,h*.94,n,n>10?[5,10]:[1,2,3,4,5]);
+  const size=Math.min(s,h*.55); st.style.gridTemplateColumns=`repeat(${c},${size}px)`; st.style.setProperty('--s',size+'px');
+  // Up to ten are a little scattered. Bigger numbers stay in rows of five or ten, which are easier to count
+  const j=n>10?0:size*.07;
+  [...st.children].forEach((e,i)=>{e.style.setProperty('--x',spot[i][0]*j+'px');e.style.setProperty('--y',spot[i][1]*j+'px')});
+}
+const TICK='<svg class="tick" viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></svg>';
+function badges(numbers){done.forEach((i,k)=>{const b=$('stage').children[i].querySelector('b');b.innerHTML=numbers?k+1:TICK})}
+
+function tapped(e){
+  const b=e.target.closest('[data-i]'); if(!b||asking||solved)return;
+  const i=+b.dataset.i;
+  if(done.includes(i))return; // one number for each thing, never two
+  done.push(i);const k=done.length;
+  $('stage').querySelector('.now')?.classList.remove('now');
+  b.classList.add('done','now');b.insertAdjacentHTML('beforeend',`<b>${k}</b>`);b.setAttribute('aria-label',`${K.cap(THINGS[thing][0])} ${k}`);
+  K.fx('pop',k-1);
+  if(k<n){K.ask(String(k),'Keep counting.',`Tap the ${name(2)}, one by one.`,true);K.speak(K.cap(K.W[k])+'!');return}
+  question();
+}
+// The numbers turn into ticks, so the student has to remember the last number
+function question(){
+  asking=true;const last=K.cap(K.W[n]);
+  K.ask('?'+K.pic(thing,'item'),`How many ${name(2)}?`,`How many ${name(2)}?`,true);
+  K.speak(`${last}! How many ${name(2)}?`);
+  walk=setTimeout(()=>{if(asking)badges(false)},1100);
+  const near=K.shuffle([n-1,n+1,n-2,n+2].filter(x=>x>0&&x<=30)).slice(0,2);
+  K.choose([n,...near].sort((a,b)=>a-b).map(x=>({html:x,label:String(x),ok:x===n})),right,wrong);
+}
+function right(){
+  clearTimeout(walk);solved=true;asking=false;badges(true);
+  K.ask(n+K.pic(thing,'item'),`${n} ${name(n)}!`,`${K.cap(K.W[n])} ${name(n)}!`,true);
+  K.won();K.speak(`${K.cheer()} ${K.cap(K.W[n])} ${name(n)}!`);
+}
+// A wrong answer brings the numbers back as help
+function wrong(){clearTimeout(walk);badges(true);K.say(`How many ${name(2)}?`);K.speak(`Good try! Look at the numbers. How many ${name(2)}?`)}
+function stop(){clearTimeout(walk)}
+
+const dots=(k,c)=>`<span class="set" style="grid-template-columns:repeat(${c},calc(var(--u)*${c>5?1.5:2.4}))">${K.pic('star').repeat(k)}</span>`;
+K.init({title:'Count',pickText:'How far do you want to count?',pickSay:'How far do you want to count?',
+ colors:{bg:'#4fc46a',ray:'#66d07e',soft:'#dff5e4',deep:'#2c9a47'},beat:.27,
+ tune:[67,0,71,0,74,0,71,0, 72,0,76,0,74,0,0,0, 72,71,69,0,72,0,69,0, 71,0,74,0,67,0,0,0, 76,0,74,0,72,0,71,0, 69,71,72,0,76,0,0,0, 74,0,71,0,67,0,71,0, 71,0,69,0,67,0,0,0],
+ bass:[43,48,50,43,48,45,43,43],
+ tiles:()=>[[5,'#7442e8','#5527bd',5],[10,'#0a78cf','#07569a',5],[20,'#e0358a','#a51c61',10],[30,'#e0560a','#a63c00',10]].map(([v,k,k2,c])=>({value:v,k,k2,label:`Count up to ${v}`,html:v+dots(v,c)})),
+ pick(v){max=v;nextN=K.bag(Array.from({length:v-LOW[v]+1},(_,i)=>i+LOW[v]));round()},
+ round,fit,leave:stop});
+$('stage').onclick=tapped;
+}
+</script>
+</body>
+</html>

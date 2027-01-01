@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Patterns</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-content:center}
+.row{display:grid;gap:calc(var(--u)*1.2) 0;padding:calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*4);background:#9fdcd9}
+.tap,.gap{width:var(--s);height:var(--s);padding:6%}
+.gap{display:grid;place-items:center}.gap span{width:100%;height:100%;border-radius:24%;border:max(4px,calc(var(--u)*.45)) dashed #fff;display:grid;place-items:center;color:#fff;font-size:calc(var(--s)*.6);font-weight:700}
+.gap.now span{background:#fff;border-color:#2b1a5a;color:#2b1a5a}
+.lit svg{animation:hop .42s}
+@keyframes hop{40%{transform:translateY(-22%) scale(1.12)}}
+.tile .set{grid-auto-flow:column}.tile .set svg{width:calc(var(--u)*4.4)}
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$;
+const SETS=[['circle','square','triangle','heart'],['star','apple','car','flower'],['fish','ball','apple','star']];
+const nextSet=K.bag([0,1,2]);
+// 0 1 2 stand for the first, second and third picture of the pattern
+const LEVELS={two:[[0,1]],double:[[0,0,1],[0,1,1],[0,0,1,1]],three:[[0,1,2]]};
+LEVELS.mix=[...LEVELS.two,...LEVELS.double,...LEVELS.three];
+let level='two',unit,things,line,at,options,timer,solved,nextUnit;
+const SHOW={2:6,3:6,4:8}, BLANKS=2;
+const end=()=>line.length-BLANKS;
+
+function round(same){
+  stop(); K.clear();
+  if(!same){
+    unit=nextUnit();things=K.shuffle(SETS[nextSet()]);
+    line=Array.from({length:SHOW[unit.length]+BLANKS},(_,i)=>unit[i%unit.length]);
+    // The easiest level has two answers, the others add a picture that is not in the pattern
+    options=K.shuffle(level==='two'?[0,1]:[0,1,2]);
+  }
+  at=end();solved=false;draw();answers();
+  K.ask(K.pic('pal')+'?','What comes next?','What comes next?',true);
+  K.onRead(()=>listen('What comes next?',true));
+  listen('What comes next?');
+}
+function draw(){
+  $('stage').innerHTML='<div class="row">'+line.map((k,i)=>i<at||solved
+    ?`<button class="tap" data-i="${i}" aria-label="${things[k]}">${K.pic(things[k])}</button>`
+    :`<div class="gap ${i===at?'now':''}"><span>${i===at?'?':''}</span></div>`).join('')+'</div>';
+  fit();
+}
+function fit(){
+  const row=$('stage').firstChild; if(!row)return;
+  const u=parseFloat(getComputedStyle(row).paddingLeft), w=$('stage').clientWidth-2*u, h=$('stage').clientHeight-2.6*u, n=line.length;
+  // One line whenever it fits. In a narrow window it breaks after a whole repeat, never in the middle of one
+  const half=Math.ceil(n/2/unit.length)*unit.length;
+  const {s,c}=K.best(w,h,n,w/n>56?[n]:[n,half]);
+  row.style.setProperty('--s',Math.min(s,h*.6)+'px');row.style.gridTemplateColumns=`repeat(${c},var(--s))`;
+}
+function stop(){clearTimeout(timer)}
+function light(i){
+  const e=$('stage').querySelectorAll('.tap')[i]; if(!e)return;
+  e.classList.remove('lit');void e.offsetWidth;e.classList.add('lit');K.fx('note',line[i]);
+}
+// Plays the pattern as a little tune: every picture has its own note
+function listen(after,force){
+  stop();speechSynthesis?.cancel?.();let i=0;const upto=solved?line.length:at;
+  const step=()=>{if(i<upto){light(i++);timer=setTimeout(step,430)}else if(after)K.speak(after,force)};
+  timer=setTimeout(step,450);
+}
+function answers(){
+  K.choose(options.map(k=>({k,html:K.pic(things[k]),label:things[k],ok:k===line[at]})),right,wrong);
+}
+function right(){
+  stop();at++;
+  if(at<line.length){K.fx('good');draw();timer=setTimeout(()=>{answers();K.ask($('ask').innerHTML,'And what comes next?','And what comes next?')},650);return}
+  solved=true;draw();K.ask(K.pic('pal')+unit.map(k=>K.pic(things[k],'item')).join(''),'You finished the pattern!','You finished the pattern!',true);
+  K.onRead(()=>listen('You finished the pattern!',true));
+  K.won();timer=setTimeout(()=>listen(`${K.cheer()} You finished the pattern!`),900);
+}
+function wrong(){K.speak('Good try! Listen again.');timer&&stop();timer=setTimeout(()=>listen('What comes next?'),1700)}
+
+const mini=(ids,u)=>`<span class="set">${u.map(i=>K.pic(ids[i])).join('')}</span>`;
+const S=SETS[0];
+K.init({title:'Patterns',pickText:'Pick a pattern.',pickSay:'Pick a pattern.',
+ colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',deep:'#0c7c79'},beat:.25,
+ tune:[65,0,69,0,72,0,69,0, 65,0,69,0,72,0,69,0, 70,0,74,0,77,0,74,0, 72,0,70,0,69,0,67,0, 77,0,76,0,74,0,72,0, 70,0,69,0,70,0,72,0, 74,0,72,0,70,0,67,0, 65,0,0,69,65,0,0,0],
+ bass:[41,41,46,48,41,46,48,41],
+ tiles:()=>[
+  {value:'two',k:'#7442e8',k2:'#5527bd',label:'Two pictures',html:mini(S,[0,1])+mini(S,[0,1])},
+  {value:'double',k:'#e0358a',k2:'#a51c61',label:'Doubles',html:mini(S,[0,0,1])+mini(S,[0,0,1])},
+  {value:'three',k:'#0a78cf',k2:'#07569a',label:'Three pictures',html:mini(S,[0,1,2])+mini(S,[0,1,2])},
+  {value:'mix',k:'#e0560a',k2:'#a63c00',label:'Mix',html:mini(['star','apple'],[0,1])+mini(S,[0,1,1])+mini(['fish','ball','car'],[0,1,2])}],
+ pick(v){level=v;nextUnit=K.bag(LEVELS[v]);round()},
+ round,fit,leave:stop});
+$('stage').onclick=e=>{const b=e.target.closest('.tap');if(!b)return;stop();light(+b.dataset.i);K.speak(K.cap(b.getAttribute('aria-label'))+'!')};
+}
+</script>
+</body>
+</html>
