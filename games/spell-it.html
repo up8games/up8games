@@ -24,21 +24,25 @@
 const K=Kit,$=K.$;
 // word, picture, two wrong spellings
 const WORDS=[
- [['cat','🐱','cet','cad'],['dog','🐶','dag','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef']],
- [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['bolt','🔩','balt','botl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok']]];
-const next=WORDS.map(w=>K.bag(w)); const kinds=K.bag(['pick','jumble','pick','jumble']);
+ [['cat','🐱','cet','cad'],['dog','🐶','dag','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef'],
+  ['log','🪵','lig','lof'],['nut','🥜','nat','nuk'],['pot','🍲','pof','pib'],['bag','🎒','bav','beg'],['gem','💎','gam','gep'],['lip','👄','lep','lib'],['bin','🗑️','ben','bim'],['pin','📌','pon','pim'],['win','🏆','wen','wim'],['hug','🤗','heg','hup'],['red','🔴','rad','rel'],['ten','🔟','tun','tep'],['man','👨','mon','mam'],['kid','🧒','ked','kib'],['hot','🥵','het','hob'],['sad','😢','sed','sab'],['cab','🚕','ceb','cag'],['run','🏃','ren','rup'],['tap','🚰','tep','tav']],
+ [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['bolt','🔩','balt','botl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
+  ['nest','🪺','nast','nets'],['king','🤴','keng','kign'],['ring','💍','reng','rign'],['fish','🐟','fesh','fihs'],['bath','🛁','beth','baht'],['rock','🪨','reck','rok'],['pink','🩷','penk','pikn'],['wink','😉','wenk','wikn'],['bank','🏦','benk','bakn'],['ball','⚽','boll','bal'],['wolf','🐺','walf','wofl'],['cold','🥶','celd','codl'],['left','⬅️','laft','letf'],['tick','✔️','teck','tik']],
+ [['frog','🐸','freg','forg'],['crab','🦀','creb','crob'],['flag','🚩','fleg','falg'],['drum','🥁','drem','durm'],['plug','🔌','pleg','pulg'],['sled','🛷','slad','seld'],['ship','🚢','shep','sihp'],['shop','🏪','shup','sohp'],['stop','🛑','stap','sotp'],['swim','🏊','swem','siwm'],['clap','👏','clep','calp'],['chip','🍟','chep','cihp'],['grin','😁','gren','girn'],['drip','💧','drep','dirp'],['trap','🪤','trep','tarp']]];
+const next=WORDS.map(w=>K.bag(w)); const kinds=K.bag(['pick','jumble','type']);
 let mode='pick',lv=0,w,kind,letters,done,miss;
 const letter=c=>c.toUpperCase();
 function round(same){
   K.clear();if(!same){w=next[lv]();kind=mode==='mix'?kinds():mode}
   $('choices').className=kind==='pick'?'pickword':'';done=0;miss=0;
-  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(kind==='jumble'?`<div id="word"></div>`:'');
+  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(kind==='jumble'?`<div id="word"></div>`:kind==='type'?'<div id="name"></div>':'');
+  if(kind==='type'){K.ask('⌨️','Listen and type the word.',`Type the word ${w[0]}.`);return K.type(w[0],$('name'),won)}
   if(kind==='pick'){
-    K.ask(K.em(w[1])+'?',`Which one says ${w[0]}?`,`Which one says ${w[0]}?`);
+    K.ask('','Which word is right?',`Which one says ${w[0]}?`);
     K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.speak(`Good try! Listen. ${K.cap(w[0])}. Which one says ${w[0]}?`));
   }else{
     do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
-    draw();K.ask(K.em(w[1])+'?',`Spell ${w[0]}. Tap the letters in order.`,`Spell ${w[0]}. What letter comes first?`);
+    draw();K.ask('','Tap the letters in order.',`Spell ${w[0]}. What letter comes first?`);
     $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');
     $('choices').onclick=tap;
   }
@@ -61,17 +65,18 @@ function tap(e){
 }
 function won(){
   const t=`${K.cap(w[0])}! ${[...w[0]].map(letter).join(', ')}. ${K.cap(w[0])}.`;
-  K.ask(K.pic('pal')+`<span>${w[0]}</span>`,`${w[0]}`,t,true);K.won();K.speak(`${K.cheer()} ${t}`);
+  K.ask(K.pic('pal'),w[0],t,true);K.won();K.speak(`${K.cheer()} ${t}`);
 }
 const show=(...a)=>a.map(x=>`<span class="set">${x}</span>`).join('');
-K.init({title:'Spell It',pickText:'Pick the word, or unjumble it.',pickSay:'Do you want to pick the word, or unjumble the letters?',
+K.init({mid:true,title:'Spell It',pickText:'Pick it, unjumble it or type it.',pickSay:'Do you want to pick the word, unjumble it, or type it?',
  colors:{bg:'#ff7fa8',ray:'#ff94b7',soft:'#ffe6ee',deep:'#d4517e'},beat:.26,
  tune:[67,0,67,71,74,0,71,0, 72,0,72,76,79,0,76,0, 74,0,71,0,67,0,71,0, 69,0,0,0,74,0,0,0, 79,0,76,0,72,0,76,0, 74,0,71,0,67,0,0,0, 69,0,72,0,71,0,69,0, 67,0,0,62,67,0,0,0],bass:[43,48,43,50,48,43,50,43],
- pages:['cat (CVC)','milk (CVCC)'],
- tiles:p=>{const a=[['cat','cet'],['milk','melk']][p],j=[['t','c','a'],['l','m','k','i']][p];return[
+ pages:['cat (CVC)','milk (CVCC)','frog (CCVC)'],
+ tiles:p=>{const a=[['cat','cet'],['milk','melk'],['frog','freg']][p],j=[['t','c','a'],['l','m','k','i'],['o','f','g','r']][p];return[
   {value:'pick',k:'#7442e8',k2:'#5527bd',label:'Pick the word',html:show(...a)+'<span class="lbl">Pick the word</span>'},
   {value:'jumble',k:'#0a78cf',k2:'#07569a',label:'Unjumble',html:`<span class="set">${j.map(x=>`<span>${x}</span>`).join('')}</span><span style="font-size:calc(var(--u)*7)">🔀</span><span class="lbl">Unjumble</span>`},
-  {value:'mix',k:'#c2410c',k2:'#8f2d05',label:'Both',html:show(a[0])+`<span class="set">${j.map(x=>`<span>${x}</span>`).join('')}</span><span class="lbl">Both</span>`}]},
+  {value:'type',k:'#0f9255',k2:'#0a6e3f',label:'Type it',html:show(a[0])+'<span style="font-size:calc(var(--u)*7)">⌨️</span><span class="lbl">Type it</span>'},
+  {value:'mix',k:'#c2410c',k2:'#8f2d05',label:'Mix',html:'<span style="font-size:calc(var(--u)*10)">🎲</span><span class="lbl">Mix</span>'}]},
  pick(v,p){mode=v;lv=p;round()},round});
 }
 </script>

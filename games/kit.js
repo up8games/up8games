@@ -109,15 +109,15 @@ const showMusic=()=>document.querySelectorAll('.music').forEach(b=>b.setAttribut
 const CHEER=['Great job!','Well done!','You did it!','Super!']; let cheers=0;
 const cheer=()=>CHEER[cheers++%CHEER.length];
 
-let G, stars=0, line='', page=0, onRead=null, quiet=0, inGame=false;
+let G, total=10, stars=0, line='', page=0, onRead=null, quiet=0, inGame=false;
 const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
 
 // pic: what the students see. text: one short line for the adult. said: what the voice reads
 function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;if(!quietly)speak(line)}
-function showStars(){$('stars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',stars+' of 5 stars')}
+function showStars(){$('stars').innerHTML=Array.from({length:total},(_,i)=>i).map(i=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
 
 function home(){
-  hush(); inGame=false; onRead=null; G.leave?.();
+  hush(); noKeys(); inGame=false; onRead=null; G.leave?.();
   $('home').hidden=false;$('game').hidden=true;document.body.classList.remove('play');
   $('pages').innerHTML=(G.pages||[]).map((p,i)=>`<button class="btn" data-p="${i}" aria-pressed="${i===page}">${p}</button>`).join('');
   $('pages').hidden=!G.pages;
@@ -139,18 +139,100 @@ function choose(list,right,wrong){
   };
 }
 let scored=false;
-const clear=()=>{scored=false;$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
+const clear=()=>{scored=false;noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
 // Round finished: one more reward star, and the Next button appears
 function won(){
-  scored=true;stars=Math.min(5,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===5?'win':'good');ready();
+  scored=true;stars=Math.min(total,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===total?'win':'good');ready();
 }
 // Shows Next without a star, for the middle of a round
 function ready(){$('next').disabled=false;$('next').classList.add('show')}
+// ---------- Typing and word cards, for the harder levels. Works with the real keyboard and by tapping the keys on the board
+let keyFn=null;
+function noKeys(){keyFn=null;document.body.classList.remove('typing','writing')}
+document.addEventListener('keydown',e=>{
+  if(!keyFn||e.metaKey||e.ctrlKey||e.altKey||$('dlg').open||!$('party').hidden)return;
+  if(e.repeat&&e.key!=='Backspace')return;
+  if(/^[a-z .,!?']$/i.test(e.key)||(document.body.classList.contains('writing')&&/^(Backspace|Enter)$/.test(e.key))){e.preventDefault();wake();document.activeElement?.blur();keyFn(e.key)}
+});
+const rows=extra=>`<div class="keys">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div>${[...r].map(c=>`<button class="key" data-k="${c}" aria-label="Letter ${c}">${c}</button>`).join('')}</div>`).join('')}${extra||''}</div>`;
+const boxes=(list,at,wide)=>list.map((w,i)=>`<i class="${i<at?'full':i===at?'now':''}${i===at-1?' new':''}"${wide?` style="min-width:${(w.length*.56+.7).toFixed(1)}em"`:''}>${i<at?w:''}</i>`).join('');
+// Type one word, letter by letter. After two misses the right key gets a green ring
+function type(word,el,done){
+  document.body.classList.add('typing');el.classList.add('boxes');el.style.setProperty('--n',Math.max(5,word.length));
+  let at=0,miss=0;const draw=()=>el.innerHTML=boxes([...word],at);
+  const ring=()=>$('choices').querySelectorAll('.help').forEach(b=>b.classList.remove('help'));
+  $('choices').innerHTML=rows();draw();
+  keyFn=k=>{
+    k=k.toLowerCase();if(!/[a-z]/.test(k))return;const b=$('choices').querySelector(`[data-k="${k}"]`);
+    if(k!==word[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
+      speak(`Good try! That is ${k.toUpperCase()}. Listen. ${cap(word)}.`);if(miss>1)$('choices').querySelector(`[data-k="${word[at]}"]`).classList.add('help');return}
+    miss=0;ring();fx('pop',at);at++;draw();
+    if(at<word.length)return speak(k.toUpperCase());
+    noKeys();$('choices').innerHTML='';done();
+  };
+  $('choices').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&guard(120))keyFn?.(b.dataset.k)};
+}
+// Put word cards in order. Each empty box is as wide as its word
+function order(text,el,done){
+  const words=text.split(' ');let at=0,miss=0,mix;do mix=shuffle(words);while(mix.join(' ')===text);
+  el.classList.add('boxes','words');const draw=()=>el.innerHTML=boxes(words,at,true);draw();
+  $('choices').innerHTML=`<div class="chips">${mix.map((w,i)=>`<button class="chip" data-i="${i}">${w}</button>`).join('')}</div>`;
+  $('choices').onclick=e=>{
+    const b=e.target.closest('[data-i]');if(!b||b.classList.contains('used')||!guard(250))return;const w=mix[b.dataset.i];
+    if(w!==words[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
+      speak(`Good try! That says ${w.replace(/[.?!]/,'')}. `+(at===0?'The first word has a capital letter.':at===words.length-1?'Look for the last word.':'What comes next?'));
+      if(miss>1)[...$('choices').querySelectorAll('.chip')].find(x=>!x.classList.contains('used')&&mix[x.dataset.i]===words[at]).classList.add('help');return}
+    miss=0;$('choices').querySelectorAll('.help').forEach(x=>x.classList.remove('help'));b.classList.add('used');fx('pop',at);at++;draw();
+    if(at<words.length)return speak(w);
+    $('choices').onclick=null;$('choices').innerHTML='';done();
+  };
+}
+// Free writing. bank: words to tap. The first check only helps, the second one fixes it, so nobody gets stuck. Nothing is saved
+function write(bank,bankEl,el,done){
+  document.body.classList.add('typing','writing');let t='',up=true;const asked=new Set();
+  const draw=()=>{el.innerHTML=(t?t.replace(/ /g,'&nbsp;<wbr>'):'')+'<b class="caret"></b>';el.scrollTop=1e5;$('choices').querySelectorAll('.key[data-k]').forEach(b=>{if(b.dataset.k.length===1&&/[a-z]/.test(b.dataset.k))b.textContent=up?b.dataset.k.toUpperCase():b.dataset.k});$('choices').querySelector('[data-k=Shift]').setAttribute('aria-pressed',up)};
+  $('choices').innerHTML=rows(`<div><button class="key big" data-k="Shift" aria-label="Capital letter">⇧</button><button class="key space" data-k=" " aria-label="Space">space</button>${['.','?','!'].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}<button class="key big" data-k="Backspace" aria-label="Rub out">⌫</button><button class="key big ok" data-k="Enter" aria-label="Done">✓</button></div>`);
+  bankEl.innerHTML=bank.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
+  const nag=(k,s)=>{if(asked.has(k))return false;asked.add(k);fx('no');speak(s);return true};
+  const check=()=>{
+    t=t.trim();if(t.split(/\s+/).filter(Boolean).length<3){fx('no');speak('Good start! Write a few more words.');t+=t?' ':'';return draw()}
+    if(!/^[A-Z]/.test(t)&&nag('cap','Good writing! What does the first word need? A capital letter!')){return draw()}
+    if(!/[.?!]$/.test(t)&&nag('end','Good writing! What goes at the end?')){return draw()}
+    t=cap(t);if(!/[.?!]$/.test(t))t+='.';noKeys();$('choices').innerHTML='';done(t);
+  };
+  keyFn=(k,tapped)=>{
+    if(k==='Enter')return check();if(k==='Shift'){up=!up;return draw()}
+    if(k==='Backspace')t=t.slice(0,-1);
+    else if(t.length<90){if(k===' '&&(!t||t.endsWith(' ')))return;if(/[.?!,]/.test(k))t=t.trimEnd();t+=tapped&&up?k.toUpperCase():k;fx('click')}
+    up=!t;draw();
+  };
+  bankEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b||!keyFn||!guard(200)||t.length>80)return;t=(t.trimEnd()+' '+b.dataset.w).trimStart()+' ';up=false;fx('pop',3);speak(b.dataset.w);draw()};
+  $('choices').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&guard(90))keyFn?.(b.dataset.k,true)};
+  draw();
+}
+// Sort cards into two groups: tap a group, or drag the card to it. cards: {e, label, in: 0 or 1, yes, no}
+function sort(cards,bins,done){
+  let i=0;$('stage').innerHTML=`<div id="sort">${bins.map((b,k)=>`<button class="bin" data-b="${k}" style="--k:${b.k}"><span class="top">${b.html}</span><span class="in"></span></button>`).join('<div id="card"></div>')}</div>`;
+  const el=$('card'),bin=[...document.querySelectorAll('.bin')];let from=null,busy=false;
+  const show=()=>{const c=cards[i];busy=false;el.style.transform='';el.innerHTML=em(c.e)+`<span>${c.label}</span>`;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');line=`${cap(c.label)}. ${bins[0].say}, or ${bins[1].say}?`;speak(line)};
+  const put=k=>{
+    if(busy||i>=cards.length||inGame===false)return;const c=cards[i];el.style.transform='';
+    if(k!==c.in){fx('no');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');speak(c.no);return}
+    busy=true;el.innerHTML='';bin[k].querySelector('.in').insertAdjacentHTML('beforeend',em(c.e));fx('pop',i);i++;
+    const last=i===cards.length;if(last){el.classList.add('gone');return done(c.yes)}
+    readAll([c.yes],null,()=>{if(el.isConnected)show()});
+  };
+  bin.forEach((b,k)=>b.onclick=()=>{if(guard())put(k)});
+  el.onpointerdown=e=>{if(busy)return;from=[e.clientX,e.clientY];try{el.setPointerCapture(e.pointerId)}catch{}};
+  el.onpointermove=e=>{if(from)el.style.transform=`translate(${e.clientX-from[0]}px,${e.clientY-from[1]}px)`};
+  el.onpointerup=el.onpointercancel=e=>{if(!from)return;from=null;const k=e.type==='pointerup'?bin.findIndex(b=>{const r=b.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom}):-1;if(k<0)el.style.transform='';else put(k)};
+  show();
+}
 // As large as fits: n pictures in a w x h space, trying the given numbers of columns
 function best(w,h,n,cols){let s=0,c=1;for(const k of cols){const v=Math.min(w/k,h/Math.ceil(n/k));if(v>s+.5){s=v;c=k}}return{s:Math.floor(s),c}}
 
 function init(game){
-  G=game;TUNE=game.tune;BASS=game.bass;BEAT=game.beat;
+  G=game;total=game.total||10;document.body.classList.toggle('mid',!!game.mid);TUNE=game.tune;BASS=game.bass;BEAT=game.beat;
   const r=document.documentElement.style;for(const k of ['bg','ray','soft','deep'])r.setProperty('--'+k,game.colors[k]);
   document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SPRITES}</svg>
   <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(720 380)">${Array.from({length:15},(_,i)=>`<path d="M0 0 1800-110V110Z" transform="rotate(${i*24})"/>`).join('')}</g></svg>
@@ -175,8 +257,8 @@ function init(game){
   if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
   $('next').onclick=()=>{
     if($('next').disabled||!guard(700))return;
-    if(stars<5){fx('click');return G.round()}
-    G.leave?.();$('party').hidden=false;fx('win');speak('Hooray! Five stars!');$('on').focus();
+    if(stars<total){fx('click');return G.round()}
+    G.leave?.();$('party').hidden=false;fx('win');speak(`Hooray! ${cap(W[total])} stars!`);$('on').focus();
   };
   $('on').onclick=()=>{if(!guard(700))return;fx('click');$('party').hidden=true;stars=0;showStars();G.round()};
   $('grown').onclick=()=>$('dlg').showModal(); $('close').onclick=()=>$('dlg').close();
@@ -192,5 +274,5 @@ function init(game){
 }
 // For games with their own sounds: null while effects are off or the browser still blocks sound
 const out=()=>set.fx&&ac?.state==='running'?{ac,to:fxb}:null;
-return{em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
+return{sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f}};
 })();

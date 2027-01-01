@@ -27,17 +27,24 @@ const K=Kit,$=K.$;
 const S=[
  ['The dog can run','.','🐕'],['The sun is hot','.','☀️'],['My fish can swim','.','🐠'],['Sam has a red bus','.','🚌'],['The frog is green','.','🐸'],['My dog is Max','.','🐶'],['We like to read','.','📚'],['The cat is asleep','.','🐱'],
  ['Where is my hat','?','🎩'],['Can a pig fly','?','🐷'],['What is in the box','?','📦'],['Who is at the door','?','🚪'],['Can I have an apple','?','🍎'],['How old are you','?','🎂'],['Do you like milk','?','🥛'],
- ['Stop','!','🛑'],['Look out','!','⚠️'],['We won','!','🏆'],['Hooray','!','🎉'],['Help me','!','🆘'],['What a big shark','!','🦈']];
+ ['Stop','!','🛑'],['Look out','!','⚠️'],['We won','!','🏆'],['Hooray','!','🎉'],['Help me','!','🆘'],['What a big shark','!','🦈'],
+ ['The bird can sing','.','🐦'],['I like pizza','.','🍕'],['My mum is Anna','.','👩'],['The moon is out','.','🌙'],['Ben can ride a bike','.','🚲'],['We went to the beach','.','🏖️'],['The ball is in the net','.','🥅'],['I can see Mia','.','👧'],['The bee is on the flower','.','🐝'],['My cat is Coco','.','🐈'],['It is time for bed','.','🛏️'],['Leo and I can swim','.','🏊'],
+ ['Where is the bus','?','🚌'],['Can we go to the park','?','🛝'],['Is it raining','?','🌧️'],['Who ate my cake','?','🍰'],['When can I play','?','⚽'],['What is the time','?','⏰'],['Can Mia come too','?','👧'],['Do frogs jump','?','🐸'],['Why is the baby sad','?','👶'],
+ ['Wow','!','🤩'],['Happy birthday','!','🎂'],['I love it','!','😍'],['That is so funny','!','😂'],['Hurry up','!','🏃'],['We found the treasure','!','💎'],['Look at the rainbow','!','🌈'],['Ouch','!','🤕'],['What a tall giraffe','!','🦒']];
 const FACE={'.':'🙂','?':'🤔','!':'😲'},WHY={'.':'It tells us something, so it ends with a full stop.','?':'It asks something, so it ends with a question mark.','!':'We say it with a big feeling, so it ends with an exclamation mark.'};
 const NAME={'.':'Full stop','?':'Question mark','!':'Exclamation mark'};
 // Every end mark comes up equally often, and short shouts are only used for the end mark
 const bags=Object.fromEntries(['.','?','!'].map(m=>[m,K.bag(S.filter(s=>s[1]===m))])), nextMark=K.bag(['.','?','!']);
-const nextCap=K.bag(S.filter(s=>s[0].split(' ').length>2));
+const LONG=S.filter(s=>s[0].split(' ').length>2),nextCap=K.bag(LONG),nextOrder=K.bag(LONG.filter(s=>s[0].split(' ').length>3));
 let mode='cap',s,words,fixed,phase;
 const needs=w=>/^[A-Z]/.test(w), full=()=>s[0]+s[1];
 function round(same){
   K.clear();
   if(!same)s=mode==='end'?bags[nextMark()]():nextCap();
+  if(mode==='order'){if(!same)s=nextOrder();
+    $('stage').innerHTML=`<div id="pic">${K.em(s[2])}</div><div id="name"></div>`;
+    K.ask('','Put the words in order.',`Put the words in order. ${full()}`);
+    return K.order(full(),$('name'),()=>{K.ask(K.pic('pal'),full(),full(),true);K.won();K.speak(`${K.cheer()} ${full()}`)})}
   words=s[0].split(' ');fixed=mode==='end'?words.map(()=>true):words.map(()=>false);phase=mode==='end'?'end':'cap';
   $('stage').innerHTML=`<div id="pic">${K.em(s[2])}</div><div id="line"></div>`;
   $('line').onclick=tapWord;draw();
@@ -70,11 +77,12 @@ function askEnd(quiet){
     ()=>K.speak(s[1]==='?'?`Good try! Is it asking something? ${full()}`:s[1]==='!'?`Good try! Say it with a big feeling! ${full()}`:`Good try! It tells us something. ${full()}`));
 }
 function finish(why){K.ask(K.pic('pal')+K.em(s[2]),full(),full(),true);K.won();K.speak(`${K.cheer()} ${why} ${full()}`)}
-K.init({title:'Fix the Sentence',pickText:'Capital letters and end marks.',pickSay:'Do you want to fix capital letters, or end marks?',
+K.init({mid:true,title:'Fix the Sentence',pickText:'Capital letters, end marks and word order.',pickSay:'Pick a game. Let\'s fix some sentences.',
  colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#e0f3ff',deep:'#2486c4'},beat:.29,
  tune:[74,0,71,0,67,0,71,0, 74,0,76,74,71,0,0,0, 72,0,69,0,66,0,69,0, 71,0,67,0,62,0,0,0, 67,0,71,0,74,0,79,0, 78,0,76,0,74,0,0,0, 72,0,76,0,74,0,69,0, 71,0,69,0,67,0,0,0],bass:[43,43,50,43,48,50,50,43],
  tiles:()=>[{value:'cap',k:'#7442e8',k2:'#5527bd',label:'Capital letters',html:'<span class="set">Aa</span><span class="lbl">Capital letters</span>'},
   {value:'end',k:'#d4337f',k2:'#9c1c58',label:'End marks',html:'<span class="set" style="letter-spacing:.12em">.?!</span><span class="lbl">End marks</span>'},
+  {value:'order',k:'#0f9255',k2:'#0a6e3f',label:'Word order',html:'<span style="display:flex;gap:calc(var(--u)*.7);font-size:calc(var(--u)*4);color:#2b1a5a"><span class="set" style="font-size:inherit">dog</span><span class="set" style="font-size:inherit">The</span></span><span class="lbl">Word order</span>'},
   {value:'both',k:'#c2410c',k2:'#8f2d05',label:'Both',html:'<span class="set">A b.</span><span class="lbl">Both</span>'}],
  pick(v){mode=v;round()},round});
 }

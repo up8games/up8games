@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Show Respect</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.pair footer,.act footer{height:calc(var(--u)*11)}
+#two{display:flex;justify-content:center;gap:calc(var(--u)*4);height:100%;width:100%}
+.card{height:100%;max-width:46%;aspect-ratio:1;align-self:center;max-height:100%;border-radius:calc(var(--u)*3.5);overflow:hidden;background:#fff;box-shadow:0 calc(var(--u)*.9) 0 var(--edge);transition:opacity .3s}
+.card svg,.view svg{width:100%;height:100%;overflow:hidden}
+.card.yes{outline:calc(var(--u)*1) solid #0f9255;animation:pop .5s}.card.no{opacity:.3;animation:shake .4s;cursor:default}.card.rest{opacity:.3;cursor:default}
+.view{height:100%;aspect-ratio:16/9;max-width:100%;border-radius:calc(var(--u)*3);overflow:hidden;display:block;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}
+.act .view{touch-action:none}.grab{cursor:grab}.slide{transition:transform .55s ease-in-out}
+.wide footer{height:calc(var(--u)*15.5)}.wide .choice{width:calc(var(--u)*18);height:calc(var(--u)*14.5)}
+.pair.wide footer,.act.wide footer{height:calc(var(--u)*11)}
+.tile>.set{padding:0;overflow:hidden;width:calc(var(--u)*17);display:block}.tile>.set svg{width:100%}
+@keyframes wave{50%{transform:rotate(18deg)}}.wave{transform-box:fill-box;transform-origin:0% 100%;animation:wave .5s 4}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#two{flex-direction:column;align-items:center;gap:calc(var(--u)*3)}.card{height:48%;max-width:100%}}
+</style>
+</head>
+<body class="wide">
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,INK='#2b1a5a';
+// Sam is the same child as in Healthy Habits. Mia is the friend
+const SAM={skin:'#c98b5e',hair:'#3b241a',shirt:'#14a39a'},MIA={skin:'#f0c09a',hair:'#a5552b',shirt:'#e6568c',bob:1};
+const limb=(d,c,w=15)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const MOUTH={smile:`<path d="M-12 13Q0 27 12 13Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,quiet:`<path d="M-9 17Q0 23 9 17" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/>`,
+ sad:`<path d="M-10 23Q0 13 10 23" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M-22-10l10-4M22-10l-10-4" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,shout:`<ellipse cy="19" rx="10" ry="12" fill="#8d1f3d" stroke="${INK}" stroke-width="3"/>`,talk:`<ellipse cy="18" rx="8" ry="6.500" fill="#8d1f3d" stroke="${INK}" stroke-width="3"/>`};
+const head=(p,x,y,s,mood)=>`<g transform="translate(${x} ${y}) scale(${s})">${p.bob?`<path d="M-42 28C-52-30-30-50 0-50S52-30 42 28Z" fill="${p.hair}"/>`:''}<circle cx="-34" cy="4" r="8" fill="${p.skin}"/><circle cx="34" cy="4" r="8" fill="${p.skin}"/><path d="M-34-4C-34-30-18-40 0-40S34-30 34-4V8C34 28 18 38 0 38S-34 28-34 8Z" fill="${p.skin}"/>${p.bob?`<path d="M-36-4C-38-36-20-48 0-48S38-36 36-4C26-10 16-18 6-26-4-16-20-8-36-4Z" fill="${p.hair}"/>`:`<path d="M-37 2C-44-34-20-50 2-48 28-50 42-30 37 2 32-8 30-16 22-20 8-12-14-12-26-18-32-14-34-8-37 2Z" fill="${p.hair}"/>`}<ellipse cx="-13" cy="1" rx="4.500" ry="6" fill="${INK}"/><ellipse cx="13" cy="1" rx="4.500" ry="6" fill="${INK}"/><circle cx="-11.500" cy="-1" r="1.700" fill="#fff"/><circle cx="14.500" cy="-1" r="1.700" fill="#fff"/>${MOUTH[mood]}</g>`;
+// arms: list of [path, hand x, hand y]
+const kid=(p,x,mood,arms=[],y=104,s=.72)=>{const t=y+34*s/.72;return `<path d="M${x-25} 210V${t+18}Q${x-25} ${t} ${x-7} ${t}H${x+7}Q${x+25} ${t} ${x+25} ${t+18}V210Z" fill="${p.shirt}"/>${arms.map(([d,a,b])=>limb(d,p.shirt)+`<circle cx="${a}" cy="${b}" r="8.500" fill="${p.skin}"/>`).join('')}${head(p,x,y,s,mood)}`};
+const e=(x,y,z,t,more='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" dominant-baseline="central" ${more}>${t}</text>`;
+const say=(x,y,t,left,c='#fff')=>`<path d="M${x-27} ${y-20}h54a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-${left?36:14}l-${left?10:4} 13-${left?2:10}-13h-${left?6:26}a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12Z" fill="${c}"/>${e(x,y+1,27,t)}`;
+const pic=(bg,x)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/><rect y="172" width="200" height="28" fill="#000" opacity=".07"/>${x}</svg>`;
+const DOWN=(x)=>[`M${x-20} 150Q${x-34} 166 ${x-30} 182`,x-30,184], DOWN2=(x)=>[`M${x+20} 150Q${x+34} 166 ${x+30} 182`,x+30,184];
+const A='#d8f0ff',B='#ffe9d6';
+// good picture, other picture, what is said about the good one, hint about the other one
+const PAIRS=[
+ ['share',pic(A,kid(SAM,52,'smile',[['M70 148 88 158',92,158]])+kid(MIA,148,'smile',[['M130 148 112 158',108,158]])+e(100,146,38,'⚽')),
+  pic(B,kid(SAM,52,'quiet',[['M34 150 46 172',50,172],['M70 150 62 172',58,172]])+e(54,166,36,'⚽')+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])),'Sam shares the ball.'],
+ ['listen',pic(A,say(132,34,'💬',false)+kid(MIA,146,'talk',[DOWN2(146)])+kid(SAM,52,'quiet',[['M34 150 20 138 20 116',20,112],DOWN2(52)])),
+  pic(B,say(140,34,'💬',false)+say(50,34,'📢',true,'#ffd0d0')+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])+kid(SAM,52,'shout',[['M34 150 22 132',20,128],['M70 150 86 134',88,130]])),'Sam listens when Mia talks.'],
+ ['turn',pic(A,e(164,126,74,'🛝')+kid(MIA,106,'smile',[DOWN(106)])+kid(SAM,40,'smile',[DOWN(40),DOWN2(40)])),
+  pic(B,e(168,126,70,'🛝')+kid(SAM,58,'quiet',[['M76 148 98 150',102,150]])+`<g transform="rotate(12 128 200)">${kid(MIA,128,'sad',[DOWN2(128)])}</g>`),'Sam waits for his turn.'],
+ ['hand',pic(A,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+kid(SAM,110,'smile',[['M130 148 152 120 152 70',152,62],DOWN(110)])),
+  pic(B,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+e(162,76,40,'📢')+kid(SAM,110,'shout',[DOWN(110),DOWN2(110)])),'Sam puts up his hand.'],
+ ['kind',pic(A,say(56,34,'💛',true)+kid(SAM,52,'talk',[DOWN(52)])+kid(MIA,148,'smile',[DOWN2(148)])),
+  pic(B,say(56,34,'💢',true,'#ffd0d0')+kid(SAM,52,'shout',[DOWN(52)])+kid(MIA,148,'sad',[DOWN(148),DOWN2(148)])),'Sam uses kind words.'],
+ ['care',pic(A,kid(SAM,100,'smile',[['M80 148 74 170',80,172],['M120 148 126 170',120,172]])+e(100,166,48,'📖')),
+  pic(B,kid(SAM,100,'quiet',[['M80 148 62 158',58,158],['M120 148 138 158',142,158]])+`<g transform="translate(58 156) rotate(-16)"><path d="M-26-22h34l-7 9 7 9-7 9 7 9-7 8h-27Z" fill="#fff" stroke="#4db4f0" stroke-width="4"/></g><g transform="translate(146 156) rotate(16)"><path d="M24-22h-34l7 9-7 9 7 9-7 9 7 8h27Z" fill="#fff" stroke="#4db4f0" stroke-width="4"/></g>`),'Sam looks after the book.'],
+ ['tidy',pic(A,`<path d="M112 128h76l-8 56h-60Z" fill="#ffca2c"/>`+e(136,122,28,'🧸')+e(164,122,26,'🚗')+`<path d="M112 130h76l-8 54h-60Z" fill="#ffca2c"/>`+kid(SAM,56,'smile',[['M76 148 104 134',108,130],DOWN(56)])+e(112,112,26,'⚽')),
+  pic(B,kid(SAM,46,'quiet',[DOWN(46),DOWN2(46)])+e(104,182,30,'🧸')+e(140,160,28,'🚗')+e(172,184,28,'⚽')+e(138,188,24,'🪀')),'Sam helps to tidy up.'],
+ ['ask',pic(A,say(54,34,'🖍️❓',true)+kid(SAM,52,'talk',[['M70 148 90 156',94,156]])+kid(MIA,148,'smile',[['M130 148 116 156',112,156]])+e(116,140,28,'🖍️')),
+  pic(B,kid(SAM,54,'quiet',[['M72 148 98 142',102,142]])+e(100,126,30,'🖍️')+kid(MIA,148,'sad',[['M130 150 118 140',116,138],DOWN2(148)])),'Sam asks first.'],
+];
+// question, good answer, two others, what is said after
+const ASK=[
+ ['Mia is talking. What should Sam do?','listen',['👂','Listen'],['📢','Shout'],['🏃','Run away'],'Listening shows respect.'],
+ ['Mia wants to play too. What should Sam do?','share',['⚽','Share the ball'],['🙅','Say no'],['🫣','Hide the ball'],'Sharing shows respect.'],
+ ['Mia is first. What should Sam do?','turn',['⏳','Wait for his turn'],['👊','Push in'],['😡','Get angry'],'Waiting for your turn shows respect.'],
+ ['Sam wants to say something in class. What should he do?','hand',['🙋','Put up his hand'],['📢','Shout'],['🎵','Sing'],'Putting up your hand shows respect.'],
+ ['Sam wants Mia\'s crayon. What should he do?','ask',['💬','Ask first'],['✊','Grab it'],['😭','Cry'],'Asking first shows respect.'],
+ ['Playtime is over. What should Sam do with the toys?','tidy',['🧺','Tidy up'],['🦶','Kick them'],['🚶','Walk away'],'Tidying up shows respect.'],
+ ['Sam has a school book. What should he do?','care',['📖','Look after it'],['✂️','Cut it'],['💦','Make it wet'],'Looking after things shows respect.'],
+ ['Mia helps Sam. What should he say?','kind',['💛','Thank you'],['🙊','Nothing'],['👎','Go away'],'Saying thank you shows respect.'],
+];
+const nextPair=K.bag(PAIRS),nextAsk=K.bag(ASK),nextAct=K.bag(['share','tidy','hand','wait']);
+let mode='pair',opts=2,now,order,act,open;
+function round(same){
+  K.clear();K.onRead(null);$('stage').onclick=null;document.body.classList.toggle('pair',mode==='pair');document.body.classList.toggle('act',mode==='do');
+  if(!same){now=mode==='ask'?nextAsk():nextPair();order=K.shuffle([0,1]);if(mode==='do')act=nextAct()}
+  ({pair,ask,do:doIt})[mode]();
+}
+const why=t=>`${t} That shows respect.`;
+// 1. Two pictures: which one shows respect?
+function pair(){
+  const q='Which one shows respect?';let solved=false;
+  $('stage').innerHTML='<div id="two">'+order.map(i=>`<button class="card" data-g="${i}" aria-label="Picture">${now[1+i]}</button>`).join('')+'</div>';
+  K.ask('💛?',q,q);
+  $('stage').onclick=ev=>{
+    const b=ev.target.closest('.card');if(!b||solved||b.disabled||!K.guard())return;
+    if(b.dataset.g==='1'){b.disabled=true;b.classList.add('no');K.fx('no');K.speak(`Good try! That is not kind. ${q}`);return}
+    solved=true;b.classList.add('yes');const o=document.querySelector('.card[data-g="1"]');o.disabled=true;o.classList.add('rest');
+    K.ask(K.pic('pal')+'💛',now[3],why(now[3]),true);K.won();K.speak(`${K.cheer()} ${why(now[3])}`);
+  };
+}
+// 2. A little situation with two or three answers
+function ask(){
+  const [q,id,good,b1,b2,end]=now,p=PAIRS.find(x=>x[0]===id),list=K.shuffle([good,b1,b2].slice(0,opts));
+  $('stage').innerHTML=`<div class="card">${SCENE[id]}</div>`;
+  const lit=i=>[...$('choices').children].forEach((b,k)=>b.classList.toggle('lit',k===i));
+  K.ask('💛?',q,q,true);
+  K.choose(list.map(o=>({html:K.em(o[0])+o[1],label:o[1],ok:o===good})),()=>{
+    lit(-1);$('stage').innerHTML=`<div class="card yes">${p[1]}</div>`;K.ask(K.pic('pal')+K.em(good[0]),end,end,true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${end}`);
+  },()=>{lit(-1);K.speak(`Good try! That is not kind. ${q}`)});
+  const read=f=>K.readAll([q,...list.map(o=>o[1]+'?')],i=>lit(i-1),()=>lit(-1),f);K.onRead(()=>read(true));read();
+}
+// The picture before an answer is given: nothing good or bad has happened yet
+const SCENE={
+ listen:pic(A,say(132,34,'💬',false)+kid(MIA,146,'talk',[DOWN2(146)])+kid(SAM,52,'quiet',[DOWN(52)])),
+ share:pic(A,kid(SAM,52,'quiet',[['M70 148 78 166',78,168]])+e(70,160,34,'⚽')+kid(MIA,148,'quiet',[['M130 148 114 152',110,152]])+say(140,34,'⚽❓',false)),
+ turn:pic(A,e(164,126,74,'🛝')+kid(MIA,106,'smile',[DOWN(106)])+kid(SAM,40,'quiet',[DOWN(40)])),
+ hand:pic(A,`<rect x="14" y="12" width="76" height="46" rx="6" fill="#2c6b57"/>`+e(52,36,26,'A B C','fill="#fff" font-weight="700"')+kid(SAM,110,'quiet',[DOWN(110),DOWN2(110)])+e(166,70,38,'💭')),
+ ask:pic(A,kid(SAM,52,'quiet',[DOWN(52)])+kid(MIA,148,'quiet',[['M130 148 116 156',112,156]])+e(116,138,30,'🖍️')+e(52,38,38,'💭')+e(52,34,18,'🖍️')),
+ tidy:pic(A,`<path d="M118 130h72l-8 50h-56Z" fill="#ffca2c"/>`+kid(SAM,46,'quiet',[DOWN(46)])+e(98,184,28,'🧸')+e(126,190,24,'🚗')+e(88,160,24,'⚽')),
+ care:pic(A,kid(SAM,100,'quiet',[DOWN(100),DOWN2(100)])+e(100,172,42,'📘')),
+ kind:pic(A,kid(MIA,148,'smile',[['M130 148 108 158',104,158]])+e(100,142,32,'🎁')+kid(SAM,52,'quiet',[DOWN(52)])+say(56,34,'❓',true)),
+};
+// ---------- 3. Do it: drag or tap
+const wide=(x,c='#d8f0ff',g='#a9dd94')=>`<svg viewBox="0 0 356 200"><rect width="356" height="200" fill="${c}"/><rect y="158" width="356" height="42" fill="${g}"/>${x}</svg>`;
+const item=(i,x,y,z,t)=>`<g class="grab" data-i="${i}" transform="translate(${x} ${y})"><circle r="${z*.72}" fill="transparent"/>${e(0,0,z,t)}</g>`;
+function done(t){if(!open)return;open=false;K.ask(K.pic('pal')+'💛',t,why(t),true);K.won();K.speak(`${K.cheer()} ${why(t)}`)}
+function doIt(){
+  open=true;const show=x=>{$('stage').innerHTML=`<div class="view">${x}</div>`};
+  if(act==='share'){
+    const draw=mood=>kid(SAM,80,'smile',[['M98 148 116 156',120,156]])+kid(MIA,276,mood,[['M258 148 240 156',236,156]]);
+    show(wide(`<g id="kids">${draw('quiet')}</g>${item(0,128,138,46,'⚽')}`));
+    K.ask('⚽ → 👧','Share the ball with Mia. Move it to her.','Mia wants to play. Share the ball with Mia!');
+    drag(()=>[228,138],(x)=>x>186,()=>{$('stage').querySelector('#kids').innerHTML=draw('smile');done('You shared the ball!')});
+  }else if(act==='tidy'){
+    const toys=[['🧸',40,176],['🚗',104,182],['⚽',166,176],['🪁',72,136]];let n=0;
+    show(wide(`<path d="M244 104h98l-12 84h-74Z" fill="#e0a800"/><g id="in"></g>${toys.map(([t,x,y],i)=>item(i,x,y,40,t)).join('')}<path id="front" d="M246 124h94l-10 64h-74Z" fill="#ffca2c" style="pointer-events:none"/>`,'#fff3d6','#e8cfa4'));
+    K.ask('🧸 → 🧺','Put all the toys in the box.','Playtime is over. Put the toys in the box!');
+    drag(i=>[268+i*17,108],x=>x>222,()=>{K.fx('pop',++n*2);if(n===toys.length)done('You helped to tidy up!')});
+  }else if(act==='hand'){
+    const arm=up=>up?[['M200 148 226 118 226 64',226,56],DOWN(180)]:[DOWN(180),['M200 150Q216 166 212 182',212,184]];
+    const draw=up=>`<rect x="18" y="16" width="112" height="70" rx="8" fill="#2c6b57"/>${e(74,52,34,'A B C','fill="#fff" font-weight="700"')}${kid(SAM,180,up?'smile':'quiet',arm(up))}${up?'':`<g id="handhint"><circle cx="212" cy="184" r="17" fill="none" stroke="#ffca2c" stroke-width="5"/><path d="M246 176V96m-15 16 15-16 15 16" stroke="#e6305c" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}`;
+    show(wide(draw(false),'#fff3d6','#e8cfa4'));
+    K.ask('🙋','Sam wants to talk. Put up his hand.','Sam wants to say something. Put up his hand!');
+    const v=$('stage').firstChild;v.style.cursor='pointer';v.onclick=()=>{if(!open||!K.guard())return;v.innerHTML=wide(draw(true),'#fff3d6','#e8cfa4');done('Sam put up his hand!')};
+  }else{
+    // Turns: Mia first, then Sam. Tapping Sam too early just says whose turn it is
+    let step=0;const small=(p,x,y,mood,k)=>`<g data-k="${k}" class="slide" style="cursor:pointer" transform="translate(${x} ${y}) scale(.62)">${kid(p,0,mood,[DOWN(0),DOWN2(0)],104,.9)}</g>`;
+    const draw=()=>{const ring=(x)=>`<ellipse cx="${x}" cy="186" rx="34" ry="8" fill="#ffca2c"/>`;
+      return `<path d="M190 176 208 66M214 176 208 66M196 142h17M199 118h12M203 94h7" stroke="#8a6bd8" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M206 66Q246 72 268 124T330 174" stroke="#e6305c" stroke-width="17" stroke-linecap="round" fill="none"/>${step===0?ring(136):step===1?ring(136):''}${step===0?small(SAM,52,58,'smile','s')+small(MIA,136,58,'smile','m'):step===1?small(SAM,136,58,'smile','s')+small(MIA,300,52,'smile','m'):small(MIA,52,58,'smile','m')+small(SAM,300,52,'smile','s')}`};
+    show(wide(draw()));K.ask('🛝 1, 2','Mia is first. Tap Mia. Then it is Sam\'s turn.','Mia is first. Tap Mia!');
+    $('stage').onclick=ev=>{const k=ev.target.closest('[data-k]')?.dataset.k;if(!k||!open||!K.guard(500))return;
+      if(step===0&&k==='s'){K.fx('no');K.speak('Sam waits for his turn. Mia is first. Tap Mia!');return}
+      if(step===1&&k==='m'){K.speak('Mia had her turn. Now tap Sam!');return}
+      step++;K.fx('good');$('stage').innerHTML=`<div class="view">${wide(draw())}</div>`;
+      if(step===1)K.ask('🛝 2','Now it is Sam\'s turn. Tap Sam.','Sam waited! Now it is Sam\'s turn. Tap Sam!');else done('Sam waited for his turn!')};
+  }
+}
+// Every item can be dragged to its place, or just tapped. Let go too early and it stays where it is
+function drag(home,there,put){
+  const s=$('stage').querySelector('svg');let g=null,from,moved;
+  const at=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+  const set=(x,y)=>g.setAttribute('transform',`translate(${x} ${y})`);
+  const land=()=>{const k=g,i=+g.dataset.i;g=null;if(k.dataset.in)return;k.dataset.in=1;k.style.pointerEvents='none';const [x,y]=home(i);k.setAttribute('transform',`translate(${x} ${y})`);if(s.querySelector('#in'))s.querySelector('#in').append(k);put(i)};
+  s.onpointerdown=ev=>{g=ev.target.closest('.grab');if(!g||!open){g=null;return}const [x,y]=at(ev),m=g.transform.baseVal.getItem(0).matrix;from=[m.e-x,m.f-y];moved=0;try{s.setPointerCapture(ev.pointerId)}catch{}};
+  s.onpointermove=ev=>{if(!g)return;const [x,y]=at(ev);moved=Math.max(moved,Math.hypot(x+from[0]-g.transform.baseVal.getItem(0).matrix.e,y+from[1]-g.transform.baseVal.getItem(0).matrix.f));if(moved<4)return;set(Math.max(16,Math.min(340,x+from[0])),Math.max(20,Math.min(184,y+from[1])));if(there(x+from[0]))land()};
+  s.onpointerup=s.onpointercancel=ev=>{if(g&&ev.type==='pointerup'&&moved<4)land();g=null};
+}
+const pick=id=>PAIRS.find(p=>p[0]===id)[1];
+K.init({mid:true,title:'Show Respect',pickText:'Be kind with Sam and Mia.',pickSay:'Let\'s show respect with Sam and Mia. Pick a game.',
+ colors:{bg:'#ff8f5c',ray:'#ff9f72',soft:'#ffeee3',deep:'#d4642f'},beat:.3,
+ tune:[67,0,72,0,76,0,72,0, 74,0,77,0,76,0,0,0, 72,0,69,0,72,0,77,0, 76,0,74,0,72,0,0,0, 79,0,76,0,72,0,76,0, 77,0,74,0,69,0,0,0, 71,0,74,0,79,0,77,0, 76,0,74,0,72,0,0,0],bass:[48,55,53,48,48,50,55,48],
+ pages:['2 choices','3 choices'],
+ tiles:()=>[{value:'pair',k:'#7442e8',k2:'#5527bd',label:'Which one?',html:`<span class="set">${pick('share')}</span><span class="lbl">Which one?</span>`},
+  {value:'ask',k:'#0f9255',k2:'#0a6e3f',label:'What should Sam do?',html:`<span class="set">${SCENE.listen}</span><span class="lbl">What should Sam do?</span>`},
+  {value:'do',k:'#d4337f',k2:'#9c1c58',label:'Do it!',html:`<span class="set">${pick('tidy')}</span><span class="lbl">Do it!</span>`}],
+ pick(v,p){mode=v;opts=p+2;round()},round,leave(){open=false;$('stage').onclick=null;document.body.classList.remove('pair','act')}});
+}
+</script>
+</body>
+</html>

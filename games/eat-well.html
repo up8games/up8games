@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Eat Well</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.tile>.set svg{width:calc(var(--u)*6)}.tile .row{display:flex;gap:calc(var(--u)*.6)}.tile .row svg{width:calc(var(--u)*6.5)}
+/* Lunchbox */
+#lunch{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1);height:100%;max-height:calc(var(--u)*30);aspect-ratio:1.9;max-width:100%;padding:calc(var(--u)*1.5);border-radius:calc(var(--u)*4);background:#2a7de1;box-shadow:0 calc(var(--u)*1) 0 #1b5cb0;position:relative}
+#lunch::before{content:"";position:absolute;top:calc(var(--u)*-1.4);left:40%;right:40%;height:calc(var(--u)*2);border-radius:99px;background:#1b5cb0}
+#lunch button{border-radius:calc(var(--u)*2);background:#e4f1ff;display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}#lunch svg{height:calc(var(--u)*9);max-width:100%}#lunch .new svg{animation:pop .4s}
+#lunch.shut{animation:pop .6s}
+.food footer{height:calc(var(--u)*17)}#shelf{display:grid;grid-template-columns:repeat(7,calc(var(--u)*8.4));gap:calc(var(--u)*.9)}
+#shelf button{height:calc(var(--u)*7.6);border-radius:calc(var(--u)*1.8);background:#fff;box-shadow:0 calc(var(--u)*.6) 0 var(--edge);display:grid;place-items:center;font-size:calc(var(--u)*4)}#shelf svg{height:calc(var(--u)*5.8);width:calc(var(--u)*5.8)}
+#shelf .more{background:#2b1a5a;color:#fff}#shelf .ok{background:#0f9255;color:#fff}#shelf .in{opacity:.3}#shelf .more .i{width:calc(var(--u)*4)}
+/* Rainbow and smoothie */
+.art{height:100%;max-width:100%;aspect-ratio:16/9;border-radius:calc(var(--u)*3);overflow:hidden;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}.art svg{width:100%;height:100%}
+@keyframes buzz{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}.buzz{animation:buzz .12s 14}
+@media(max-aspect-ratio:12/10){.food footer,.mix footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*1.5)}.food #choices,.mix #choices{grid-area:c}.food #left,.mix #left{grid-area:l}.food #next,.mix #next{grid-area:n}#shelf{grid-template-columns:repeat(7,calc(var(--u)*9.6))}#shelf button{height:calc(var(--u)*9.6)}}
+</style>
+</head>
+<body class="wide">
+<script src="kit.js"></script>
+<script src="people.js"></script>
+<script>
+{
+const K=Kit,$=K.$,low=f=>document.body.classList.toggle('low',f);
+// Everyday foods: [picture, name, colour group or nothing]
+const DAY=[['🍎','an apple','red'],['🍌','a banana','yellow'],['🥕','a carrot','orange'],['🥦','broccoli','green'],['🍓','strawberries','red'],['🍊','an orange','orange'],['🍇','grapes','purple'],['🍉','watermelon'],['🌽','corn','yellow'],['🥚','an egg'],['🐟','fish'],['🍞','bread'],['🥛','milk'],['💧','water'],['🥗','salad'],['🍐','a pear','green'],['🥒','cucumber','green'],['🍅','a tomato','red'],['🍍','pineapple','yellow'],['🧀','cheese'],['🍚','rice'],['🥝','kiwi fruit','green'],['🍆','an eggplant','purple'],['🍒','cherries','red'],['🫛','peas','green'],['🍋','a lemon','yellow']];
+const SOME=[['🍩','a doughnut'],['🍭','a lollipop'],['🍬','lollies'],['🍟','hot chips'],['🍫','chocolate'],['🍦','ice cream'],['🍰','cake'],['🍪','a cookie'],['🥤','soft drink'],['🍔','a burger'],['🧁','a cupcake'],['🍕','pizza']];
+const bare=n=>n.replace(/^an? /,''),many=n=>/s$/.test(n)&&!/^an? /.test(n);
+const STAR=n=>`<span style="display:flex;gap:calc(var(--u)*.2)">${K.pic('pal').repeat(n).replace(/<svg/g,'<svg style="width:calc(var(--u)*3.2)"')}</span>`;
+const day=K.bag(DAY),some=K.bag(SOME);
+let mode='sort',lv=0;
+function round(same){
+  K.clear();K.onRead(null);document.body.classList.toggle('food',mode==='lunch');document.body.classList.toggle('mix',mode==='smoothie');low(mode==='sort');
+  ({sort,lunch,rainbow,smoothie})[mode](same);
+}
+// 1. Five star foods for every day, and sometimes foods
+function sort(){
+  const n=lv?5:3,cards=K.shuffle([...Array.from({length:n},()=>{const f=day();return{e:f[0],label:bare(f[1]),in:0,yes:K.cap(bare(f[1]))+'! A five star food. Good for every day!',no:`Good try! This one helps your body grow strong. Is it for every day?`}}),
+    ...Array.from({length:n},()=>{const f=some();return{e:f[0],label:bare(f[1]),in:1,yes:K.cap(bare(f[1]))+'! Yummy, but only sometimes.',no:'Good try! This one is yummy, but it has lots of sugar, salt or fat. Is it for sometimes?'}})]);
+  K.ask('','Every day, or sometimes?','Where does the food go? Is it a five star food for every day, or a sometimes food?',true);
+  K.sort(cards,[{k:'#0f9255',html:STAR(5)+'Every day',say:'Every day'},{k:'#e0560a',html:STAR(1)+'Sometimes',say:'sometimes'}],yes=>{
+    const t='You sorted all the food!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
+}
+// 2. A lunchbox to fill. Nothing is wrong; a friendly idea comes now and then
+const PACK=[['🥪','a sandwich','main'],['🌯','a wrap','main'],['🍙','a rice ball','main'],['🍣','sushi','main'],['🍝','pasta','main'],['🥗','salad','veg'],['🍎','an apple','fruit'],['🍌','a banana','fruit'],['🍇','grapes','fruit'],['🍓','strawberries','fruit'],['🍊','an orange','fruit'],['🍉','watermelon','fruit'],['🥝','kiwi fruit','fruit'],['🥕','a carrot','veg'],['🥒','cucumber','veg'],['🍅','a tomato','veg'],['🌽','corn','veg'],['🧀','cheese','more'],['🥚','an egg','more'],['🍞','bread','more'],['💧','water','drink'],['🥛','milk','drink'],['🧃','juice','treat'],['🍪','a cookie','treat'],['🧁','a cupcake','treat'],['🍿','popcorn','treat'],['🍫','chocolate','treat']];
+const IDEA={fruit:'How about some fruit? It is sweet and good for you!',veg:'How about something crunchy, like carrot or cucumber?',drink:'You might get thirsty. How about some water?',main:'How about something to fill you up, like a sandwich?'};
+function lunch(same){
+  let box=Array(6).fill(null),off=0,told=new Set(),shut=false;
+  const groups=['main','fruit','veg','more','drink','treat'],by=Object.fromEntries(groups.map(g=>[g,K.shuffle(PACK.filter(p=>p[2]===g))]));
+  // Every shelf shows a bit of everything
+  const shelf=()=>['main','main','fruit','fruit','fruit','veg','veg','more','drink','drink','treat','treat'].map((g,i,a)=>{const k=a.slice(0,i).filter(x=>x===g).length,l=by[g],c=a.filter(x=>x===g).length;return l[(off*c+k)%l.length]}).filter((f,i,a)=>a.indexOf(f)===i);
+  const has=g=>box.some(f=>f&&f[2]===g);
+  const draw=fresh=>{$('stage').innerHTML=`<div id="lunch" class="${shut?'shut':''}">${box.map((f,i)=>`<button data-i="${i}" class="${i===fresh?'new':''}" aria-label="${f?'Take out '+f[1]:'Empty place'}">${f?K.em(f[0]):''}</button>`).join('')}</div>`};
+  const fill=()=>{$('choices').innerHTML=`<div id="shelf">${shelf().map(f=>`<button data-f="${PACK.indexOf(f)}" aria-label="${f[1]}">${K.em(f[0])}</button>`).join('')}<button class="more" data-m="1" aria-label="Show more food">🔄</button><button class="ok" data-ok="1" aria-label="My lunchbox is ready">✓</button></div>`};
+  const idea=()=>{const g=['fruit','drink','veg','main'].find(g=>!has(g)&&!told.has(g));if(g)told.add(g);return g&&IDEA[g]};
+  K.ask('🧺','Pack your own lunchbox!','Pack your own lunchbox! Tap the food you like.');draw();fill();
+  $('stage').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||shut||!box[b.dataset.i]||!K.guard(250))return;K.fx('click');box[b.dataset.i]=null;draw()};
+  $('choices').onclick=e=>{
+    const b=e.target.closest('button');if(!b||shut||!K.guard(250))return;
+    if(b.dataset.m){off++;K.fx('click');return fill()}
+    if(b.dataset.ok){
+      const n=box.filter(Boolean).length;if(!n){K.speak('Your lunchbox is empty. What would you like?');return}
+      if(n<6&&!has('fruit')&&!has('veg')&&!told.has('done')){told.add('done');K.fx('click');return K.speak('Looks yummy! Would you like to add a five star food, like fruit?')}
+      shut=true;draw();$('choices').innerHTML='';document.body.classList.remove('food');low(true);
+      const l=box.filter(Boolean).map(f=>f[1]),t=`You packed ${l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]}.`;
+      K.ask(K.pic('pal'),'Your lunchbox is ready!',`${t} Enjoy your lunch!`,true);K.won();K.speak(`${t} ${has('fruit')||has('veg')?'Your body will love it!':'Enjoy your lunch!'}`);return}
+    const f=PACK[b.dataset.f],i=box.indexOf(null);
+    if(i<0){K.speak('Your lunchbox is full! Tap a food to take it out, or tap the green button.');return}
+    box[i]=f;draw(i);K.fx('pop',i);const n=box.filter(Boolean).length,say=K.cap(f[1])+'!';
+    K.speak(n===6?`${say} Your lunchbox is full. Tap the green button!`:n===2||n===4?`${say} ${idea()||'Yum!'}`:say);
+  };
+}
+// 3. Eat a rainbow: find a food of every colour
+const COL={red:'#e8313f',orange:'#ff8a1f',yellow:'#ffcf24',green:'#3fae49',purple:'#8a4fd3'},colours=Object.keys(COL),byCol=Object.fromEntries(colours.map(c=>[c,K.bag(DAY.filter(f=>f[2]===c))]));
+function rainbow(){
+  let i=0;const got=[];
+  const draw=()=>`<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#cdeeff"/><path d="M0 178Q90 164 178 172T356 168V200H0Z" fill="#8ad07a"/>${colours.map((c,k)=>{const r=150-k*21;return `<path d="M${178-r} 180A${r} ${r} 0 0 1 ${178+r} 180" fill="none" stroke="${k<i?COL[c]:'#fff'}" stroke-width="20" ${k<i?'':'opacity=".75"'}/>`}).join('')}${got.map((e,k)=>{const r=150-k*21,a=Math.PI*(.5+(k-2)*.13);return `<text x="${178-r*Math.cos(a)}" y="${180-r*Math.sin(a)}" font-size="26" text-anchor="middle" dominant-baseline="central">${e}</text>`}).join('')}</svg></div>`;
+  const step=()=>{
+    $('stage').innerHTML=draw();
+    if(i===5){$('choices').innerHTML='';low(true);const t='You made a food rainbow!';K.ask(K.pic('pal')+'🌈',t,t,true);K.won();K.speak(`${K.cheer()} ${t} Every colour helps your body.`);return}
+    const c=colours[i],f=byCol[c](),others=K.shuffle(colours.filter(x=>x!==c)).slice(0,lv?2:1).map(x=>byCol[x]()),q=`Find a ${c} food.`.replace('a orange','an orange');
+    K.ask(`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${COL[c]}"/></svg>`,q,q);
+    K.choose(K.shuffle([f,...others]).map(x=>({html:K.em(x[0])+K.cap(bare(x[1])),label:bare(x[1]),x,ok:x===f})),()=>{K.fx('pop',i*2);got.push(f[0]);i++;K.speak(`Yes! ${K.cap(bare(f[1]))}!`);setTimeout(()=>{if(mode==='rainbow'&&!$('game').hidden)step()},1100)},x=>K.speak(`Good try! ${q}`));
+  };
+  step();
+}
+// 4. Make a smoothie. Every mix is right
+const MIX=[['🍌','banana','#ffe98a'],['🍓','strawberry','#f2556e'],['🫐','blueberry','#5a55b8'],['🥭','mango','#ffb02e'],['🍍','pineapple','#ffdf5a'],['🥝','kiwi','#9ccc4a'],['🍑','peach','#ffb38a'],['🥬','spinach','#4f9e3f'],['🍒','cherry','#c81e3c'],['🍉','watermelon','#ff6f7d']];
+function smoothie(){
+  const list=K.shuffle(MIX).slice(0,5),inn=[];
+  const draw=(c,buzz)=>`<div class="art"><svg viewBox="0 0 356 200"><rect width="356" height="200" fill="#fff3d6"/><rect y="168" width="356" height="32" fill="#e8cfa4"/><g class="${buzz?'buzz':''}"><path d="M128 22H228L216 138H140Z" fill="#fff" opacity=".85" stroke="#9aa7bd" stroke-width="5"/>${c?`<path d="M133 62Q155 54 178 62T223 62L214 134H142Z" fill="${c}"/>`:''}${c?'':inn.map((f,i)=>`<text x="${[158,196,178][i]}" y="${[112,112,72][i]}" font-size="42" text-anchor="middle" dominant-baseline="central">${f[0]}</text>`).join('')}<rect x="120" y="12" width="116" height="14" rx="7" fill="#2b1a5a"/><path d="M136 138H220L230 184H126Z" fill="#e6305c"/><circle cx="178" cy="162" r="11" fill="#fff"/></g>${c&&!buzz?`<path d="M262 92H326L316 176H272Z" fill="${c}" stroke="#fff" stroke-width="5"/><path d="M300 92 316 54" stroke="#e6305c" stroke-width="7" stroke-linecap="round"/>`:''}</svg></div>`;
+  const ask=()=>{const q=['Pick 3 things for your smoothie.','Pick 2 more.','Pick 1 more.'][inn.length];K.ask('🥤',q,q,inn.length>0)};
+  $('stage').innerHTML=draw();ask();
+  $('choices').innerHTML=list.map((f,i)=>`<button class="choice" data-i="${i}" aria-label="${f[1]}" style="width:calc(var(--u)*12.400)">${K.em(f[0])}${K.cap(f[1])}</button>`).join('');
+  $('choices').onclick=e=>{
+    const b=e.target.closest('[data-i]');if(!b||b.disabled||!K.guard())return;const f=list[b.dataset.i];b.disabled=true;b.style.visibility='hidden';inn.push(f);K.fx('pop',inn.length*2);$('stage').innerHTML=draw();
+    if(inn.length<3){K.speak(K.cap(f[1])+'!');return ask()}
+    $('choices').onclick=null;$('choices').innerHTML='<button class="choice" id="go" aria-label="Blend" style="width:calc(var(--u)*30);background:#e6305c;color:#fff;font-size:calc(var(--u)*5);grid-template-rows:1fr">Blend!</button>';
+    K.ask('🥤','Press the button to blend!','Now press the button to blend!');
+    $('go').onclick=()=>{if(!K.guard())return;$('choices').innerHTML='';
+      const hex=inn.map(f=>[1,3,5].map(k=>parseInt(f[2].slice(k,k+2),16))),c=`rgb(${[0,1,2].map(k=>Math.round(hex.reduce((a,h)=>a+h[k],0)/3)).join(' ')})`;
+      $('stage').innerHTML=draw(c,true);[0,1,2,3,4,5].forEach(i=>setTimeout(()=>{if(mode==='smoothie'&&!$('game').hidden)K.fx('note',i%2)},i*260));
+      setTimeout(()=>{if(mode!=='smoothie'||$('game').hidden||inn.length!==3||!document.querySelector('.buzz'))return;$('stage').innerHTML=draw(c);const t=`A ${inn[0][1]}, ${inn[1][1]} and ${inn[2][1]} smoothie!`;K.ask(K.pic('pal')+'🥤',t,t,true);K.won();K.speak(`${K.cheer()} ${t} Cheers!`)},1750)};
+  };
+}
+const row=(...a)=>`<span class="row">${a.map(x=>K.em(x)).join('')}</span>`;
+K.init({mid:true,total:5,title:'Eat Well',pickText:'Food for a strong body.',pickSay:'Let\'s look at food. Pick a game.',
+ colors:{bg:'#5cc26a',ray:'#70cd7d',soft:'#e6f8e8',deep:'#3a944a'},beat:.27,
+ tune:[72,0,76,72,79,0,76,0, 77,0,81,77,79,0,0,0, 76,0,79,76,74,0,77,0, 74,0,71,0,72,0,0,0, 69,0,72,69,77,0,76,0, 74,0,77,74,79,0,0,0, 81,0,79,0,77,0,74,0, 72,0,67,0,72,0,0,0],bass:[48,53,48,55,53,50,55,48],
+ pages:['Level 1','Level 2'],
+ tiles:()=>[{value:'sort',k:'#7442e8',k2:'#5527bd',label:'Sort the food',html:row('🥦','🍩')+'<span class="lbl">Sort the food</span>'},
+  {value:'lunch',k:'#0a78cf',k2:'#07569a',label:'Pack a lunchbox',html:row('🥪','🍎','💧')+'<span class="lbl">Pack a lunchbox</span>'},
+  {value:'rainbow',k:'#d4337f',k2:'#9c1c58',label:'Eat a rainbow',html:'<span style="font-size:calc(var(--u)*10)">🌈</span><span class="lbl">Eat a rainbow</span>'},
+  {value:'smoothie',k:'#c2410c',k2:'#8f2d05',label:'Make a smoothie',html:row('🍓','🍌','🥤')+'<span class="lbl">Make a smoothie</span>'}],
+ pick(v,p){mode=v;lv=p;round()},round,leave(){$('stage').onclick=null;document.body.classList.remove('food','low','mix')}});
+}
+</script>
+</body>
+</html>

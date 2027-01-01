@@ -26,13 +26,22 @@ const IS={
 const DO={
   fire:[['There is a bushfire near your house. What should you do?',['🚗','Leave early with a grown-up'],['👀','Stay and watch'],['⚽','Keep playing'],'Leave early with a grown-up.'],
     ['You see smoke and fire. What should you do?',['🗣️','Tell a grown-up'],['🙈','Hide'],['🔥','Go closer'],'Tell a grown-up straight away.'],
-    ['The fire is big. Who can help?',['🚒','Firefighters. Call 000'],['🍕','The pizza shop'],['🎮','A video game'],'Call triple zero, and firefighters will help.']],
+    ['The fire is big. Who can help?',['🚒','Firefighters. Call 000'],['🍕','The pizza shop'],['🎮','A video game'],'Call triple zero, and firefighters will help.'],
+    ['It is smoky outside. What should you do?',['🏠','Go in and shut the door'],['🏃','Run in the smoke'],['⚽','Play outside'],'Go inside and shut the doors and windows.'],
+    ['You find matches. What should you do?',['🗣️','Tell a grown-up'],['🔥','Light them'],['🎒','Keep them'],'Do not touch matches. Tell a grown-up.'],
+    ['It is time to leave. What should you take?',['🎒','Your ready bag'],['📺','The TV'],['🛋️','The couch'],'Take your ready bag and go early.']],
   flood:[['Water is over the road. What should you do?',['✋','Stop. Stay out'],['🚗','Drive through it'],['🚲','Ride through it'],'Stop and stay out. If it is flooded, forget it.'],
     ['The water is getting higher. Where should you go?',['⛰️','Up high with a grown-up'],['🏊','Into the water'],['🛏️','To bed'],'Go up high with a grown-up.'],
-    ['You see flood water. What should you do?',['🧑‍🤝‍🧑','Stay back with a grown-up'],['🤽','Play in it'],['🎣','Go fishing'],'Stay back. Flood water can be deep and fast.']],
+    ['You see flood water. What should you do?',['🧑‍🤝‍🧑','Stay back with a grown-up'],['🤽','Play in it'],['🎣','Go fishing'],'Stay back. Flood water can be deep and fast.'],
+    ['Your ball is in the flood water. What should you do?',['🗣️','Tell a grown-up'],['🏊','Swim to get it'],['🦶','Walk in'],'Leave the ball and tell a grown-up.'],
+    ['Someone is stuck in a flood. What should you do?',['📞','Get help. Call 000'],['🏊','Jump in'],['🙈','Hide'],'Stay out of the water and call triple zero.'],
+    ['You touched dirty flood water. What should you do?',['🧼','Wash your hands'],['👅','Lick them'],['🍎','Eat a snack'],'Flood water is dirty. Wash your hands with soap.']],
   storm:[['You are outside and you hear thunder. What should you do?',['🏠','Go inside'],['🌳','Stand under a tree'],['⚽','Keep playing'],'When thunder roars, go indoors.'],
     ['You are swimming and a storm comes. What should you do?',['🏃','Get out and go inside'],['🏊','Keep swimming'],['🏖️','Sit on the beach'],'Get out of the water and go inside.'],
-    ['You are inside and there is a storm. What should you do?',['🛋️','Stay inside'],['🪁','Fly a kite'],['☂️','Go for a walk'],'Stay inside until the storm is over.']]};
+    ['You are inside and there is a storm. What should you do?',['🛋️','Stay inside'],['🪁','Fly a kite'],['☂️','Go for a walk'],'Stay inside until the storm is over.'],
+    ['The thunder is loud and you feel scared. What can you do?',['🤗','Sit with a grown-up'],['🏃','Run outside'],['🌳','Climb a tree'],'It is okay to feel scared. Sit with a grown-up.'],
+    ['You are in the car and a storm comes. What should you do?',['🚗','Stay in the car'],['🚪','Get out'],['🌳','Go under a tree'],'Stay in the car until the storm is over.'],
+    ['A power line is on the ground. What should you do?',['✋','Stay far away'],['👉','Touch it'],['🦘','Jump over it'],'Stay far away and tell a grown-up.']]};
 const nextKind=K.bag(Object.keys(IS)),nextDo=Object.fromEntries(Object.keys(DO).map(k=>[k,K.bag(DO[k])])),turns=K.bag(['guess','safe','guess','safe']);
 let mode='guess',opts=2,turn,kind,task,others;
 
@@ -163,7 +172,7 @@ function crackle(me){if(me!==run)return;burst(1500+R()*2500,.05+R()*.08,.03+R()*
 function thunder(d){burst(150,.5,2.6,d)}
 
 const set=(...a)=>`<span class="set">${a.map(x=>K.em(x)).join('')}</span>`;
-K.init({title:'Wild Weather',pickText:'Bushfires, floods and thunderstorms.',pickSay:'Do you want to guess the weather, or find out how to stay safe?',
+K.init({mid:true,title:'Wild Weather',pickText:'Bushfires, floods and thunderstorms.',pickSay:'Do you want to guess the weather, or find out how to stay safe?',
  colors:{bg:'#16a7a3',ray:'#2bb5b1',soft:'#dcf5f4',deep:'#0c7c79'},beat:.34,
  tune:[69,0,0,0,72,0,76,0, 74,0,72,0,69,0,0,0, 67,0,0,0,71,0,74,0, 72,0,71,0,67,0,0,0, 65,0,0,0,69,0,72,0, 76,0,74,0,72,0,0,0, 71,0,0,0,74,0,71,0, 69,0,0,0,0,0,0,0],bass:[45,45,43,43,41,48,43,45],
  pages:['2 choices','3 choices'],
