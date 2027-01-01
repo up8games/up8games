@@ -68,7 +68,14 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
  #stage{flex-direction:column;gap:calc(var(--u)*4)}
  #txt{width:auto;text-align:center}#go{margin-inline:auto}
 }
-#play{position:fixed;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
+/* Sound and music, top right on every page. Muted is pink with a thick red line */
+#mute{position:fixed;z-index:1;top:max(10px,calc(var(--u)*2));right:max(10px,calc(var(--u)*3.2));display:flex;gap:max(8px,calc(var(--u)*1.1))}
+#mute button{width:max(52px,calc(var(--u)*5.4));height:max(52px,calc(var(--u)*5.4));border-radius:50%;background:#fff;box-shadow:0 max(4px,calc(var(--u)*.5)) 0 rgb(43 26 79/.2);display:grid;place-items:center}
+#mute svg{width:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#mute .off{background:#ffdde3;color:#85799f}
+#mute button:active{transform:translateY(3px)}@media(hover:hover){#mute button:hover{filter:brightness(.95)}}
+@media(max-aspect-ratio:11/10){#mute{flex-direction:column}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}}
+#play{position:fixed;z-index:2;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
 </style>
 </head>
 <body>
@@ -86,6 +93,8 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
  </main>
  <nav id="dock" aria-label="Games"></nav>
 </div>
+<div id="mute"><button data-sound="sound"></button><button data-sound="music"></button></div>
+<script src="games/sound.js"></script>
 <script>
 // ---------- The drawings. Everything is drawn here as SVG, with light from the top left ----------
 const INK='#2b1a4f';
@@ -214,18 +223,22 @@ function stage(){
 }
 $('sign').innerHTML=`<svg viewBox="0 0 640 150" aria-hidden="true">${title(320,108,128)}</svg>`;
 $('stalls').innerHTML=SUBJECTS.map((s,i)=>`<button data-s="${s.id}" aria-label="${s.name}"${i%2?'':' class="row"'}>${stall(s)}</button>`).join('');
-$('stalls').onclick=e=>{const b=e.target.closest('[data-s]');if(b)location.hash=b.dataset.s};
+$('stalls').onclick=e=>{const b=e.target.closest('[data-s]');if(b){Sound.fx('open');location.hash=b.dataset.s}};
+// A happy tune for the home page, and a small note for every stall and game the mouse points at
+Sound.tune([67,0,72,0,76,0,74,72, 74,0,71,0,67,0,0,0, 69,0,72,0,77,0,76,74, 76,0,72,0,0,0,0,0, 67,0,72,0,76,0,79,76, 77,0,74,0,71,0,74,0, 76,0,79,0,74,0,71,0, 72,0,0,72,72,0,0,0,
+ 81,0,81,79,77,0,76,0, 79,0,79,77,76,0,72,0, 77,0,77,76,74,0,71,0, 72,0,74,0,76,0,0,0, 81,0,81,79,77,0,81,0, 79,0,76,0,72,0,76,0, 74,0,77,0,76,0,74,0, 72,0,67,0,72,0,0,0],[48,55,53,48,48,50,55,48,53,48,55,45,53,48,55,48],.235);
+let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
 // Now and then one of the animals blinks
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{
   if($('home').hidden||document.hidden)return;
   const b=$('stalls').children[Math.random()*SUBJECTS.length|0]; b.classList.add('blink'); setTimeout(()=>b.classList.remove('blink'),140);
 },1900);
-$('up').onclick=()=>{location.hash=''};
-$('dock').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;at=+b.dataset.i;stage();$('dock').children[at].focus({preventScroll:true})};
-$('go').onclick=$('art').onclick=()=>{location.hash=sub.games[at].id};
+$('up').onclick=()=>{Sound.fx('back');location.hash=''};
+$('dock').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;Sound.fx('click');at=+b.dataset.i;stage();$('dock').children[at].focus({preventScroll:true})};
+$('go').onclick=$('art').onclick=()=>{Sound.fx('open');location.hash=sub.games[at].id};
 addEventListener('keydown',e=>{
   const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d||!sub||$('all').hidden)return;
-  at=(at+d+sub.games.length)%sub.games.length; stage();
+  at=(at+d+sub.games.length)%sub.games.length; Sound.fx('click'); stage();
 });
 function show(){
   const id=location.hash.slice(1), s=SUBJECTS.find(s=>s.id===id||s.games.some(g=>g.id===id))||null, g=s?.games.find(g=>g.id===id), old=$('play');
@@ -234,10 +247,12 @@ function show(){
   if(s!==sub){sub=s;at=0}
   if(g)at=s.games.indexOf(g);
   stage();
-  if(!g)return;
+  // The tune stops while a game plays its own music
+  if(!g)return Sound.rest(false);
+  setTimeout(()=>{if($('play'))Sound.rest(true)},450);
   $('all').hidden=true;
   const f=document.createElement('iframe');
-  f.id='play';f.dataset.id=g.id;f.title=g.name;f.allow='fullscreen; autoplay';f.src=`games/${g.id}.html#site`;
+  f.id='play';f.dataset.id=g.id;f.title=g.name;f.allow='fullscreen; autoplay';f.src=`games/${g.id}.html#site${Sound.on.music?'':'-m'}${Sound.on.sound?'':'-s'}`;
   document.body.append(f);
 }
 addEventListener('hashchange',show);

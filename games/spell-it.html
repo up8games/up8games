@@ -18,20 +18,21 @@
 </style>
 </head>
 <body>
+<script src="sound.js"></script>
 <script src="kit.js"></script>
 <script>
 {
 const K=Kit,$=K.$;
 // word, picture, two wrong spellings
 const WORDS=[
- [['cat','🐱','cet','cad'],['dog','🐶','dag','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef'],
+ [['cat','🐱','cet','cad'],['dog','🐶','dug','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef'],
   ['log','🪵','lig','lof'],['nut','🥜','nat','nuk'],['pot','🍲','pof','pib'],['bag','🎒','bav','beg'],['gem','💎','gam','gep'],['lip','👄','lep','lib'],['bin','🗑️','ben','bim'],['pin','📌','pon','pim'],['win','🏆','wen','wim'],['hug','🤗','heg','hup'],['red','🔴','rad','rel'],['ten','🔟','tun','tep'],['man','👨','mon','mam'],['kid','🧒','ked','kib'],['hot','🥵','het','hob'],['sad','😢','sed','sab'],['cab','🚕','ceb','cag'],['run','🏃','ren','rup'],['tap','🚰','tep','tav']],
  [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['bolt','🔩','balt','botl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
   ['nest','🪺','nast','nets'],['king','🤴','keng','kign'],['ring','💍','reng','rign'],['fish','🐟','fesh','fihs'],['bath','🛁','beth','baht'],['rock','🪨','reck','rok'],['pink','🩷','penk','pikn'],['wink','😉','wenk','wikn'],['bank','🏦','benk','bakn'],['ball','⚽','boll','bal'],['wolf','🐺','walf','wofl'],['cold','🥶','celd','codl'],['left','⬅️','laft','letf'],['tick','✔️','teck','tik']],
  [['frog','🐸','freg','forg'],['crab','🦀','creb','crob'],['flag','🚩','fleg','falg'],['drum','🥁','drem','durm'],['plug','🔌','pleg','pulg'],['sled','🛷','slad','seld'],['ship','🚢','shep','sihp'],['shop','🏪','shup','sohp'],['stop','🛑','stap','sotp'],['swim','🏊','swem','siwm'],['clap','👏','clep','calp'],['chip','🍟','chep','cihp'],['grin','😁','gren','girn'],['drip','💧','drep','dirp'],['trap','🪤','trep','tarp']]];
 const next=WORDS.map(w=>K.bag(w)); const kinds=K.bag(['pick','jumble','type']);
 let mode='pick',lv=0,w,kind,letters,done,miss;
-const letter=c=>c.toUpperCase();
+const letter=K.letter;
 function round(same){
   K.clear();if(!same){w=next[lv]();kind=mode==='mix'?kinds():mode}
   $('choices').className=kind==='pick'?'pickword':'';done=0;miss=0;
@@ -53,18 +54,18 @@ function tap(e){
   const c=letters[b.dataset.l];
   if(c!==w[0][done]){
     miss++;K.fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
-    K.speak(`Good try! That is ${letter(c)}. Listen. ${K.cap(w[0])}.`);
+    K.speak(`Good try! That is| ${letter(c)}. Listen. ${K.cap(w[0])}.`);
     // After two tries the right letter gets a green ring
     if(miss>1)[...$('choices').children].find(x=>!x.classList.contains('used')&&letters[x.dataset.l]===w[0][done])?.classList.add('help');
     return;
   }
   miss=0;document.querySelectorAll('.help').forEach(x=>x.classList.remove('help'));
   b.classList.add('used');K.fx('pop',done*2);done++;draw();
-  if(done<w[0].length){K.speak(letter(c));return}
+  if(done<w[0].length){K.speak(letter(c)+'.');return}
   $('choices').onclick=null;won();
 }
 function won(){
-  const t=`${K.cap(w[0])}! ${[...w[0]].map(letter).join(', ')}. ${K.cap(w[0])}.`;
+  const t=`${K.cap(w[0])}! ${[...w[0]].map(c=>letter(c)+'.').join(' ')} ${K.cap(w[0])}.`;
   K.ask(K.pic('pal'),w[0],t,true);K.won();K.speak(`${K.cheer()} ${t}`);
 }
 const show=(...a)=>a.map(x=>`<span class="set">${x}</span>`).join('');

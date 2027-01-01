@@ -19,6 +19,7 @@
 </style>
 </head>
 <body>
+<script src="sound.js"></script>
 <script src="kit.js"></script>
 <script>
 {
@@ -31,8 +32,10 @@ const S=[
  ['The bird can sing','.','🐦'],['I like pizza','.','🍕'],['My mum is Anna','.','👩'],['The moon is out','.','🌙'],['Ben can ride a bike','.','🚲'],['We went to the beach','.','🏖️'],['The ball is in the net','.','🥅'],['I can see Mia','.','👧'],['The bee is on the flower','.','🐝'],['My cat is Coco','.','🐈'],['It is time for bed','.','🛏️'],['Leo and I can swim','.','🏊'],
  ['Where is the bus','?','🚌'],['Can we go to the park','?','🛝'],['Is it raining','?','🌧️'],['Who ate my cake','?','🍰'],['When can I play','?','⚽'],['What is the time','?','⏰'],['Can Mia come too','?','👧'],['Do frogs jump','?','🐸'],['Why is the baby sad','?','👶'],
  ['Wow','!','🤩'],['Happy birthday','!','🎂'],['I love it','!','😍'],['That is so funny','!','😂'],['Hurry up','!','🏃'],['We found the treasure','!','💎'],['Look at the rainbow','!','🌈'],['Ouch','!','🤕'],['What a tall giraffe','!','🦒']];
-const FACE={'.':'🙂','?':'🤔','!':'😲'},WHY={'.':'It tells us something, so it ends with a full stop.','?':'It asks something, so it ends with a question mark.','!':'We say it with a big feeling, so it ends with an exclamation mark.'};
+const FACE={'.':'🙂','?':'🤔','!':'😲'},WHY={'.':'We are telling. Telling ends with a full stop.','?':'We are asking. Asking ends with a question mark.','!':'That is a big feeling! It ends with an exclamation mark.'};
 const NAME={'.':'Full stop','?':'Question mark','!':'Exclamation mark'};
+// A wrong end mark: what it is for, and what we are doing here
+const USE={'.':'A full stop is for telling.','?':'A question mark is for asking.','!':'An exclamation mark is for a big feeling.'},HERE={'.':'Here we are telling.','?':'Here we are asking.','!':'This is a big feeling!'};
 // Every end mark comes up equally often, and short shouts are only used for the end mark
 const bags=Object.fromEntries(['.','?','!'].map(m=>[m,K.bag(S.filter(s=>s[1]===m))])), nextMark=K.bag(['.','?','!']);
 const LONG=S.filter(s=>s[0].split(' ').length>2),nextCap=K.bag(LONG),nextOrder=K.bag(LONG.filter(s=>s[0].split(' ').length>3));
@@ -74,7 +77,7 @@ function tapWord(e){
 function askEnd(quiet){
   K.ask(['.','?','!'].map(m=>`<span>${m}</span>`).join(''),'What goes at the end?',`${s[1]==='.'?s[0]+'.':full()} What goes at the end?`,quiet);
   K.choose(['.','?','!'].map(m=>({m,html:`<span>${m}</span>${K.em(FACE[m])}`,label:NAME[m],ok:m===s[1]})),()=>{phase='done';draw();finish(WHY[s[1]])},
-    ()=>K.speak(s[1]==='?'?`Good try! Is it asking something? ${full()}`:s[1]==='!'?`Good try! Say it with a big feeling! ${full()}`:`Good try! It tells us something. ${full()}`));
+    c=>K.oops(`${USE[c.m]} ${HERE[s[1]]}`));
 }
 function finish(why){K.ask(K.pic('pal')+K.em(s[2]),full(),full(),true);K.won();K.speak(`${K.cheer()} ${why} ${full()}`)}
 K.init({mid:true,title:'Fix the Sentence',pickText:'Capital letters, end marks and word order.',pickSay:'Pick a game. Let\'s fix some sentences.',

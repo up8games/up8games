@@ -18,6 +18,7 @@
 </style>
 </head>
 <body>
+<script src="sound.js"></script>
 <script src="kit.js"></script>
 <script>
 {
@@ -65,7 +66,7 @@ function light(i){
 }
 // Plays the pattern as a little tune: every picture has its own note
 function listen(after,force){
-  stop();speechSynthesis?.cancel?.();let i=0;const upto=solved?line.length:at;
+  stop();K.hush();let i=0;const upto=solved?line.length:at;
   const step=()=>{if(i<upto){light(i++);timer=setTimeout(step,430)}else if(after)K.speak(after,force)};
   timer=setTimeout(step,450);
 }
