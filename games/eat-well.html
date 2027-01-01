@@ -34,6 +34,7 @@
 </style>
 </head>
 <body>
+<script src="place.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -201,7 +202,7 @@ K.init({line:true,title:'Eat Well',host:'bear',pickSay:'Sort the food, pack a lu
  colors:{bg:'#ffa83d',ray:'#ffb757',soft:'#fff3dc',hill:'#fbdcae',sign:['#ff5476','#3fc457']},beat:.27,
  tune:[72,0,76,72,79,0,76,0, 77,0,81,77,79,0,0,0, 76,0,79,76,74,0,77,0, 74,0,71,0,72,0,0,0, 69,0,72,69,77,0,76,0, 74,0,77,74,79,0,0,0, 81,0,79,0,77,0,74,0, 72,0,67,0,72,0,0,0],bass:[48,53,48,55,53,50,55,48],
  picks:[{id:'sort',label:'Sort the food',k:'#1f9d55',k2:'#14713c',art:PICK.sort,levels:2,total:3},{id:'lunch',label:'Pack a lunch',k:'#2f8fe8',k2:'#1a66b4',art:PICK.lunch,levels:3,total:1},{id:'rainbow',label:'Food rainbow',k:'#8a5cf0',k2:'#5f34c4',art:PICK.rainbow,levels:2,total:1},{id:'smoothie',label:'Make a smoothie',k:'#e0358a',k2:'#a51c61',art:PICK.smoothie,levels:2,total:1}],
- play(v,l){mode=v;lv=l;n=0;round()},round,leave(){live++;$('stage').onclick=null;document.body.classList.remove('food','over','six')}});
+ play(v,l){mode=v;lv=l;n=K.stars;round()},round,leave(){live++;$('stage').onclick=null;document.body.classList.remove('food','over','six')}});
 }
 </script>
 </body>

@@ -73,10 +73,11 @@ function home(pick){
   line=open?open.say||open.label+'.':G.pickSay;Art.fitSigns();
 }
 const fromSite=location.hash.startsWith('#site');
-function start(pick,sub,level,splash){
-  const t=(sub||pick).total||G.total||5;cur={pick,sub,level};total=t[level-1]||t;inGame=true;stars=0;showStars();
+function start(pick,sub,level,splash,had=0){
+  const t=(sub||pick).total||G.total||5;cur={pick,sub,level};total=t[level-1]||t;inGame=true;stars=Math.min(had,total);showStars();
   $('home').hidden=true;$('party').hidden=true;$('game').hidden=false;document.body.classList.add('play');
   clear();$('stage').innerHTML='';$('ask').innerHTML='';$('cap').textContent='';
+  if(had&&stars===total)return party();
   const go=()=>{$('splash').hidden=true;if(inGame&&cur.pick===pick)G.play(pick.id,level,sub?.id)};
   if(!splash)return go();
   $('splash').innerHTML=Art.sign(splash,G.colors.sign);$('splash').hidden=false;Art.fitSigns();fx('open');setTimeout(go,1150);
@@ -97,7 +98,7 @@ function party(){
   $('party').innerHTML=`<svg id="bits" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:46},(_,i)=>`<g transform="translate(${(i*173+40)%1440} ${-60-(i*97)%260})"><g class="bit" style="animation-delay:${-(i*.37%5)}s;animation-duration:${4.4+i%5*.6}s">${i%3?`<rect x="-9" y="-6" width="18" height="12" rx="3" fill="${['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5]}" transform="rotate(${i*40})"/>`:`<circle r="8" fill="${['#ffbf24','#2f9bff','#ff8420'][i%3]}"/>`}</g></g>`).join('')}</svg>
    <svg id="host" viewBox="-150 -205 300 400" aria-hidden="true"><g class="hop">${Art.bust(G.host)}${Art.cheer(G.host)}</g></svg>
    <div class="card"><div class="won">${Art.sign('Well done!',s)}${total<2?'':`<div class="five">${pic('pal').repeat(Math.min(5,total))}</div>`}</div>
-   <div class="do">${up?end('lvl','up','Level up',' go'):''}${end('re','again','Play again',up?'':' go')}${end('other','games','Another game',' alt')}</div></div>`;
+   <div class="do">${up?end('lvl','up','Level up',' main'):''}${end('re','again','Play again',up?'':' main')}${end('other','games','Another game',' alt')}</div></div>`;
   $('party').hidden=false;$('game').hidden=true;Art.fitSigns();fx('win');
   line=up?'Well done! Do you want to level up, play again, or try another game?':'Well done! Do you want to play again, or try another game?';speak(line);
   if(up)$('lvl').onclick=()=>{if(guard(700))start(...up)};
@@ -260,7 +261,12 @@ function init(game){
   $('house').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')};
   new ResizeObserver(()=>{if(inGame)G.fit?.()}).observe($('stage'));
   document.fonts?.load('100px "Lilita One"').then(Art.fitSigns).catch(()=>{});document.fonts?.ready.then(Art.fitSigns);
-  home();
+  // Did the page have to load again in the middle of a game, then it goes on at the same part, with the same stars
+  const k=Place.read('game'),p=k?.g===G.title&&k.on&&G.picks[k.i],s=p&&p.sub?.[k.j];
+  if(k?.g===G.title)earned=k.e;
+  home(k?.g===G.title&&G.picks[k.o]);
+  if(p&&!p.sub===!s)start(p,s,Math.min(k.l,most(s||p)),'',k.s);
+  Place.keep('game',()=>({g:G.title,e:earned,o:G.picks.indexOf(open),on:inGame,i:G.picks.indexOf(cur?.pick),j:cur?.sub?cur.pick.sub.indexOf(cur.sub):-1,l:cur?.level,s:stars}));
 }
 return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),parts:(i,j)=>{const x=G.picks[i],y=x?.sub?x.sub[j]:x;return y&&{sub:!!x.sub,levels:y.levels||1}},drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
 })();

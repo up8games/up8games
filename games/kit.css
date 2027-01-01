@@ -1,7 +1,7 @@
 /* Shared look of the UP8games games. --u is 1% of the 16:9 stage that fits the window */
 :root{--ink:#2b1a5a;--edge:rgb(43 26 90/.2);--u:min(1vw,1.78vh);--show:"Lilita One",ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{color-scheme:light;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:600 max(17px,calc(var(--u)*1.9))/1.15 Fredoka,ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.play{background:var(--soft)}
 [hidden]{display:none!important}
@@ -51,7 +51,7 @@ section{position:relative;height:100%}
 .five svg:nth-child(2){animation-delay:.12s}.five svg:nth-child(3){animation-delay:.24s}.five svg:nth-child(4){animation-delay:.36s}.five svg:nth-child(5){animation-delay:.48s}
 #party .card:has(.big:nth-child(3)){width:min(94vw,calc(var(--u)*106))}
 .do{display:flex;flex-wrap:wrap;justify-content:center;gap:max(20px,calc(var(--u)*2.2))}
-.big{min-height:max(58px,calc(var(--u)*8.4));padding:0 calc(var(--u)*3.6);border-radius:99px;background:#2f8fe8;box-shadow:0 calc(var(--u)*.9) 0 #1a66b4;color:#fff;display:flex;align-items:center;gap:calc(var(--u)*1.1);font:400 max(21px,calc(var(--u)*3.7))/1 var(--show)}.big.go{background:#e6305c;box-shadow:0 calc(var(--u)*.9) 0 #ad1a40}.big.alt{background:#7c4ff2;box-shadow:0 calc(var(--u)*.9) 0 #5527bd}.big .i{width:calc(var(--u)*4)}.big:active{transform:translateY(calc(var(--u)*.6));box-shadow:none}
+.big{min-height:max(58px,calc(var(--u)*8.4));padding:0 calc(var(--u)*3.6);border-radius:99px;background:#2f8fe8;box-shadow:0 calc(var(--u)*.9) 0 #1a66b4;color:#fff;display:flex;align-items:center;gap:calc(var(--u)*1.1);font:400 max(21px,calc(var(--u)*3.7))/1 var(--show)}.big.main{background:#e6305c;box-shadow:0 calc(var(--u)*.9) 0 #ad1a40}.big.alt{background:#7c4ff2;box-shadow:0 calc(var(--u)*.9) 0 #5527bd}.big .i{width:calc(var(--u)*4)}.big:active{transform:translateY(calc(var(--u)*.6));box-shadow:none}
 #splash{position:fixed;inset:0;z-index:4;background:var(--bg);display:grid;place-items:center}#splash svg{width:min(86vw,calc(var(--u)*80));height:calc(var(--u)*22);animation:pop .5s}
 
 /* ---------- Play ---------- */

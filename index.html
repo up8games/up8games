@@ -11,7 +11,7 @@
 /* --u is the size everything on the stage follows: 1% of the 16:9 stage that fits this window */
 :root{--ink:#2b1a4f;--u:min(1vw,1.78vh)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{color-scheme:light;margin:0;overflow:hidden;background:#ffe7c2;color:var(--ink);font:400 20px/1.1 "Lilita One",ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;font-synthesis:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 svg{display:block;overflow:visible}svg text{text-anchor:middle}h1{margin:0;font-weight:400}
@@ -94,6 +94,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
  <nav id="dock" aria-label="Games"></nav>
 </div>
 <div id="mute"><button data-sound="sound"></button><button data-sound="music"></button></div>
+<script src="games/place.js"></script>
 <script src="games/sound.js"></script>
 <script src="games/art.js"></script>
 <script>
@@ -157,10 +158,12 @@ addEventListener('keydown',e=>{
   const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d||!sub||$('all').hidden)return;
   at=(at+d+sub.games.length)%sub.games.length; Sound.fx('click'); stage();
 });
+let shown=0;
 function show(){
   const id=location.hash.slice(1), s=SUBJECTS.find(s=>s.id===id||s.games.some(g=>g.id===id))||null, g=s?.games.find(g=>g.id===id), old=$('play');
   if(old&&old.dataset.id===g?.id)return;
   old?.remove();
+  if(shown++)Place.forget('game'); // going somewhere else: that game starts at its start again
   if(s!==sub){sub=s;at=0}
   if(g)at=s.games.indexOf(g);
   stage();
@@ -175,6 +178,9 @@ function show(){
 addEventListener('hashchange',show);
 // The house button inside a game asks to come back to its folder
 addEventListener('message',e=>{if(e.data==='all-games'&&e.source===$('play')?.contentWindow)location.hash=sub.id});
+// Did the page have to load again (a new version), then it opens where the player was
+const last=Place.read('site');if(last&&!location.hash)location.replace('#'+last);
+Place.keep('site',()=>location.hash.slice(1)||null);
 show();
 }
 </script>

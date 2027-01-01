@@ -24,6 +24,7 @@
 </style>
 </head>
 <body class="wide">
+<script src="place.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -234,7 +235,7 @@ K.init({line:true,total:1,plain:true,title:'Healthy Habits',host:'bear',pickSay:
  colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#dff3ff',hill:'#bfe6fb',sign:['#ff5476','#ffbf24']},beat:.3,
  tune:[72,0,0,72,76,0,72,0, 77,0,0,77,76,0,0,0, 74,0,0,74,77,0,74,0, 76,0,0,72,67,0,0,0, 72,0,76,0,79,0,76,0, 81,0,79,0,77,0,0,0, 79,0,76,0,74,0,71,0, 72,0,0,0,72,0,0,0],bass:[48,53,50,48,48,53,55,48],
  picks:KIND.map(([id,say])=>({id,say,label:JOBS[id].label,k:JOBS[id].k,k2:JOBS[id].k2,art:BEAR[id],sub:sub(id)})),
- play(v,lv,s){job=v;how=s;n=0;round()},round,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('over','set5','set2')}});
+ play(v,lv,s){job=v;how=s;n=K.stars;round()},round,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('over','set5','set2')}});
 }
 </script>
 </body>

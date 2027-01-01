@@ -32,6 +32,7 @@
 </style>
 </head>
 <body>
+<script src="place.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -145,7 +146,7 @@ function at2(t){return t}
 const DAYS=[['wake'],['eat','stretch'],['jump','ball','dance'],['read','water','breathe'],['sleep']],PLAN=[['wake','eat','jump','water','sleep'],['wake','stretch','ball','breathe','sleep'],['wake','eat','dance','read','sleep']];
 const WHEN=['It is morning.','It is morning.','It is lunch time.','It is afternoon.','It is night.'];let plan,runs=-1;
 function day(same){
-  if(!same){if(n===1){p=nextPerson();plan=lv===1?PLAN[++runs%PLAN.length]:[]}}
+  if(!same){if(n===1||!plan){p=nextPerson();plan=lv===1?PLAN[++runs%PLAN.length]:[]}}
   const opts=DAYS[n-1];
   if(lv===1||opts.length===1||same&&plan[n-1])return act(lv===1?plan[n-1]:plan[n-1]||opts[0]);
   // Level 2: first choose what to do now
@@ -181,7 +182,7 @@ K.init({line:true,title:'Feel Good',host:'bear',pickSay:'What makes you feel goo
  colors:{bg:'#3fb8ab',ray:'#56c4b8',soft:'#dff7f2',hill:'#b9ebe1',sign:['#ff5476','#ffbf24']},beat:.31,
  tune:[67,0,0,71,74,0,71,0, 72,0,0,76,74,0,0,0, 76,0,0,74,71,0,67,0, 69,0,0,71,69,0,0,0, 67,0,0,71,74,0,79,0, 78,0,0,76,74,0,0,0, 72,0,0,71,69,0,66,0, 67,0,0,0,67,0,0,0],bass:[43,48,52,50,43,47,50,43],
  picks:[{id:'day',label:'My day',k:'#f0730a',k2:'#b75002',art:MOOD.day,levels:2,total:5},{id:'charge',label:'Charge up',k:'#1f9d55',k2:'#14713c',art:MOOD.charge,levels:2,total:5},{id:'sort',label:'Too much?',k:'#e0358a',k2:'#a51c61',art:MOOD.much,levels:2,total:3},...(typeof Room==='undefined'?[]:[{id:'sleep',label:'Sleep well',k:'#4a5fc9',k2:'#2f3f9c',art:MOOD.sleep,levels:3,total:1}])],
- play(v,l){mode=v;lv=l;n=0;need=null;if(v==='charge')p=nextPerson();round()},round,leave(){live++;room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
+ play(v,l){mode=v;lv=l;n=K.stars;need=null;if(v==='charge')p=nextPerson();round()},round,leave(){live++;room?.destroy?.();room=null;$('stage').onclick=null;document.body.classList.remove('dark','act','over','wide')}});
 }
 </script>
 </body>
