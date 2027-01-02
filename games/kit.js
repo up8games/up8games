@@ -230,14 +230,17 @@ function write(bank,bankEl,el,done,model){
   draw();
 }
 // ---------- Dragging with the mouse or a finger. A tap works too: on.tap(el). on.drop(el,x,y) answers true when the thing may stay there
+// The thing can be gone before the finger goes up: another child was faster, or the next question came. Then that hand is simply empty again
+const hands=new Set();for(const k of ['pointerup','pointercancel'])addEventListener(k,e=>{for(const f of [...hands])f(e)});
 function drag(root,sel,on){
   let d=null;
-  root.onpointerdown=e=>{const el=e.target.closest(sel);if(!el||d||el.disabled||on.can&&!on.can(el))return;e.preventDefault();d={el,x:e.clientX,y:e.clientY,id:e.pointerId,far:false};try{el.setPointerCapture(e.pointerId)}catch{}};
+  const free=()=>{if(!d)return;const {el}=d;d=null;el.classList.remove('drag');el.style.translate='';on.over?.(null)},lost=e=>{if(d&&e.pointerId!==d.id)return;free();hands.delete(lost)};
+  root.onpointerdown=e=>{if(d&&(d.id===e.pointerId||!d.el.isConnected))free();const el=e.target.closest(sel);if(!el||d||el.disabled||on.can&&!on.can(el))return;e.preventDefault();d={el,x:e.clientX,y:e.clientY,id:e.pointerId,far:false};hands.add(lost);try{el.setPointerCapture(e.pointerId)}catch{}};
   root.onpointermove=e=>{
-    if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.far&&Math.hypot(x,y)<8)return;
+    if(!d||e.pointerId!==d.id)return;if(!d.el.isConnected)return free();const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.far&&Math.hypot(x,y)<8)return;
     if(!d.far){d.far=true;d.el.classList.add('drag');on.start?.(d.el)}d.el.style.translate=`${x}px ${y}px`;on.over?.(d.el,e.clientX,e.clientY)};
   root.onpointerup=root.onpointercancel=e=>{
-    if(!d||e.pointerId!==d.id)return;const {el,far}=d,slip=Math.hypot(e.clientX-d.x,e.clientY-d.y)<Math.max(22,Math.min(el.offsetWidth||0,el.offsetHeight||0)*.22);d=null;el.classList.remove('drag');on.over?.(null);
+    if(!d||e.pointerId!==d.id)return;if(!d.el.isConnected)return free();const {el,far}=d,slip=Math.hypot(e.clientX-d.x,e.clientY-d.y)<Math.max(22,Math.min(el.offsetWidth||0,el.offsetHeight||0)*.22);d=null;el.classList.remove('drag');on.over?.(null);
     if(!far){if(e.type==='pointerup')on.tap?.(el);return}
     if(slip&&on.tap&&e.type==='pointerup'){el.style.translate='';return on.tap(el)} // a finger that slipped a little meant a tap
     if(e.type!=='pointerup'||!on.drop(el,e.clientX,e.clientY)){el.classList.add('back');el.style.translate='';setTimeout(()=>el.classList.remove('back'),350)}else el.style.translate=''};
@@ -301,6 +304,8 @@ function init(game){
   if(!document.fullscreenEnabled)$('full').hidden=true;
   $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{$('full').hidden=true})};
   $('house').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')};
+  // An iPhone or iPad from before 2022 cannot measure the stage in the style itself (1cqw): there it gets the numbers from here
+  if(!CSS.supports('width','1cqw'))new ResizeObserver(()=>{const r=document.documentElement.style,s=$('stage');r.setProperty('--cw',s.clientWidth/100+'px');r.setProperty('--ch',s.clientHeight/100+'px')}).observe($('stage'));
   new ResizeObserver(()=>{if(inGame)G.fit?.()}).observe($('stage'));
   document.fonts?.load('100px "Lilita One"').then(Art.fitSigns).catch(()=>{});document.fonts?.ready.then(Art.fitSigns);
   // Did the page have to load again in the middle of a game, then it goes on at the same part, with the same stars

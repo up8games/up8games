@@ -37,7 +37,7 @@ body{--sheet:#fff}body.m-flower{--soft:#dff5ea;--hill:#c6ecd8}body.m-star{--soft
 /* --v is as long as the sheet was high */
 #thing{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}#thing div{position:absolute;left:0;top:0;width:0;height:0}
 #thing canvas,#thing svg{position:absolute}#thing .face{left:calc(var(--v)*-.5);top:calc(var(--v)*-.5);width:var(--v);height:var(--v)}
-#thing.butterfly{--v:min(80cqw/1.3,80cqh/.92);top:52%}#thing.flower{--v:min(94cqw/.94,76cqh/.94);top:43%}#thing.star{--v:min(94cqw/.94,88cqh/.94);top:47%}#thing.flower.snipped{--v:min(94cqw/1.06,78cqh/1.06)}#thing.star.snipped{--v:min(94cqw/1.12,92cqh/1.12)}
+#thing.butterfly{--v:min(80*var(--cw,1cqw)/1.3,80*var(--ch,1cqh)/.92);top:52%}#thing.flower{--v:min(94*var(--cw,1cqw)/.94,76*var(--ch,1cqh)/.94);top:43%}#thing.star{--v:min(94*var(--cw,1cqw)/.94,88*var(--ch,1cqh)/.94);top:47%}#thing.flower.snipped{--v:min(94*var(--cw,1cqw)/1.06,78*var(--ch,1cqh)/1.06)}#thing.star.snipped{--v:min(94*var(--cw,1cqw)/1.12,92*var(--ch,1cqh)/1.12)}
 #stem{position:absolute;left:calc(var(--v)*-.5);top:0;width:var(--v);height:calc(var(--v)*1.1);transform-origin:50% 100%}
 #snow{position:absolute;inset:0}#snow i{position:absolute;top:0;opacity:0}#snow .ground{left:0;right:0;bottom:0;top:auto;height:24%;opacity:1}#snow .ground svg{width:100%;height:100%}
 @media(max-aspect-ratio:16/10){#game footer{grid-template-columns:repeat(3,calc(var(--u)*9.4))}}

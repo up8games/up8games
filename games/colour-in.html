@@ -42,7 +42,7 @@
 .show #frame{opacity:1}.show #paper{border-radius:calc(var(--u)*.6);box-shadow:none}
 .show .pot,.show #again,.show #undo{display:none!important}
 .show #stage{grid-column:1/-1;container-type:size}
-#stage{--side:37}.show #paper{inset:auto;left:50%;top:50%;width:min(100cqw - var(--u)*var(--side),(100cqh - var(--u)*6.4)*1.22);height:min(100cqh - var(--u)*6.4,(100cqw - var(--u)*var(--side))/1.22);margin:0;translate:-50% -50%}
+#stage{--side:37}.show #paper{inset:auto;left:50%;top:50%;width:min(100*var(--cw,1cqw) - var(--u)*var(--side),(100*var(--ch,1cqh) - var(--u)*6.4)*1.22);height:min(100*var(--ch,1cqh) - var(--u)*6.4,(100*var(--cw,1cqw) - var(--u)*var(--side))/1.22);margin:0;translate:-50% -50%}
 /* The wall of a gallery, with light on the picture */
 #game::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse max(52vw,62vh) max(62vh,44vw) at 50% 54%,#8b73f6 0 62%,#775ee8 62.3% 99.7%,#684fda 100%);opacity:0;pointer-events:none}.show #game::before{opacity:1}#game>.bar{position:relative}.show #game .title{color:#fff}
 .show #game footer{z-index:2;position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2);display:block}.show #game #next{width:calc(var(--u)*12.5);height:calc(var(--u)*10)}

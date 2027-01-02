@@ -15,7 +15,9 @@
     setTimeout(()=>{if(p!==q)return;p=null;if(!q.el.isConnected||q.b?.disabled)return;sent=true;
       q.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}))},90)});
   addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;p=null;if(sent){sent=false;e.stopImmediatePropagation();e.preventDefault()}},true);
-  addEventListener('contextmenu',e=>{if(finger)e.preventDefault()}); // a long press is a tap, not a menu
+  // A long press is a tap, not a menu. Many whiteboards turn a long press into the right mouse button, and the first thing in that menu is "Back": out of the game.
+  // So the right button is a tap as well
+  addEventListener('contextmenu',e=>{e.preventDefault();if(!finger&&e.button===2)e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}))});
   // Backspace rubs out a letter. In some browsers it also goes back a page, and then the game is gone
   addEventListener('keydown',e=>{if(e.key==='Backspace'&&!e.target.closest?.('input,textarea'))e.preventDefault()});
   // Two Ways can be longer than a very small phone, and then it still scrolls. Where everything fits, a finger never moves the page
