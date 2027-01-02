@@ -31,15 +31,15 @@ button:focus-visible{outline:6px solid var(--ink);outline-offset:5px}
 @media(hover:hover){#stalls button:hover .pop{transform:translateY(-16px)}}#stalls button:focus-visible .pop{transform:translateY(-16px)}
 @media(prefers-reduced-motion:no-preference){.pop{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.eye{transition:transform .07s}}
 /* Fun Zone, for free time: one small sign next to the name, or under the stalls when the window is tall */
-#fun{position:absolute;z-index:1;left:max(14px,2.4vw);top:3.2vh;width:min(19vw,40vh);background:none;border-radius:calc(var(--w)*.08)}
-#fun svg{width:100%}#fun:active svg{transform:translateY(3%)}
-@media(hover:hover){#fun:hover .pop{transform:translateY(-7px)}}
+#funsign{position:absolute;z-index:1;left:max(14px,2.4vw);top:3.2vh;width:min(19vw,40vh);background:none;border-radius:calc(var(--w)*.08)}
+#funsign svg{width:100%}#funsign:active svg{transform:translateY(3%)}
+@media(hover:hover){#funsign:hover .pop{transform:translateY(-7px)}}
 /* A tablet or phone held upright: two rows, each on its own grass */
 #stalls .row~.row::before{display:none}
-@media(max-aspect-ratio:3/2){#sign svg{height:min(20vh,16vw)}#fun{width:16.5vw}}
+@media(max-aspect-ratio:3/2){#sign svg{height:min(20vh,16vw)}#funsign{width:16.5vw}}
 @media(max-aspect-ratio:11/10){
  #home{--w:min(42vw,23vh);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1.300fr) auto}
- #fun{position:relative;grid-row:5;left:0;top:0;width:min(46vw,25vh);margin-bottom:1.4vh}
+ #funsign{position:relative;grid-row:5;left:0;top:0;width:min(46vw,25vh);margin-bottom:1.4vh}
  #sign svg{height:min(13vh,18vw)}
  #stalls{grid-template-columns:repeat(2,var(--w));gap:5.5vh 5vw}
  #stalls .row:first-child::before{height:calc(13% + 1.6vh)}#stalls .row~.row::before{display:block}
@@ -79,7 +79,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 #mute svg{width:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#mute .off{background:#ffdde3;color:#85799f}
 #mute button:active{transform:translateY(3px)}@media(hover:hover){#mute button:hover{filter:brightness(.95)}}
 @media(max-aspect-ratio:11/10){#mute{flex-direction:column}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#dock{display:grid;grid-template-columns:repeat(var(--m),auto);gap:10px;padding:12px;margin-inline:0}#dock>*{--t:min(calc(var(--u)*13),calc((94vw - 14px - 10px*var(--m))/var(--m)))}#dock [aria-pressed=true]{transform:none;outline-width:4px}#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}#head{gap:8px;padding-inline:10px;font-size:clamp(18px,5.6vw,26px);white-space:nowrap}#fun{justify-self:start;left:14px;width:min(48vw,25vh);margin-bottom:10px}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#dock{display:grid;grid-template-columns:repeat(var(--m),auto);gap:10px;padding:12px;margin-inline:0}#dock>*{--t:min(calc(var(--u)*13),calc((94vw - 14px - 10px*var(--m))/var(--m)))}#dock [aria-pressed=true]{transform:none;outline-width:4px}#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}#head{gap:8px;padding-inline:10px;font-size:clamp(18px,5.6vw,26px);white-space:nowrap}#funsign{justify-self:start;left:14px;width:min(48vw,25vh);margin-bottom:10px}}
 @media(max-width:349px){#word{display:none}}
 #play{position:fixed;z-index:2;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
 </style>
@@ -89,7 +89,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 <div id="home">
  <header id="sign" role="img" aria-label="UP8games"></header>
  <nav id="stalls" aria-label="Subjects"></nav>
- <button id="fun"></button>
+ <button id="funsign"></button>
 </div>
 <div id="all" hidden>
  <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(560 420)"><path d="M0 0 1800 -110V110Z" transform="rotate(0)"/><path d="M0 0 1800 -110V110Z" transform="rotate(24)"/><path d="M0 0 1800 -110V110Z" transform="rotate(48)"/><path d="M0 0 1800 -110V110Z" transform="rotate(72)"/><path d="M0 0 1800 -110V110Z" transform="rotate(96)"/><path d="M0 0 1800 -110V110Z" transform="rotate(120)"/><path d="M0 0 1800 -110V110Z" transform="rotate(144)"/><path d="M0 0 1800 -110V110Z" transform="rotate(168)"/><path d="M0 0 1800 -110V110Z" transform="rotate(192)"/><path d="M0 0 1800 -110V110Z" transform="rotate(216)"/><path d="M0 0 1800 -110V110Z" transform="rotate(240)"/><path d="M0 0 1800 -110V110Z" transform="rotate(264)"/><path d="M0 0 1800 -110V110Z" transform="rotate(288)"/><path d="M0 0 1800 -110V110Z" transform="rotate(312)"/><path d="M0 0 1800 -110V110Z" transform="rotate(336)"/></g></svg>
@@ -164,11 +164,11 @@ function stage(){
     +'<span aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#pal"/></svg></span>'.repeat(Math.max(0,SLOTS-list.length));
 }
 $('sign').innerHTML=`<svg viewBox="0 0 640 150" aria-hidden="true">${title(320,108,128)}</svg>`;
-$('fun').innerHTML=Art.funSign(FUN);$('fun').setAttribute('aria-label',FUN.name);$('fun').onclick=()=>{Sound.fx('open');location.hash=FUN.id};
+$('funsign').innerHTML=Art.funSign(FUN);$('funsign').setAttribute('aria-label',FUN.name);$('funsign').onclick=()=>{Sound.fx('open');location.hash=FUN.id};
 $('stalls').innerHTML=STALLS.map((s,i)=>`<button data-s="${s.id}" aria-label="${s.name}"${i%2?'':' class="row"'}>${stall(s)}</button>`).join('');
 $('stalls').onclick=e=>{const b=e.target.closest('[data-s]');if(b){Sound.fx('open');location.hash=b.dataset.s}};
 // A small note for every stall and game the mouse points at
-let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art,#fun');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
+let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art,#funsign');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
 // Now and then one of the animals blinks
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{
   if($('home').hidden||document.hidden)return;

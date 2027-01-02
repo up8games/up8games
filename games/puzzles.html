@@ -27,7 +27,7 @@ footer{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom
 .pc:focus-visible{outline:0}.pc:focus-visible svg{opacity:1;stroke:#2b1a5a}
 /* At the end the picture comes alive: every moving thing is a picture of its own */
 #live{opacity:0;transition:opacity .7s;pointer-events:none}#live.on{opacity:1}#live canvas{left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
-#live .cow,#live .sheep,#live .pig,#live .hen,#live .chicks,#live .octo,#live .crab,#live .robot,#live .peek{transform-origin:50% 100%}#live .boat{transform-origin:50% 85%}
+#live .cow,#live .sheep,#live .pig,#live .hen,#live .chicks,#live .octo,#live .crab,#live .robot,#live .mate{transform-origin:50% 100%}#live .boat{transform-origin:50% 85%}
 .go .sun{animation:sun 4s ease-in-out}@keyframes sun{to{transform:rotate(60deg)}}
 .go .sails{animation:sails 4.2s cubic-bezier(.4,.1,.5,.95)}@keyframes sails{to{transform:rotate(270deg)}}
 /* Tractor and train drive out of the picture and come back in from the other side. The wheels turn just as far as they drive (--r is the size of the wheel) */
@@ -38,7 +38,7 @@ footer{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom
 @keyframes train{0%{translate:0;animation-timing-function:cubic-bezier(.5,0,.8,.7)}48%{translate:calc(var(--p)*745)}48.010%{translate:calc(var(--p)*-790);animation-timing-function:cubic-bezier(.1,.4,.4,1)}100%{translate:0}}
 @keyframes roll{0%{rotate:0rad;animation-timing-function:cubic-bezier(.5,0,.8,.7)}48%{rotate:calc(745rad/var(--r))}48.010%{rotate:calc(-790rad/var(--r));animation-timing-function:cubic-bezier(.1,.4,.4,1)}100%{rotate:0rad}}
 @keyframes rod{0%{transform:translateY(calc(var(--p)*-6)) rotate(0rad) translateY(calc(var(--p)*6)) rotate(0rad);animation-timing-function:cubic-bezier(.5,0,.8,.7)}48%{transform:translateY(calc(var(--p)*-6)) rotate(31.04rad) translateY(calc(var(--p)*6)) rotate(-31.04rad)}48.010%{transform:translateY(calc(var(--p)*-6)) rotate(-32.92rad) translateY(calc(var(--p)*6)) rotate(32.92rad);animation-timing-function:cubic-bezier(.1,.4,.4,1)}100%{transform:translateY(calc(var(--p)*-6)) rotate(0rad) translateY(calc(var(--p)*6)) rotate(0rad)}}
-.go .cow{animation:jump .7s .2s,jump .7s 2.9s}.go .sheep{animation:jump .7s .8s,jump .7s 2.9s}.go .hen{animation:jump .7s 1.4s,jump .7s 2.9s}.go .chicks{animation:jump .7s 1.6s,jump .7s 3s}.go .pig{animation:jump .7s 2.1s,jump .7s 2.9s}.go .peek{animation:jump .7s .5s,jump .7s 2.9s}
+.go .cow{animation:jump .7s .2s,jump .7s 2.9s}.go .sheep{animation:jump .7s .8s,jump .7s 2.9s}.go .hen{animation:jump .7s 1.4s,jump .7s 2.9s}.go .chicks{animation:jump .7s 1.6s,jump .7s 3s}.go .pig{animation:jump .7s 2.1s,jump .7s 2.9s}.go .mate{animation:jump .7s .5s,jump .7s 2.9s}
 @keyframes jump{0%,100%{transform:none}14%{transform:scale(1.04,.93)}45%{transform:translateY(calc(var(--p)*-34)) scale(.97,1.04)}78%{transform:scale(1.03,.95)}}
 .go .duck{animation:bob 2s ease-in-out 2}.go .duckling{animation:bob 2s .18s ease-in-out 2}@keyframes bob{30%{transform:translate(calc(var(--p)*12),calc(var(--p)*-5)) rotate(-4deg)}70%{transform:translate(calc(var(--p)*18),calc(var(--p)*3)) rotate(4deg)}}
 .go .puff1{animation:puff 4.2s}.go .puff2{animation:puff 4.2s .1s both}.go .puff3{animation:puff 4.2s .2s both}@keyframes puff{0%{transform:none;opacity:1}20%,78%{transform:translate(calc(var(--p)*-34),calc(var(--p)*-26)) scale(1.2);opacity:0}79%{transform:translateY(calc(var(--p)*22)) scale(.5);opacity:0}100%{transform:none;opacity:1}}
@@ -238,7 +238,7 @@ const space=()=>{
   return[[0,back+earth],['comet',at(392,96,comet),[362,20,196,106]],['planet',at(836,132,ring),[682,40,308,184]],[0,small(300,420,34,'#5fd3c4','#2f9f92','#3fb5a6')+small(646,168,20,'#ffd76a','#e0a62c','#eebd48')+small(930,300,24,'#ff8fc0','#d9609a','#ee78ac')],
    ['astro',at(160,366,astro,.92,-8),[70,262,180,222]],
    ['ufo',at(834,356,ufo),[736,270,196,216]],[0,moon],['rocket',at(508,300,at(0,112,flame)+rocket,1,24),[355,154,240,352]],[0,at(138,606,dome,.98)+E(906,665,16,5,'#9b94cc')+at(906,664,flag,1.05)+gems(604,656,.95,'#7ce0ff','#3fa8dd','#d5f6ff')],
-   ['robot',at(786,640,E(0,1,48,7,'#9b94cc')+robot,1.08),[706,490,164,166]],['peek',at(372,588,peek),[308,494,128,112]]];
+   ['robot',at(786,640,E(0,1,48,7,'#9b94cc')+robot,1.08),[706,490,164,166]],['mate',at(372,588,peek),[308,494,128,112]]];
 };
 SCENES.space=space;
 

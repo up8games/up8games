@@ -164,7 +164,8 @@ function guest(k,mode,w){
 }
 const puffs=(rx,ry,r,n)=>E(0,0,rx+r*.3,ry+r*.3,'#fff')+Array.from({length:n},(_,i)=>{const a=(i+.35)/n*2*Math.PI;return E(n1(rx*Math.cos(a)),n1(ry*Math.sin(a)),r,r,'#fff')}).join('');
 const CLOUD=[[78,76,42,9],[74,122,42,12]].map(([rx,ry,r,n])=>{const c=puffs(rx,ry,r,n),H=ry+r+6;return{w:rx+r+8,h:H,t:`<g transform="translate(5 7)" opacity=".16">${c.replace(/#fff/g,INK)}</g>`+c+[[-rx-4,H+6,15],[-rx-28,H+30,9]].map(([x,y,r])=>E(x+2,y+3,r,r,INK,'opacity=".14"')+E(x,y,r,r,'#fff')).join('')}});
-const RING='fill="none" stroke="#0f9255" stroke-width="9"';
+// Not a green ring: that means tap here, and this is only the picture of what comes next
+const RING='fill="none" stroke="#2b1a5a" stroke-width="7" stroke-dasharray="2 15" stroke-linecap="round"';
 // The thought cloud: the ice cream that the customer wants, with a green ring around the part that comes next
 function wish(w,next){
   const H=high(w),c=CLOUD[w.scoops.length>2?1:0],z=Math.min(.94,(c.h*2-50)/H),n=w.scoops.length-1,late=next&&next[0]!=='top';let r=''; // what lies on top stays pale until it is its turn, so that it does not hide the scoop in the ring
@@ -330,8 +331,8 @@ function round(again){
 }
 // The end of Make your own: a friend comes and eats it
 function finale(){if(state!=='make')return;calm();state='walk';cls('can',0);K.clear();tubs();who=visitor();person('want');SAY.bell();comeIn(760);last=['',performance.now()];later(give,1150)}
-// Whoever taps the back arrow by accident finds the own ice cream again
-function leave(){if(mode==='own'&&state==='make'&&have.scoops.length)kept=copy(have);calm();state='';for(const k of ['give','can','own','six'])cls(k,0);$('stage').onclick=$('stage').onpointerdown=null}
+// Whoever taps the back arrow or Next by accident finds the own ice cream again. Only when it is eaten up (done) a new one starts
+function leave(done){if(!done&&state&&mode==='own'&&have.scoops.length)kept=copy(have);calm();state='';for(const k of ['give','can','own','six'])cls(k,0);$('stage').onclick=$('stage').onpointerdown=null}
 
 // ---------- The start page: a stall on the boulevard, a giant ice cream, and a cone that waits for you
 const mini=(w,x,y,z)=>T(x,y,z,ice(w,false));

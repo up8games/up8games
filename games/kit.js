@@ -71,13 +71,13 @@ function plateStars(p,s){if(G.plain)return'';
 }
 const pickCard=(x,i,p)=>`<button class="pick" data-t="${i}" aria-label="${x.label}" style="--k:${x.k};--k2:${x.k2}"><span class="thing ${x.art?'':'flat'}">${x.art||x.html}</span><span class="plate">${x.label}</span>${p?plateStars(p,x):plateStars(x)}</button>`;
 function home(pick){
-  hush();noKeys();noOops();inGame=false;onRead=null;G.leave?.();open=pick?.sub?pick:null;
+  hush();noKeys();noOops();noSure();inGame=false;onRead=null;G.leave?.();open=pick?.sub?pick:null;
   $('home').hidden=false;$('game').hidden=true;$('party').hidden=true;document.body.classList.remove('play');
   $('home').classList.toggle('sub',!!open);
   $('sign').innerHTML=Art.sign(open?open.label:G.title,G.colors.sign);
   $('up').hidden=!open;$('house').hidden=!!open||!fromSite;
   const list=open?open.sub:G.picks;
-  $('picks').innerHTML=(open?`<div class="chosen">${open.art}</div>`:'')+`<div class="row" data-n="${list.length}">${list.map((x,i)=>pickCard(x,i,open)).join('')}</div>`;
+  $('picks').innerHTML=(open?`<div class="chosen"${open.big>=0?` data-t="${open.big}"`:''}>${open.art}</div>`:'')+`<div class="row" data-n="${list.length}">${list.map((x,i)=>pickCard(x,i,open)).join('')}</div>`;
   line=open?open.say||open.label+'.':G.pickSay;Art.fitSigns();
 }
 const fromSite=location.hash.startsWith('#site');
@@ -101,7 +101,8 @@ function nextUp(){
 // ---------- All stars earned: level up, play again, or another game
 const end=(id,ic,t,c)=>`<button id="${id}" class="big${c}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${t}</button>`;
 function party(){
-  const k=keyOf(cur.pick,cur.sub);earned[k]=Math.max(earned[k]||0,cur.level);G.leave?.();noOops();
+  const k=keyOf(cur.pick,cur.sub);earned[k]=Math.max(earned[k]||0,cur.level);G.leave?.(1);noOops();noSure();
+  $('picks').innerHTML=''; // the drawings on the start page have the same names inside as the one on the More button; home() makes them again
   // The Fun Zone: Another game goes back to the Fun Zone itself, and More shows the other cars, songs or pictures of this game (swap: in the place of Play again when there is a next level). The maths ladders have one kind of play, so they go to the site too
   const up=!G.plain&&nextUp(),s=G.colors.sign,out=fromSite&&(G.ladder||G.more),more=(!up||G.swap)&&fromSite&&G.more,all=cur.sub?cur.pick.sub:G.picks,beside=all[(all.indexOf(cur.sub||cur.pick)+1)%all.length];
   $('party').innerHTML=`<svg id="bits" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:46},(_,i)=>`<g transform="translate(${(i*173+40)%1440} ${-60-(i*97)%260})"><g class="bit" style="animation-delay:${-(i*.37%5)}s;animation-duration:${4.4+i%5*.6}s">${i%3?`<rect x="-9" y="-6" width="18" height="12" rx="3" fill="${['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5]}" transform="rotate(${i*40})"/>`:`<circle r="8" fill="${['#ffbf24','#2f9bff','#ff8420'][i%3]}"/>`}</g></g>`).join('')}</svg>
@@ -128,6 +129,10 @@ function choose(list,right,wrong){
 }
 // A wrong try: a small card says "Oops! Try again." with the reason in a few easy words. It goes away by itself and never blocks the game
 let oopsT;const noOops=()=>{clearTimeout(oopsT);$('oops').hidden=true};
+// Start again: when a lot was done already, a small card asks first. It goes away by itself, and a tap anywhere else just goes on
+let work=0,sureT;const noSure=()=>{clearTimeout(sureT);$('sure').hidden=true};
+function anew(){noSure();fx('click');if(scored)redo=true;G.round(true)}
+function sure(){const el=$('sure');noOops();el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');fx('open');speak('Start again?');clearTimeout(sureT);sureT=setTimeout(noSure,9000)}
 function oops(why,said,head='Oops! Try again.'){
   const el=$('oops');el.innerHTML=`${pic(head[0]==='O'?'oh':'pal')}<p><b>${head}</b>${why?`<span>${why}</span>`:''}</p>`;el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   fx('no');clearTimeout(oopsT);oopsT=setTimeout(noOops,2600+(why||'').length*70);
@@ -135,7 +140,7 @@ function oops(why,said,head='Oops! Try again.'){
 }
 // For drag games: after two misses the right thing gets a green ring, so nobody gets stuck. ring(the right thing) at every miss, unring() at every hit
 let misses=0;const ring=el=>{if(++misses>1)el?.classList.add('help')},unring=()=>{misses=0;document.querySelectorAll('#game .help').forEach(x=>x.classList.remove('help'))};
-const clear=()=>{scored=false;misses=0;noOops();noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
+const clear=()=>{scored=false;misses=work=0;noOops();noSure();noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
 // Round finished: one more reward star, and the Next button appears. Doing the same one again never takes a star away, and gives no second one. A bedtime scene can ask for its own soft sound
 function won(snd){
   noOops();scored=true;if(!redo)stars=Math.min(total,stars+1);redo=false;showStars();$('stars').children[stars-1].classList.add('new');fx(typeof snd==='string'?snd:stars===total?'win':'good');ready();
@@ -148,7 +153,7 @@ function noKeys(){keyFn=null;document.body.classList.remove('typing','writing')}
 document.addEventListener('keydown',e=>{
   if(!keyFn||e.metaKey||e.ctrlKey||e.altKey||!$('party').hidden)return;
   if(e.repeat&&e.key!=='Backspace')return;
-  if(/^[a-z .,!?']$/i.test(e.key)||(document.body.classList.contains('writing')&&/^(Backspace|Enter)$/.test(e.key))){e.preventDefault();wake();document.activeElement?.blur();keyFn(e.key)}
+  if(/^[a-z .,!?']$/i.test(e.key)||(document.body.classList.contains('writing')&&/^(Backspace|Enter)$/.test(e.key))){e.preventDefault();wake();work++;noSure();document.activeElement?.blur();keyFn(e.key)}
 });
 const rows=extra=>`<div class="keys">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div>${[...r].map(c=>`<button class="key" data-k="${c}" aria-label="Letter ${c}">${c}</button>`).join('')}</div>`).join('')}${extra||''}</div>`;
 const boxes=(list,at,wide)=>list.map((w,i)=>`<i class="${i<at?'full':i===at?'now':''}${i===at-1?' new':''}"${wide?` style="min-width:${(w.length*.56+.7).toFixed(1)}em"`:''}>${i<at?w:''}</i>`).join('');
@@ -275,17 +280,21 @@ function init(game){
   <section id="game" hidden><div class="bar">${btn('back','back','Back')}${btn('ear','ear','Hear it again')}<div class="title"><h1 id="ask"></h1><p id="cap" aria-live="polite"></p></div><div id="stars" role="img"></div>${MUTE}</div>
    <main id="stage"></main>
    <footer><div id="left">${btn('again','again','Start this one again')}${btn('undo','undo','Undo','hidden')}</div><div id="choices"></div><button id="next" disabled aria-label="Next">${icon('next')}</button></footer></section>
-  <div id="splash" hidden></div><div id="oops" role="status" hidden></div><section id="party" role="dialog" aria-label="Well done" hidden></section>`);
+  <div id="splash" hidden></div><div id="oops" role="status" hidden></div><div id="sure" role="group" aria-label="Start again?" hidden><b>Start again?</b><button id="yes" class="btn">Yes</button><button id="no" class="btn">No</button></div><section id="party" role="dialog" aria-label="Well done" hidden></section>`);
   Art.mount();Sound.show();$('ear').classList.add('ear');
   $('ear').onclick=()=>onRead?onRead():speak(line);
   $('picks').onclick=e=>{
-    const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('open');const x=(open?open.sub:G.picks)[b.dataset.t];
+    const b=e.target.closest('[data-t]'),c=e.target.closest('.chosen');
+    if(c&&!b&&guard(300)){fx('tick');speak(line);return c.firstElementChild.animate([{transform:'none'},{transform:'translateY(-3%)'},{transform:'none'}],280)} // the big picture only says hello
+    if(!b||!guard(600))return;fx('open');const x=(open?open.sub:G.picks)[b.dataset.t];
     if(!open&&x.sub){home(x);return speak(line)}
     // The same button always does the same: the next level only comes after Level up. Only a back arrow by accident costs nothing: the same picture within a minute goes on with the same level and stars
     const p=open||x,q=open?x:null,l=left;left=null;l&&l.p===p&&l.q===q&&performance.now()-l.at<60000?start(p,q,l.level,'',l.stars):start(p,q,x.start||1)};
   $('up').onclick=()=>{fx('back');home()};
   $('back').onclick=()=>{if(guard(500)){if(cur&&stars<total)left={p:cur.pick,q:cur.sub,level:cur.level,stars,at:performance.now()};fx('back');home(cur?.sub?cur.pick:null)}};
-  $('again').onclick=()=>{if(guard(600)){fx('click');if(scored)redo=true;G.round(true)}};
+  $('again').onclick=()=>{if(guard(600))work>4&&!scored&&!$('undo').offsetWidth?sure():anew()};
+  $('yes').onclick=()=>{if(guard(400))anew()};$('no').onclick=()=>{hush();noSure();fx('click')};
+  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('#stage,#choices'))work++;if(!e.target.closest('#again'))noSure()},true);
   if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
   // 550: a double tap on Next must not do something in the next round already
   $('next').onclick=()=>{if($('next').disabled||!guard(550))return;if(stars<total){fx('click');return G.round()}G.bye?($('next').disabled=true,$('next').classList.remove('show'),G.bye(party)):party()};

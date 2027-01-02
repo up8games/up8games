@@ -376,17 +376,20 @@ function end(){
   if(!show||show<0)return;show=-1;calm();$('stage').onclick=null;draw(1);$('bod').style.transform=$('shade').style.transform='';$('bod').querySelectorAll('.arm').forEach(e=>{e.style.transform='rotate(-48deg)'});
   K.won(); // the monster stays on the stage, and a tap still makes it do a trick
 }
-function leave(){if(!show&&count)kept[who]={m,count,hist};calm();clearTimeout(nap);show=0;document.body.classList.remove('show','can');$('stage').onclick=null}
+// The own monster stays, and stands on its card on the start page
+function leave(done){if(!done&&count){kept[who]={m,count,hist};const p=game.picks.find(p=>p.id===who);p.art=host(who,m);p.label='My monster';game.pickSay='Pick a monster.'}calm();clearTimeout(nap);show=0;document.body.classList.remove('show','can');$('stage').onclick=null}
 
 document.body.classList.add('over');
-const host=(id,box)=>`<svg viewBox="${box}" aria-hidden="true">${E(0,0,118,12,INK,'opacity=".16"')}${monster({...M0,body:id,...START[id]})}</svg>`;
-K.init({line:true,plain:true,more:'More monsters',total:1,title:'Make a Monster',host:'dino',pickSay:'Round, tall, or wobbly? Pick a monster.',
+// On its card. With a hat or ears on it is a bit smaller, so it stays below the title
+const host=(id,m={...M0,body:id,...START[id]})=>{const cap=m.ext==='hat'||m.ext==='crown',z=Math.min(1,348/((m.top==='sprout'&&m.ext==='hat'?153:cap||m.top!=='none'?104:12)-BODY[m.body].top));
+  return`<svg viewBox="-165 -345 330 360" aria-hidden="true">${T(0,0,n1(z*100)/100,E(0,0,118,12,INK,'opacity=".16"')+monster(m))}</svg>`};
+const game={line:true,plain:true,more:'More monsters',total:1,title:'Make a Monster',host:'dino',pickSay:'Round, tall, or wobbly? Pick a monster.',
  colors:{bg:'#9a72f0',ray:'#a884f5',soft:'#efe9ff',sign:['#7fdc4f','#ffbf24']},scene:SCENE,
- picks:[{id:'round',label:'Round',k:'#1f9d55',k2:'#14713c',art:host('round','-165 -345 330 360')},
-  {id:'tall',label:'Tall',k:'#d9590f',k2:'#a84108',art:host('tall','-165 -345 330 360')},
-  {id:'wobbly',label:'Wobbly',k:'#2477d4',k2:'#15559e',art:host('wobbly','-165 -345 330 360')}],
- play,round,leave,undo});
-old=null;Place.keep('monster',()=>$('game').hidden?null:{who,m,count});
+ picks:[{id:'round',label:'Round',k:'#1f9d55',k2:'#14713c',art:host('round')},
+  {id:'tall',label:'Tall',k:'#d9590f',k2:'#a84108',art:host('tall')},
+  {id:'wobbly',label:'Wobbly',k:'#2477d4',k2:'#15559e',art:host('wobbly')}],
+ play,round,leave,undo};
+K.init(game);old=null;Place.keep('monster',()=>$('game').hidden?null:{who,m,count});
 }
 </script>
 </body>

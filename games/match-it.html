@@ -16,9 +16,9 @@
 .front svg{width:90%;max-height:94%}
 .back{background:var(--medal) center/62% auto no-repeat,var(--tile) center/25% auto;background-clip:padding-box;transform:perspective(calc(var(--w)*5)) rotateY(0deg)}
 .up .front{transform:perspective(calc(var(--w)*5)) rotateY(0deg)}.up .back{transform:perspective(calc(var(--w)*5)) rotateY(180deg)}
-/* The green ring means one thing: look here. Only at the very end all cards get a green edge */
+/* The green ring means one thing: look here. At the very end all cards get a gold edge */
 .mem::after{content:"";position:absolute;inset:calc(var(--w)*-.035);border:calc(var(--w)*.06) solid #0f9255;border-radius:calc(var(--w)*.165);opacity:0;transition:opacity .25s;pointer-events:none}
-.all .mem.ok::after,.mem.help::after{opacity:1}.mem.ok::after{inset:calc(var(--w)*-.018);border-width:calc(var(--w)*.043);border-color:#35b866;border-radius:calc(var(--w)*.148)}
+.all .mem.ok::after,.mem.help::after{opacity:1}.mem.ok::after{inset:calc(var(--w)*-.018);border-width:calc(var(--w)*.043);border-color:#ffbf24;border-radius:calc(var(--w)*.148)}
 .deal{animation:deal .45s cubic-bezier(.2,.75,.3,1) backwards;animation-delay:calc(var(--i)*38ms)}
 @keyframes deal{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 .hop1{animation:jump .5s ease-out}
@@ -104,7 +104,7 @@ function round(same){
 // As big as fits: full rows only, and the corner with the round button stays free
 function fit(){
   const g=$('grid');if(!g)return;
-  const W=$('stage').clientWidth,H=$('stage').clientHeight,b=$('again').getBoundingClientRect(),side=b.height+12,m=els.length;
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,b=$('again').getBoundingClientRect(),side=b.height+28,m=els.length;
   let best={w:0};
   for(const [aw,ah] of [[W-side*2,H],[W,H-side]])for(let c=2;c<=m;c++){
     if(m%c||m/c<2)continue;const r=m/c,gap=Math.max(7,Math.min(aw,ah)*.022),cw=(aw-gap*(c-1))/c,ch=(ah-gap*(r-1)-8)/r,w=Math.min(cw,ch),h=Math.min(ch,w*1.220);
@@ -130,10 +130,10 @@ function hide(){
 function play(){phase='play';rest()}
 function tap(i){
   const el=els[i];if(!el)return;
-  if(phase==='end'||el.classList.contains('ok')){again(el,'nudge');return K.fx('tick',i)}
+  if(phase==='end'||el.classList.contains('sure')){again(el,'nudge');return K.fx('tick',i)}
   // A tap while the cards still lie open: all the others turn over at once, and this one is the first card
   if(phase==='look'||phase==='wave'){
-    if(phase==='look'&&performance.now()-born<700){again(el,'nudge');return K.fx('tick',i)} // the second half of a double tap on the start page
+    if(phase==='look'&&performance.now()-born<3000){again(el,'nudge');return K.fx('tick',i)} // first a good look
     const was=phase;els.forEach((e,k)=>{e.classList.remove('deal');if(k!==i)turn(k,false)});
     if(was==='look')K.ask(PAIR,'Two the same','Find two the same.');
     phase='play';turn(i,true);open=[i];S.flip(1,0);return rest()}

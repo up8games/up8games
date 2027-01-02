@@ -506,7 +506,7 @@ const kept=Place.read('colour');if(kept)({now,done,last,col}=kept);
 const picks=SETS.map(([k,label,a,z,list])=>({id:k,label,k:a,k2:z,say:'Pick one.',sub:list.map((p,i)=>({id:p,label:NAMES[p],k:TONES[i][0],k2:TONES[i][1]}))}));
 // What the child made hangs on the easels and stands on the cards
 function hang(){
-  for(const p of picks){const s=p.sub.find(x=>x.id===last[p.id])||p.sub[0],own=mine(s.id);p.art=easel(s.id,own||PIC[s.id].show,'e'+p.id);for(const x of p.sub)x.art=card(x.id,mine(x.id))}
+  for(const p of picks){const s=p.sub.find(x=>x.id===last[p.id])||p.sub[0],own=mine(s.id);p.big=p.sub.indexOf(s);p.art=easel(s.id,own||PIC[s.id].show,'e'+p.id);for(const x of p.sub)x.art=card(x.id,mine(x.id))}
 }
 const pat=(k,n,d,x='')=>`<pattern id="${k}" width="${n}" height="${n}" patternUnits="userSpaceOnUse" ${x}>${d}</pattern>`;
 const STARS=R(0,0,150,150,0,'#4a3fc9')+P(star(40,42,27,5,.5,-82)+star(112,106,33,5,.5,-98),'#ffd94a')+P(C(112,32,7)+C(36,112,8)+C(74,76,4),'#a79bff'),RAIN=BOW.map((c,i)=>R(i*26,0,26.5,182,0,c)).join('');
