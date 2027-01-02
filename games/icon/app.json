@@ -1,0 +1,29 @@
+{
+ "name": "UP8games",
+ "short_name": "UP8games",
+ "lang": "en-AU",
+ "start_url": "../../index.html",
+ "scope": "../../",
+ "display": "standalone",
+ "background_color": "#ffe7c2",
+ "theme_color": "#ffe7c2",
+ "icons": [
+  {
+   "src": "tab.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "app.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

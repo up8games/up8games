@@ -1,8 +1,8 @@
 /* Shared look of the UP8games games. --u is 1% of the 16:9 stage that fits the window */
 :root{--ink:#2b1a5a;--edge:rgb(43 26 90/.2);--u:min(1vw,1.78vh);--show:"Lilita One",ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;overscroll-behavior:none;touch-action:none} /* one screen: a finger that slides never scrolls or zooms it */
-body{color-scheme:light;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:600 max(17px,calc(var(--u)*1.9))/1.15 Fredoka,ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light;color-scheme:only light;overscroll-behavior:none;touch-action:none} /* one screen: a finger that slides never scrolls or zooms it */
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:600 max(17px,calc(var(--u)*1.9))/1.15 Fredoka,ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.play{background:var(--soft)}
 [hidden]{display:none!important}
 svg,img{display:block}svg{overflow:visible}img{-webkit-user-drag:none}h1,h2,p{margin:0}i{font-style:normal}
