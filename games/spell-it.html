@@ -33,7 +33,7 @@ const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,D,sun,cloud,get:G}=Pics,letter=K.lett
 const WORDS=[
  [['cat','🐱','cet','cad'],['dog','🐶','dug','dob'],['pig','🐷','peg','pib'],['bus','🚌','bas','buf'],['hat','🎩','het','hab'],['sun','☀️','san','suv'],['bed','🛏️','bod','bep'],['cup','☕','cep','cuv'],['fox','🦊','fex','fos'],['pen','🖊️','pon','pem'],['map','🗺️','mep','mab'],['bug','🐛','beg','bup'],['hen','🐔','hon','hep'],['web','🕸️','wab','wep'],['box','📦','bax','bok'],['van','🚐','ven','vam'],['bat','🦇','bet','baf'],['rat','🐀','ret','rab'],['leg','🦵','lag','lep'],['net','🥅','nat','nef'],
   ['log','🪵','lig','lof'],['nut','🥜','nat','nuk'],['pot','🍲','pof','pib'],['bag','🎒','bav','beg'],['lip','👄','lep','lib'],['bin','🗑️','ben','bim'],['pin','📌','pon','pim'],['win','🏆','wen','wim'],['hug','🤗','heg','hup'],['red','🔴','rad','rel'],['ten','🔟','tun','tep'],['man','👨','mon','mam'],['kid','🧒','ked','kig'],['hot','🥵','het','hob'],['sad','😢','sed','sak'],['mum','👩','mam','mup'],['run','🏃','ren','rup'],['tap','🚰','tep','tav']],
- [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
+ [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','deck','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
   ['nest','🪺','nast','nets'],['king','🤴','keng','kign'],['ring','💍','reng','rign'],['fish','🐟','fesh','fihs'],['bath','🛁','beth','baht'],['rock','🪨','reck','rok'],['pink','🩷','penk','pikn'],['wink','😉','wenk','wikn'],['bank','🏦','benk','bakn'],['ball','⚽','boll','bal'],['wolf','🐺','walf','wofl'],['cold','🥶','celd','codl'],['left','⬅️','laft','letf'],['tick','✔️','teck','tik']],
  [['frog','🐸','freg','forg'],['crab','🦀','creb','crob'],['flag','🚩','fleg','falg'],['drum','🥁','drem','durm'],['plug','🔌','pleg','pulg'],['ship','🚢','shep','sihp'],['shop','🏪','shup','sohp'],['stop','🛑','stap','sotp'],['chip','🍟','chep','cihp'],['grin','😁','gren','girn'],['drop','💧','drep','dorp'],['star','⭐','ster','satr'],['tree','🌳','troo','tere'],['moon','🌙','mon','mnoo'],['book','📖','bok','boko']]];
 // Pictures without the word on them, and wrong words that sound the same as the right one
@@ -47,7 +47,7 @@ function round(same){
   if(mode==='pick'){
     K.ask('','Find the word.',`Find the word. ${K.cap(w[0])}.`);
     return K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({x,html:x,label:[...x].join(' '),ok:x===w[0]})),won,c=>SAME.includes(c.x)?K.oops('Look at the end of the word.'):K.oops('Listen to the word.',`Listen. ${K.cap(w[0])}.`))}
-  do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
+  do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]||/dik|nig/.test(letters.join(''))); // not the word itself, and nothing rude
   draw();K.ask('','Tap the letters in order.',`${K.cap(w[0])}. What letter comes first?`);
   $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');$('choices').onclick=tap;
 }

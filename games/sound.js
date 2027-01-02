@@ -33,7 +33,8 @@ function wake(e){
   if(document.hidden||resting){ac?.suspend();if(document.hidden)tape?.pause();return}
   if(!ac){
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-    ac=new C();const all=ac.createDynamicsCompressor();all.connect(ac.destination);
+    try{ac=new C()}catch{return} // a computer that cannot make sound: the game goes on without
+    const all=ac.createDynamicsCompressor();all.connect(ac.destination);
     [fxb,vob]=[0,0].map(()=>{const g=ac.createGain();g.connect(all);return g});
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     setInterval(tick,120);
