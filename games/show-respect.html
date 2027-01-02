@@ -11,7 +11,7 @@
 #two{display:flex;justify-content:center;gap:calc(var(--u)*3.4);height:100%;width:100%}
 .card2{height:100%;aspect-ratio:1;align-self:center;max-width:48%;max-height:100%;border-radius:calc(var(--u)*3.5);overflow:hidden;background:#fff;box-shadow:0 calc(var(--u)*.9) 0 var(--edge);transition:opacity .3s;display:block}
 #two .card2{max-height:calc(var(--u)*39)}.card2 svg{width:100%;height:100%;overflow:hidden}
-.card2.yes{outline:calc(var(--u)*1) solid #1f9d55;animation:pop .5s}.card2.no{opacity:.3;animation:shake .4s;cursor:default}.card2.rest{opacity:.3;cursor:default}
+.card2.yes{box-shadow:0 calc(var(--u)*.9) 0 #0f9255;animation:pop .5s}.card2.no{opacity:.3;animation:shake .4s;cursor:default}.card2.rest{opacity:.3;cursor:default}
 .hold2{height:100%;aspect-ratio:16/9;max-width:100%}.scene{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--u)*3)}.act .scene{touch-action:none}
 .grab{cursor:grab}.tapme{cursor:pointer}
 .wide footer{height:calc(var(--u)*16)}.wide .choice{width:calc(var(--u)*21);height:calc(var(--u)*14.5);font-size:max(15px,calc(var(--u)*2.1))}
@@ -19,8 +19,8 @@
 @keyframes poke{50%{transform:translate(-9px,-9px)}}.poke{animation:poke .9s ease-in-out infinite;pointer-events:none}
 @keyframes go{0%{transform:none}60%,100%{transform:translateX(var(--go))}}.glide{animation:go 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes ride{from{transform:translate(-150px,-130px)}}.ride{animation:ride .7s ease-in}.cell{animation:pop .5s;transform-box:fill-box;transform-origin:center}
-@media(max-aspect-ratio:12/10){.hold2{width:100%;height:auto}#stage>.card2{max-width:100%;height:auto;width:min(96%,calc(100vh - var(--u)*37))}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#two{flex-direction:column;align-items:center;gap:calc(var(--u)*3)}#two .card2{height:48%;max-width:100%}}
+@media(max-aspect-ratio:12/10){.hold2{width:100%;height:auto}#stage{container-type:size}#stage>.card2{max-width:100%;height:auto;width:min(96cqw,99cqh)}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#sort{--pic:clamp(58px,11vh,82px)}#two{flex-direction:column;align-items:center;gap:calc(var(--u)*3)}#two .card2{height:48%;max-width:100%}}
 </style>
 </head>
 <body>
@@ -59,7 +59,7 @@ const WAYS=[
  ['care',pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'front',hold:G('📖',0,86,82)})),pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'wide',face:'flat'})+half(1,54,128,-16)+T(246,128,1,`<g transform="scale(-1 1)">${half(1,0,0,-16)}</g>`)+half(.5,96,262,30)),'We look after things.','look after it','rip it'],
  ['tidy',pic(room()+box(214,226,1,G('🧸',-22,-58,54)+G('🚗',26,-54,46))+kid(LEO,84,Y,Z,{arms:'give'})+G('⚽',156,166,42)),pic(room()+kid(LEO,80,Y,Z,{arms:'hips',face:'flat'})+G('🧸',166,262,56)+G('🚗',238,256,52)+G('⚽',212,210,44)+G('🪁',264,186,50)),'We tidy up.','tidy up','leave a mess'],
  ['ask',pic(room()+say(84,40,W('?',84,60,52,'#7c5cf0',FONT+' text-anchor="middle"'))+kid(ZARA,80,Y,Z*.94,{face:'oh',arms:'give'})+kid(SAM,222,Y,Z*.94,{arms:'give'},1)+pencil(150,178)),pic(room()+kid(ZARA,96,Y,Z,{face:'flat',arms:'give'})+pencil(160,170,-16)+kid(SAM,232,Y,Z,{face:'sad',arms:'wide'},1)),'We ask first.','ask first','grab'],
- ['help',pic(yard()+kid(KAI,80,Y,Z,{arms:'give'})+fell(MIA,222,Y-4,Z,{arms:'give'},1)),pic(yard()+fell(MIA,84,Y-4,Z,{face:'sad'})+kid(KAI,224,Y,Z,{legs:'walk',face:'flat'})),'We help.','help','walk away'],
+ ['help',pic(yard()+kid(KAI,80,Y,Z,{arms:'give'})+fell(MIA,222,Y-4,Z,{arms:'give'},1)),pic(yard()+fell(MIA,84,Y-4,Z,{face:'sad'})+kid(KAI,224,Y,Z,{arms:'point',face:'big',eyes:'shut'},1)),'We help.','help','laugh'],
  ['bin',pic(yard()+trash(224,222,1.100)+kid(AISHA,92,Y,Z,{arms:'give'})+JUNK[0](176,150)),pic(yard()+kid(AISHA,104,Y,Z,{legs:'walk',face:'flat'},1)+JUNK[0](196,254)+JUNK[1](240,222)+JUNK[2](266,270)),'We use the bin.','in the bin','on the ground']];
 const WAY=Object.fromEntries(WAYS.map(w=>[w[0],w]));
 // ---------- What do you do? what happens, the picture, the kind answer, two others. Crying, being angry, saying no, saying nothing and walking away are never wrong here: feelings are fine, and some children do not speak
@@ -72,7 +72,7 @@ const ASK=[
  ['tidy','Playtime is over.',pic(room()+box(232,226,.86)+kid(LEO,74,Y,Z,{face:'flat'})+G('🧸',150,262,50)+G('🚗',112,272,44)+G('⚽',166,206,40)),['🧺','Tidy up'],['🦶','Kick the toys'],['🧸','Leave a mess']],
  ['care','This is a school book.',pic(room()+kid(AISHA,150,Y+22,1.16,{arms:'front',face:'flat',hold:G('📘',0,84,76)})),['📖','Look after it'],['✂️','Cut it'],['💦','Make it wet']],
  ['words','Your friend helps you.',pic(yard()+kid(ZARA,222,Y,Z*.94,{arms:'give'},1)+G('🎒',146,176,58)+kid(KAI,82,Y,Z*.94,{face:'flat'})),['💛','Say thank you'],['👎','Say go away'],['👊','Push your friend']],
- ['help','Your friend fell over.',pic(yard()+kid(KAI,80,Y,Z,{face:'flat'})+fell(MIA,222,Y-4,Z,{face:'sad'},1)),['🤝','Help your friend'],['😆','Laugh'],['🏃','Run away']],
+ ['help','Your friend fell over.',pic(yard()+kid(KAI,80,Y,Z,{face:'flat'})+fell(MIA,222,Y-4,Z,{face:'sad'},1)),['🤝','Help your friend'],['😆','Laugh'],['📢','Shout']],
  ['bin','You have some rubbish.',pic(yard()+trash(232,224,1)+kid(AISHA,96,Y,Z,{arms:'give',face:'flat'})+JUNK[0](160,176)),['🗑️','Use the bin'],['👇','Drop it'],['🦶','Kick it']]];
 const nextWay=K.bag(WAYS),nextAsk=K.bag(ASK),nextAct=K.bag(['share','tidy','hand','turn','bin','help']);
 let mode='pair',lv=1,n=0,now,order,act,open=false,live=0;
@@ -91,12 +91,12 @@ function pair(){
   $('stage').onclick=ev=>{
     const el=ev.target.closest('.card2');if(!el||solved||el.disabled||!K.guard())return;
     if(el.dataset.g==='1'){el.disabled=true;el.classList.add('no');return K.oops('That is not kind.')}
-    solved=true;el.classList.add('yes');const x=document.querySelector('.card2[data-g="1"]');x.disabled=true;x.classList.add('rest');
+    solved=true;el.classList.add('yes','right');const x=document.querySelector('.card2[data-g="1"]');x.disabled=true;x.classList.add('rest');
     K.ask(K.pic('pal'),now[3],why(now[3]),true);K.won();K.speak(`${K.cheer()} ${why(now[3])}`)};
 }
 function sort(){
   const l=[now,...K.shuffle(WAYS.filter(w=>w!==now))],m=[2,3,3][n-1]||3,q='Is it kind, or not kind?';K.ask('',q,q);
-  K.sort(K.shuffle([...l.slice(0,m).map(w=>({html:w[1],label:w[4],in:0,yes:w[3],no:'That one is kind.'})),...l.slice(m,m*2).map(w=>({html:w[2],label:w[5],in:1,yes:'That is not kind.',no:'That one is not kind.'}))]),
+  K.sort(K.shuffle([...l.slice(0,m).map(w=>({html:w[1],label:w[4],in:0,yes:'Yes! '+w[3],no:'That one is kind.'})),...l.slice(m,m*2).map(w=>({html:w[2],label:w[5],in:1,yes:'Yes! That is not kind.',no:'That one is not kind.'}))]),
    [{k:'#3fb24f',k2:'#25803a',html:K.em('💛'),label:'Kind'},{k:'#ff6f5e',k2:'#c4361f',html:K.em('👎'),label:'Not kind'}],yes=>{const t='You know how to show respect!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
 }
 // 2. What do you do? Two answers, later three
@@ -106,7 +106,7 @@ function ask(){
   const lit=i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i));
   K.ask('',q,q,true);
   K.choose(list.map(x=>({html:K.em(x[0])+`<span>${x[1]}</span>`,label:x[1],ok:x===good})),()=>{
-    lit(-1);$('choices').innerHTML='';$('stage').innerHTML=`<div class="card2 yes">${WAY[id][1]}</div>`;K.ask(K.pic('pal'),rule,why(rule),true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${why(rule)}`)},()=>{lit(-1);K.oops('That is not kind.')});
+    lit(-1);$('choices').innerHTML='';$('stage').innerHTML=`<div class="card2 yes right">${WAY[id][1]}</div>`;K.ask(K.pic('pal'),rule,why(rule),true);K.onRead(null);K.won();K.speak(`${K.cheer()} ${why(rule)}`)},()=>{lit(-1);K.oops('That is not kind.')});
   const read=()=>K.readAll([q,...list.map(x=>x[1]+'?')],i=>lit(i-1),()=>lit(-1));K.onRead(read);read();
 }
 // ---------- 3. Do it: drag or tap

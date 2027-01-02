@@ -53,49 +53,50 @@ function round(same){
   ({charge,sort,sleep,day})[mode](same);
 }
 // ---------- 1. Charge up: what does this body need? Every right answer fills one part of the battery
-// what the child says, the answer that helps, two that do not, why it helps
+// what the child says, the answer that helps, two that do not and why not, why it helps. Being alone is never wrong here: some children need that
+Pics.D.ipad=b(Q(2,17,96,66,9),'#4f5a82','#353e61')+R(9,23,82,54,4,'#c9ecff')+['#ff5476','#ffbf24','#3fc457','#2f8fe8','#9a5cf5','#ff8a2b','#2fb8a8','#f26ab5'].map((c,i)=>R(16+i%4*18.500,30+(i>>2)*22,13,13,3.500,c)).join('')+L('M30 72H70','#fff',4);
 const NEED=[
- ['I am thirsty.',['water','Drink water'],['🥤','Drink soft drink'],['🍟','Eat hot chips'],'Water is the best drink.'],
- ['I am so tired.',['🛏️','Go to sleep'],['📱','Play on the iPad'],['🏃','Run around'],'Sleep gives you energy.'],
- ['I was on the iPad for so long.',['🌳','Go outside'],['🎮','Play one more game'],['📺','Watch TV'],'Take a break from the screen.'],
- ['It is so sunny!',['👒','Wear a hat'],['🧥','Wear a big coat'],['🛏️','Stay in bed'],'A hat keeps you safe in the sun.'],
- ['I can not sit still.',['💃','Move and dance'],['📺','Watch TV'],['🍭','Eat lollies'],'Moving feels good.'],
- ['My legs are tired.',['🛋️','Have a rest'],['🏃','Keep running'],['🧗','Climb a wall'],'A rest helps your body.'],
- ['I am hungry.',['🍎','Eat some fruit'],['🍬','Eat lots of lollies'],['🍽️','Eat nothing'],'Good food gives you energy.'],
- ['I feel angry.',['🌬️','Take slow breaths'],['📢','Shout'],['✊','Hit something'],'Slow breaths help you feel calm.'],
- ['I feel sad.',['🗣️','Talk to someone'],['✊','Hit something'],['📢','Shout'],'Talking helps.'],
- ['It is too loud!',['🎧','Make it quiet'],['📢','Make more noise'],['📺','Turn the TV up'],'Quiet feels good.'],
- ['I just got up.',['🥣','Eat breakfast'],['🍫','Eat chocolate'],['🍽️','Eat nothing'],'Breakfast gives you energy.'],
- ['It is bedtime.',['📖','Read a book'],['📱','Take the iPad to bed'],['🎮','Play games'],'A book helps you sleep.'],
- ['I am so hot!',['⛱️','Sit in the shade'],['🔥','Sit by a fire'],['🧥','Wear a big coat'],'The shade keeps you cool.'],
- ['I feel alone.',['🤝','Play with a friend'],['📱','Look at a phone'],['🚪','Stay alone'],'Friends make you feel good.']];
+ ['I am thirsty.',['water','Drink water'],['🥤','Drink soft drink','That has a lot of sugar.'],['🍟','Eat hot chips','Chips make you more thirsty.'],'Water is the best drink.'],
+ ['I am so tired.',['🛏️','Go to sleep'],['ipad','Play on the iPad','That keeps you awake.'],['🏃','Run around','That makes you more tired.'],'Sleep gives you energy.'],
+ ['I was on the iPad for so long.',['🌳','Go outside'],['🎮','Play one more game','That is still a screen.'],['📺','Watch TV','That is still a screen.'],'Take a break from the screen.'],
+ ['It is so sunny!',['👒','Wear a hat'],['🧥','Wear a big coat','That is too hot.'],['☀️','Look at the sun','That hurts your eyes.'],'A hat keeps you safe in the sun.'],
+ ['I can not sit still.',['💃','Move and dance'],['📺','Watch TV','Your body wants to move.'],['🍭','Eat lollies','Your body wants to move.'],'Moving feels good.'],
+ ['My legs are tired.',['🛋️','Have a rest'],['🏃','Keep running','Your legs need a rest.'],['🧗','Climb a wall','Your legs need a rest.'],'A rest helps your body.'],
+ ['I am hungry.',['🍎','Eat some fruit'],['🍬','Eat lots of lollies','That has a lot of sugar.'],['🍽️','Eat nothing','Your body needs food.'],'Good food gives you energy.'],
+ ['I feel angry.',['🎈','Take slow breaths'],['📢','Shout','Try something calm.'],['✊','Hit something','That can hurt you.'],'Slow breaths help you feel calm.'],
+ ['I feel sad.',['🗣️','Talk to someone'],['✊','Hit something','That can hurt you.'],['📢','Shout','Someone can help you.'],'Talking helps.'],
+ ['It is too loud!',['🎧','Put on headphones'],['📢','Make more noise','That is even louder.'],['📺','Turn the TV up','That is even louder.'],'Quiet feels good.'],
+ ['I just got up.',['🥣','Eat breakfast'],['🍫','Eat chocolate','That has a lot of sugar.'],['🍽️','Eat nothing','Your body needs food.'],'Breakfast gives you energy.'],
+ ['It is bedtime.',['📖','Read a book'],['ipad','Take the iPad to bed','That keeps you awake.'],['🎮','Play games','That keeps you awake.'],'A book helps you sleep.'],
+ ['I am so hot!',['⛱️','Sit in the shade'],['🔥','Sit by a fire','That is too hot.'],['🧥','Wear a big coat','That is too hot.'],'The shade keeps you cool.'],
+ ['I am so cold.',['🧥','Put on a coat'],['🍦','Eat ice cream','That is too cold.'],['🏊','Go for a swim','That is too cold.'],'A coat keeps you warm.']];
 const nextNeed=K.bag(NEED);let need;
-const SAD=/sad|tired|alone|angry|hot|loud|hungry|thirsty|long/;
+const SAD=/sad|tired|cold|angry|hot|loud|hungry|thirsty|long/;
 function charge(same){
   if(!same||!need)need=nextNeed();if(n===1||!p)p=p||nextPerson();
   const [t,g,b1,b2,why]=need,got=K.stars,say=t+' What helps?';
   const size=t.length>20?27:34;
-  const draw=(k,happy)=>scene(`<rect width="640" height="360" fill="#c9f1e8"/><path d="M0 262H640V360H0Z" fill="#8edccb"/><path d="M0 256H640V270H0Z" fill="#fff" opacity=".8"/>${E(190,346,120,12,'#2b1a5a','opacity=".12"')}${T(190,104,1.240,People.full(p,{arms:happy?'up':/hungry/.test(t)?'front':/loud/.test(t)?'hair':'down',face:happy?'big':SAD.test(t)?/angry/.test(t)?'flat':'sad':'smile'}))}${battery(548,186,1.420,k,happy?k-1:-1)}${happy?`<g class="cell">${G('⚡',548,180,86)}</g>`:T(0,0,1,P('M270 46H450Q474 46 474 70V122Q474 146 450 146H306L262 172L274 144Q250 144 250 122V66Q250 46 270 46Z','#fff')+(t.length>20?`<text x="362" y="90" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT}><tspan x="362">I was on the iPad</tspan><tspan x="362" dy="32">for so long.</tspan></text>`:`<text x="362" y="107" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT} ${t.length>13?'textLength="196" lengthAdjust="spacingAndGlyphs"':''}>${t}</text>`))}`,t);
+  const draw=(k,happy)=>scene(`<rect width="640" height="360" fill="#c9f1e8"/><path d="M0 262H640V360H0Z" fill="#8edccb"/><path d="M0 256H640V270H0Z" fill="#fff" opacity=".8"/>${E(190,346,120,12,'#2b1a5a','opacity=".12"')}${T(190,104,1.240,People.full(p,{arms:happy?'up':/cold/.test(t)?'hug':/hungry/.test(t)?'front':/loud/.test(t)?'hair':'down',face:happy?'big':SAD.test(t)?/angry/.test(t)?'flat':'sad':'smile'}))}${battery(548,186,1.420,k,happy?k-1:-1)}${happy?`<g class="cell">${G('⚡',548,180,86)}</g>`:T(0,0,1,P('M270 46H450Q474 46 474 70V122Q474 146 450 146H306L262 172L274 144Q250 144 250 122V66Q250 46 270 46Z','#fff')+(t.length>20?`<text x="362" y="90" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT}><tspan x="362">I was on the iPad</tspan><tspan x="362" dy="32">for so long.</tspan></text>`:`<text x="362" y="107" font-size="${size}" text-anchor="middle" fill="${INK}" ${FONT} ${t.length>13?'textLength="196" lengthAdjust="spacingAndGlyphs"':''}>${t}</text>`))}`,t);
   $('stage').innerHTML=draw(got);
   const list=K.shuffle([g,b1,b2].slice(0,lv+1)),lit=i=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===i));
   K.ask('','What helps?',say,true);
-  K.choose(list.map(x=>({html:K.em(x[0])+`<span>${x[1]}</span>`,label:x[1],ok:x===g})),()=>{
+  K.choose(list.map(x=>({why:x[2],html:K.em(x[0])+`<span>${x[1]}</span>`,label:x[1],ok:x===g})),()=>{
     lit(-1);K.onRead(null);$('choices').innerHTML='';$('stage').innerHTML=draw(got+1,true);K.won();
-    const end=got===4?' The battery is full!':'';K.ask(K.em(g[0]),why,why+end,true);K.speak(`Yes! ${why}${end}`)},()=>{lit(-1);K.oops('That does not help.')});
+    const end=got===4?' The battery is full!':'';K.ask(K.em(g[0]),why,why+end,true);K.speak(`Yes! ${why}${end}`)},c=>{lit(-1);K.oops(c.why)});
   const read=()=>K.readAll([say,...list.map(x=>x[1]+'?')],i=>lit(i-1),()=>lit(-1));K.onRead(read);read();
 }
 // ---------- 2. Just right, or too much? The same thing can be fine, or far too much. Nothing here where children differ (friends, noise they like)
 const clock=(x,y,r,f)=>E(x,y+1.500,r+4,r+4,'#2b1a5a','opacity=".18"')+E(x,y,r+4,r+4,'#fff')+(f>=1?E(x,y,r,r,'#ff5476'):E(x,y,r,r,'#dfe5f2')+P(`M${x} ${y}V${y-r}A${r} ${r} 0 0 1 ${(x+r*Math.sin(f*6.283)).toFixed(1)} ${(y-r*Math.cos(f*6.283)).toFixed(1)}Z`,'#3fc457'))+E(x,y,2,2,INK);
 const art=x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`,pile=(k,z=44)=>[[26,72],[50,76],[74,72],[38,48],[62,48],[50,24]].map(([x,y],i)=>G(k,x,y,z,(i*23)%40-18)).join('');
 const vol=(k,c)=>[0,1,2,3,4].map(i=>R(14+i*15,92-(i+1)*6,11,(i+1)*6,3,i<k?c:'#dfe5f2')).join('');
-const GOOD=[['a bit of iPad',G('📱',44,46,86)+clock(78,76,17,.16)],['one lolly',G('🍬',50,50,86)],['soft music',G('🎵',50,34,62)+vol(1,'#3fc457')],['sun with a hat',G('☀️',34,34,64)+G('👒',62,70,66)],['a good sleep',G('😴',50,52,88)],['a glass of water',G('water',50,50,90)],['a walk',G('🚶',50,50,98)],['a rest',G('🛋️',50,54,92)],['a bit of TV',G('📺',46,46,84)+clock(78,76,17,.16)],['one piece of pizza',G('🍕',50,50,86)],['reading a book',G('📖',50,50,92)],['some fruit',G('🍌',34,50,58)+G('🍎',64,56,62)]];
-const MUCH=[['iPad all day',G('📱',44,46,86)+clock(78,76,17,1)],['a pile of lollies',pile('🍬',46)],['very loud music',G('📢',56,34,62)+vol(5,'#ff5476')],['all day in the hot sun',G('☀️',66,30,54)+G('🥵',40,62,66)],['TV all night',G('📺',46,54,84)+G('🌙',82,24,38)],['lots of soft drink',[[22,54],[50,50],[78,54]].map(([x,y])=>G('🥤',x,y,64)).join('')],['games all night',G('🎮',46,58,82)+G('🌙',80,22,38)],['a pile of hot chips',[[26,66],[74,66],[50,58],[50,26]].map(([x,y])=>G('🍟',x,y,54)).join('')],['a whole cake',G('🎂',50,50,92)],['sitting all day',G('🛋️',46,46,86)+clock(78,76,17,1)]];
+const GOOD=[['a bit of iPad',G('ipad',46,44,90)+clock(78,76,17,.16)],['one lolly',G('🍬',50,50,86)],['soft music',G('🎵',50,34,62)+vol(1,'#3fc457')],['sun with a hat',G('☀️',34,34,64)+G('👒',62,70,66)],['a good sleep',G('😴',50,52,88)],['a glass of water',G('water',50,50,90)],['a walk',G('🚶',50,50,98)],['a rest',G('🛋️',50,54,92)],['a bit of TV',G('📺',46,46,84)+clock(78,76,17,.16)],['one piece of pizza',G('🍕',50,50,86)],['reading a book',G('📖',50,50,92)],['some fruit',G('🍌',34,50,58)+G('🍎',64,56,62)]];
+const MUCH=[['iPad all day',G('ipad',46,44,90)+clock(78,76,17,1)],['a pile of lollies',pile('🍬',46)],['very loud music',G('🎵',50,34,76)+vol(5,'#ff5476')],['all day in the hot sun',G('☀️',66,30,54)+G('🥵',40,62,66)],['TV all night',G('📺',46,54,84)+G('🌙',82,24,38)],['lots of soft drink',[[22,54],[50,50],[78,54]].map(([x,y])=>G('🥤',x,y,64)).join('')],['games all night',G('🎮',46,58,82)+G('🌙',80,22,38)],['a pile of hot chips',[[26,66],[74,66],[50,58],[50,26]].map(([x,y])=>G('🍟',x,y,54)).join('')],['a whole cake',G('🎂',50,50,92)],['sitting all day',G('🛋️',46,46,86)+clock(78,76,17,1)]];
 const good=K.bag(GOOD),much=K.bag(MUCH);
 const face=(f,eyes,x='')=>`<svg viewBox="-56 -66 112 112" aria-hidden="true">${People.head(People.LIST[3],0,0,1,f,eyes)}${x}</svg>`;
 function sort(){
   const m=(lv===1?[4,6,6]:[6,8,8])[n-1]||6,make=(f,i,yes,no)=>Array.from({length:m/2},()=>{const g=f();return{html:art(g[1]),label:g[0],in:i,yes,no}});
   const q='Is it just right, or too much?';K.ask('',q,q);
-  K.sort(K.shuffle([...make(good,0,'Just right!','That one is just right.'),...make(much,1,'That is too much!','That one is too much.')]),
+  K.sort(K.shuffle([...make(good,0,'Yes! Just right!','That one is just right.'),...make(much,1,'Yes! That is too much!','That one is too much.')]),
    [{k:'#2fb8a8',k2:'#137a6e',html:face('big'),label:'Just right'},{k:'#ff8a5c',k2:'#c4481a',html:face('sad','shut',L('M-22-60q-9-9 0-15t0-15M0-64q-9-9 0-15t0-15M22-60q-9-9 0-15t0-15'.replace(/-60|-64/g,y=>y),'#ff5476',0)),label:'Too much'}],
    yes=>{const t='You know what is just right!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
 }
@@ -141,7 +142,7 @@ const ACT={
  dance:{pic:'🎵',label:'Dance',n:5,more:8,say:'Dance to the music!',end:'Dancing feels good!',hint:[240,240],draw:i=>inside(['#e0d6ff','#ffd3de','#d3f3d8','#ffe9a8','#cfeefc','#e0d6ff'][i%6],'#b79be8')+E(320,326,150,18,'#fff','opacity=".5"')+b(Q(530,200,84,104,12),'#5b6580','#434c66')+o(572,266,26,'#c9d2e4')+o(572,224,13,'#c9d2e4')+`<g class="wob">${kid(320,108,1.080,{arms:POSE[i%6],legs:i%2?'jump':i?'walk':'stand',face:'big'})}</g>`+notes(Math.min(5,i))},
  read:{pic:'📖',label:'Read a book',n:4,more:6,say:'Read a book. Turn the page.',end:'Reading is good for your brain.',hint:[420,262],draw:i=>inside('#ffe9c2','#d9a066')+T(320,210,1,b('M-170-30Q-170-70-130-70H130Q170-70 170-30V90H-170Z','#3fc4b4','#2aa394')+b('M-206 6Q-206-20-180-20T-154 6V104H-206ZM206 6Q206-20 180-20T154 6V104H206Z','#4fd6c5','#2aa394'))+kid(320,126,.96,{arms:'front',face:'smile'})+T(320,250,1.500,at2(G('📖',0,0,100)))+T(345,246,1,G(['🐱','🐸','🦁','🐳','🦆','🐶','🐰'].map(k=>Pics.has(k)?k:'🐟')[i%7],26,0,44))+T(286,246,1,G(['☀️','🌳','🌙','🌊','🏠','🌈','⭐'].map(k=>Pics.has(k)?k:'☁️')[i%7],0,0,42))+T(520,130,1,R(-4,0,8,160,0,'#8a5a35')+b('M-40-46H40L54 6H-54Z','#ffd23c','#f2a50f'))},
  water:{pic:'water',label:'Drink water',n:4,say:'Drink some water.',end:'Water is the best drink.',hint:[400,262],draw:i=>inside('#cfeefc','#9fd4ec',318)+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+kid(300,150,2,{arms:['M-29 62Q-46 90-14 92','M29 62Q62 84 44 74'],face:i>3?'big':i%2?'oh':'smile'})+(i>3?'':L('M318 196L372 180L384 250','#ff5476',9))+T(392,272,1.700,b('M-30-46H30L23 40Q22 46 16 46H-16Q-22 46-23 40Z','#eaf6fd','#b9d8ec')+(i<4?P(`M${-28+i*1.400} ${-32+i*17}Q0 ${-38+i*17} ${28-i*1.400} ${-32+i*17}L21 38Q20 42 15 42H-15Q-20 42-21 38Z`,'#5cc0f7'):'')+(i>3?'':L('M-5-40L0 32','#ff5476',5,'opacity=".55"'))+L('M-20-34L-15 26','#fff',4,'opacity=".8"'))+T(392,272,1,E(-44,16,15,13,p.skin))},
- breathe:{pic:'🌬️',label:'Slow breaths',n:3,slow:6200,say:'Breathe in. And breathe out.',start:'Take three slow breaths. Tap the balloon.',end:'Now you feel calm.',hint:[470,220],draw:i=>inside('#ffd9b0','#e5a878')+window2(50,50,130,120,'#ffb07a',E(116,126,24,24,'#ffe08a'))+kid(250,112,1.060,{arms:'front',eyes:'shut',face:'smile'})+`<g class="${i?'inhale':''}">${T(470,210,1.300,Pics.D['🎈'].replace(/^/,'<g transform="translate(-50 -70)">')+'</g>')}</g>`},
+ breathe:{pic:'🎈',label:'Slow breaths',n:3,slow:6200,say:'Breathe in. And breathe out.',start:'Take three slow breaths. Tap the balloon.',end:'Now you feel calm.',hint:[470,220],draw:i=>inside('#ffd9b0','#e5a878')+window2(50,50,130,120,'#ffb07a',E(116,126,24,24,'#ffe08a'))+kid(250,112,1.060,{arms:'front',eyes:'shut',face:'smile'})+`<g class="${i?'inhale':''}">${T(470,210,1.300,Pics.D['🎈'].replace(/^/,'<g transform="translate(-50 -70)">')+'</g>')}</g>`},
  sleep:{pic:'🌙',snd:'night',label:'Go to bed',n:2,say:'Time for bed. Turn off the light.',end:'Good night! Sleep well.',hint:[520,176],draw:i=>{const night=i>0;return inside('#8f86c9','#6f5a86')+window2(250,46,150,130,'#2b3a7a',G('🌙',350,92,56)+[[276,70],[300,130],[380,150]].map(([x,y])=>E(x,y,2.500,2.500,'#fff')).join(''))+b('M28 150H52V330H28Z','#a9683c','#8b522c')+b('M40 262H470V312H40Z','#a9683c','#8b522c')+b('M454 210H478V330H454Z','#a9683c','#8b522c')+b(Q(52,236,412,38,14),'#fff','#d3d9ee')+b(Q(60,196,112,54,24),'#fff','#dfe5f2')+T(122,206,.92,People.head(p,0,0,1,'smile',i>1?'shut':'open'),-80)+(i>1?b('M150 190Q230 172 330 190T462 206V290H150Z','#ff8a5c','#e0662f')+L('M150 196Q156 240 150 288','#ffd0b8',14):b('M330 190Q400 176 462 206V290H330Q346 240 330 190Z','#ff8a5c','#e0662f')+T(0,0,1,b('M166 214H336V262H166Z',p.shirt,p.sd)))+T(540,232,1,R(-52,54,104,12,4,'#a9683c')+R(-42,66,10,40,0,'#8b522c')+R(32,66,10,40,0,'#8b522c')+R(-5,10,10,44,0,'#8a5a35')+E(0,54,26,6,'#8a5a35')+b('M-26-44H26L42 12H-42Z',night?'#a99fd0':'#ffe08a',night?'#8f86c9':'#f2bd45'))+(night?`<rect width="640" height="360" fill="#141c48" opacity=".5" pointer-events="none"/>`:E(540,206,120,110,'#ffe08a','opacity=".28" pointer-events="none"'))+(i>1?W('z',196,150,40,'#fff',FONT)+W('z',226,116,30,'#fff',FONT)+W('z',250,90,22,'#fff',FONT):'')}}};
 function at2(t){return t}
 const DAYS=[['wake'],['eat','stretch'],['jump','ball','dance'],['read','water','breathe'],['sleep']],PLAN=[['wake','eat','jump','water','sleep'],['wake','stretch','ball','breathe','sleep'],['wake','eat','dance','read','sleep']];

@@ -16,11 +16,12 @@
 .hopup .bod{animation:hopup .55s}.nudge svg{animation:nudge .6s}.obj.help::before{content:'';position:absolute;inset:-7%;border-radius:50%;border:max(4px,calc(var(--u)*.6)) solid #0f9255}
 @keyframes hopup{35%{transform:translateY(calc(var(--u)*-1.9))}70%{transform:translateY(calc(var(--u)*.3))}}
 @keyframes nudge{30%{transform:translateY(-13%) rotate(-5deg)}65%{transform:translateY(0) rotate(4deg)}}
+.tag{z-index:46;translate:-50% 0;padding:.22em .7em .34em;border-radius:99px;background:#fff;box-shadow:0 .14em 0 rgb(43 26 90/.22);font:700 max(18px,calc(var(--u)*2.7))/1 Fredoka,ui-rounded,sans-serif;white-space:nowrap;pointer-events:none}
 .word{z-index:45;translate:-50% -50%;font:400 30px/1 var(--show);color:#fff;-webkit-text-stroke:.24em #1d6ea8;paint-order:stroke fill;animation:pop .5s}
 /* The two cards of Guess: a tank with this thing on top, and one with it on the ground */
 .side{z-index:50;padding:max(5px,calc(var(--u)*.7));border-radius:calc(var(--u)*2.6);background:#fff;box-shadow:0 calc(var(--u)*.8) 0 var(--edge);transition:opacity .25s}
 .side svg{width:100%;height:100%;border-radius:calc(var(--u)*1.9);overflow:hidden;pointer-events:none}.side span{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*1.5);font:400 max(21px,calc(var(--u)*3.5))/1 var(--show)}.side:active{transform:translateY(3px)}
-.side.help{outline:max(4px,calc(var(--u)*.6)) solid #0f9255}.side.on,.side.mine{outline:max(4px,calc(var(--u)*.6)) solid var(--ink)}.side.other{opacity:.45}.side.true{opacity:1;outline:max(5px,calc(var(--u)*.8)) solid #0f9255}.side.nod{animation:nod2 .5s}
+.side.help{outline:max(4px,calc(var(--u)*.6)) solid #0f9255}.side.on,.side.mine{outline:max(4px,calc(var(--u)*.6)) solid var(--ink)}.side.other{opacity:.45}.side.true{opacity:1}.side.nod{animation:nod2 .5s}
 .side b{position:absolute;right:calc(var(--u)*-1.1);top:calc(var(--u)*-1.1);width:max(32px,calc(var(--u)*4.6));height:max(32px,calc(var(--u)*4.6));border-radius:50%;background:#0f9255;display:grid;place-items:center;animation:pop .4s}.side b svg{width:62%;height:62%;border-radius:0;overflow:visible;fill:none;stroke:#fff;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover){.side:hover{filter:brightness(.97)}}
 @keyframes nod2{40%{transform:scale(1.06)}}
@@ -144,7 +145,8 @@ function home(a){ // back at its own place: on the cupboard, or in the hands of 
   a.st='shelf';a.r=0;a.sy=1;a.vx=a.vy=a.vr=0;a.el.className='obj';free(a);
   const z=a.d.z*X.s;let c;
   if(mode!=='guess'){const m=Math.min(shelf.cw*.94/(z*a.big),shelf.ch*.84/(z*a.big),1);a.k0=m;c=place(a.i);c[0]-=a.tipx*z*m;c[1]-=a.foot*z*m}
-  else{a.k0=clamp(X.big/(z*a.big),.5,1.9);c=X.hand.slice();c[0]-=a.tipx*z*a.k0;c[1]-=a.foot*z*a.k0}
+  else{a.k0=clamp(X.big*clamp(a.d.z/18,.6,1.1)/(z*a.big),.4,1.9); // in Guess a small thing looks small: a marble is not a ball
+    c=X.hand.slice();c[0]-=a.tipx*z*a.k0;c[1]-=a.foot*z*a.k0}
   a.x=(c[0]-X.x)/X.s;a.y=(c[1]-X.y)/X.s;
 }
 function show(a){const [x,y]=px(a.x,a.y);a.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${a.k0.toFixed(3)},${(a.k0*a.sy).toFixed(3)}) rotate(${a.r.toFixed(1)}deg)`}
@@ -159,7 +161,7 @@ function fit(){
   lab.style.setProperty('--rr',3.4*X.s+'px');canvases();if(boat)boatArt();
   for(const a of list){const z=a.d.z*X.s;a.el.style.width=a.el.style.height=z+'px';
     if(a.st==='shelf'||a.st==='back')home(a);else if(a.st==='rest')a.y+=X.D-oldD;else if(a.st==='sink')a.y=Math.min(a.y,restY(a));show(a)}
-  if(mode==='guess')cards();if(mode==='try')wordsAt();if(boat?.st==='rest'){boat.y=boatFloor();boatShow()}if(boat&&pal?.el.isConnected)palShow();paint();wake();
+  if(mode==='guess'){cards();tag()}if(mode==='try')wordsAt();if(boat?.st==='rest'){boat.y=boatFloor();boatShow()}if(boat&&pal?.el.isConnected)palShow();paint();wake();
 }
 
 // ---------- The water: a row of little springs next to each other. A splash pushes them down and the ring runs to both sides
@@ -371,22 +373,25 @@ function finale(){
 const TICK='<svg viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></svg>';let nextAsk,mine=-1,tries=0;
 // A small tank with this thing on top, or on the ground
 function cardArt(k,up){
-  const d=THINGS[k],c=X.sides[0],w=clamp(96*c.w/c.h,100,170),z=Math.min(clamp(d.z*2.7,38,52),d.up?34/(.45-d.lie):52),x=Math.min(w*.64,w-z/2-5),f=86,y=up?38+(d.up?d.lie:.06)*z:f-(d.up?d.foot:d.lie)*z;
+  const d=THINGS[k],c=X.sides[0],w=clamp(96*c.w/c.h,100,170),z=Math.min(clamp(d.z*2.7,29,52),d.up?34/(.45-d.lie):52),x=Math.min(w*.64,w-z/2-5),f=86,y=up?38+(d.up?d.lie:.06)*z:f-(d.up?d.foot:d.lie)*z;
   return `<svg viewBox="0 0 ${w} 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-9-9H${w+9}V105H-9Z" fill="#effbff"/><path d="M-9 35H${w+9}V105H-9Z" fill="#c3f0ff"/><path d="M-9 39H${w+9}V105H-9Z" fill="#74cff9"/><path d="M-9 84Q${w*.25} 78 ${w*.5} 83T${w+9} 82V105H-9Z" fill="#ffedbe"/>${T(x,y,1,`<g transform="scale(1 ${d.sy||1}) rotate(${d.r}) scale(${z/100}) translate(-50 -50)">${inner(k)}</g>`)}<path d="M-9 39H${w+9}V105H-9Z" fill="#46b4f0" opacity=".11"/><path d="M-9 39H${w+9}" stroke="#fff" stroke-width="2.200"/></svg>`;
 }
 function cards(){
   $('lab').querySelectorAll('.side').forEach(c=>c.remove());if(!now)return;
   X.sides.forEach((c,i)=>{const e=document.createElement('button');e.className='side'+(phase==='ask'&&lit?' help':'')+(phase!=='ask'&&mine===i?' mine':'')+(phase!=='ask'&&mine>=0&&mine!==i?' other':'')+(phase==='told'&&now.d.up===(i?undefined:1)?' true':'');e.dataset.c=i;e.style.cssText=`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`;e.innerHTML=cardArt(now.k,!i)+`<span>${i?'Sink':'Float'}</span>`+(phase==='told'&&(now.d.up?0:1)===i?`<b>${TICK}</b>`:'');e.onclick=()=>guess(i?0:1);$('lab').append(e)});
 }
+// The name of the thing, on the front of the table
+function tag(){$('tag')?.remove();if(!now)return;const e=document.createElement('div');e.id='tag';e.className='tag';e.textContent=now.d.n;e.style.left=X.hand[0]+'px';e.style.top=X.hand[1]+(tall?1.9:3)*u+'px';$('lab').append(e)}
 function guessIt(same){
   if(!$('lab')||!same&&!round0){build()}
   if(same&&now){now.el.remove();list=list.filter(a=>a!==now)}
   const k=same&&now?now.k:nextAsk();round0++;phase='ask';mine=-1;tries=0;lit=false;now=add(k,0);fit();if(!CALM){now.el.animate([{opacity:0},{opacity:1}],250)}
-  K.ask('','Float or sink?','Float or sink?');ring();
+  K.ask('','Float or sink?',ASKS());ring();
 }
+const ASKS=()=>`Will the ${THINGS[now.k].n} float or sink?`;
 const wait=()=>{if(++tries>2)guess();else nod()};
 const bow=()=>$('lab').querySelectorAll('.side').forEach(c=>{c.classList.remove('nod');void c.offsetWidth;c.classList.add('nod')});
-function nod(){K.fx('tick');K.ask('','Float or sink?','Float or sink?');bow();ring()}
+function nod(){K.fx('tick');K.ask('','Float or sink?',ASKS());bow();ring()}
 function guess(up){
   if(phase!=='ask')return K.fx('tick');phase='fall';mine=up===undefined?-1:up?0:1;clearTimeout(idle);K.fx('pop',3);K.hush();cards();toWater(now);
 }
@@ -490,7 +495,7 @@ function stop(){lap++;timers.forEach(clearTimeout);timers=[];cancelAnimationFram
 function round(same){stop();K.clear();if(mode==='boat'&&!same)round0=K.stars;if(mode==='guess'&&!same&&K.stars===0)round0=0;play[mode](same);hook()}
 K.init({line:true,title:'Sink or Float',host:'bunny',pickSay:'What floats, and what sinks?',scene,
  colors:{bg:'#1fa9dc',ray:'#3ab8e6',soft:'#e0f6ff',hill:'#ffe7b4',deep:'#0d78a8',sign:['#2f9bff','#ffbf24','#ff5476']},
- picks:[{id:'try',label:'Try it',k:'#7c5cf0',k2:'#5636c2',art:START.try,levels:3,total:1},{id:'guess',label:'Guess',k:'#e0358a',k2:'#a51c61',art:START.guess,levels:3,total:6},{id:'boat',label:'Fill the boat',k:'#f0730a',k2:'#b75002',art:START.boat,levels:1,total:3}],
+ picks:[{id:'try',label:'Try it',k:'#7c5cf0',k2:'#5636c2',art:START.try,levels:3,total:1},{id:'guess',label:'Guess',k:'#e0358a',k2:'#a51c61',art:START.guess,levels:3,total:5},{id:'boat',label:'Fill the boat',k:'#f0730a',k2:'#b75002',art:START.boat,levels:1,total:3}],
  play(v,l){mode=v;lv=l;round0=0;document.body.classList.add('over');$('stage').innerHTML='';if(v==='guess')nextAsk=K.bag(ASK[l-1],'ask'+l);round()},
  round,fit,leave(){stop();still();$('stage').onclick=$('stage').onpointerdown=$('stage').onpointermove=$('stage').onpointerup=$('stage').onpointercancel=null;document.body.classList.remove('over')}});
 }

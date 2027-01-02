@@ -185,7 +185,8 @@ let S=null, past=[], mix=false, bag=[], home=true, page=0;
 const now=()=>S.phase==='first'?S.a:S.b;
 const left=()=>{const m=now();return S.n-m.g.length-m.y.length};
 // On screen: numbers only, 5 + 1 = 6. The voice says it in words.
-const sum=(m,aloud)=>aloud?`${cap(W[m.g.length])} and${S.n>10?'|':''} ${W[m.y.length]}${S.n>10?'|':''} make ${W[S.n]}.`:`${m.g.length} + ${m.y.length} = ${S.n}`;
+// A recording of the whole sentence if there is one, otherwise its pieces (see sound.js for the bars)
+const sum=(m,aloud)=>{const a=m.g.length,b=m.y.length,l=`${cap(W[a])} and ${W[b]} make ${W[S.n]}.`;return!aloud?`${a} + ${b} = ${S.n}`:Sound.can(l)?l:`${cap(W[a])} and| ${W[b]}| make ${W[S.n]}.||`};
 // '' = a new way, 'same' = made already, 'swap' = the same parts in the other boxes
 function repeat(){
   if(S.phase!=='second'||left())return '';
@@ -213,7 +214,7 @@ Sound.voice('all','two-ways-to-make-it');
 const pic=(o,g)=>`<svg viewBox="0 0 100 100" ${g?'class="ghost"':''} aria-hidden="true">${g?$(o).innerHTML:`<use href="#${o}"/>`}</svg>`;
 function model(m,live,title){
   const used=new Set([...m.g,...m.y]), open=live&&left()>0;
-  const part=p=>`<div class="box part ${p} ${open?'ready':''}">${open?`<button class="hit" data-k="${p}" data-box="${p}" aria-label="${p==='g'?'Green':'Yellow'} part box, ${m[p].length}"></button>`:''}
+  const part=p=>`<div class="box part ${p} ${open&&S.shut!==p?'ready':''}">${open&&S.shut!==p?`<button class="hit" data-k="${p}" data-box="${p}" aria-label="${p==='g'?'Green':'Yellow'} part box, ${m[p].length}"></button>`:''}
     <b>Part</b><i>${m[p].length}</i><div class="tray">${m[p].map(id=>`<span class="o" data-id="${id}">${pic(S.obj)}</span>`).join('')}</div></div>`;
   return `<section class="model" ${live?'data-live':''} aria-label="${title}: ${m.g.length} and ${m.y.length}, whole ${S.n}"><h2>${title}</h2>
   <div class="box whole"><b>Whole</b><div class="tray">${[...Array(S.n).keys()].map(id=>used.has(id)?`<span class="o">${pic(S.obj,1)}</span>`:`<span class="o" data-id="${id}">${pic(S.obj)}</span>`).join('')}</div><i>${S.n}</i></div>
@@ -330,18 +331,24 @@ $('undo').onclick=()=>{if(!past.length||!guard())return;fx('click');hush();S=pas
 $('again').onclick=()=>{
   if(!guard(600))return; fx('click');
   if(S.phase==='end')return begin(S.n);
-  save(); S[S.phase==='first'?'a':'b']=empty(); tell();
+  save(); S.shut='';S[S.phase==='first'?'a':'b']=empty(); tell();
 };
 $('go').onclick=()=>{
   if(!guard(700))return;
   if(S.phase==='end'){fx('click');return begin(mix?fromBag():after(S.n))}
   const rep=repeat(); save();
-  if(rep){S.b=empty();
-    // The same way for the second time: one box is already one fuller, so what comes now is always new
-    if(++same>1){const a=S.a.g.length;let g=a<S.n?a+1:0;if(!set.swap&&g===S.n-a)g+=g<S.n?1:-1;S.b[g?'g':'y']=Array.from({length:g||1},(_,i)=>S.n-1-i)}}
+  S.shut='';
+  if(rep){S.b=empty();if(++same>1)help()}
   else S.phase=S.phase==='first'?'second':'end';
   fx(S.phase==='end'?'win':'click'); tell();
 };
+// The same way for the second time: some things stand in the boxes already, so that whatever the child adds makes a new way. There is always something left to do
+function help(){
+  const n=S.n,a=S.a.g.length,bad=[-1,...new Set([a,...set.swap?[]:[n-a]])].sort((x,y)=>x-y).concat(n+1);
+  let lo=0,hi=-1;bad.slice(1).forEach((b,i)=>{if(b-1-(bad[i]+1)>hi-lo){lo=bad[i]+1;hi=b-1}}); // the longest row of new ways: lo to hi in green
+  let g=lo,y=n-hi;if(lo===hi){if(y>g){y--;S.shut='g'}else{g--;S.shut='y'}} // only one new way left: one thing to add, and one box to tap
+  S.b={g:Array.from({length:g},(_,i)=>n-1-i),y:Array.from({length:y},(_,i)=>n-1-g-i)};
+}
 $('teach').onclick=()=>{if(!guard(500))return;hush();home=true;draw();scrollTo(0,0)};
 
 $('nums').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!guard(600))return;

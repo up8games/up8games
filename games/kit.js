@@ -51,7 +51,7 @@ const letter=c=>LETTER[c.toLowerCase()]||c;
 const CHEER=['Great job!','Well done!','You did it!','Super!']; let cheers=0;
 const cheer=()=>CHEER[cheers++%CHEER.length];
 
-let G,total=5,stars=0,line='',onRead=null,quiet=0,inGame=false,scored=false,redo=false,cur=null,open=null,earned={};
+let G,left=null,total=5,stars=0,line='',onRead=null,quiet=0,inGame=false,scored=false,redo=false,cur=null,open=null,earned={};
 const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
 
 // pic: what the students see. text: one short line for the adult. said: what the voice reads
@@ -128,10 +128,10 @@ function choose(list,right,wrong){
 }
 // A wrong try: a small card says "Oops! Try again." with the reason in a few easy words. It goes away by itself and never blocks the game
 let oopsT;const noOops=()=>{clearTimeout(oopsT);$('oops').hidden=true};
-function oops(why,said){
-  const el=$('oops');el.innerHTML=`${pic('oh')}<p><b>Oops! Try again.</b>${why?`<span>${why}</span>`:''}</p>`;el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+function oops(why,said,head='Oops! Try again.'){
+  const el=$('oops');el.innerHTML=`${pic(head[0]==='O'?'oh':'pal')}<p><b>${head}</b>${why?`<span>${why}</span>`:''}</p>`;el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   fx('no');clearTimeout(oopsT);oopsT=setTimeout(noOops,2600+(why||'').length*70);
-  Sound.speak(`Oops! Try again. ${said||why||''}`,()=>{clearTimeout(oopsT);oopsT=setTimeout(noOops,900)});
+  Sound.speak(`${head} ${said||why||''}`,()=>{clearTimeout(oopsT);oopsT=setTimeout(noOops,900)});
 }
 // For drag games: after two misses the right thing gets a green ring, so nobody gets stuck. ring(the right thing) at every miss, unring() at every hit
 let misses=0;const ring=el=>{if(++misses>1)el?.classList.add('help')},unring=()=>{misses=0;document.querySelectorAll('#game .help').forEach(x=>x.classList.remove('help'))};
@@ -161,8 +161,8 @@ function type(word,el,done){
   keyFn=k=>{
     k=k.toLowerCase();if(!/[a-z]/.test(k))return;const b=$('choices').querySelector(`[data-k="${k}"]`);
     if(k!==word[at]&&k===word[at-1]&&performance.now()-hit<600)return; // the right key, tapped twice
-    if(k!==word[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
-      speak(`Good try! That is| ${letter(k)}. Listen. ${cap(word)}.`);if(miss>1)$('choices').querySelector(`[data-k="${word[at]}"]`).classList.add('help');return}
+    if(k!==word[at]){miss++;b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
+      oops('',`That is| ${letter(k)}. Listen. ${cap(word)}.`);if(miss>1)$('choices').querySelector(`[data-k="${word[at]}"]`).classList.add('help');return}
     miss=0;hit=performance.now();ring();fx('pop',at);at++;draw();
     if(at<word.length)return speak(letter(k)+'.');
     noKeys();$('choices').innerHTML='';done();
@@ -177,34 +177,50 @@ function order(text,el,done){
   $('choices').innerHTML=`<div class="chips">${mix.map((w,i)=>`<button class="chip" data-i="${i}">${w}</button>`).join('')}</div>`;
   $('choices').onclick=e=>{
     const b=e.target.closest('[data-i]');if(!b||b.classList.contains('used')||!guard(250))return;const w=mix[b.dataset.i];
-    if(w!==words[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
-      speak(`Good try! That says| ${bare(w)}. `+(at===0?'The first word has a capital letter.':at===words.length-1?'Look for the last word.':'What comes next?'));
+    if(w!==words[at]){miss++;b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
+      const why=at===0?'The first word has a capital letter.':at===words.length-1?'Look for the last word.':'What comes next?';oops(why,`That says| ${bare(w)}. ${why}`);
       if(miss>1)[...$('choices').querySelectorAll('.chip')].find(x=>!x.classList.contains('used')&&mix[x.dataset.i]===words[at]).classList.add('help');return}
     miss=0;$('choices').querySelectorAll('.help').forEach(x=>x.classList.remove('help'));b.classList.add('used');fx('pop',at);at++;draw();
     if(at<words.length)return speak(bare(w));
     $('choices').onclick=null;$('choices').innerHTML='';done();
   };
 }
-// Free writing. bank: words to tap. The first check only helps, the second one fixes it, so nobody gets stuck. Nothing is saved
-function write(bank,bankEl,el,done){
-  document.body.classList.add('typing','writing');let t='',up=true;const asked=new Set();
-  const draw=()=>{el.innerHTML=(t?t.replace(/ /g,'&nbsp;<wbr>'):'')+'<b class="caret"></b>';el.scrollTop=1e5;$('choices').querySelectorAll('.key[data-k]').forEach(b=>{if(b.dataset.k.length===1&&/[a-z]/.test(b.dataset.k))b.textContent=up?b.dataset.k.toUpperCase():b.dataset.k});$('choices').querySelector('[data-k=Shift]').setAttribute('aria-pressed',up)};
+// Free writing. bank: words to tap. Every first check only helps, with a card and a green ring on the key, and the second one fixes it, so nobody gets stuck. Nothing is saved.
+// model: {text: a good sentence for this picture, ok: is this a real sentence}. Words in a strange order: the model is read, and green rings lead along its words
+function write(bank,bankEl,el,done,model){
+  document.body.classList.add('typing','writing');
+  let t='',up=true,hint='',lead=null;const asked=new Set(),cards=[],key=k=>$('choices').querySelector(`[data-k="${k}"]`),split=x=>x.trim().split(/\s+/).filter(Boolean);
+  // The green ring: the key from the hint, or the next word of the model
+  const target=()=>{
+    if(hint)return key(hint);if(!lead)return null;
+    const w=split(t),want=split(lead),same=(x,i)=>want[i]&&(x===want[i]||x===bare(want[i])||i===w.length-1&&!t.endsWith(' ')&&want[i].startsWith(x));
+    if(!w.every(same))return key('Backspace');
+    if(w.length<want.length)return!t||t.endsWith(' ')?[...bankEl.children].find(b=>b.dataset.w===bare(want[w.length])):null;
+    return key(/[.?!]$/.test(t.trim())?'Enter':'.')};
+  const draw=()=>{
+    el.innerHTML=(t?t.replace(/ /g,'&nbsp;<wbr>'):'')+'<b class="caret"></b>';el.scrollTop=1e5;key('Shift').setAttribute('aria-pressed',up);
+    $('choices').querySelectorAll('.key[data-k]').forEach(b=>{if(/^[a-z]$/.test(b.dataset.k))b.textContent=up?b.dataset.k.toUpperCase():b.dataset.k});
+    document.querySelectorAll('#choices .help,#bank .help').forEach(b=>b.classList.remove('help'));target()?.classList.add('help')};
   $('choices').innerHTML=rows(`<div><button class="key xl" data-k="Shift" aria-label="Capital letter">${icon('shift')}</button><button class="key space" data-k=" " aria-label="Space">space</button>${['.','?','!'].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}<button class="key xl" data-k="Backspace" aria-label="Rub out">${icon('rub')}</button><button class="key xl ok" data-k="Enter" aria-label="Done">${icon('tick')}</button></div>`);
   bankEl.innerHTML=bank.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
-  const nag=(k,s)=>{if(asked.has(k))return false;asked.add(k);fx('no');speak(s);return true};
+  const once=(k,head,why)=>{if(asked.has(k))return false;asked.add(k);oops(why,'',head);return true};
+  const show=()=>{asked.add('model');lead=model.text;if(!lead.startsWith(t.trim())){t='';up=true}else if(t&&!t.endsWith(' '))t+=' ';oops(lead,`Listen. ${lead}`,'Good try!');draw()};
   const check=()=>{
-    t=t.trim();if(t.split(/\s+/).filter(Boolean).length<3){fx('no');speak('Good start! Write a few more words.');t+=t?' ':'';return draw()}
-    if(!/^[A-Z]/.test(t)&&nag('cap','Good writing! What does the first word need? A capital letter!')){return draw()}
-    if(!/[.?!]$/.test(t)&&nag('end','Good writing! What goes at the end?')){return draw()}
-    t=cap(t);if(!/[.?!]$/.test(t))t+='.';noKeys();$('choices').innerHTML='';done(t);
+    let s=t.trim();hint='';
+    if(split(s).length<3){if(model&&asked.has('few')&&!asked.has('model'))return show();asked.add('few');oops('Write a few more words.','','Good start!');return draw()}
+    if(model&&!model.ok(s)){if(!asked.has('model'))return show();s=model.text}
+    if(!/^[A-Z]/.test(s)&&once('cap','Good writing!','The first word needs a capital letter.')){hint='Shift';return draw()}
+    if(!/[.?!]$/.test(s)&&once('end','Good writing!','What goes at the end?')){hint='.';return draw()}
+    s=cap(s);if(!/[.?!]$/.test(s))s+='.';noKeys();$('choices').innerHTML='';done(s);
   };
   keyFn=(k,tapped)=>{
-    if(k==='Enter')return check();if(k==='Shift'){up=!up;return draw()}
-    if(k==='Backspace')t=t.slice(0,-1);
+    if(k==='Enter')return check();
+    if(k==='Shift'){if(hint===k){t=cap(t.trimStart());up=false;hint='';noOops();fx('pop',3)}else up=!up;return draw()} // after the hint the arrow does what was asked
+    if(k==='Backspace'){const c=cards.at(-1);if(c?.to===t.length)t=cards.pop().was;else{t=t.slice(0,-1);if(c&&t.length<c.to)cards.pop()}fx('click')} // a word card goes in one go
     else if(t.length<90){if(k===' '&&(!t||t.endsWith(' ')))return;if(/[.?!,]/.test(k))t=t.trimEnd();t+=tapped&&up?k.toUpperCase():k;fx('click')}
-    up=!t;draw();
+    hint='';up=!t;draw();
   };
-  bankEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b||!keyFn||!guard(200)||t.length>80)return;t=(t.trimEnd()+' '+b.dataset.w).trimStart()+' ';up=false;fx('pop',3);speak(b.dataset.w);draw()};
+  bankEl.onclick=e=>{const b=e.target.closest('[data-w]');if(!b||!keyFn||!guard(200)||t.length>80)return;const was=t;t=(t.trimEnd()+' '+b.dataset.w).trimStart()+' ';cards.push({was,to:t.length});hint='';up=false;fx('pop',3);speak(b.dataset.w);draw()};
   $('choices').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&guard(90))keyFn?.(b.dataset.k,true)};
   draw();
 }
@@ -265,9 +281,10 @@ function init(game){
   $('picks').onclick=e=>{
     const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('open');const x=(open?open.sub:G.picks)[b.dataset.t];
     if(!open&&x.sub){home(x);return speak(line)}
-    start(open||x,open?x:null,x.start||1)}; // the same button always does the same: the next level only comes after Level up
+    // The same button always does the same: the next level only comes after Level up. Only a back arrow by accident costs nothing: the same picture within a minute goes on with the same level and stars
+    const p=open||x,q=open?x:null,l=left;left=null;l&&l.p===p&&l.q===q&&performance.now()-l.at<60000?start(p,q,l.level,'',l.stars):start(p,q,x.start||1)};
   $('up').onclick=()=>{fx('back');home()};
-  $('back').onclick=()=>{if(guard(500)){fx('back');home(cur?.sub?cur.pick:null)}};
+  $('back').onclick=()=>{if(guard(500)){if(cur&&stars<total)left={p:cur.pick,q:cur.sub,level:cur.level,stars,at:performance.now()};fx('back');home(cur?.sub?cur.pick:null)}};
   $('again').onclick=()=>{if(guard(600)){fx('click');if(scored)redo=true;G.round(true)}};
   if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
   // 550: a double tap on Next must not do something in the next round already

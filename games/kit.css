@@ -124,6 +124,8 @@ footer{display:grid;grid-template-columns:calc(var(--u)*13) minmax(0,1fr) calc(v
 .mid #game .bar{flex-wrap:wrap;row-gap:0}.mid #game #stars{margin-left:auto}
 .mid #game .title{order:9;flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);text-align:center;min-height:calc(var(--u)*6)}
 .mid #ask{flex:none;height:calc(var(--u)*5.4);font-size:calc(var(--u)*5)}.mid #ask svg{width:calc(var(--u)*5)}.mid #cap{font-size:max(20px,calc(var(--u)*3.3));font-weight:700}
+/* The right answer: a green badge with a tick. A green ring only ever means: tap here */
+.right{position:relative}.right::after{content:"";position:absolute;right:calc(var(--u)*1.5);top:calc(var(--u)*1.5);width:max(38px,calc(var(--u)*6.4));height:max(38px,calc(var(--u)*6.4));border-radius:50%;animation:pop .4s;background:#0f9255 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500 10 17.500 19 7'/%3E%3C/svg%3E") center/68% no-repeat;box-shadow:0 0 0 max(3px,calc(var(--u)*.5)) #fff}
 /* Letter boxes, word boxes, keyboard and word cards */
 .boxes{display:flex;justify-content:center;gap:calc(var(--u)*.7);--s:min(calc(var(--u)*7),calc(86vw/var(--n,8)))}
 .boxes i{font:700 calc(var(--s)*.8)/1 Fredoka,sans-serif;width:var(--s);height:calc(var(--s)*1.1);border-radius:calc(var(--u)*1.4);border:max(3px,calc(var(--u)*.35)) dashed var(--deep);display:grid;place-items:center;padding-bottom:.08em}
@@ -143,5 +145,7 @@ footer{display:grid;grid-template-columns:calc(var(--u)*13) minmax(0,1fr) calc(v
 
 /* A tablet or phone held upright: answers on their own row, above the small buttons and Next */
 @media(max-aspect-ratio:1/1){footer{height:auto!important;grid-template:"c c" auto "l n" auto/1fr auto!important;gap:calc(var(--u)*1.6)}#choices{grid-area:c;flex-wrap:wrap}#left{grid-area:l;gap:12px}#next{grid-area:n}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){.wide .choice{width:calc(var(--u)*23)!important}.pickword .choice{min-width:0!important;padding-inline:calc(var(--u)*2)!important}
- .slot{width:calc(var(--u)*17);height:calc(var(--u)*19)}.tray{gap:calc(var(--u)*1.6)}.item{font-size:12px}.bin .top{flex-direction:column}.bin .in i{width:calc(var(--u)*13);height:calc(var(--u)*13)}#game>.bar{flex-wrap:wrap}#game>.bar .title{order:9;flex:0 0 100%;text-align:center}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){body:not(.writing) .chip{min-width:52px;min-height:52px;font-size:26px}.words i{font-size:24px}
+ .wide #choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;width:100%}.wide #choices:has(.choice:nth-child(4):last-child){grid-template-columns:1fr 1fr}body.wide .choice{width:auto;height:clamp(84px,14.5vh,116px);font-size:17px}
+ .pickword .choice{min-width:0!important;padding-inline:calc(var(--u)*2)!important}
+ .tray{display:grid;grid-template-columns:1fr 1fr;gap:9px}.slot{width:auto;height:clamp(74px,12.4vh,96px)}.item{font-size:18px}.slot .item{font-size:17px;grid-template:minmax(0,1fr)/var(--pic,clamp(56px,9vh,68px)) minmax(0,1fr);align-items:center;padding:6px 7px 6px 6px}.bin .in i{width:calc(var(--u)*13);height:calc(var(--u)*13)}.bins:has(.bin:nth-child(3)) .top{font-size:18px}#game>.bar{flex-wrap:wrap}#game>.bar .title{order:9;flex:0 0 100%;text-align:center}}

@@ -20,7 +20,7 @@ button.view{cursor:pointer}.pale{background:#d9ebff}
 .desk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u)*2);height:100%;width:100%;align-items:center}.desk .view{height:min(100%,calc(var(--u)*17))}
 .desk>div:last-child{display:grid;gap:calc(var(--u)*1)}.desk .chip{font-size:max(17px,calc(var(--u)*2.7))}.desk .chips{justify-content:flex-start;gap:calc(var(--u)*.8)}
 #paper{background:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.9) calc(var(--u)*1.6);font-size:max(20px,calc(var(--u)*3));font-weight:700;line-height:1.2;height:calc(2.4em + var(--u)*1.8);overflow:hidden}
-@media(max-aspect-ratio:12/10){.view{width:100%;height:auto;max-height:100%}.two .view{width:auto;height:auto}.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center}.desk .view{height:100%;width:auto}.desk>div:last-child{width:100%}}
+@media(max-aspect-ratio:12/10){.view{width:100%;height:auto;max-height:100%}.two{justify-content:center}.two .view{width:auto;height:auto;max-height:52vw}.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center}.desk .view{height:100%;width:auto}.desk>div:last-child{width:100%}}
 </style>
 </head>
 <body>
@@ -136,9 +136,12 @@ function tell(){
 }
 function writeIt(){
   cls();const [w,p,x]=story,bank=[...new Set(['The',last(WHO[w][0]),...EVENTS[x][0].split(' '),'is',...inPlace(p).split(' ')])],q='Write a sentence about your story.';
+  // Only word cards on the paper: then they must make a sentence about this story. Own words are always fine
+  const any=x=>x.replace(/\b(an?|the)\b/gi,'(an?|the)'),who=`(an?|the) ${last(WHO[w][0])}`,what=any(EVENTS[x][0]),where=any(inPlace(p)),real=new RegExp(`^(${who} (${what}|is ${where})( ${where})?|is ${who} ${where})$`,'i'),known=new Set(bank.map(b=>b.toLowerCase()));
+  const model={text:`The ${last(WHO[w][0])} ${EVENTS[x][0]}.`,ok:t=>{const b=t.replace(/[^a-z ]/gi,' ').replace(/ +/g,' ').trim().toLowerCase();return real.test(b)||b.split(' ').some(v=>!known.has(v))}};
   $('stage').innerHTML=`<div class="desk">${scene(p,w,x)}<div><div id="bank" class="chips"></div><div id="paper" aria-label="Your sentence"></div></div></div>`;
   K.ask('',q,q+' You can type, or tap the words.');
-  K.write(K.shuffle(bank),$('bank'),$('paper'),t=>{cls('over');$('stage').innerHTML=scene(p,w,x);const said=Sound.can(t)?t:Sound.can(t.replace(/ /g,'| '))?t.replace(/ /g,'| '):'You wrote a story!';K.ask(K.pic('pal'),t,said,true);K.won();K.speak(`${K.cheer()} ${said}`)});
+  K.write(K.shuffle(bank),$('bank'),$('paper'),t=>{cls('over');$('stage').innerHTML=scene(p,w,x);const said=Sound.can(t)?t:Sound.can(t.replace(/ /g,'| '))?t.replace(/ /g,'| '):'You wrote a story!';K.ask(K.pic('pal'),t,said,true);K.won();K.speak(`${K.cheer()} ${said}`)},model);
 }
 // ---------- The start page: story land, on the pages of a big book
 const big=(x,v='-150 -150 300 282')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`,fox=Art.bust('fox'),paw=(x,y,s=1,r=0)=>T(x,y,1,Art.paw('fox',0,0,s),r);

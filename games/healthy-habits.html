@@ -20,6 +20,7 @@
 .scene{display:block;overflow:hidden;touch-action:none;border-radius:calc(var(--u)*3)}#hold{height:100%;aspect-ratio:16/9;max-width:100%}
 .set5 #boxes{gap:calc(var(--u)*1.4)}.set5 .box{width:min(calc(var(--u)*16.5),16vw)}.set5 .choice{width:calc(var(--u)*13.2)}.set5 #choices{gap:calc(var(--u)*1.1)}
 .set5 .col{font-size:max(17px,calc(var(--u)*2.8))}
+@media(max-width:600px) and (max-aspect-ratio:1/1){.box{width:28vw}.set2 .box{width:39vw}.set5 #boxes{flex-wrap:wrap;justify-content:center;align-content:center;gap:10px 14px}.set5 .box{width:min(26vw,13.5vh)}}
 .foam{transform-box:fill-box;transform-origin:center;animation:pop .5s}
 </style>
 </head>
@@ -51,8 +52,8 @@ const rain=(x0,x1,y0,y1,n=7)=>Array.from({length:n},(_,i)=>{const x=x0+(x1-x0)*i
 const towel=(x,y,z=1)=>T(x,y,z,b('M-60-46Q0-62 60-46L66 52Q0 68-66 52Z','#ffb52e','#e8930c')+L('M-62 26Q0 42 62 26M-61 10Q0 26 61 10','#fff',6));
 // In the shower you stand behind a door: only the head, the hands and the feet can be seen, never bare shoulders. door(x,top,bottom,width,floor): milk glass in a frame, on two posts
 const door=(x,t,b2,w,f=b2)=>{const h=b2-t;return R(x-w/2-9,t-12,9,f-t+12,4,'#8fb0cd')+R(x+w/2,t-12,9,f-t+12,4,'#8fb0cd')+R(x-w/2,t,w,h,9,'#7fa3c4')+R(x-w/2,t,w,h-5,9,'#a9c6df')+R(x-w/2+7,t+7,w-14,h-19,5,'#e6f5fd')+L(`M${x-w*.3} ${t+h*.62}L${x-w*.08} ${t+h*.2}M${x-w*.14} ${t+h*.7}L${x+w*.04} ${t+h*.36}`,'#fff',6)+R(x+w*.34,t+h*.34,6,Math.min(34,h*.34),3,'#7fa3c4')};
-// A body full of foam, nothing else to see
-const BODYFOAM=[[-26,56,13],[-9,52,14],[9,52,14],[26,56,13],[-30,76,14],[-12,72,15],[8,73,15],[28,76,14],[-28,98,15],[-8,95,16],[13,96,15],[31,98,13],[-30,119,14],[-11,117,16],[9,119,15],[29,118,14],[-24,136,13],[-5,138,14],[16,137,14],[30,134,10]];
+// Foam on the shoulders, just above the door
+const SHOULDERS=[[44,120,10],[60,116,12],[78,113,11],[122,113,11],[140,116,12],[156,120,10],[68,104,7],[132,104,7]];
 const kid=(x,y,z,opt)=>T(x,y,z,People.full(p,opt)),bath={wear:'shower'},behind={...bath,arms:['M-27 56Q-60 50-74 10','M27 56Q60 50 74 10']};
 const HAIRFOAM=[[-30,-34,15],[-10,-50,18],[16,-48,17],[34,-30,14],[2,-30,15],[-22,-58,10],[30,-54,9],[0,-70,8]];
 const card=(bg,x)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><g clip-path="url(#card)"><rect width="200" height="200" fill="${bg}"/>${x}</g></svg>`;
@@ -70,12 +71,12 @@ const makeArt=()=>({
   dry:card('#d3f3d8',palm(54,150,.84,1,12)+palm(146,150,.84,-1,-12)+towel(100,128,.9)+L('M52 126h16M52 138h16M148 126h-16M148 138h-16',p.skin,12)),
   on:card('#cfeefc',rose(100,62,1.150)+rain(54,146,92,196,7)+drop(36,150,.9)+drop(164,156,.9)),
   hair:card('#e0d6ff',kid(100,104,.98,{...bath,arms:'hair'})+T(100,104,.98,bubs(HAIRFOAM))+door(100,145,250,150)),
-  soap:card('#ffd3de',kid(100,80,.9,{...bath,arms:'wide'})+T(100,80,.9,bubs(BODYFOAM))+door(100,148,250,150)+T(142,122,.42,b('M-44-26H44Q50-26 50-20V20Q50 26 44 26H-44Q-50 26-50 20V-20Q-50-26-44-26Z','#ffd23c','#f2a50f'))),
+  soap:card('#ffd3de',kid(100,80,.9,{...bath,arms:'wide'})+bubs(SHOULDERS)+door(100,126,250,150)+T(160,62,.56,b('M-34-30H34Q52-30 52-12V12Q52 30 34 30H-34Q-52 30-52 12V-12Q-52-30-34-30Z','#ff9a3d','#dd7410')+R(-28,-14,56,28,13,'#ffc68a')+bubble(-44,-34,14)+bubble(-60,-12,9))),
   rinseb:card('#a9dcf5',kid(100,106,.9,{...bath,arms:'up',eyes:'shut'})+rose(100,26,.9)+rain(50,150,50,200,8)+door(100,143,250,150)+bubs([[52,145,9],[150,139,10],[66,139,7]])),
   dryb:card('#d3f3d8',kid(100,80,1,{...bath})+b('M58 130Q100 116 142 130L150 214H50Z','#ffb52e','#e8930c')+L('M54 176Q100 190 147 176M55 190Q100 204 148 190','#fff',6)+L('M64 132Q100 150 138 134','#e8930c',4)),
   w_hair:card('#e0d6ff',People.head(p,100,118,1.450,'smile')+T(100,118,1.450,bubs(HAIRFOAM))),
   w_face:card('#ffd3de',People.head(p,100,106,1.700,'smile','shut')+bubs([[44,124,15],[62,140,13],[154,122,14],[138,142,13],[100,152,12],[80,70,9],[120,66,8]])),
-  w_body:card('#ffe08a',kid(100,76,.96,{...bath,arms:'wide'})+T(100,76,.96,bubs(BODYFOAM))+door(100,150,250,150)),
+  w_body:card('#ffe08a',kid(100,76,.96,{...bath,arms:'wide'})+bubs(SHOULDERS)+door(100,126,250,150)),
   w_arms:card('#d3f3d8',pic('💪',150)+bubs([[70,60,13],[90,92,15],[138,104,14],[120,136,12],[56,132,13]])),
   w_legs:card('#cfeefc',pic('🦵',160)+bubs([[78,80,14],[106,106,15],[84,130,13],[130,148,12]])),
   w_feet:card('#ffd3de',pic('🦶',150)+bubs([[74,82,14],[96,118,15],[132,128,14],[150,160,11],[70,148,12]])),
@@ -168,7 +169,7 @@ function wash(){
 }
 // ---------- Do it: really brush and wash, by rubbing with the mouse or a finger
 const germ=(x,y,i=0)=>T(x,y,1,[0,45,90,135].map(r=>L('M0-25V25',['#4f9a2c','#8a3fc0','#c9762a'][i%3],6,`transform="rotate(${r})"`)).join('')+o(0,0,19,['#7ed044','#b56cf0','#ff9f4a'][i%3])+E(-6,-3,3.800,4.800,INK)+E(6,-3,3.800,4.800,INK)+E(-7,-5,1.500,1.500,'#fff')+E(5,-5,1.500,1.500,'#fff')+L('M-6 8Q0 4 6 8',INK,2.800));
-const foam=(x,y)=>bubble(x-11,y+5,14)+bubble(x+12,y+6,12)+bubble(x+1,y-10,13),mud=(x,y)=>T(x,y,1,b('M-24 2C-28-15-11-22 2-19S28-13 24 4 9 22-4 19-20 17-24 2Z','#9a7048','#7a5532')),wet=(x,y)=>drop(x,y,1.800);
+const foam=(x,y)=>bubble(x-11,y+5,14)+bubble(x+12,y+6,12)+bubble(x+1,y-10,13),mud=(x,y,i=0)=>T(x,y,1,P('M-11 1C-13-8-4-11 1-9S12-7 11 2 4 10-2 8-10 9-11 1Z','#8a6a4f')+E(i%2?15:-15,-6,2.600,2.600,'#8a6a4f')+E(i%2?12:-12,9,1.800,1.800,'#8a6a4f'),i*70),wet=(x,y)=>drop(x,y,1.800);
 const teethRow=(n,x,y,w,h,up)=>Array.from({length:n},(_,i)=>{const d=Math.sin((i+.5)/n*Math.PI),k=up?h+d*14:h+d*8;return b(Q(x+i*w,up?y-d*16:y-k+d*6,w-3,k,13),'#fff','#d6e0f1',-3,up?-4:-2)}).join('');
 const mouth=()=>`<defs><clipPath id="mth"><path d="M92 196C150 132 240 124 320 134C400 124 490 132 548 196C520 300 424 330 320 330S120 300 92 196Z"/></clipPath></defs><rect width="640" height="360" fill="${p.skin}"/>${b('M0 0H640V30C520 8 420 4 320 18C220 4 120 8 0 30Z',p.hair,p.hd)}${E(186,66,20,25,INK)+E(180,57,8.500,8.500,'#fff')+E(193,76,4,4,'#fff')+E(454,66,20,25,INK)+E(448,57,8.500,8.500,'#fff')+E(461,76,4,4,'#fff')}${E(70,140,40,25,'#ff5f86','opacity=".3"')+E(570,140,40,25,'#ff5f86','opacity=".3"')}${L('M306 94Q320 103 334 94',p.dark,8)}<path d="M66 194C130 112 236 100 320 114C404 100 510 112 574 194C548 320 436 352 320 352S92 320 66 194Z" fill="#e9748a"/><g clip-path="url(#mth)"><rect width="640" height="360" fill="#7a1733"/>${E(320,318,140,46,'#ff8fa3')}${teethRow(8,128,138,48,58,1)}${teethRow(7,152,330,48,46,0)}</g>`;
 const palms=()=>`${TILES(640,360)}<ellipse cx="320" cy="402" rx="420" ry="96" fill="#fff"/>${palm(190,238,2.100)}${palm(450,238,2.100,-1)}`;
@@ -177,14 +178,21 @@ const brushBg=()=>`<rect width="640" height="360" fill="#ffe9a8"/><ellipse cx="3
 const BR=[[184,180],[220,178],[256,180]],blob=(x,y)=>b(`M${x-26} ${y+14}C${x-34} ${y-16} ${x-8} ${y-26} ${x} ${y-12}C${x+10} ${y-26} ${x+34} ${y-14} ${x+26} ${y+14}Z`,'#4fd6c2','#2fb3a0');
 const TEETH=[[152,168],[200,158],[248,166],[296,152],[344,166],[392,154],[440,168],[486,172],[178,296],[232,302],[290,306],[348,304],[404,302],[452,294]],HANDS=[[160,140],[200,112],[232,150],[176,206],[224,222],[196,262],[480,140],[440,112],[408,150],[464,206],[416,222],[446,262]];
 const HAIRS=[[270,76],[304,52],[340,52],[372,78],[320,82]],BODYS=[[230,170],[219,146],[209,122],[410,170],[421,146],[431,122]];
-// Each part: what you hold, where you rub, what goes away (from) and what comes (to)
+// Each part: what you hold, where you rub, what goes away (from) and what comes (to). spit: one tap, and everything falls into the basin (dentists say: spit, do not rinse)
+const BASIN=E(320,380,300,64,'#fff')+E(320,372,262,44,'#cfe9f7')+E(320,366,26,7,'#9fb4c8');
 const RUB={
-  teeth:[{bg:brushBg,tool:'tube',at:BR,to:blob,say:'Put on the toothpaste.'},{tool:'water',at:BR,keep:1,to:(x,y)=>drop(x,y-4,1.300),say:'Add some water.'},{bg:mouth,tool:'brush',at:TEETH,from:germ,to:foam,say:'Brush your teeth! Get all the germs.'},{tool:'water',at:TEETH,from:foam,say:'Wash the foam off.'}],
+  teeth:[{bg:brushBg,tool:'tube',at:BR,to:blob,say:'Put on the toothpaste.'},{tool:'water',at:BR,keep:1,to:(x,y)=>drop(x,y-4,1.300),say:'Add some water.'},{bg:mouth,tool:'brush',at:TEETH,from:germ,to:foam,say:'Brush your teeth! Get all the germs.'},{bg:()=>mouth()+BASIN,tool:'finger',at:TEETH,from:foam,spit:1,say:'Spit out the foam.'}],
   hands:[{bg:palms,tool:'water',at:HANDS,keep:germ,to:wet,say:'Wet your hands.'},{tool:'soap',at:HANDS,from:germ,to:foam,say:'Rub with soap! Get all the germs.'},{tool:'water',at:HANDS,from:foam,to:wet,say:'Wash the soap off.'},{tool:'towel',at:HANDS,from:wet,say:'Dry your hands.'}],
-  shower:[{bg:showerBg,tool:'shampoo',at:HAIRS,to:foam,keep:0,say:'Wash your hair.'},{tool:'soap',keep:1,at:BODYS,from:mud,to:foam,say:'Wash your body.'},{tool:'water',at:[...HAIRS,...BODYS],from:foam,to:wet,say:'Wash the soap off.'},{tool:'towel',at:[...HAIRS,...BODYS],from:wet,say:'Dry with a towel.'}]};
+  shower:[{bg:showerBg,tool:'shampoo',at:HAIRS,to:foam,keep:0,say:'Wash your hair.'},{tool:'soap',keep:1,at:BODYS,from:mud,to:foam,say:'Wash your arms.'},{tool:'water',at:[...HAIRS,...BODYS],from:foam,to:wet,say:'Wash the soap off.'},{tool:'towel',at:[...HAIRS,...BODYS],from:wet,say:'Dry with a towel.'}]};
 const TOOL={brush:T(104,28,1.650,tbrush()),tube:T(0,-64,1.150,tube()),water:drop(0,0,4),soap:b('M-34-30H34Q52-30 52-12V12Q52 30 34 30H-34Q-52 30-52 12V-12Q-52-30-34-30Z','#ff9dbd','#ea7a9f')+R(-28,-14,56,28,13,'#ffc0d5')+bubble(40,-32,12)+bubble(58,-16,8),
-  shampoo:T(0,-50,1,b('M-26-26H26Q34-26 34-18V44Q34 52 26 52H-26Q-34 52-34 44V-18Q-34-26-26-26Z','#9a5cf5','#7436cf')+R(-14,-42,28,18,5,'#fff')+R(-24,-4,48,34,8,'#fff')+bubble(-7,13,9)+bubble(9,13,7),180),towel:towel(0,0,1)};
-let part,spots,lastAt;
+  shampoo:T(0,-50,1,b('M-26-26H26Q34-26 34-18V44Q34 52 26 52H-26Q-34 52-34 44V-18Q-34-26-26-26Z','#9a5cf5','#7436cf')+R(-14,-42,28,18,5,'#fff')+R(-24,-4,48,34,8,'#fff')+bubble(-7,13,9)+bubble(9,13,7),180),towel:towel(0,0,1),finger:Pics.get('👉',34,40,92,-135)};
+let part,spots,lastAt,idle,lost=0;
+// Two taps that do nothing, or nothing at all for a while: a green ring shows where
+const calm=()=>{clearTimeout(idle);lost=0;$('here')?.remove()},watch=()=>{calm();idle=setTimeout(here,8000)};
+function here(){
+  $('here')?.remove();const q=RUB[job][part],s=phase==='do'&&(q.spit?{x:320,y:232}:spots.find(s=>s.life>0));if(!s)return;
+  document.querySelector('.scene')?.insertAdjacentHTML('beforeend',`<g id="here" fill="none" pointer-events="none">${[['#fff',13],['#0f9255',7]].map(([c,w])=>`<circle cx="${s.x}" cy="${s.y}" r="${q.spit?84:42}" stroke="${c}" stroke-width="${w}"/>`).join('')}</g>`);
+}
 function doIt(){
   phase='do';part=-1;$('choices').innerHTML='';
   $('stage').innerHTML=`<div id="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="${JOBS[job].label}"><g id="bg"></g><g id="to"></g><g id="from"></g><g id="tool" style="pointer-events:none"></g></svg></div>`;
@@ -197,24 +205,31 @@ function nextPart(){
   spots=q.at.map(([x,y])=>({x,y,life:1}));
   $('from').innerHTML=spots.map((s,i)=>`<g>${(q.from||(typeof q.keep==='function'?q.keep:()=>''))(s.x,s.y,i)}</g>`).join('');
   $('to').insertAdjacentHTML('beforeend',spots.map((s,i)=>`<g class="new" opacity="0">${q.to?q.to(s.x,s.y,i):''}</g>`).join(''));
-  $('tool').innerHTML=TOOL[q.tool];move(540,280);K.ask('',q.say,q.say);
+  $('tool').innerHTML=TOOL[q.tool];q.spit?move(372,262):move(540,280);K.ask('',q.say,q.say);watch();
 }
 const move=(x,y)=>$('tool').setAttribute('transform',`translate(${x} ${y})`);
 function finish(){
-  phase='done';$('tool').innerHTML='';const d=JOBS[job].done;
+  phase='done';calm();$('tool').innerHTML='';const d=JOBS[job].done;
   $('to').innerHTML=[[120,70,90],[320,52,60],[524,84,80],[92,250,60],[548,262,66]].map(([x,y,z])=>`<g class="foam">${Pics.get('✨',x,y,z)}</g>`).join('');$('from').innerHTML='';
   K.ask(K.pic('pal'),d,d,true);K.won();K.speak(`${K.cheer()} ${d}`);
 }
 function rub(x,y,amount){
-  const q=RUB[job][part],news=$('to').querySelectorAll('.new');let hit=false;
+  const q=RUB[job][part],news=$('to').querySelectorAll('.new');let hit=false;if(!spots.length)return;if(q.spit)return spit();
   spots.forEach((s,i)=>{if(s.life<=0||Math.hypot(s.x-x,s.y-y)>52)return;s.life=Math.max(0,s.life-amount);hit=true;
     if(q.from)$('from').children[i].style.opacity=s.life?.25+s.life*.75:0;if(news[i])news[i].setAttribute('opacity',(1-s.life).toFixed(2));if(!s.life)K.fx('pop',spots.filter(s=>!s.life).length)});
-  if(hit&&spots.every(s=>!s.life)){const me=part;spots=[];setTimeout(()=>{if(phase==='do'&&part===me&&$('from')){K.fx('good');$('to').querySelectorAll('.new').forEach(g=>g.classList.remove('new'));nextPart()}},500)}
+  if(hit)watch();
+  if(hit&&spots.every(s=>!s.life)){calm();const me=part;spots=[];setTimeout(()=>{if(phase==='do'&&part===me&&$('from')){K.fx('good');$('to').querySelectorAll('.new').forEach(g=>g.classList.remove('new'));nextPart()}},500)}
+  return hit;
+}
+function spit(){
+  const me=part;spots=[];calm();K.fx('whoosh');$('tool').innerHTML='';
+  [...$('from').children].forEach((g,i)=>{g.style.transition=`transform ${.5+i%3*.08}s ease-in ${i%5*.07}s,opacity .2s linear ${.42+i%5*.07}s`;g.style.transform=`translate(${(320-TEETH[i][0])*.5}px,${350-TEETH[i][1]}px)`;g.style.opacity=0});
+  setTimeout(()=>{if(phase==='do'&&part===me&&$('from')){K.fx('good');nextPart()}},1100);
 }
 function hook(){
   const s=document.querySelector('.scene');let down=false;
   const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
-  s.onpointerdown=e=>{if(phase!=='do')return;const [x,y]=at(e);down=true;try{s.setPointerCapture(e.pointerId)}catch{}lastAt=[x,y];move(x,y);rub(x,y,.5)};
+  s.onpointerdown=e=>{if(phase!=='do')return;const [x,y]=at(e);down=true;try{s.setPointerCapture(e.pointerId)}catch{}lastAt=[x,y];move(x,y);if(rub(x,y,.5)===false&&spots.length){K.fx('click');if(++lost>1)here()}};
   s.onpointermove=e=>{if(phase!=='do')return;const [x,y]=at(e);move(x,y);if(!down)return;
     // Check along the way too, so a fast rub does not jump over a spot
     const d=Math.hypot(x-lastAt[0],y-lastAt[1]),m=Math.max(1,Math.ceil(d/24));for(let i=1;i<=m&&spots.length;i++)rub(lastAt[0]+(x-lastAt[0])*i/m,lastAt[1]+(y-lastAt[1])*i/m,d/m/110);lastAt=[x,y]};
@@ -242,7 +257,7 @@ const KIND=[['teeth','First and last? Three steps? Five steps? Or do it?'],['han
 K.init({line:true,total:1,plain:true,title:'Healthy Habits',host:'bear',pickSay:'Brush teeth, wash hands, or have a shower? Pick one.',scene,
  colors:{bg:'#4db4f0',ray:'#66c1f5',soft:'#dff3ff',hill:'#bfe6fb',sign:['#ff5476','#ffbf24']},
  picks:KIND.map(([id,say])=>({id,say,label:JOBS[id].label,k:JOBS[id].k,k2:JOBS[id].k2,art:BEAR[id],sub:sub(id)})),
- play(v,lv,s){job=v;how=s;n=K.stars;round()},round,leave(){phase='';$('stage').onclick=null;document.body.classList.remove('over','set5','set2')}});
+ play(v,lv,s){job=v;how=s;n=K.stars;round()},round,leave(){phase='';calm();$('stage').onclick=null;document.body.classList.remove('over','set5','set2')}});
 }
 </script>
 </body>

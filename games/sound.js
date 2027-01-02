@@ -120,10 +120,10 @@ const FX={
 function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[kind](ac.currentTime+.01,i)}
 
 // ---------- The voice. Recorded lines come in small files per game; the device's own voice only helps out when a line has no recording.
-// A bar | in a line joins two recordings without a pause
+// A bar | in a line joins two recordings without a pause. Two bars || stand behind the last piece of a sentence: after that comes a pause again
 const RECORDED=false; // true as soon as the folder voice/ holds the recordings (made with tools/record-voice.py)
 const PACK={},WHERE={},files={};let made={},ready=null;
-const cut=t=>(t.match(/[^.?!|]+[.?!]*\|?/g)||[]).filter(s=>/[a-z0-9]/i.test(s));
+const cut=t=>(t.match(/[^.?!|]+[.?!]*\|*/g)||[]).filter(s=>/[a-z0-9]/i.test(s));
 const key=s=>s.toLowerCase().replace(/[^a-z0-9?' ]+/g,' ').replace(/\s+/g,' ').trim()+(/\|\s*$/.test(s)?'|':'');
 // A word in the middle of a line sounds different from the same word at the end. Is there no recording for the middle, then the other one will do
 const known=k=>PACK[k]||WHERE[k],find=s=>{const k=key(s);return known(k)?k:k.replace('|','')};
@@ -163,7 +163,7 @@ function utter(t,me,done,turn=0){
   if(ac?.state!=='running'){wake();return setTimeout(mine(()=>ac?.state==='running'?utter(t,me,done,2):setTimeout(mine(()=>done?.()),800)),400)}
   Promise.all(keys.map(clip)).then(b=>{
     if(me!==reading)return;let w=ac.currentTime+.03;
-    b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.connect(vob);s.start(w);playing.push(s);w+=x.duration+(parts[i].includes('|')?0:.3)});
+    b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.connect(vob);s.start(w);playing.push(s);w+=x.duration+(/[^|]\|$/.test(parts[i])?0:.3)});
     until=w-.3;setTimeout(mine(()=>done?.()),(until-ac.currentTime)*1000)},mine(help));
 }
 function speak(t,done){hush();if(!t||!set.sound)return;utter(t,reading,done)}

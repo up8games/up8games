@@ -34,15 +34,17 @@ const WORDS=[
  [['milk','🥛','melk','mikl'],['hand','✋','hend','hadn'],['tent','⛺','tant','tetn'],['gift','🎁','geft','gitf'],['mask','🎭','mosk','maks'],['golf','⛳','gelf','gofl'],['vest','🦺','vist','vets'],['bulb','💡','balb','bubl'],['fist','✊','fost','fits'],['duck','🦆','dack','duk'],['sock','🧦','seck','sok'],['bell','🔔','bill','bel'],['lock','🔒','leck','lok'],
   ['nest','🪺','nast','nets'],['king','🤴','keng','kign'],['ring','💍','reng','rign'],['fish','🐟','fesh','fihs'],['bath','🛁','beth','baht'],['rock','🪨','reck','rok'],['pink','🩷','penk','pikn'],['wink','😉','wenk','wikn'],['bank','🏦','benk','bakn'],['ball','⚽','boll','bal'],['wolf','🐺','walf','wofl'],['cold','🥶','celd','codl'],['left','⬅️','laft','letf'],['tick','✔️','teck','tik']],
  [['frog','🐸','freg','forg'],['crab','🦀','creb','crob'],['flag','🚩','fleg','falg'],['drum','🥁','drem','durm'],['plug','🔌','pleg','pulg'],['ship','🚢','shep','sihp'],['shop','🏪','shup','sohp'],['stop','🛑','stap','sotp'],['chip','🍟','chep','cihp'],['grin','😁','gren','girn'],['drop','💧','drep','dorp'],['star','⭐','ster','satr'],['tree','🌳','troo','tere'],['moon','🌙','mon','mnoo'],['book','📖','bok','boko']]];
+// Pictures without the word on them, and wrong words that sound the same as the right one
+const PLAIN={stop:b('M32 6H68L94 32V68L68 94H32L6 68V32Z','#ef3b47','#c41f33')+L('M36 54V35M46 50V27M56 50V29M66 54V38','#fff',8)+L('M36 64L26 53','#fff',8)+P(Q(32,46,38,31,13),'#fff'),shop:D['🏪'].replace(/<text.*?<\/text>/,G('🍎',36,21,13)+G('🍌',50,21,13)+G('🥕',64,21,13))},SAME=['duk','sok','bel','lok','rok','tik'];
 const next=WORDS.map(w=>K.bag(w));let mode='pick',lv=1,w,letters,done,miss;
 function round(same){
   K.clear();if(!same||!w)w=next[lv-1]();
   $('choices').className=mode==='pick'?'pickword':'';done=0;miss=0;
-  $('stage').innerHTML=`<div id="pic">${K.em(w[1])}</div>`+(mode==='jumble'?'<div id="word"></div>':mode==='type'?'<div id="name"></div>':'');
+  $('stage').innerHTML=`<div id="pic">${PLAIN[w[0]]?`<svg viewBox="0 0 100 100" aria-hidden="true">${PLAIN[w[0]]}</svg>`:K.em(w[1])}</div>`+(mode==='jumble'?'<div id="word"></div>':mode==='type'?'<div id="name"></div>':'');
   if(mode==='type'){K.ask('','Type the word.',`Type the word. ${K.cap(w[0])}.`);return K.type(w[0],$('name'),won)}
   if(mode==='pick'){
     K.ask('','Find the word.',`Find the word. ${K.cap(w[0])}.`);
-    return K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({html:x,label:[...x].join(' '),ok:x===w[0]})),won,()=>K.oops('Listen to the word.',`Listen. ${K.cap(w[0])}.`))}
+    return K.choose(K.shuffle([w[0],w[2],w[3]]).map(x=>({x,html:x,label:[...x].join(' '),ok:x===w[0]})),won,c=>SAME.includes(c.x)?K.oops('Look at the end of the word.'):K.oops('Listen to the word.',`Listen. ${K.cap(w[0])}.`))}
   do letters=K.shuffle([...w[0]]);while(letters.join('')===w[0]);
   draw();K.ask('','Tap the letters in order.',`${K.cap(w[0])}. What letter comes first?`);
   $('choices').innerHTML=letters.map((c,i)=>`<button class="choice" data-l="${i}" aria-label="Letter ${c}">${c}</button>`).join('');$('choices').onclick=tap;
@@ -52,7 +54,7 @@ function tap(e){
   const el=e.target.closest('[data-l]');if(!el||el.classList.contains('used')||!K.guard(250))return;
   const c=letters[el.dataset.l];
   if(c!==w[0][done]){
-    miss++;K.fx('no');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.speak(`Oops! That is| ${letter(c)}. Listen. ${K.cap(w[0])}.`);
+    miss++;el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('',`That is| ${letter(c)}. Listen. ${K.cap(w[0])}.`);
     // After two tries the right letter gets a green ring
     if(miss>1)[...$('choices').children].find(x=>!x.classList.contains('used')&&letters[x.dataset.l]===w[0][done])?.classList.add('help');
     return}

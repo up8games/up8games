@@ -17,7 +17,7 @@
 .tower{grid-template-rows:repeat(5,var(--s))}.tower span{transform:none;animation:pop .35s}
 .extra{background:#ffe07a;border-radius:24%}
 #oops{top:auto;bottom:calc(var(--u)*2.2)} /* the numbers stand at the top here */
-.side.yes{outline:calc(var(--u)*.9) solid #1f9d55}.side.no{opacity:.5;animation:shake .4s}
+.side.yes{background:#dcf8e6;box-shadow:0 calc(var(--u)*.9) 0 #9fdcb7}.side.no{opacity:.5;animation:shake .4s}
 </style>
 </head>
 <body>
@@ -51,7 +51,7 @@ function draw(){
       // Towers: filled from the floor up, so the taller one has more. The extras stand out once it is solved
       ?Array.from({length:5*cols},(_,c)=>{const k=(4-Math.floor(c/cols))*cols+c%cols;return k<n?`<span class="${stage==='done'&&k>=small?'extra':''}">${K.em(things[i])}</span>`:'<i></i>'}).join('')
       :jig[i].map(()=>`<span>${K.em(things[i])}</span>`).join('');
-    return `<button class="side ${stage==='done'&&i===goal()?'yes':''} ${tower&&i!==goal()?'no':''}" data-i="${i}" ${stage==='done'||(tower&&i!==goal())?'disabled':''} aria-label="${i?'Right':'Left'} group${tower?', '+n:''}">${tower?`<b>${n}</b>`:''}<div class="heap ${tower?'tower':''}">${cells}</div></button>`}).join('');
+    return `<button class="side ${stage==='done'&&i===goal()?'yes right':''} ${tower&&i!==goal()?'no':''}" data-i="${i}" ${stage==='done'||(tower&&i!==goal())?'disabled':''} aria-label="${i?'Right':'Left'} group${tower?', '+n:''}">${tower?`<b>${n}</b>`:''}<div class="heap ${tower?'tower':''}">${cells}</div></button>`}).join('');
   fit();
 }
 function fit(){
@@ -66,7 +66,7 @@ function fit(){
 function tapped(e){
   const el=e.target.closest('.side');if(!el||el.disabled||stage==='done'||!K.guard())return;
   if(+el.dataset.i!==goal()){stage='help';draw();K.say(Q1());return K.oops(want==='more'?'That one has less.':'That one has more.')}
-  stage='done';draw();const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than| ${K.W[y]}.`;
+  stage='done';draw();const x=nums[goal()],y=nums[1-goal()],l=`${K.cap(K.W[x])} is ${want} than ${K.W[y]}.`,said=Sound.can(l)?l:`${K.cap(K.W[x])} is ${want}| than ${K.W[y]}.||`;
   K.ask(K.pic('pal'),`${x} is ${want} than ${y}.`,said,true);K.won();K.speak(`${K.cheer()} ${said}`);
 }
 // ---------- The start page: a fruit market
