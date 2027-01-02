@@ -117,6 +117,19 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
  header{flex-wrap:wrap}#say{flex:1 0 100%;order:3}.oops #say{flex:0 0 calc(100% - 1em);margin:.5em}#num{margin-right:auto}#pal{order:0}
  footer{grid-template-columns:repeat(3,58px) minmax(0,1fr);gap:8px;position:sticky;bottom:0;z-index:5;background:#5ccb7f}footer .btn{min-height:58px}#read,#undo,#again{font-size:0;padding:0}#read svg,#undo svg,#again svg{width:28px;height:28px}#teach{font-size:16px;padding:.4em .9em}.oops header .btn:first-of-type{margin-left:0}
 }
+#grown svg{display:none}
+/* A phone with less height (most phones, with the bars of the browser): the number page fits without scrolling */
+@media(max-width:699px) and (max-height:759px){
+ #home{gap:12px;padding:10px 14px 16px}#top{flex-wrap:nowrap;gap:6px}#star1,#top p{display:none}#top div{flex:1 1 0;min-width:0}#top h1{font-size:clamp(19px,5.6vw,24px)}#top:has(#back:not([hidden])) div{display:none}#back{flex:1;min-width:0;padding:.3em;white-space:nowrap}
+ #top .btn{min-height:52px}#top .round,#grown{width:52px;flex:none;padding:0}#grown{font-size:0}#grown svg{display:block;width:30px;height:30px}
+ #pages .btn{min-height:52px}#nums{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(70px,1fr);gap:12px 8px}#nums button{font-size:36px;border-radius:20px}#nums .mix{font-size:26px}#nums small{font-size:13px}.dots{grid-template-columns:repeat(var(--c),minmax(0,11px));gap:2px;padding:4px 5px;border-radius:10px}.many{width:90%;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px}
+}
+@media(max-width:699px) and (max-height:639px){
+ body.play{height:100svh}header{padding:8px 12px 4px;gap:4px 8px}#num{font-size:42px}header .btn{min-height:50px}header .round{width:50px}#say{font-size:21px}#say.sum{font-size:30px}[data-live] h2{display:none}[data-live]{grid-template-rows:minmax(0,1fr) 16px minmax(0,1.6fr)}main{padding-inline:12px}#go{font-size:16px;white-space:nowrap}
+ .strip{grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr);gap:5px;padding:5px 5px 8px}.strip h2{font-size:17px;padding:0 .2em}.strip h2 svg{width:22px;height:22px;flex:none}.strip .box{min-height:42px;padding:2px 8px;gap:4px;justify-content:space-between}.strip .box b{font-size:16px}.strip .box i{font-size:24px}.strip .tray{display:none}
+ footer{padding-block:6px 12px}footer .btn{min-height:54px}
+}
+@media(max-width:350px){#top h1{visibility:hidden}#go svg,.strip .box b{display:none}.strip .box{justify-content:center}}
 </style>
 </head>
 <body>
@@ -136,7 +149,7 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pal0" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol></svg>
 <section id="home">
  <div id="top"><button id="house" class="btn round" aria-label="All games" title="All games" hidden><svg viewBox="0 0 24 24"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/></svg></button><svg id="star1" viewBox="0 0 100 100" aria-hidden="true"><use href="#pal0"/></svg><div><h1>Two Ways to Make It</h1><p>Pick a number to make.</p></div>
- <button id="back" class="btn" hidden>Go back</button><button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button><button id="grown" class="btn">Grown-ups</button></div>
+ <button id="back" class="btn" hidden>Go back</button><button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button><button id="grown" class="btn" aria-label="Grown-ups"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>Grown-ups</button></div>
  <div id="pages"></div>
  <div id="nums"></div>
  <div id="objs"></div>

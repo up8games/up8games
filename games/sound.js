@@ -121,7 +121,7 @@ function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[ki
 
 // ---------- The voice. Recorded lines come in small files per game; the device's own voice only helps out when a line has no recording.
 // A bar | in a line joins two recordings without a pause. Two bars || stand behind the last piece of a sentence: after that comes a pause again
-const RECORDED=false; // true as soon as the folder voice/ holds the recordings (made with tools/record-voice.py)
+const RECORDED=true; // true as soon as the folder voice/ holds the recordings (made with tools/record-voice.py)
 const PACK={},WHERE={},files={};let made={},ready=null;
 const cut=t=>(t.match(/[^.?!|]+[.?!]*\|*/g)||[]).filter(s=>/[a-z0-9]/i.test(s));
 const key=s=>s.toLowerCase().replace(/[^a-z0-9?' ]+/g,' ').replace(/\s+/g,' ').trim()+(/\|\s*$/.test(s)?'|':'');
@@ -134,6 +134,7 @@ const where=(game,list)=>list.forEach((keys,i)=>keys.forEach(k=>WHERE[k]??=`${ga
 async function voice(...games){
   if(!RECORDED)return;
   await(ready=Promise.all(games.map(load)));ready=null;
+  if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r,{once:true})); // pictures go first
   for(const f of new Set(Object.values(WHERE)))await load(f);
 }
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
@@ -178,5 +179,5 @@ function readAll(list,on,done){
 // For games with their own sounds: null while the sound is off or the browser still blocks it
 const out=()=>set.sound&&ac?.state==='running'?{ac,to:fxb}:null;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>{show();wake()}):setTimeout(()=>{show();wake()});
-return{show,music,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state},get song(){return song},get tape(){return tape}};
+return{show,music,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,recorded:RECORDED,get on(){return{...set}},get state(){return ac?.state},get song(){return song},get tape(){return tape}};
 })();

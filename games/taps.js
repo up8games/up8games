@@ -18,5 +18,5 @@
   addEventListener('contextmenu',e=>{if(finger)e.preventDefault()}); // a long press is a tap, not a menu
   // Two Ways can be longer than a very small phone, and then it still scrolls. Where everything fits, a finger never moves the page
   const fit=()=>{const d=document.documentElement;d.style.touchAction=d.scrollHeight>innerHeight+2&&getComputedStyle(document.body).overflowY!=='hidden'?'':'none'};
-  addEventListener('load',()=>{fit();new ResizeObserver(fit).observe(document.body)});addEventListener('resize',fit);
+  addEventListener('DOMContentLoaded',()=>{fit();new ResizeObserver(fit).observe(document.body)});addEventListener('resize',fit);
 })();

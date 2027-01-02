@@ -79,7 +79,8 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 #mute svg{width:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#mute .off{background:#ffdde3;color:#85799f}
 #mute button:active{transform:translateY(3px)}@media(hover:hover){#mute button:hover{filter:brightness(.95)}}
 @media(max-aspect-ratio:11/10){#mute{flex-direction:column}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#dock{display:grid;grid-template-columns:repeat(var(--m),auto);gap:10px;padding:12px;margin-inline:0}#dock>*{--t:min(calc(var(--u)*13),calc((94vw - 14px - 10px*var(--m))/var(--m)))}#dock [aria-pressed=true]{transform:none;outline-width:4px}#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}#fun{justify-self:start;left:14px;width:min(48vw,25vh);margin-bottom:10px}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#dock{display:grid;grid-template-columns:repeat(var(--m),auto);gap:10px;padding:12px;margin-inline:0}#dock>*{--t:min(calc(var(--u)*13),calc((94vw - 14px - 10px*var(--m))/var(--m)))}#dock [aria-pressed=true]{transform:none;outline-width:4px}#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}#head{gap:8px;padding-inline:10px;font-size:clamp(18px,5.6vw,26px);white-space:nowrap}#fun{justify-self:start;left:14px;width:min(48vw,25vh);margin-bottom:10px}}
+@media(max-width:349px){#word{display:none}}
 #play{position:fixed;z-index:2;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
 </style>
 </head>
@@ -158,7 +159,7 @@ function stage(){
   $('who').innerHTML=badge(sub); $('word').textContent=sub.name;
   $('name').textContent=g.name; $('art').innerHTML=pic(g.pic); $('go').setAttribute('aria-label','Play '+g.name);
   const n=Math.max(list.length,SLOTS);$('dock').style.setProperty('--n',n+1);$('dock').style.setProperty('--m',n>6?Math.ceil(n/2):n);
-  calmly(()=>list.forEach(g=>early(`games/${g.id}.html`)));
+  calmly(()=>{list.forEach(g=>early(`games/${g.id}.html`));if(Sound.recorded)for(const f of ['all',g.id])early(`games/voice/${f}.js`,'script')});
   $('dock').innerHTML=list.map((g,i)=>`<button data-i="${i}" aria-label="${g.name}" aria-pressed="${i===at}">${pic(g.pic)}</button>`).join('')
     +'<span aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#pal"/></svg></span>'.repeat(Math.max(0,SLOTS-list.length));
 }
