@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>UP8games</title>
-<meta name="claude:search" content="A bright start page for classroom learning games: four little game stalls, each with an animal behind the counter, for Maths, English, Science and HPE. The pictures on a stall are the games inside it. Inside, one game at a time stands on a sunburst stage with a large Play button and a row of picture buttons. Maths: Two Ways to Make It, Count, Patterns, More or Less. English: Story Parts, Spell It, Fix the Sentence. Science: Wild Weather (bushfire, flood, thunderstorm). HPE: Healthy Habits, Eat Well, Feel Good, Show Respect. Also known as a games dashboard, menu or launcher.">
+<meta name="claude:search" content="A bright start page for classroom learning games: four little game stalls, each with an animal behind the counter, for Maths, English, Science and HPE, and one small Fun Zone sign for free time. The pictures on a stall are the games inside it. Inside, one game at a time stands on a sunburst stage with a large Play button and a row of picture buttons. Maths: Two Ways to Make It, Count, Patterns, More or Less, Dot to Dot. English: Story Parts, Spell It, Fix the Sentence. Science: Wild Weather (bushfire, flood, thunderstorm), Sink or Float, Grow a Plant. HPE: Healthy Habits, Eat Well, Feel Good, Show Respect. Fun Zone: Match It (memory), Pop Pop, Train Track, Colour In, Make a Monster, Ice Cream Shop, Car Wash, Play a Song, Puzzles, Magic Paint. Also known as a games dashboard, menu or launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block">
@@ -11,7 +11,7 @@
 /* --u is the size everything on the stage follows: 1% of the 16:9 stage that fits this window */
 :root{--ink:#2b1a4f;--u:min(1vw,1.78vh)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:none}
 body{color-scheme:light;margin:0;overflow:hidden;background:#ffe7c2;color:var(--ink);font:400 20px/1.1 "Lilita One",ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,sans-serif;font-synthesis:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 svg{display:block;overflow:visible}svg text{text-anchor:middle}h1{margin:0;font-weight:400}
@@ -30,11 +30,16 @@ button:focus-visible{outline:6px solid var(--ink);outline-offset:5px}
 .blink .eye{transform:scaleY(.1)}
 @media(hover:hover){#stalls button:hover .pop{transform:translateY(-16px)}}#stalls button:focus-visible .pop{transform:translateY(-16px)}
 @media(prefers-reduced-motion:no-preference){.pop{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.eye{transition:transform .07s}}
+/* Fun Zone, for free time: one small sign next to the name, or under the stalls when the window is tall */
+#fun{position:absolute;z-index:1;left:max(14px,2.4vw);top:3.2vh;width:min(19vw,40vh);background:none;border-radius:calc(var(--w)*.08)}
+#fun svg{width:100%}#fun:active svg{transform:translateY(3%)}
+@media(hover:hover){#fun:hover .pop{transform:translateY(-7px)}}
 /* A tablet or phone held upright: two rows, each on its own grass */
 #stalls .row~.row::before{display:none}
-@media(max-aspect-ratio:3/2){#sign svg{height:min(20vh,16vw)}}
+@media(max-aspect-ratio:3/2){#sign svg{height:min(20vh,16vw)}#fun{width:16.5vw}}
 @media(max-aspect-ratio:11/10){
- #home{--w:min(42vw,24.5vh);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}
+ #home{--w:min(42vw,23vh);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1.300fr) auto}
+ #fun{position:relative;grid-row:5;left:0;top:0;width:min(46vw,25vh);margin-bottom:1.4vh}
  #sign svg{height:min(13vh,18vw)}
  #stalls{grid-template-columns:repeat(2,var(--w));gap:5.5vh 5vw}
  #stalls .row:first-child::before{height:calc(13% + 1.6vh)}#stalls .row~.row::before{display:block}
@@ -58,7 +63,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 #dock{justify-self:center;margin:calc(var(--u)*2.2) 16px calc(var(--u)*2.8);display:flex;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.1) calc(var(--u)*1.5);border-radius:calc(var(--u)*3);background:#fff;box-shadow:0 calc(var(--u)*.7) 0 var(--dock)}
 #dock>*{--t:min(calc(var(--u)*8.2),calc(78vw/var(--n)));flex:none;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.217);background:none}
 #dock svg{width:100%;height:100%}
-#dock [aria-pressed=true]{outline:calc(var(--u)*.6) solid var(--ink);outline-offset:0;transform:translateY(calc(var(--u)*-1.5)) scale(1.12);margin:0 calc(var(--u)*.7)}
+#dock [aria-pressed=true]{outline:calc(var(--u)*.6) solid var(--ink);outline-offset:0;transform:translateY(calc(var(--u)*-1.2)) scale(1.1)}
 #dock span{padding:calc(var(--t)*.13);background:#f4efe2}#dock span svg{opacity:.28}
 @media(hover:hover){#go:hover{background:#d3264f}#art:hover{transform:rotate(-2deg) scale(1.02)}#dock button:not([aria-pressed=true]):hover{transform:translateY(calc(var(--u)*-.8))}}
 @media(prefers-reduced-motion:no-preference){#art,#dock button{transition:transform .2s}}
@@ -74,7 +79,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 #mute svg{width:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#mute .off{background:#ffdde3;color:#85799f}
 #mute button:active{transform:translateY(3px)}@media(hover:hover){#mute button:hover{filter:brightness(.95)}}
 @media(max-aspect-ratio:11/10){#mute{flex-direction:column}}
-@media(max-width:600px) and (max-aspect-ratio:1/1){#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#dock{display:grid;grid-template-columns:repeat(var(--m),auto);gap:10px;padding:12px;margin-inline:0}#dock>*{--t:min(calc(var(--u)*13),calc((94vw - 14px - 10px*var(--m))/var(--m)))}#dock [aria-pressed=true]{transform:none;outline-width:4px}#mute{top:auto;bottom:14px;flex-direction:row}#home[hidden]~#mute{top:18px;bottom:auto}#fun{justify-self:start;left:14px;width:min(48vw,25vh);margin-bottom:10px}}
 #play{position:fixed;z-index:2;inset:0;width:100%;height:100%;border:0;background:#8fdcff}
 </style>
 </head>
@@ -83,6 +88,7 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
 <div id="home">
  <header id="sign" role="img" aria-label="UP8games"></header>
  <nav id="stalls" aria-label="Subjects"></nav>
+ <button id="fun"></button>
 </div>
 <div id="all" hidden>
  <svg id="rays" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(560 420)"><path d="M0 0 1800 -110V110Z" transform="rotate(0)"/><path d="M0 0 1800 -110V110Z" transform="rotate(24)"/><path d="M0 0 1800 -110V110Z" transform="rotate(48)"/><path d="M0 0 1800 -110V110Z" transform="rotate(72)"/><path d="M0 0 1800 -110V110Z" transform="rotate(96)"/><path d="M0 0 1800 -110V110Z" transform="rotate(120)"/><path d="M0 0 1800 -110V110Z" transform="rotate(144)"/><path d="M0 0 1800 -110V110Z" transform="rotate(168)"/><path d="M0 0 1800 -110V110Z" transform="rotate(192)"/><path d="M0 0 1800 -110V110Z" transform="rotate(216)"/><path d="M0 0 1800 -110V110Z" transform="rotate(240)"/><path d="M0 0 1800 -110V110Z" transform="rotate(264)"/><path d="M0 0 1800 -110V110Z" transform="rotate(288)"/><path d="M0 0 1800 -110V110Z" transform="rotate(312)"/><path d="M0 0 1800 -110V110Z" transform="rotate(336)"/></g></svg>
@@ -94,8 +100,8 @@ h1{font-size:calc(var(--u)*7.2);line-height:1;text-wrap:balance}
  <nav id="dock" aria-label="Games"></nav>
 </div>
 <div id="mute"><button data-sound="sound"></button><button data-sound="music"></button></div>
+<script src="games/taps.js"></script>
 <script src="games/place.js"></script>
-<script src="games/music.js"></script>
 <script src="games/sound.js"></script>
 <script src="games/art.js"></script>
 <script>
@@ -105,7 +111,7 @@ const {tile,stall,badge,title}=Art;Art.mount();
 {
 // To add a game: put its file in games/, draw its picture in ICON above, and add a line to its subject.
 // id is the file name and the link (#id), pic the picture. bg, ray, dock: the colours of the stage.
-// A subject: a main colour, b darker, l light, p pale wall, who the animal behind the counter.
+// A subject: a main colour, b darker, l light, p pale wall, who the animal behind the counter. Without an animal it is the small sign of the Fun Zone.
 const YELLOW={bg:'#ffc21f',ray:'#ffd250',dock:'#dd9d00'},GREEN={bg:'#4fc46a',ray:'#66d07e',dock:'#2c9a47'},TEAL={bg:'#16a7a3',ray:'#2bb5b1',dock:'#0c7c79'},
  ORANGE={bg:'#ffa62b',ray:'#ffb54d',dock:'#d27c00'},PINK={bg:'#ff7fa8',ray:'#ff94b7',dock:'#d4517e'},PURPLE={bg:'#9d7bf5',ray:'#ab8df8',dock:'#7450d3'},BLUE={bg:'#4db4f0',ray:'#66c1f5',dock:'#2486c4'};
 const SUBJECTS=[
@@ -113,19 +119,34 @@ const SUBJECTS=[
   {id:'two-ways-to-make-it',name:'Two Ways to Make It',pic:'two-ways',...YELLOW},
   {id:'count',name:'Count',pic:'count',...GREEN},
   {id:'patterns',name:'Patterns',pic:'patterns',...TEAL},
-  {id:'more-or-less',name:'More or Less',pic:'more',...ORANGE}]},
+  {id:'more-or-less',name:'More or Less',pic:'more',...ORANGE},
+  {id:'dot-to-dot',name:'Dot to Dot',pic:'dot-to-dot',bg:'#5661dc',ray:'#6670e4',dock:'#3a44b0'}]},
  {id:'english',name:'English',who:'fox',a:'#f0528d',b:'#d63873',l:'#ff97bd',p:'#ffe2ec',games:[
   {id:'story-parts',name:'Story Parts',pic:'story',...PURPLE},
   {id:'spell-it',name:'Spell It',pic:'spell',...PINK},
   {id:'fix-the-sentence',name:'Fix the Sentence',pic:'sentence',...BLUE}]},
  {id:'science',name:'Science',who:'bunny',a:'#14a8ae',b:'#0c8a94',l:'#66d8d3',p:'#d6f6f3',games:[
-  {id:'wild-weather',name:'Wild Weather',pic:'weather',...TEAL}]},
+  {id:'wild-weather',name:'Wild Weather',pic:'weather',...TEAL},
+  {id:'sink-or-float',name:'Sink or Float',pic:'sink-or-float',...BLUE},
+  {id:'grow-a-plant',name:'Grow a Plant',pic:'grow-a-plant',...GREEN}]},
  {id:'hpe',name:'HPE',who:'bear',a:'#f5831f',b:'#dc680a',l:'#ffb869',p:'#ffecd3',games:[
   {id:'healthy-habits',name:'Healthy Habits',pic:'habits',...BLUE},
   {id:'eat-well',name:'Eat Well',pic:'eat',bg:'#5cc26a',ray:'#70cd7d',dock:'#3a944a'},
   {id:'feel-good',name:'Feel Good',pic:'feel',bg:'#3fb8ab',ray:'#56c4b8',dock:'#2b8f86'},
   {id:'show-respect',name:'Show Respect',pic:'respect',bg:'#ff8f5c',ray:'#ff9f72',dock:'#d4642f'}]},
+ {id:'fun',name:'Fun Zone',a:'#2f95f2',b:'#1b6fc2',l:'#8cc8ff',games:[
+  {id:'match-it',name:'Match It',pic:'match-it',...PINK},
+  {id:'pop-pop',name:'Pop Pop',pic:'pop-pop',...PURPLE},
+  {id:'train-track',name:'Train Track',pic:'train-track',...GREEN},
+  {id:'colour-in',name:'Colour In',pic:'colour-in',...ORANGE},
+  {id:'make-a-monster',name:'Make a Monster',pic:'make-a-monster',bg:'#7a6cf0',ray:'#8b7ff4',dock:'#5345c4'},
+  {id:'ice-cream-shop',name:'Ice Cream Shop',pic:'ice-cream-shop',bg:'#ff8fb0',ray:'#ffa2be',dock:'#d65f85'},
+  {id:'car-wash',name:'Car Wash',pic:'car-wash',...BLUE},
+  {id:'play-a-song',name:'Play a Song',pic:'play-a-song',...YELLOW},
+  {id:'puzzles',name:'Puzzles',pic:'puzzles',...TEAL},
+  {id:'magic-paint',name:'Magic Paint',pic:'magic-paint',bg:'#4a55c8',ray:'#5a65d3',dock:'#323b9c'}]},
 ];
+const STALLS=SUBJECTS.filter(s=>s.who), FUN=SUBJECTS.find(s=>!s.who);
 const SLOTS=4; // pale places keep a short row full
 const $=i=>document.getElementById(i), pic=p=>`<svg viewBox="0 0 120 120" aria-hidden="true">${tile(p,60,60,120)}</svg>`;
 let sub=null,at=0;
@@ -136,19 +157,21 @@ function stage(){
   for(const k of ['bg','ray','dock'])$('all').style.setProperty('--'+k,g[k]);
   $('who').innerHTML=badge(sub); $('word').textContent=sub.name;
   $('name').textContent=g.name; $('art').innerHTML=pic(g.pic); $('go').setAttribute('aria-label','Play '+g.name);
-  $('dock').style.setProperty('--n',Math.max(list.length,SLOTS)+1);
+  const n=Math.max(list.length,SLOTS);$('dock').style.setProperty('--n',n+1);$('dock').style.setProperty('--m',n>6?Math.ceil(n/2):n);
+  calmly(()=>list.forEach(g=>early(`games/${g.id}.html`)));
   $('dock').innerHTML=list.map((g,i)=>`<button data-i="${i}" aria-label="${g.name}" aria-pressed="${i===at}">${pic(g.pic)}</button>`).join('')
     +'<span aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#pal"/></svg></span>'.repeat(Math.max(0,SLOTS-list.length));
 }
 $('sign').innerHTML=`<svg viewBox="0 0 640 150" aria-hidden="true">${title(320,108,128)}</svg>`;
-$('stalls').innerHTML=SUBJECTS.map((s,i)=>`<button data-s="${s.id}" aria-label="${s.name}"${i%2?'':' class="row"'}>${stall(s)}</button>`).join('');
+$('fun').innerHTML=Art.funSign(FUN);$('fun').setAttribute('aria-label',FUN.name);$('fun').onclick=()=>{Sound.fx('open');location.hash=FUN.id};
+$('stalls').innerHTML=STALLS.map((s,i)=>`<button data-s="${s.id}" aria-label="${s.name}"${i%2?'':' class="row"'}>${stall(s)}</button>`).join('');
 $('stalls').onclick=e=>{const b=e.target.closest('[data-s]');if(b){Sound.fx('open');location.hash=b.dataset.s}};
 // A small note for every stall and game the mouse points at
-let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
+let over;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('#stalls button,#dock button,#go,#art,#fun');if(b===over)return;over=b;if(b)Sound.fx('tick',[...b.parentNode.children].indexOf(b))});
 // Now and then one of the animals blinks
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{
   if($('home').hidden||document.hidden)return;
-  const b=$('stalls').children[Math.random()*SUBJECTS.length|0]; b.classList.add('blink'); setTimeout(()=>b.classList.remove('blink'),140);
+  const b=$('stalls').children[Math.random()*STALLS.length|0]; b.classList.add('blink'); setTimeout(()=>b.classList.remove('blink'),140);
 },1900);
 $('up').onclick=()=>{Sound.fx('back');location.hash=''};
 $('dock').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;Sound.fx('click');at=+b.dataset.i;stage();$('dock').children[at].focus({preventScroll:true})};
@@ -172,8 +195,12 @@ function show(){
   $('all').hidden=true;
   const f=document.createElement('iframe');
   f.id='play';f.dataset.id=g.id;f.title=g.name;f.allow='fullscreen; autoplay';f.src=`games/${g.id}.html#site${Sound.on.music?'':'-m'}${Sound.on.sound?'':'-s'}`;
-  document.body.append(f);
+  f.style.background=g.bg;document.body.append(f);
 }
+// Fetch what the games share while the player is still choosing, and the games of a folder as soon as it opens. So a game is there at once
+const fetched=new Set(),early=(u,as)=>{if(fetched.has(u))return;fetched.add(u);const l=document.createElement('link');l.rel='prefetch';l.href=u;if(as)l.as=as;document.head.append(l)};
+const calmly=window.requestIdleCallback||(f=>setTimeout(f,600));
+addEventListener('load',()=>calmly(()=>{for(const f of ['kit.css','kit.js','pics.js','people.js'])early('games/'+f,f.endsWith('css')?'style':'script')}));
 addEventListener('hashchange',show);
 // The house button inside a game asks to come back to its folder
 addEventListener('message',e=>{if(e.data==='all-games'&&e.source===$('play')?.contentWindow)location.hash=sub.id});

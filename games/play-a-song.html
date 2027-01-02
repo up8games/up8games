@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play a Song</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{touch-action:none;cursor:pointer}
+#ask:empty{display:none}
+/* The child makes the music here, so there is no button for it. Its space stays, to keep the line in the middle */
+[data-sound=music]{display:none}@media(min-aspect-ratio:12/10){#game [data-sound=sound]{margin-left:calc(max(52px,var(--u)*5) + var(--u)*1.1)}}
+#song,#band,#fx{position:absolute;inset:0;pointer-events:none}
+#song>*,#band>*,#fx>*{position:absolute;left:0;top:0}
+#strip,#frame{width:100%;height:100%}
+.tone>svg,.who>svg,#hopper svg{width:100%;height:100%}
+.tone i{position:absolute;inset:0;background:#fff;opacity:0}
+#ring{border:max(5px,calc(var(--u)*.7)) solid #0f9255;outline:max(2px,calc(var(--u)*.3)) solid #fff;box-shadow:inset 0 0 0 max(2px,calc(var(--u)*.3)) #fff;opacity:0;transition:opacity .35s}#ring.on{opacity:1}
+#hopper .up{width:100%;height:100%}#hopper svg{position:absolute;inset:0;overflow:visible}
+.who{transform-origin:50% 100%}
+.arm{width:0;height:0}.arm svg{width:1px;height:1px}
+.hoop{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;opacity:0}
+.note{width:calc(var(--u)*4.5);height:calc(var(--u)*5);margin:calc(var(--u)*-5) 0 0 calc(var(--u)*-2.2);opacity:0}.note svg{width:100%;height:100%}
+#strip .dot{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.row[data-n="5"] .plate{font-size:max(18px,calc(var(--u)*2.6))}
+@media(min-aspect-ratio:12/10){#picks{padding-inline:calc(var(--u)*2)}#picks .row{gap:calc(var(--u)*1.5)}}
+/* Five things on a screen held upright: two, two and one. Nearly square: three and two */
+@media(max-aspect-ratio:12/10){.row[data-n="5"] .pick{height:calc(33.3% - var(--u)*2.2)}}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:12/10){.row[data-n="5"] .pick{flex-basis:calc(33.3% - var(--u)*2.2);height:calc(50% - var(--u)*1.6)}}
+</style>
+</head>
+<body class="over">
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,tone}=Art,{b,o,C,Q,ey}=Pics,INK='#2b1a5a',CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- The eight bars, from low and long to high and short: letter, note, and the colour as light, main, dark, deep
+const BARS=[['C',60,'#ff8b97','#ff5468','#d9344f','#9f1d39'],['D',62,'#ffb36b','#ff8d2e','#dd6a0c','#9c4503'],['E',64,'#fff3a3','#ffdf45','#e6b31c','#8f6503'],['F',65,'#83e38a','#45c85b','#27a248','#136b31'],
+ ['G',67,'#6be2d4','#22c2b3','#109a90','#07605b'],['A',69,'#7cc6ff','#349eff','#1b78dc','#0f4c98'],['B',71,'#b697fc','#8d60f2','#6c3fd2','#42208c'],['C',72,'#ffb0d3','#ff7ab3','#dd5493','#962c60']];
+const N=BARS.length;
+
+// ---------- The songs. A letter is a tone, c is the high C, and the number says how many beats it lasts.
+// Every / starts a new line of the song. chords: one for every so many beats (each)
+const SONGS={
+ star:{say:'Tap the star!',t:'C C G G A A G2/F F E E D D C2/G G F F E E D2/G G F F E E D2/C C G G A A G2/F F E E D D C2',chords:'CCFCFCGCCFCGCFCGCCFCFCGC',each:2,beat:.476,bar:4,style:'lull'},
+ lamb:{say:'Tap the star!',t:'E D C D E E E2/D D D2 E G G2/E D C D E E E E/D D E D C4',chords:'CCGCCCGC',each:4,beat:.455,bar:4,style:'walk'},
+ bells:{say:'Tap the star!',t:'E E E2 E E E2/E G C1.5 D.5 E4/F F F1.5 F.5 F E E E.5 E.5/G G F D C4',chords:'CCCCFCGC',each:4,beat:.375,bar:4,style:'sleigh'},
+ boat:{say:'Tap the star!',t:'C3 C3 C2 D E3/E2 D E2 F G6/c c c G G G E E E C C C/G2 F E2 D C6',chords:'CCCCCCGC',each:6,beat:.238,bar:3,style:'row'}};
+for(const k in SONGS){const s=SONGS[k];let at=0;s.notes=[];s.lines=s.t.split('/').map(l=>l.split(' ').map(x=>{const n={i:x[0]==='c'?7:'CDEFGAB'.indexOf(x[0]),d:+x.slice(1)||1,t:at};at+=n.d;s.notes.push(n);return n}).length);s.long=at}
+
+// ---------- The sound, worked out once as plain numbers: a warm wooden bar that rings a little, a soft string, a bass and small sleigh bells
+const SR=44100,TAU=Math.PI*2,hz=m=>440*2**((m-69)/12);
+// Pure tones on top of each other: [times the note, how loud, how fast it fades], and the knock of the stick
+function tones(f,sec,list,knock=0,soft=.0014){
+  const n=Math.round(SR*sec),d=new Float32Array(n);
+  for(const [r,a,q] of list){const w=TAU*f*r/SR;if(w>2.4)continue;const c=2*Math.cos(w),k=Math.exp(-q/SR);let y1=Math.sin(-w),y0=0,e=a;for(let i=0;i<n;i++){d[i]+=y0*e;const y=c*y0-y1;y1=y0;y0=y;e*=k}}
+  let lo=0,lo2=0;for(let i=0;i<SR*.03;i++){const s=i/SR,x=Math.sin(i*12.9898)*43758.5453;lo+=((x-Math.floor(x))*2-1-lo)*.3;lo2+=(lo-lo2)*.08;d[i]=(s<soft?.5-.5*Math.cos(Math.PI*s/soft):1)*(d[i]+(lo-lo2)*knock*Math.exp(-s*260))}
+  return d;
+}
+// A small warm room, left and right a little different
+function room(d,wet,long){
+  const n=d.length,out=[0,1].map(ch=>{const sum=new Float32Array(n),o=new Float32Array(n);
+    for(const ms of [29.7,37.1,41.1,43.7]){const N=Math.round((ms+ch*.9)*SR/1000),b=new Float32Array(N),g=10**(-3*ms/1000/long);let p=0,l=0;for(let i=0;i<n;i++){const v=b[p];l+=(v-l)*.45;b[p]=d[i]+l*g;sum[i]+=v*.25;if(++p===N)p=0}}
+    for(const ms of [5.1,1.7]){const N=Math.round((ms+ch*.3)*SR/1000),b=new Float32Array(N);let p=0;for(let i=0;i<n;i++){const v=b[p],x=sum[i]+v*.5;b[p]=x;sum[i]=v-.5*x;if(++p===N)p=0}}
+    for(let i=0;i<n;i++)o[i]=d[i]+sum[i]*wet;return o});
+  let top=0;for(const o of out)for(const v of o)top=Math.max(top,Math.abs(v));const f=Math.round(SR*Math.min(.3,n/SR*.3));for(const o of out)for(let i=0;i<n;i++)o[i]*=Math.min(1,(n-1-i)/f)/top;
+  return out;
+}
+const MAKE={bar:m=>{const q=2.1+(m-60)*.08;return room(tones(hz(m),2.7-(m-60)*.05,[[1,1,q],[1.0014,.22,q*1.05],[2,.1,6.5],[3.98,.25,12],[9.6,.045,44]],.42),.22,.9)},
+ string:m=>room(tones(hz(m),1.6,[[1,1,3.6],[2,.26,5.5],[3,.1,9],[4,.04,14]],.06,.004),.25,.9),
+ bass:m=>room(tones(hz(m),1.5,[[1,1,2.8],[2,.42,4.4],[3,.16,8],[4,.05,14]],.04,.006),.12,.7),
+ jingle:()=>room(tones(1000,.3,[[3.24,.5,26],[4.17,.6,30],[5.31,.5,30],[6.13,.42,36],[7.36,.3,40],[8.84,.2,48]],.25,.002),.12,.5)};
+const made={},wave=(kind,m=0)=>made[kind+m]||=MAKE[kind](m);
+// Ready before the first tap, one at a time so that nothing waits for it
+const todo=[...BARS.map(x=>['bar',x[1]]),['string',60],['bass',48],['jingle',0]];
+const cook=()=>{const x=todo.shift();if(x){wave(...x);setTimeout(cook,30)}};setTimeout(cook,250);
+let sounding=new Set();
+function start(s,kind,m,base,vol,t){
+  const w=wave(kind,base),buf=w.buf||=(()=>{const x=s.ac.createBuffer(2,w[0].length,SR);w.forEach((d,i)=>x.getChannelData(i).set(d));return x})(),q=s.ac.createBufferSource(),g=s.ac.createGain();
+  q.buffer=buf;q.playbackRate.value=2**((m-base)/12);g.gain.value=vol;q.connect(g).connect(s.to);q.start(t);
+  const v={end(t,f=.016){g.gain.setTargetAtTime(0,t,f);try{q.stop(t+f*7)}catch{}}};sounding.add(v);q.onended=()=>sounding.delete(v);return v;
+}
+// One bar. Struck again, its old tone makes room. Ten tones at once are not ten times as loud
+let ringing=[],crowd=0,crowdAt=0;
+function ring(i,vol=1,t=0){
+  const s=K.out();if(!s)return;t=Math.max(t,s.ac.currentTime);const m=BARS[i][1];
+  crowd=crowd*Math.exp(-Math.max(0,t-crowdAt)/.3)+1;crowdAt=t;ringing[i]?.end(t);
+  if(phase==='band')ringing.forEach((v,j)=>{if(j!==i)v?.end(t,.16)}); // the band plays tidily: a tone fades when the next one comes
+  ringing[i]=start(s,'bar',m,m,.2*vol/(1+(crowd-1)*.22),t);
+}
+const hush=()=>{const s=K.out();for(const v of sounding)v.end(s?s.ac.currentTime:0,.03);ringing=[]};
+
+// ---------- Drawing
+// A bar of w x h: thick at the bottom, light from the top left, two screws and its letter
+function barArt(w,h,i,letter=true,up=h>w){
+  const [name,,l,c,d,k]=BARS[i],t=Math.min(w,h),r=t*.28,z=t*.085,s=t*.07,sc=(x,y)=>`<circle cx="${x+s*.25}" cy="${y+s*.35}" r="${s*1.25}" fill="${k}"/><circle cx="${x}" cy="${y}" r="${s}" fill="#fff"/>`;
+  return R(0,z,w,h,r,k)+R(0,0,w,h,r,d)+R(0,0,w-t*.085,h-t*.085,r*.95,c)+R(t*.085,t*.085,w-t*.25,h-t*.25,r*.72,l,'opacity=".38"')
+   +L(up?`M${t*.19} ${h*.46}V${t*.34}Q${t*.19} ${t*.2} ${t*.34} ${t*.19}`:`M${w*.34} ${t*.19}H${t*.36}Q${t*.2} ${t*.19} ${t*.2} ${t*.34}`,'#fff',t*.07,'opacity=".75"')
+   +(up?sc(w/2,h*.21)+sc(w/2,h*.79):sc(w*.21,h/2)+sc(w*.79,h/2))
+   +(letter?`<text x="${up?w/2:w*.21+t*.42}" y="${up?h*.79-t*.2:h/2+t*.15}" font-size="${t*.42}" text-anchor="middle" font-family="'Lilita One',sans-serif" fill="${k}" opacity=".8">${name}</text>`:'');
+}
+const svg=(w,h,t)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${t}</svg>`;
+// The two wooden rails under the bars, from [x,y] to [x,y]
+const rail=(x0,y0,x1,y1,w)=>L(`M${x0} ${y0+w*.34}L${x1} ${y1+w*.34}`,'#a9692f',w)+L(`M${x0} ${y0}L${x1} ${y1}`,'#e0a765',w)+L(`M${x0} ${y0-w*.24}L${x1} ${y1-w*.24}`,'#f6cf9c',w*.18,'opacity=".9"');
+// A stick with a round head
+const ball=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${tone(c,.74)}"/><circle cx="${x-r*.12}" cy="${y-r*.12}" r="${r*.87}" fill="${c}"/>`+L(`M${x-r*.5} ${y-r*.1}Q${x-r*.46} ${y-r*.48} ${x-r*.1} ${y-r*.54}`,'#fff',r*.2,'opacity=".75"');
+const stick=(x0,y0,x1,y1,w,r,c)=>L(`M${x0} ${y0}L${x1} ${y1}`,'#a9692f',w)+L(`M${x0-w*.14} ${y0-w*.14}L${x1-w*.14} ${y1-w*.14}`,'#f0bd7e',w*.66)+ball(x1,y1,r,c);
+const noteArt=i=>{const d='M36 62V14Q36 8 42 9L74 17Q79 18 79 23V35Q79 40 74 39L48 33V74A20 16 0 1 1 36 62Z';return `<svg viewBox="0 0 90 100" aria-hidden="true">${P(d,BARS[i][3],'stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"')+P('M48 33L74 39Q79 40 79 35V28L48 21ZM10 82A20 16 0 0 0 48 74V66A20 16 0 0 1 10 82Z',BARS[i][4])}</svg>`};
+
+// The things on the start page, 300 x 300, standing on the bottom edge
+const WOOL='#ffffff',WOOLD='#d3cdf0',SKIN='#f8cfae',SKIND='#dfa57c';
+const STAR='M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z';
+const ART={
+ play:()=>{const x=i=>7+i*36,h=i=>206-i*11.5,y=i=>184-h(i)/2;return rail(10,130,290,146,16)+rail(10,240,290,222,16)+BARS.map((_,i)=>T(x(i),y(i),1,barArt(33,h(i),i,false))).join('')+stick(284,34,210,136,11,22,'#ff5476')+stick(204,18,108,118,11,22,'#349eff')},
+ star:()=>T(46,70,1,P('M0-30Q4-4 30 0Q4 4 0 30Q-4 4-30 0Q-4-4 0-30Z','#fff3b8'))+T(266,96,.8,P('M0-30Q4-4 30 0Q4 4 0 30Q-4 4-30 0Q-4-4 0-30Z','#fff3b8'))+T(246,30,.5,P('M0-30Q4-4 30 0Q4 4 0 30Q-4 4-30 0Q-4-4 0-30Z','#fff'))+T(150,176,2.380,T(-50,-50,1,P(STAR,'#ffca2c')+P('M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z','#f5ab12')+L('M20 41L36 38 43 22','#fff',4.500,'opacity=".7"')+E(39,49,5.500,7,INK)+E(61,49,5.500,7,INK)+E(37.300,46,2.200,2.200,'#fff')+E(59.300,46,2.200,2.200,'#fff')+P('M40 60C43 71 57 71 60 60Z','#a51d45')+P('M44 65.500Q50 62 56 65.500Q50 70.500 44 65.500Z','#ff7f98')+E(30,59,5,4,'#ff8f5a')+E(70,59,5,4,'#ff8f5a'))),
+ lamb:()=>{const leg=(x,y)=>b(Q(x-12,y,24,54,9),SKIN,SKIND,-4,-3)+b(Q(x-13,y+36,26,19,7),'#7a5068','#5c3a50',-3,-3);
+  return o(279,164,18,WOOL,WOOLD)+leg(152,234)+leg(236,232)+b(C(146,178,42)+C(166,136,42)+C(210,124,44)+C(246,148,38)+C(256,190,35)+C(236,222,37)+C(196,232,42)+C(150,222,40)+C(200,180,64),WOOL,WOOLD,-8,-8)+leg(122,238)+leg(206,241)
+   +L('M196 150q10-13 21 0M226 176q9-12 19 0M192 196q10-13 21 0','#d3cdf0',6)
+   +T(100,142,1,T(-58,2,1,b('M26-15C6-24-22-22-34-6C-36 10-12 24 24 12Z',SKIN,SKIND,-3,-4)+P('M12-8C0-13-16-12-24-3C-22 6-6 10 12 5Z','#ffb0ae'),-12)+T(58,2,1,b('M-26-15C-6-24 22-22 34-6C36 10 12 24-24 12Z',SKIN,SKIND,-3,-4)+P('M-12-8C0-13 16-12 24-3C22 6 6 10-12 5Z','#ffb0ae'),12)
+    +b('M0-56C36-56 54-30 52 2C50 38 28 62 0 62S-50 38-52 2C-54-30-36-56 0-56Z',SKIN,SKIND,-6,-6)+b(C(-34,-46,22)+C(-4,-64,27)+C(31,-50,23)+C(0,-40,24),WOOL,WOOLD,-5,-5)
+    +ey(-20,4,2.100)+ey(20,4,2.100)+E(-34,26,9,6,'#ff5f86','opacity=".4"')+E(34,26,9,6,'#ff5f86','opacity=".4"')+P('M-10 24Q0 17 10 24Q8 35 0 35T-10 24Z','#e8688a')+L('M0 35V40Q-8 49-16 43M0 40Q8 49 16 43',INK,3.600))
+   +T(102,218,1,b('M0 2C-14-22-46-26-50-6C-52 14-24 26 0 6Z','#349eff','#1b78dc',-3,-3)+b('M0 2C14-22 46-26 50-6C52 14 24 26 0 6Z','#349eff','#1b78dc',-3,-3)+o(0,2,11,'#7cc6ff','#349eff'))},
+ bells:()=>{const bell=(x,y,r)=>T(x,y,1,E(0,88,18,15,'#b06a1e')+E(-2,86,15,12.500,'#dd9440')+b('M0-78C42-78 56-42 58-4C60 30 70 48 88 62Q94 80 74 80H-74Q-94 80-88 62C-70 48-60 30-58-4C-56-42-42-78 0-78Z','#ffd23c','#f0a10e',-9,-8)+L('M-66 52Q0 66 66 52','#f0a10e',6)+L('M-36 12Q-36-32-14-52','#fff',10,'opacity=".75"')+E(-36,28,5,5,'#fff','opacity=".75"'),r);
+  return T(150,300,.94,T(-150,-300,1,bell(203,196,-15)+bell(97,190,15)+T(150,92,1,P('M-10 4L-44 74L-22 66L-12 86L10 14Z','#c41f3c')+P('M10 4L44 74L22 66L12 86L-10 14Z','#c41f3c')+b('M0 0C-22-44-82-52-88-18C-92 14-44 30 0 4Z','#ff4d68','#d02a48',-5,-5)+b('M0 0C22-44 82-52 88-18C92 14 44 30 0 4Z','#ff4d68','#d02a48',-5,-5)+P('M-26-10Q-52-28-68-18Q-58 2-26-4ZM26-10Q52-28 68-18Q58 2 26-4Z','#a8183a')+o(0,0,18,'#ff6c82','#d02a48'))))},
+ boat:()=>E(150,266,148,30,'#1b78dc')+E(146,260,140,26,'#4fb2ff')+L('M26 262q11 9 22 0t22 0M232 268q11 9 22 0t22 0M118 284q11 8 22 0t22 0','#fff',6,'opacity=".7"')
+  +P('M30 166Q150 128 270 166Q150 204 30 166Z','#8a4a26')+Pics.get('🦆',152,112,148)+b('M18 158Q150 206 282 158C276 214 246 250 206 256H94C54 250 24 214 18 158Z','#ff5468','#c92a46',-7,-7)+P('M33 196Q150 236 267 196Q262 208 255 218Q150 250 45 218Q38 208 33 196Z','#fff')+P('M150 222Q212 220 267 196Q262 208 255 218Q206 232 150 234Z','#dfe0f6')+L('M18 160Q150 208 282 160','#a9692f',15)+L('M18 157Q150 205 282 157','#f0bd7e',11)
+  +stick(106,142,34,236,10,1,'#f0bd7e')+T(28,246,1,b('M-15-26Q0-34 15-26L19 16Q0 32-19 16Z','#f0bd7e','#c98a45',-3,-3),37)+stick(196,142,268,236,10,1,'#f0bd7e')+T(274,246,1,b('M-15-26Q0-34 15-26L19 16Q0 32-19 16Z','#f0bd7e','#c98a45',-3,-3),-37)};
+const art=k=>`<svg viewBox="0 0 300 312" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${E(150,294,118,13,INK,'opacity=".18"')+ART[k]()}</svg>`;
+
+// The little theatre: curtains, a wall and a wooden floor. In the game the same one in very soft colours
+function theatre(c){
+  const fold=(t,f)=>P(t,f),side=fold('M0 0H330C322 120 240 240 74 318C98 430 112 560 116 690H0Z',c.red)+fold('M246 0H330C322 120 240 240 74 318C156 240 236 120 246 0Z',c.redd)+fold('M104 0H166C160 120 120 232 52 316C88 226 106 110 104 0Z',c.redd)+fold('M74 318C98 430 112 560 116 690H84C82 560 74 432 58 326Z',c.redd)+fold('M20 326C30 440 34 570 34 690H58C56 566 50 436 40 326Z',c.redd)
+   +T(58,322,1,R(-62,-13,120,28,14,c.goldd)+R(-62,-15,118,25,12,c.gold),-14);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="${c.wall}"/>${c.light.map(([x,r])=>`<circle cx="${x}" cy="520" r="${r}" fill="${c.glow}"/>`).join('')}<g class="far">${(c.notes||[]).map(([x,y,z,r,two])=>T(x,y,z,P(two?'M-30 44V-34Q-30-42-22-44L42-60Q52-62 52-52V30A19 15 0 1 1 38 17V-27L-16-13V58A19 15 0 1 1-30 44Z':'M-6 40V-52Q-6-60 2-58C8-36 40-34 34 2C26-14 14-16 8-16V54A20 16 0 1 1-6 40Z',c.tune),r)).join('')}</g>
+  <rect y="640" width="1440" height="170" fill="${c.floor}"/><rect y="640" width="1440" height="9" fill="${c.edge}"/>${[120,300,480,660,840,1020,1200,1380].map(x=>L(`M${720+(x-720)*.82} 649L${720+(x-720)*1.26} 810`,c.edge,4)).join('')}<g class="far">${side}<g transform="translate(1440 0) scale(-1 1)">${side}</g></g></svg>`;
+}
+const scene=theatre({tune:'#9080f4',notes:[[318,372,1,-10],[505,322,.9,8,1],[720,352,.8,-6],[930,318,.9,-8,1],[1128,370,1,10]],wall:'#6a56dd',glow:'#7c69ec',light:[[270,250],[720,300],[1170,250]],floor:'#e9b276',edge:'#cf9353',red:'#f0405c',redd:'#cc2845',gold:'#ffcb2e',goldd:'#e79d0a'});
+const calm=theatre({wall:'#efeaff',glow:'#f7f4ff',light:[[720,420]],floor:'#f6dfc2',edge:'#ebcba3',red:'#ffd3da',redd:'#ffc2cc',gold:'#ffe9ad',goldd:'#ffdb85'});
+
+// ---------- Where everything stands
+let id='star',S=null,phase='',at=0,miss=0,can=false,played=[],W=0,H=0,u=10,rects=[],line=null,pool={note:0,hoop:0},later=[],moves=new Set(),idle=0;
+const fingers=new Map(),wide=()=>matchMedia('(min-aspect-ratio:12/10)').matches;
+function measure(){const st=$('stage');W=st.clientWidth;H=st.clientHeight;u=wide()?Math.min(innerWidth*.01,innerHeight*.0178):Math.min(innerWidth*.0125,innerHeight*.011)}
+const put=(e,x,y,w,h)=>{e.style.left=x+'px';e.style.top=y+'px';if(w){e.style.width=w+'px';e.style.height=h+'px'}};
+// The song as dots: the colour is the bar, and higher means a higher tone. What was played is bright
+function strip(){
+  const big=wide(),gap=.7,room=Math.min(W-u*2,u*104)-u*2.4,long=r=>r.reduce((a,b)=>a+b)+gap*(r.length-1),l=S?S.lines:[16],rows=room/long(l)>18.5||!S?[l]:[l.slice(0,l.length/2),l.slice(l.length/2)],most=Math.max(...rows.map(long)),p=Math.min(room/most,u*(big?2.9:4.2)),r=Math.min(p*.4,u*(big?1.1:1.5)),s=r*.6,row=s*7+r*2,pad=r*.95;
+  const sw=p*most+pad*3.2,sh=rows.length*row+(rows.length-1)*r*.9+pad*2,x0=(W-sw)/2+pad*1.6+p/2;
+  line={h:sh,r,at:[]};
+  rows.forEach((l,j)=>{let x=x0+(most-long(l))*p/2;for(const q of l){for(let i=0;i<q;i++){line.at.push([x,pad+j*(row+r*.9)+r]);x+=p}x+=gap*p}});
+  $('strip').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('strip').innerHTML=R((W-sw)/2,0,sw,sh,Math.min(sh/2,pad*2.4),'#fff','opacity=".8"')+line.at.map(([x,y],i)=>`<g class="dot" data-d="${i}" transform="translate(${x} ${y+7*s})"></g>`).join('');
+  line.s=s;dots();
+}
+function dots(){
+  const el=$('strip').querySelectorAll('.dot'),r=line.r,from=S?0:Math.max(0,played.length-16);
+  el.forEach((g,n)=>{const i=S?S.notes[n].i:played[from+n],on=S?n<at:i!=null,now=S&&n===at&&phase==='play',[x,y]=line.at[n],c=i==null?null:BARS[i];
+    g.setAttribute('transform',`translate(${x} ${y+(7-(i??3.5))*line.s})`);
+    g.innerHTML=!c?`<circle r="${r*.5}" fill="#d9d2f2"/>`:on?`<circle r="${r}" fill="${c[4]}"/><circle cx="${-r*.08}" cy="${-r*.1}" r="${r*.88}" fill="${c[3]}"/><circle cx="${-r*.3}" cy="${-r*.35}" r="${r*.22}" fill="#fff" opacity=".8"/>`:now?`<circle r="${r*1.5}" fill="${INK}"/><circle r="${r*1.2}" fill="#fff"/><circle r="${r*.85}" fill="${c[3]}"/>`:`<circle r="${r*.86}" fill="${tone(c[3],1.5)}"/>`});
+}
+// The instrument as large as fits: bars next to each other, or under each other on a phone held upright
+function layout(){
+  const big=wide(),top=line.h+u*(big?1.6:2),x0=big?Math.max(84,u*8.6):u*.4,x1=W-x0,h=H-top-u*(big?.9:.6),rowsToo=(x1-x0)/N<62&&h>x1-x0;rects=[];let f='',star;
+  if(!rowsToo){
+    const q=(x1-x0)/N,w=q*.9,l=Math.min(h-w*.1,w*5.4),cy=top+l/2+(h-w*.1-l)*(big?.5:.75),lift=big?Math.max(0,cy+l*.3+w*.1-(H-u*12.6)):0,mid=i=>cy-lift*i/(N-1);for(let i=0;i<N;i++){const k=l*(1-.4*i/(N-1));rects.push({x:x0+q*i+(q-w)/2,y:mid(i)-k/2,w,h:k})}
+    const a=rects[0],z=rects[N-1],t=w*.2;f=[-1,1].map(s=>rail(a.x-q*.16,mid(-.16)+s*a.h*.29,z.x+z.w+q*.16,mid(7.16)+s*z.h*.29,t)).join('');star=w*1.02;
+  }else{
+    const q=h/N,w=q*.89,l=x1-x0;for(let i=0;i<N;i++){const k=l*(1-.38*i/(N-1));rects.push({x:x0+(l-k)/2,y:top+h-q*(i+1)+(q-w)/2,w:k,h:w})}
+    const a=rects[0],z=rects[N-1],c=x0+l/2,t=w*.24;f=[-1,1].map(s=>rail(c+s*a.w*.29,a.y+a.h+q*.1,c+s*z.w*.29,z.y-q*.1,t)).join('');star=w*1.06;
+  }
+  const g=$('frame');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=rects.map(r=>R(r.x+u*.3,r.y+Math.min(r.w,r.h)*.2,r.w,r.h,Math.min(r.w,r.h)*.28,INK,'opacity=".1"')).join('')+f;
+  document.querySelectorAll('#song .tone').forEach((e,i)=>{const r=rects[i];put(e,r.x,r.y,r.w,r.h);e.firstChild.outerHTML=svg(r.w,r.h,barArt(r.w,r.h,i));e.querySelector('i').style.borderRadius=Math.min(r.w,r.h)*.28+'px'});
+  line.star=star;const p=$('hopper');if(p){p.style.width=p.style.height=star+'px';sit(at)}
+  mark();
+}
+const seat=i=>{const r=rects[i],s=line.star;return r.h>r.w?[r.x+r.w/2-s/2,r.y-s*.02]:[r.x+r.w-s*1.14,r.y+r.h/2-s*.54]};
+function sit(n){const p=$('hopper');if(!p||!S)return;const t=S.notes[Math.min(n,S.notes.length-1)],[x,y]=seat(t.i);p.dataset.on=n<S.notes.length?t.i:'';p.style.transform=`translate(${x}px,${y}px)`}
+// The green ring on the bar that helps
+function mark(){const e=$('ring'),n=e?.target;if(n==null)return;const r=rects[n],m=Math.max(4,u*.5);put(e,r.x-m,r.y-m,r.w+2*m,r.h+2*m);e.style.borderRadius=Math.min(r.w,r.h)*.28+m+'px'}
+function help(i){const e=$('ring');if(!e)return;e.target=i;e.classList.toggle('on',i!=null);mark()}
+
+// ---------- Playing
+const move=(e,k,o)=>{const a=e.animate(k,o);moves.add(a);a.onfinish=a.oncancel=()=>moves.delete(a);return a};
+const after=(ms,f)=>{const t=setTimeout(()=>{later=later.filter(x=>x!==t);f()},ms);later.push(t)};
+function begin(){
+  stop();K.clear();S=SONGS[id]||null;at=miss=0;can=false;played=[];phase='play';measure();
+  $('stage').innerHTML=`<div id="song"><svg id="strip" aria-hidden="true"></svg><svg id="frame" aria-hidden="true"></svg>${BARS.map(x=>`<div class="tone" aria-label="${x[0]}"><svg></svg><i></i></div>`).join('')}<div id="ring"></div>${S?`<div id="hopper"><div class="up"><svg viewBox="0 0 100 100" aria-hidden="true">${P(STAR,INK,`stroke="${INK}" stroke-width="9" stroke-linejoin="round" opacity=".2" transform="translate(3 6)"`)}</svg>${K.pic('pal')}</div></div>`:''}</div><div id="fx">${'<div class="hoop"></div>'.repeat(8)+'<div class="note"></div>'.repeat(10)}</div>`;
+  fit();const say=S?S.say:'Make your own song!';K.ask(S?K.pic('pal'):'',say,say);wait();
+}
+function fit(){if(!$('strip')||!$('stage').clientHeight)return;measure();strip();phase==='band'||phase==='end'?seats():layout()}
+// The bar under x, y: the nearest one counts, so the small gaps are bars too
+function under(x,y){let n=-1,m=Math.max(14,u*1.6);rects.forEach((r,i)=>{const d=Math.hypot(Math.max(r.x-x,0,x-r.x-r.w),Math.max(r.y-y,0,y-r.y-r.h));if(d<m){m=d;n=i}});return n}
+const barEl=i=>document.querySelectorAll('#stage .tone')[i];
+// The bar gives a little, lights up, and a note floats away from it
+function bounce(i,x,y){
+  const e=barEl(i),r=rects[i];if(!e)return;e.getAnimations().forEach(a=>a.cancel());const g=e.querySelector('i');g.getAnimations().forEach(a=>a.cancel());move(g,[{opacity:.5},{opacity:0}],{duration:CALM?300:220});if(CALM)return;
+  const d=Math.max(3,u*.55);move(e,[{transform:'none'},{transform:`translateY(${d}px) scale(.985)`,offset:.16},{transform:`translateY(${-d*.35}px) scale(1.004)`,offset:.52},{transform:'none'}],{duration:270,easing:'ease-out'});
+  const k=document.querySelectorAll('#fx .note'),n=k[pool.note++%k.length];n.innerHTML=noteArt(i);const nx=x??r.x+r.w/2,ny=Math.max(y??r.y+r.h*.4,line.h+u*8),s=pool.note%2?1:-1;
+  move(n,[{transform:`translate(${nx}px,${ny}px) scale(.5)`,opacity:0},{transform:`translate(${nx+s*u*1.2}px,${ny-u*3}px) scale(1) rotate(${s*7}deg)`,opacity:1,offset:.25},{transform:`translate(${nx+s*u*2}px,${ny-u*6}px) scale(1) rotate(0deg)`,opacity:1,offset:.6},{transform:`translate(${nx+s*u*2.4}px,${ny-u*8}px) scale(.9) rotate(${-s*5}deg)`,opacity:0}],{duration:900,easing:'ease-out'});
+  if(x!=null){const h=document.querySelectorAll('#fx .hoop'),o=h[pool.hoop++%h.length],z=Math.min(r.w,r.h)/20;move(o,[{transform:`translate(${x}px,${y}px) scale(${z*.35})`,opacity:.7},{transform:`translate(${x}px,${y}px) scale(${z*1.1})`,opacity:0}],{duration:320,easing:'ease-out'})}
+}
+// One tap on a bar, with a finger, the mouse or a key. Another bar than the one with the star is fine as well: it just sounds
+function strike(i,x,y,late=0){
+  const s=K.out();ring(i,1,s?s.ac.currentTime+late:0);bounce(i,x,y);
+  if(phase==='end')return swing(i);
+  if(!S){played.push(i);dots();if(played.length>15)next();return wait()}
+  if(at>=S.notes.length)return;
+  if(i!==S.notes[at].i){if(++miss>1)help(S.notes[at].i);return}
+  at++;miss=0;help(null);dots();hop();wait();
+  if(at===S.notes.length){phase='ring';after(1250,()=>band())}
+}
+// The star jumps to the next bar. It never holds up the game: the next tap already counts
+function hop(){
+  const p=$('hopper'),j=p.firstChild,done=at>=S.notes.length,m=new DOMMatrix(getComputedStyle(p).transform),from=`translate(${m.e}px,${m.f}px)`;p.getAnimations().forEach(a=>a.cancel());j.getAnimations().forEach(a=>a.cancel());sit(at);
+  if(CALM)return;const to=p.style.transform,h=u*(done?7:4.2),same=from===to;
+  if(!same)move(p,[{transform:from},{transform:to}],{duration:300,easing:'cubic-bezier(.35,.1,.55,1)'});
+  if(done)return move(j,[{transform:'none'},{transform:`translateY(${-h}px) rotate(180deg) scale(1.15)`},{transform:`translateY(0) rotate(360deg)`}],{duration:800,easing:'ease-in-out'});
+  move(j,[{transform:'none',easing:'cubic-bezier(.2,.7,.5,1)'},{transform:`translateY(${-h}px) scale(.96,1.05)`,offset:.42,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translateY(0) scale(1.1,.88)',offset:.78},{transform:'none'}],{duration:380});
+}
+// Free playing: all dots are full, so the band may come
+function next(){if(!can){can=true;K.ready()}}
+// No right tap for a while: the ring helps. A child who made a short song can go on as well
+function wait(){clearTimeout(idle);if(phase!=='play')return;if(!S&&played.length)help(null);idle=setTimeout(()=>{if(phase!=='play')return;S?help(S.notes[at].i):played.length?next():help(4)},S?7000:9000)}
+
+const spot=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function down(e){
+  if(e.button>0||!phase)return;e.preventDefault();const [x,y]=spot(e),i=under(x,y),f={x,y,i};fingers.set(e.pointerId,f);try{$('stage').setPointerCapture(e.pointerId)}catch{}
+  if(phase==='band')return jump(x,y);
+  if(i<0)return K.fx('tick');strike(i,x,y);
+}
+// Sliding plays every bar on the way, also when the finger goes fast
+function slide(e){
+  const f=fingers.get(e.pointerId);if(!f)return;if(e.pointerType==='mouse'&&!e.buttons)return fingers.delete(e.pointerId);let late=0;
+  for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){
+    const [x,y]=spot(q),n=Math.max(1,Math.ceil(Math.hypot(x-f.x,y-f.y)/12)),X=f.x,Y=f.y;
+    for(let k=1;k<=n;k++){const a=X+(x-X)*k/n,c=Y+(y-Y)*k/n,i=under(a,c);if(i!==f.i){f.i=i;if(i>=0&&(phase==='play'||phase==='end')){strike(i,a,c,late);late+=.02}}}
+    f.x=x;f.y=y}
+}
+const up=e=>fingers.delete(e.pointerId);
+// The keys 1 to 8 are the bars, and so are the letters. 9 is the highest bar too
+function key(e){
+  if(!phase||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;if(phase==='band'){if(/^[1-8]$/.test(e.key))cheerOn(e.key-1>>1);return}
+  const n=/^[1-9]$/.test(e.key)?Math.min(N,+e.key)-1:'cdefgab'.indexOf(e.key);if(n>=0&&e.key)strike(n);
+}
+document.addEventListener('keydown',key);
+
+// ---------- The band: the animals of the site play the song, each with two bars
+const WHO=['dino','fox','bunny','bear'];
+// Bass and three soft tones of every chord
+const CHORD={C:[48,55,60,64],F:[41,57,60,65],G:[43,55,59,62],A:[45,57,60,64]};
+// Everything that sounds, in seconds from the start: [time, kind, note or bar, loudness]
+function score(notes,s){
+  const out=[],b=s.beat,add=(t,k,m,v)=>out.push([t*b,k,m,v]),long=notes.at(-1).t;
+  for(const n of notes)add(n.t,'bar',n.i,n.t%s.bar===0?1:.86);
+  [...s.chords].forEach((c,j)=>{const [bass,...m]=CHORD[c],t=j*s.each,end=t>=long-.01;if(end&&t>long+.01)return;
+    if(end||s.style==='row'&&t+s.each>long+.5&&t<=long)return; // the last chord comes below
+    if(s.style==='lull'){add(t,'bass',bass,1);add(t+.5,'string',m[0],.8);add(t+1,'string',m[1],1);add(t+1.5,'string',m[0],.8)}
+    if(s.style==='walk')for(const [q,x,y] of [[0,0,1],[2,1,2]])if(t+q<long){add(t+q,'bass',q?bass+(bass>46?-5:7):bass,1);add(t+q+1,'string',m[x],.9);add(t+q+1,'string',m[y],.9)}
+    if(s.style==='sleigh')for(const q of [0,2])if(t+q<long){add(t+q,'bass',q?bass+(bass>46?-5:7):bass,1);m.forEach(x=>add(t+q+1,'string',x,.6))}
+    if(s.style==='row'){add(t,'bass',bass,1);add(t+3,'bass',bass+(bass>46?-5:7),.8);[[1,0],[2,1],[4,2],[5,1]].forEach(([q,x])=>add(t+q,'string',m[x],.8))}
+  });
+  if(s.style==='sleigh')for(let t=0;t<=long;t+=.5)add(t,'jingle',0,t%1?.45:1);
+  // The last tone lies on a soft full chord, one tone after the other
+  add(long,'bass',48,1);[55,60,64,72].forEach((m,i)=>add(long+(.16+.16*i)/b,'string',m,.95));
+  return out.sort((a,b)=>a[0]-b[0]);
+}
+const LOUD={bass:.09,string:.058,jingle:.03};
+// Free playing: the chord that fits best under every four tones
+function dress(list){
+  const has={C:[0,4,7],F:[5,9,0],G:[7,11,2],A:[9,0,4]};let chords='';
+  for(let i=0;i<list.length;i+=4){let best=-9,c='C';for(const k in has){let v=(k==='C'?.3:0)+(i===0&&k==='C'?.6:0);list.slice(i,i+4).forEach((n,j)=>{const m=BARS[n][1]%12;v+=has[k].includes(m)?(j?1:1.6):has[k].some(x=>(x-m+13)%12===0||(x-m+11)%12===0)?-.8:0});if(v>best){best=v;c=k}}chords+=c}
+  return{notes:[...list.map((i,t)=>({i,t,d:1})),{i:[0,7][+(BARS[list.at(-1)][1]>66)],t:list.length,d:4}],chords,each:4,beat:.37,bar:4,style:'walk'};
+}
+let show=null;
+function band(){
+  const s=S||dress(played.slice(-16));K.clear();phase='band';help(null);clearTimeout(idle);
+  $('song').innerHTML=`<svg id="strip" aria-hidden="true"></svg>`;$('stage').insertAdjacentHTML('beforeend',`<div id="band"><svg id="frame" aria-hidden="true"></svg>${WHO.map(k=>`<div class="who"><svg viewBox="-145 -208 290 440" aria-hidden="true">${Art.bust(k)}</svg></div>`).join('')}${BARS.map(x=>`<div class="tone"><svg></svg><i></i></div>`).join('')}${BARS.map(()=>'<div class="arm"></div>').join('')}</div>`);$('stage').append($('fx'));
+  const keep=S?at:0;at=0;if(!S)played=played.slice(-16);show={s,list:score(s.notes,s),n:0,from:0,began:performance.now(),played:keep};fit();
+  if(!CALM)document.querySelectorAll('.who').forEach((e,i)=>move(e,[{transform:'translateY(70%) scale(.9)',opacity:0},{transform:'translateY(-4%) scale(1.02)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:420,delay:i*110,fill:'backwards',easing:'ease-out'}));
+  K.fx('open');K.ask('','Listen to the band!','Listen to the band!');
+  // The music waits for the voice, but not for long
+  let t=0;const go=()=>{t+=100;if(t<2600&&(t<1400||Sound.talking?.()))return after(100,go);music()};after(100,go);
+}
+// Four animals in a row, or two and two on a screen held upright
+const LOW=146,BLOCK=138,TALL=208+LOW+BLOCK; // how far you see the animal, and how long its bars are
+function seats(){
+  // On a wide screen the band sits next to the corner of the Next button, or above it: whatever makes it larger
+  const big=wide(),top=line.h+u,above=big&&Math.min((W-u*11)/1200,(H-u*12.8-top)/TALL)>Math.min((W-u*27.6)/1200,(H-top-u*.8)/TALL),x0=above?u*5.5:big?u*13.8:0,x1=W-x0,h=H-top-u*(above?12.8:.8),ask=(c,r)=>Math.min((x1-x0)/c/300,h/r/TALL),s4=ask(4,1),s2=ask(2,2),two=s2>s4*1.35,s=two?s2:s4,c=two?2:4,uw=(two?Math.min((x1-x0)/2,s*330):(x1-x0)/4),uh=TALL*s,gapY=two?(h-uh*2)/3:0,X0=(x0+x1)/2-uw*c/2;
+  rects=[];const arms=document.querySelectorAll('.arm');let f='';
+  document.querySelectorAll('.who').forEach((e,i)=>{const cx=X0+uw*(i%c+.5),y0=two?top+gapY+(i>>1)*(uh+gapY):top+(h-uh)*(big?.5:.85),bar=uw*.46*(two?.86:1),yb=y0+uh-BLOCK*s;
+    put(e,cx-145*s,y0,290*s,440*s);
+    for(const q of [0,1]){const n=i*2+q,k=BLOCK*s*(1-.24*n/7),x=cx+(q?uw*.02:-uw*.02-bar);rects.push({x,y:yb+(BLOCK*s-k)/2,w:bar,h:k})}
+    f+=[.3,.7].map(v=>rail(cx-uw*.5+(i%c?-uw*.02:uw*.02),yb+BLOCK*s*v,cx+uw*.5-(i%c===c-1?uw*.02:-uw*.02),yb+BLOCK*s*v,13*s)).join('');
+    for(const q of [0,1]){const n=i*2+q,a=arms[n],r=rects[n],d=q?1:-1,px=cx+d*62*s,py=yb-20*s,hx=r.x+r.w*(q?.52:.48)-px,hy=r.y+r.h*.45-py;put(a,px,py);a.rest=-d*62;a.style.transform=`rotate(${a.rest}deg)`;
+      a.innerHTML=`<svg aria-hidden="true">${stick(-hx*.1,-hy*.1,hx,hy,9*s,16*s,q?'#ff5476':'#ffcb2e')+Art.paw(WHO[i],0,0,s*1.05)}</svg>`}});
+  const g=$('frame');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=f;
+  document.querySelectorAll('#band .tone').forEach((e,i)=>{const r=rects[i];put(e,r.x,r.y,r.w,r.h);e.firstChild.outerHTML=svg(r.w,r.h,barArt(r.w,r.h,i,false,true));e.querySelector('i').style.borderRadius=Math.min(r.w,r.h)*.28+'px'});
+}
+// An animal hits its bar. The stick starts a little before the tone, so it lands right on it
+const SWING=85;
+function swing(i){const a=document.querySelectorAll('.arm')[i];if(!a)return;a.getAnimations().forEach(x=>x.cancel());const r=a.rest;move(a,[{transform:`rotate(${r}deg)`},{transform:`rotate(${r*1.25}deg)`,offset:.1},{transform:'rotate(0deg)',offset:.3},{transform:`rotate(${r}deg)`}],{duration:SWING/.3,easing:'ease-out'})}
+function music(){
+  const b=show;if(!b||phase!=='band')return;const end=b.list.at(-1)[0],beat=b.s.beat*(b.s.style==='row'?3:2);b.from=performance.now()+120;
+  if(!CALM)document.querySelectorAll('.who').forEach((e,i)=>move(e,[{transform:`rotate(${i%2?2.6:-2.6}deg)`},{transform:`rotate(${i%2?-2.6:2.6}deg)`}],{duration:beat*1000,direction:'alternate',iterations:Math.ceil(end/beat),easing:'ease-in-out'}));
+  after(2600,()=>{if(phase==='band')K.ready()}); // a long song: who has heard enough, can go on
+  const go=()=>{
+    if(show!==b||phase!=='band')return;const now=(performance.now()-b.from)/1000,s=K.out();
+    // The clock of the sound card decides when a tone comes; a tone that is already too late is left out
+    if(s&&!b.zero)b.zero=s.ac.currentTime-now;if(!s)b.zero=0;
+    while(b.n<b.list.length&&b.list[b.n][0]<now+.28){const [t,k,m,v]=b.list[b.n++],when=b.zero+t;
+      if(s&&t>now-.05)k==='bar'?ring(m,v*.92,when):start(s,k,k==='jingle'?0:m,k==='jingle'?0:k==='bass'?48:60,LOUD[k]*v,Math.max(when,s.ac.currentTime));
+      if(k==='bar'){const n=++b.hits||(b.hits=1);after(Math.max(0,(t-now)*1000-SWING),()=>swing(m));after(Math.max(0,(t-now)*1000),()=>{bounce(m);at=n;if(S)dots()})}}
+    b.n<b.list.length?after(70,go):after((end-now+1.1)*1000,finish)};
+  go();
+}
+// A tap while the band plays: that animal makes a little jump, and the music goes on. Only Next stops it
+function cheerOn(i){K.fx('tick',i);const e=document.querySelectorAll('.who')[i]?.firstElementChild;if(e&&!CALM)move(e,[{transform:'none'},{transform:'translateY(-6%) scale(1.02)',offset:.4},{transform:'translateY(0) scale(1.02,.98)',offset:.8},{transform:'none'}],{duration:420,easing:'ease-out'})}
+function jump(x,y){const q=$('stage').getBoundingClientRect();cheerOn([...document.querySelectorAll('.who')].findIndex(e=>K.inside(e,x+q.left,y+q.top)))}
+function finish(){
+  if(phase!=='band')return;phase='end';show=null;later.forEach(clearTimeout);later=[];for(const a of [...moves])a.cancel();at=S?S.notes.length:0;dots();
+  if(!CALM)document.querySelectorAll('.who').forEach((e,i)=>move(e,[0,-5,0,-5,0].map(y=>({transform:`translateY(${y}%)`})),{duration:900,delay:i*70,easing:'ease-in-out'}));
+  K.won();
+}
+function stop(){
+  clearTimeout(idle);later.forEach(clearTimeout);later=[];for(const a of [...moves])a.cancel();moves.clear();fingers.clear();hush();show=null;phase='';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='band'){hush();finish()}});
+
+const LABEL={play:['Play','#e0358a','#a51c61'],star:['Star','#e08a06','#a86203'],lamb:['Lamb','#2f8fe8','#1a66b4'],bells:['Bells','#e6305c','#ad1a40'],boat:['Boat','#109a90','#07605b']};
+K.init({line:true,plain:true,more:'More songs',total:1,title:'Play a Song',host:'fox',music:'off',pickSay:'Pick a song to play!',scene,
+ colors:{bg:'#6a56dd',ray:'#7c69ec',soft:'#efeaff',hill:'#f6dfc2',deep:'#4a35b5',sign:['#ff5476','#ffbf24','#3fc457']},
+ picks:Object.entries(LABEL).map(([k,[label,c,d]])=>({id:k,label,k:c,k2:d,art:art(k),levels:1,total:1})),
+ play(v){id=v;const st=$('stage');st.onpointerdown=down;st.onpointermove=slide;st.onpointerup=st.onpointercancel=up;begin()},
+ // Next in free playing: the band plays what the child made
+ round(again){if(!again&&phase==='band'){hush();finish();return after(650,()=>$('next').click())}!again&&!S&&phase==='play'&&can?band():begin()},fit,
+ leave(){stop();const st=$('stage');st.onpointerdown=st.onpointermove=st.onpointerup=st.onpointercancel=null}});
+$('game').style.background=`url("data:image/svg+xml,${encodeURIComponent(calm)}") 50% 100%/cover no-repeat`;
+}
+</script>
+</body>
+</html>

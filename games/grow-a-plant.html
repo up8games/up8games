@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grow a Plant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+#game{overflow:hidden;background:#a9e5ff}#stage{touch-action:none}
+/* The garden lies under the bar and the round buttons, over the whole screen */
+#game>.bar,#game footer{z-index:1}#game>.bar{position:relative}#game footer{pointer-events:none}#game footer button{pointer-events:auto}body:not(.over) #game footer{position:relative}@media(max-aspect-ratio:12/10){#game footer{position:relative}}
+.line #cap{padding:.24em .85em .32em;border-radius:99px;background:#fff;box-shadow:0 .14em 0 var(--edge)}#cap:empty{visibility:hidden}.line #ask:empty{display:none}.line #ask{--a:max(46px,calc(var(--u)*6));justify-content:center;width:var(--a);height:var(--a);border-radius:50%;background:#fff;box-shadow:0 calc(var(--u)*.45) 0 var(--edge)}.line #ask svg{width:78%}
+#lab{position:absolute;z-index:0}#one{width:calc(var(--u)*100);visibility:hidden}#lab>*{position:absolute;left:0;top:0}.lay{pointer-events:none}
+#sky{z-index:1}#sun{z-index:2}#far{z-index:4}#beam,#bunny{z-index:5}#land{z-index:6}#pot{z-index:7}#pit{z-index:8}#und{z-index:9}#plt{z-index:10}#frt{z-index:11}#glass{z-index:12}.spr{z-index:13;will-change:transform;pointer-events:none}#crumbs{z-index:14}
+#shade,#night{z-index:15;inset:0;width:100%;height:100%;opacity:0}#shade{background:#31436f}#night{background:#1b2068}#twinkle,#moon{z-index:16}#cloud{z-index:17}#bub{z-index:18}#steps{z-index:19}
+/* The thing to use now gets a calm green ring when nothing happens for a while */
+.ringc{display:none;fill:none;stroke:#0f9255}.help .ringc{display:block}.nudge .bod{animation:nudge .6s}
+@keyframes nudge{30%{transform:translateY(-5px)}65%{transform:translateY(2px)}}
+.hopup .bod{animation:hopup .6s}@keyframes hopup{35%{transform:translateY(calc(var(--u)*-1.9))}70%{transform:translateY(calc(var(--u)*.3))}}
+.fly .wing{animation:flap .16s linear infinite alternate;transform-origin:0 0}@keyframes flap{to{transform:scaleY(.45)}}.fly .wing2{animation:flap2 .2s linear infinite alternate}@keyframes flap2{to{transform:scaleX(.3)}}
+/* All steps in a row. The step of now is lifted, and what is done has a tick */
+#steps{display:flex;align-items:center;border-radius:99px;background:#fff;box-shadow:0 calc(var(--u)*.5) 0 var(--edge)}#steps i{position:relative;flex:none;border-radius:50%;transition:transform .3s,opacity .3s}#steps i svg{position:absolute;inset:11%;width:78%;height:78%}#steps i{opacity:.42}#steps .done{opacity:1}
+#steps .now{opacity:1;transform:translateY(-14%) scale(1.34);background:#fff;box-shadow:0 0 0 max(2.5px,calc(var(--u)*.34)) #0f9255}
+#steps b{display:none;position:absolute;right:-4%;bottom:-4%;width:46%;height:46%;border-radius:50%;background:#0f9255}#steps b svg{inset:18%;width:64%;height:64%;fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}#steps .done b{display:block;animation:pop .35s}
+/* What comes next: three pictures in a row */
+.pic{border-radius:calc(var(--u)*2.4);background:#fff;box-shadow:0 calc(var(--u)*.7) 0 var(--edge);padding:calc(var(--u)*.7);z-index:12}.pic svg{width:100%;height:100%;border-radius:calc(var(--u)*1.8);overflow:hidden}.pic.q{display:grid;place-items:center;font:400 10px/1 var(--show);color:#7c5cf0;background:#f2eeff;box-shadow:inset 0 0 0 max(4px,calc(var(--u)*.5)) #b9a5fb}.pic.in{animation:pop .5s}
+.arr{z-index:12;fill:#7c5cf0;stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}
+.choice span{white-space:nowrap}.choice.yes svg{background:#fff}
+#mark{z-index:18}#paws{z-index:13}#mark path,#mark ellipse{fill:none;stroke:#0f9255;stroke-width:1.700;stroke-linecap:round}
+.pier{display:none}@media(max-aspect-ratio:12/10){.pier{display:block}}
+.row[data-n="4"] .plate{font-size:max(19px,calc(var(--u)*2.7))}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="desk"><rect x="-190" y="-360" width="380" height="360"/></clipPath></svg>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T}=Art,{sun,cloud}=Pics;
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,z)=>a+Math.random()*(z-a);
+
+// ---------- Small helpers for numbers and colours
+const clamp=(x,a=0,z=1)=>Math.max(a,Math.min(z,x)),mix=(a,z,t)=>a+(z-a)*t,n2=x=>Math.round(x*100)/100;
+const part=(x,a,z)=>clamp((x-a)/(z-a)),soft=(x,a,z)=>{const t=part(x,a,z);return t*t*(3-2*t)},spring=(x,a,z)=>{const t=part(x,a,z)-1;return t<=-1?0:1+2.3*t*t*t+1.3*t*t};
+const hue=(a,z,t)=>'#'+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(z.slice(i,i+2),16),clamp(t))).toString(16).padStart(2,'0')).join('');
+
+// ---------- A drawing that can grow: a list of parts. Every part is a tag with its attributes, and a fixed drawing (h) or more parts (k)
+const g=(transform,x,a={})=>({t:'g',a:{transform,...a},...(typeof x==='string'?{h:x}:{k:x})}),way=(d,fill,a={})=>({t:'path',a:{d,fill,...a}});
+const flat=l=>l.map(p=>`<${p.t}${Object.entries(p.a).map(([k,v])=>` ${k}="${v}"`).join('')}>${p.k?flat(p.k):p.h||''}</${p.t}>`).join('');
+// A still picture: everything that cannot be seen is left out
+const seen=p=>!(+p.a.opacity===0||p.a.d==='M0 0'||/scale\((0\)|0 |[-\d.]+ 0\))/.test(p.a.transform||'')),pic=l=>flat(l.filter(seen).map(p=>p.k?{...p,k:p.k.filter(seen)}:p));
+const patch=(el,l,old)=>l.forEach((p,i)=>{const e=el.children[i],o=old[i];for(const k in p.a)if(p.a[k]!==o.a[k])e.setAttribute(k,p.a[k]);if(p.k)patch(e,p.k,o.k)});
+const mv=(x,y,s=1,r=0,sy=s)=>`translate(${n2(x)} ${n2(y)})${r?` rotate(${n2(r)})`:''}${s===1&&sy===1?'':` scale(${Math.round(s*1e3)/1e3} ${Math.round(sy*1e3)/1e3})`}`;
+// The same shape with new points: turned, made bigger, moved. This way many small shapes can be one
+const spin=(d,a=0,s=1,x=0,y=0)=>{const c=Math.cos(a*Math.PI/180)*s,q=Math.sin(a*Math.PI/180)*s;let X=0,Y=0;return d.replace(/([MLQCHVZ])([^A-Z]*)/g,(_,k,v)=>{const p=(v.match(/-?(?:\d+\.?\d*|\.\d+)/g)||[]).map(Number);if(k==='H'){p.push(Y);k='L'}if(k==='V'){p.unshift(X);k='L'}let o='';for(let i=0;i<p.length;i+=2){X=p[i];Y=p[i+1];o+=(i?' ':'')+n2(X*c-Y*q+x)+' '+n2(X*q+Y*c+y)}return k+o})},wheel=(n,d,a=0)=>Array.from({length:n},(_,i)=>spin(d,a+i*360/n)).join('');
+// A point on a bent line of four points, and the line itself as a shape that gets thinner: a stalk, a branch, a root. r: how much of it there is
+const on=(p,t)=>{const m=1-t,a=m*m*m,b=3*m*m*t,c=3*m*t*t,d=t*t*t;return[a*p[0][0]+b*p[1][0]+c*p[2][0]+d*p[3][0],a*p[0][1]+b*p[1][1]+c*p[2][1]+d*p[3][1]]};
+function limb(p,w0,w1,r=1,n=10){
+  if(r<.02||w0<.05)return'M0 0';const A=[],B=[];
+  for(let i=0;i<=n;i++){const t=i/n*r,[x,y]=on(p,t),[c,d]=on(p,Math.min(1,t+.02)),[e,f]=on(p,Math.max(0,t-.02)),l=Math.hypot(c-e,d-f)||1,w=mix(w0,w1,i/n)/2,q=-(d-f)/l*w,v=(c-e)/l*w;A.push(n2(x+q)+' '+n2(y+v));B.unshift(n2(x-q)+' '+n2(y-v))}
+  return'M'+A.join('L')+'L'+B.join('L')+'Z';
+}
+
+// ---------- The plants. Foot at 0,0, a hundredth of their highest height is 1. What they know of a moment (q):
+// g: how far it has grown, open: flowers, fr: fruit, for three groups of flowers, wilt: thirsty, sway: to the side, off: fruit that is picked
+const GREEN=['#6ccb54','#46a546','#2f8539'];
+const seedLeaf=P('M0 0C2-4.6 8-6 12-3.6C14.6-1.6 13 2.6 9 3.5C5 4.2 1 2.600 0 0Z','#6fd04f')+P('M0 0Q7 1 13.300-1.200C13 2 11 3 9 3.500C5 4.200 1 2.600 0 0Z','#37993c')+L('M3-1.300Q7-3.600 11-2.700','#c2f0a4',.8);
+// The first two small leaves: folded at first, and then they open
+const first=(x,y,h,z,w=0)=>[-1,1].map(s=>g(`${mv(x,y)} scale(${s} 1) rotate(${n2(mix(-82,-16,soft(h,4,12))+w*58)}) scale(${n2(z*part(h,0,2))})`,seedLeaf));
+
+// The sunflower
+const sunLeaf=P('M0 0C1-7.500 7-12 13.500-9.500C18-8 21-3 25.500 0C20 4.500 15 9 9 9C4 9 0 5.500 0 0Z',GREEN[0])+P('M0 0Q13 1.800 25.500 0C20 4.500 15 9 9 9C4 9 0 5.500 0 0Z',GREEN[1])+L('M-4 1.500L0 0Q13 1.800 22 .3',GREEN[2],.9)+L('M6.500 .7L10-5.200M12.500 1L16-3.800M7 .7L9.500 5.200M12.800 1L15.500 4.400',GREEN[2],.6,'opacity=".65"');
+const dots=(a,z,f)=>{let d='';for(let i=a;i<z;i++){const r=.97*Math.sqrt(i+.4),t=i*2.39996;d+=f(r*Math.cos(t),r*Math.sin(t),Math.cos(t),Math.sin(t))}return d};
+const RING=[[50,78],[24,50],[0,24]],FLORET=RING.map(([a,z])=>P(dots(a,z,(x,y)=>`M${n2(x-.46)} ${n2(y)}a.46 .46 0 1 0 .92 0a.46 .46 0 1 0-.92 0Z`),'#e9a53f')),
+ KERNEL=RING.map(([a,z])=>{const d=dots(a,z,(x,y,c,s)=>`M${n2(x-c*.34)} ${n2(y-s*.34)}L${n2(x+c*.4)} ${n2(y+s*.4)}`);return L(d,'#2b2040',1.18)+L(d,'#f3ead6',.3)}),
+ PIT=RING.map(([a,z])=>P(dots(a,z,(x,y)=>`M${n2(x-.5)} ${n2(y)}a.5 .5 0 1 0 1 0a.5 .5 0 1 0-1 0Z`),'#6b3a14'));
+const petal=l=>[`M-2.300-6C-4.400-11-2.700-${l-3.500} 0-${l}C2.700-${l-3.500} 4.400-11 2.300-6Z`,`M0-9V-${l-5}`],petals=(f,i)=>{const[l,c,k]=[[20,'#f6a90e','#dd8a05'],[18,'#ffcd32','#f4ab12']][i],[a,b]=petal(l);return P(f(a,i),c)+L(f(b,i),k,.7,'opacity=".8"')},PETAL=[0,1].map(i=>petals(d=>d,i)),PETALS=[0,1].map(i=>petals(d=>wheel(15,d,i*12),i));
+const SEPALS=P(wheel(9,'M-3.400 0C-4-6-2-11 0-13.500C2-11 4-6 3.400 0Z',14),GREEN[1]),BUDLEAF=P('M0-.6C-3.600-2.600-4-6.400-2.600-9.600C-1.200-8.800-.4-8.600 0-8.600S1.200-8.800 2.600-9.600C4-6.400 3.600-2.600 0-.6Z','#3c9340')+P('M0-.6C-3.600-2.600-4-6.400-2.600-9.600C-1.600-8.800-.8-8.600-.3-8.600C.6-6 .8-3 0-.6Z',GREEN[0]);
+const SUNLEAF=[[13,1,.74],[22,-1,.86],[31,1,.9],[40,-1,.84],[49,1,.7],[58,-1,.54]];
+function sunflower({g:q,open=0,fr=[0,0,0],wilt=0,sway=0,off=[],still}){
+  const h=75*q,w=mix(1.2,3.700,q),bud=mix(.3,1,soft(q,.55,.97))*soft(q,.34,.5),lean=mix(.5,1,q),p=[[0,1],[1.800*q+sway*2,-h/3],[-3*q-sway*3-wilt*3*lean,-h*2/3-wilt*2],[sway*7+wilt*13*lean,-h*(1-wilt*.13)]],[tx,ty]=p[3];
+  const leaf=SUNLEAF.map(([y,s,z],i)=>{const at=Math.min(y,h*.96),[x]=on(p,at/Math.max(h,1)),k=z*soft(h,Math.max(y-3,20),Math.max(y+17,40));return g(`${mv(x,-at*(1-wilt*.05))} scale(${s} 1) rotate(${n2(mix(-50,-20+i*1.500,soft(h,Math.max(y,20),Math.max(y+18,40)))+wilt*58+sway*s*5)}) translate(${n2(4*k)} ${n2(-1.500*k)}) scale(${n2(k)})`,sunLeaf)});
+  const fy=Math.min(h,mix(h,12,soft(q,.25,.5))),[fx]=on(p,fy/Math.max(h,1));
+  return[...first(fx,-fy,h,mix(.5,1.250,soft(h,2,16))*(1-soft(q,.3,.7)*.62),wilt),...leaf,way(limb(p,w,w*.72,+(q>.02)),GREEN[1]),way(limb(p.map(([x,y])=>[x-w*.17,y]),w*.5,w*.34,+(q>.02)),GREEN[0]),
+   g(mv(tx,ty,bud,wilt*44+sway*7),sunHead({open,fr,off,still}))];
+}
+const sunHead=({open=1,fr=[0,0,0],off=[],still})=>[
+    g(mv(0,0,mix(.62,1,soft(open,0,.45))),SEPALS),
+    ...still&&open===1?PETALS.map(x=>g('',x)):[0,1].flatMap(k=>[...Array(15)].map((_,i)=>{const s=spring(open,.06+k*.1+(i*7%15)*.02,.5+k*.1+(i*7%15)*.02);return g(`rotate(${i*24+k*12}) scale(${n2(mix(.4,1,s))} ${n2(s)})`,PETAL[k])})),
+    g(mv(0,0,mix(.62,1,soft(open,0,.6))),E(0,0,9.700,9.700,'#6f3c17')+E(-.4,-.4,8.800,8.800,'#8a4d1e')),
+    ...RING.map((_,i)=>g(mv(0,0),FLORET[i],{opacity:n2(soft(open,.5,.9)*(1-soft(fr[i],.1,.8)))})),...RING.map((_,i)=>g(mv(0,0),PIT[i],{opacity:off[i]?1:0})),...RING.map((_,i)=>g(mv(0,0),KERNEL[i],{opacity:off[i]?0:n2(soft(fr[i],.1,.8))})),
+    g(mv(0,0,1-soft(open,.1,.42)),E(0,0,8.600,8.600,GREEN[1])+E(-.5,-.5,7.700,7.700,'#57b54c')),g(mv(0,0,(1-soft(open,.25,.5))*mix(.5,1,soft(open,0,.2))),E(0,0,3.800,3.800,'#ffcd32')),
+    ...[...Array(8)].map((_,i)=>g(`rotate(${i*45}) translate(0 ${n2(-mix(0,8.500,soft(open,0,.45)))}) scale(${n2(1-soft(open,.16,.5))})`,BUDLEAF))];
+
+// The strawberry plant
+const scallop=(l,w,n=6)=>{const at=i=>{const t=i/n;return[Math.sin(Math.PI*t**.74)*w/2*(1-.1*t),-l*t]},side=s=>Array.from({length:n},(_,i)=>{const j=s>0?i:n-i,k=s>0?i+1:n-i-1,[x0,y0]=at(j),[x,y]=at(k);return`Q${n2(s*(Math.max(x0,x)+1.300))} ${n2(mix(y0,y,s>0?.62:.38))} ${n2(s*x)} ${n2(y)}`});return[`M0 0${side(1).join('')}${side(-1).join('')}Z`,`M0 0${side(1).join('')}Z`]};
+const BL=scallop(15,12.500),berryLeaf=(f,z)=>P(f(BL[0]),'#63c452')+P(f(BL[1]),'#419d45')+L(f('M0 0V-12.500'),GREEN[2],.8*z)+L(f('M0-3.500L3.300-6.200M0-7L3-9.800M0-3.500L-3.300-6.200M0-7L-3-9.800'),GREEN[2],.55*z,'opacity=".7"'),triple=berryLeaf(d=>spin(d,-76,.92)+spin(d,76,.92),.92)+berryLeaf(d=>d,1);
+const whiteFlower=P(wheel(5,'M0 0L-1.700-7.500L1.700-7.500Z',36),GREEN[1])+[0,1,2,3,4].map(i=>P(spin('M0 0C-5.400-2.500-4.600-8.300 0-8.300C4.600-8.300 5.400-2.500 0 0Z',i*72),'#dfe3f5')+P(spin('M0 0C-5-2.500-4.600-7.800-.4-7.900C3.800-8 4.200-2.700 0 0Z',i*72),'#fff')).join('')+E(0,0,2.600,2.600,'#f2a50f')+E(-.3,-.3,2.100,2.100,'#ffd23c');
+const CAP=P('M0 2.200C-2 4.800-5.500 5.200-7.200 3.400C-5.800 2.600-4.800 1.400-4 .2C-5.200-.6-5.600-1.600-5.400-2.800C-3-2.800-1.200-2 0-.8C1.200-2 3-2.800 5.400-2.800C5.600-1.600 5.200-.6 4 .2C4.800 1.400 5.800 2.600 7.200 3.400C5.500 5.200 2 4.800 0 2.200Z',GREEN[1])+P('M0 1.200C-2 3.600-5 4-6.400 3.100C-5.200 2.300-4.400 1.200-3.700 0C-4.600-.8-5-1.600-4.900-2.500C-2.800-2.400-1.200-1.800 0-.8C.8 0 .8 .6 0 1.200Z',GREEN[0]);
+const berrySkin=P('M0 1.500C5.200-1.200 8.800 1.400 8.200 6.600C7.600 11.800 3 16.600 0 18C-3 16.600-7.600 11.800-8.200 6.600C-8.800 1.400-5.200-1.200 0 1.500Z'.replace(/^/,''),'currentColor')+P('M8.200 6.600C7.600 11.800 3 16.600 0 18C-1.600 17.200-3.600 15.600-5.200 13.400C1 14 5.600 9 5.400 .4C7.600 1 8.600 3.400 8.200 6.600Z','#5a0a2e','opacity=".2"')+L('M-4.600 5.200V6M-1.400 7.400V8.200M2.200 5V5.800M5 8V8.800M-3.800 10.400V11.200M1.600 10.800V11.600M-.8 14V14.800M-6.300 8.600V9.300M3.500 13.300V13.900','#ffe9a0',.95)+L('M-6.200 5.400Q-6.200 2.600-4.300 2','#fff',1.300,'opacity=".7"');
+const LEAVES=[[-6,36,.06],[21,34,.16],[-31,35,.26],[45,32,.4],[-54,32,.48],[8,26,.62],[-15,24,.68]],BERRIES=[[-33,-25,0],[32,-26,1],[2,-22,2],[-17,-17,0],[19,-16,1]];
+const BIG=1.24,ripe=t=>t<.45?hue('#a9da62','#ffe7c0',t/.45):hue('#ffe7c0','#f0324c',(t-.45)/.55);
+function strawberry({g:q,open=0,fr=[0,0,0],wilt=0,sway=0,off=[]}){
+  const h=18*soft(q,0,.24),z=mix(.5,1,q),leaf=LEAVES.map(([a,l,t],i)=>{const s=soft(q,.16+t*.72,.46+t*.72),r=(a+Math.sign(a)*wilt*(24+i*2)+sway*7)*Math.PI/180,m=l*s*z*(1-wilt*.1),e=[Math.sin(r)*m,-Math.cos(r)*m-1];return{s,e,p:[[0,1],[Math.sin(r*.3)*m*.4,-m*.42],[Math.sin(r*.72)*m*.74,-Math.cos(r*.72)*m*.78],e],a:a*.72+Math.sign(a)*wilt*52+sway*9}});
+  const stalk=BERRIES.map(([x,y,k],i)=>{const s=soft(q,.74+i*.02,.96),f=part(fr[k],.1,1),e=[x*s+sway*3,mix(-2,y+f*3+wilt*6,s)];return{s,f,e,p:[[0,0],[x*.25*s,-26*s],[x*.86*s,Math.min(-27,y-9)*s],e],i,k}});
+  return[g(mv(0,0,mix(1,BIG,soft(q,.1,.7))),[...first(wilt*6,-h*(1-wilt*.1),h,mix(.5,1.250,soft(h,2,16))*(1-soft(q,.3,.56)),wilt),way(limb([[0,1],[0,-h*.35],[-wilt*3,-h*.8],[wilt*6,-h*(1-wilt*.1)]],1.600,1.300),GREEN[1],{opacity:q>.6||q<.02?0:1}),
+   ...[6,5,4,3,2,1,0].flatMap(i=>{const l=leaf[i];return[way(limb(l.p,1.900*z,1.200*z),i%2?'#4fae4b':'#7ccf5d',{opacity:l.s?1:0}),g(mv(l.e[0],l.e[1],l.s*z*mix(.9,1,q),l.a),triple)]}),
+   ...stalk.map(({s,p})=>way(limb(p,1.300,1),'#8ed467',{opacity:s?1:0})),...stalk.flatMap(({s,f,e,i,k})=>{const o=spring(open,i*.1,.5+i*.1)*(1-soft(fr[k],.05,.3)),b=off[i]?0:soft(fr[k],.08,.25)*mix(.34,.94,soft(f,.1,1));return[g(mv(e[0],e[1],b,sway*-6),[g('',berrySkin,{color:ripe(f)}),g('',CAP)]),g(mv(e[0],e[1],o*1.050,i*17),whiteFlower),g(mv(e[0],e[1],s*(1-soft(open,i*.1,.3+i*.1))),E(0,0,2.400,2.800,GREEN[0]))]})])];
+}
+
+// The apple tree
+const pinkFlower=[0,1,2,3,4].map(i=>P(spin('M0 0C-4.600-1.800-4.200-6.800 0-6.800C4.200-6.800 4.600-1.800 0 0Z',i*72),'#ffb9d2')+P(spin('M0 0C-4.300-1.800-4.100-6.300-.4-6.400C3.300-6.500 3.600-2.100 0 0Z',i*72),'#fff2f7')).join('')+E(0,0,1.900,1.900,'#f2a50f')+E(-.2,-.2,1.500,1.500,'#ffd23c');
+const AP='M0-18C-14-30-40-24-39 4C-38 28-20 44-8 40C-2 38 2 38 8 40C20 44 38 28 39 4C40-24 14-30 0-18Z',appleSkin=P(AP,'currentColor')+P('M8 40C20 44 38 28 39 4C39.500-8 35-16 28-21C32 4 18 30-12 40C-4 38 2 38 8 40Z','#5a0a2e','opacity=".22"')+L('M0-18C-1-28 2-36 6-41','#6b3a16',6)+P('M5-30C11-44 24-45 33-41C29-29 17-23 5-30Z','#58b947')+L('M-27 2C-28-8-23-14-16-16','#fff',7,'opacity=".7"');
+const BLOB=[[-29,6,13],[29,5,13],[-20,-9,15.500],[20,-10,15.500],[0,-16,17.500],[-12,8,16],[13,8,16],[0,-2,19]],TICKS='M-24-6q3-4 7-3M-30 7q3-3 6-2M-9-20q3-4 7-3M7-9q3-4 7-3M18-16q3-4 7-3M-12 3q3-4 7-3M27 3q3-3 6-2M9 11q3-4 7-3M-20 15q3-3 6-2M-3 17q3-3 6-2';
+const APPLES=[[-25,-5,0],[23,-9,1],[1,-22,2],[-12,11,0],[14,9,1],[-1,-3,2]],BLOOMS=[[-33,7,0],[-16,-17,0],[-20,14,0],[32,6,1],[14,-22,1],[22,14,1],[-9,-27,2],[9,-10,2],[-10,-9,2],[2,10,2]];
+function apple({g:q,open=0,fr=[0,0,0],wilt=0,sway=0,off=[]}){
+  const t=soft(q,.3,1),h=mix(18*soft(q,0,.22),44,soft(q,.26,1)),w=mix(1.500,9.500,t**1.400),k=mix(.34,1,t)*spring(q,.3,.5),bark=hue('#58b04c','#a5683a',part(q,.3,.52)),dark=hue('#46a546','#80491f',part(q,.3,.52)),cx=sway*4+wilt*2,bend=wilt*6*(1-soft(q,.3,.5)),cy=-h-17*k,a=hue('#63c553','#a9bd57',wilt*.8),d=hue('#3c9a48','#7f9440',wilt*.8);
+  const p=[[0,1],[.6,-h*.4],[-.6+sway-bend*.5,-h*.8],[mix(cx*.7,bend,bend&&1),(-h-6*k)*(1-bend*.016)]],twig=(x,y,f)=>[[0,-h*f],[x*.3,-h*f-4*k],[x*.7,-h*f-8*k],[x,cy+y*k]];
+  const place=([x,y])=>[cx+x*k*(1+sway*.01),cy+y*k+wilt*Math.abs(x)*.16];
+  return[way(limb(p,w,w*.5,+(q>.02)),dark),way(limb(p.map(([x,y])=>[x-w*.15,y]),w*.58,w*.3,+(q>.02)),bark),way(`M${n2(-w*.95)} 1.500Q${n2(-w*.5)} ${n2(-w*.3)} ${n2(-w*.3)} ${n2(-w)}H${n2(w*.3)}Q${n2(w*.5)} ${n2(-w*.3)} ${n2(w*.95)} 1.500Z`,bark,{opacity:t>.25?1:0}),
+   ...first(bend||cx*.5,-h*(1-bend*.016),h,mix(.5,1.250,soft(h,2,16))*(1-soft(q,.28,.42)),wilt),
+   way(limb(twig(-20*k,6,.72),w*.42,w*.2),dark,{opacity:t>.1?1:0}),way(limb(twig(20*k,5,.66),w*.42,w*.2),dark,{opacity:t>.1?1:0}),
+   ...BLOB.map(([x,y,r])=>{const c=place([x,y]);return g(mv(c[0]+1.300*k,c[1]+1.900*k,k*r/10),E(0,0,10,10,'currentColor'),{color:d})}),
+   ...BLOB.map(([x,y,r])=>{const c=place([x,y]);return g(mv(c[0]-.3*k,c[1]-.5*k,k*(r-1)/10),E(0,0,10,10,'currentColor'),{color:a})}),
+   g(mv(cx,cy+wilt*2,k),[[-20,-13,8.500],[0,-21,10],[21,-14,8],[-12,4,8],[11,3,8],[-30,3,6]].map(([x,y,r])=>E(x-2,y-2,r,r*.86,'currentColor','opacity=".55"')).join('')+L(TICKS,'#3c9a48',1.300,'opacity=".6"'),{color:hue('#86d969','#c6d274',wilt*.8)}),
+   ...BLOOMS.map(([x,y,i],j)=>{const c=place([x,y]);return g(mv(c[0],c[1],k*.86*spring(open,j*.05,.45+j*.05)*(1-soft(fr[i],.05,.35)),j*31),pinkFlower)}),
+   ...APPLES.map(([x,y,i],j)=>{const c=place([x,y]),f=part(fr[i],.1,1),b=off[j]?0:soft(fr[i],.08,.25)*mix(.07,.19,soft(f,.1,1));return g(mv(c[0],c[1]+1,b*k),appleSkin,{color:ripe(f)})}),
+   ...APPLES.map(([x,y,i],j)=>{const c=place([x,y]);return g(mv(c[0],c[1],k*1.150*spring(open,j*.06,.5+j*.06)*(1-soft(fr[i],.05,.3)),j*47),pinkFlower)})];
+}
+
+// ---------- Under the ground: the seed, the white shoot and the roots
+const SEED={sunflower:P('M0-6C4-3.500 4.800 2 0 6C-4.800 2-4-3.500 0-6Z','#221936')+P('M-.5-5.600C3-3.400 3.600 1.600-.4 5.200C-4.300 1.600-3.700-3.400-.5-5.600Z','#3a2d5c')+L('M-1.900-2.400Q-2.500 .6-1.300 3M.9-3Q1.600 .5 .6 3.400','#fff6e0',.9),
+ strawberry:T(0,0,1.300,P('M0-4C2.900-1.800 3.400 2.200 0 4C-3.400 2.200-2.900-1.800 0-4Z','#c9852a')+P('M-.3-3.600C2-1.700 2.400 1.800-.4 3.400C-3 1.800-2.600-1.700-.3-3.600Z','#f0bb55')+L('M-1.300-.4Q-1.400 1-.7 1.900','#fff',.7,'opacity=".7"')),
+ apple:P('M0-5.600C2.600-2.600 4.800 2.400 1.600 4.900C.6 5.500-.6 5.500-1.600 4.900C-4.800 2.400-2.600-2.600 0-5.600Z','#4f2510')+P('M-.5-4.900C1.800-2.200 3.400 2 .9 4.300C.2 4.800-.9 4.800-1.700 4.200C-4.200 2-2.500-2.400-.5-4.900Z','#8a4a22')+L('M-2.200 1.800Q-2.400 0-1.400-1.600','#fff',.8,'opacity=".6"')};
+const DEEP=13,ROOT={sunflower:[[[0,0],[1,7],[-1.500,14],[0,24],2.800,0],[[0,2],[-6,3],[-12,5],[-18,11],1.500,.3],[[0,4],[6,5],[13,8],[19,14],1.500,.38],[[0,8],[-5,10],[-9,14],[-12,21],1.300,.5],[[0,10],[5,12],[8,16],[11,22],1.300,.55],[[-9,4],[-12,8],[-15,8],[-20,9],.8,.65],[[9,6],[13,7],[17,7],[22,9],.8,.68]],
+ strawberry:[[[0,0],[-1,8],[1,14],[0,23],1.600,0],[[0,0],[-5,5],[-12,6],[-19,11],1.400,.18],[[0,0],[6,5],[12,6],[20,12],1.400,.24],[[0,0],[-4,8],[-9,12],[-12,20],1.400,.34],[[0,0],[4,8],[10,12],[13,20],1.400,.4],[[0,0],[-2,9],[-6,15],[-6,23],1.200,.5],[[0,0],[3,9],[6,15],[7,23],1.200,.55]],
+ apple:[[[0,0],[.5,8],[-1,15],[0,24],4,0],[[0,0],[-8,3],[-15,4],[-24,12],3.200,.25],[[0,0],[8,3],[16,5],[25,13],3.200,.32],[[0,2],[-5,8],[-9,13],[-12,22],2.400,.45],[[0,2],[5,8],[10,13],[13,22],2.400,.5],[[-13,4],[-16,10],[-20,14],[-21,20],1.400,.62],[[14,5],[17,10],[20,14],[22,21],1.400,.66]]};
+function under(kind,{g:q,root=0,shoot=0,seed=1}){
+  const old=soft(q,.3,.95),w=mix(1.300,kind==='apple'?8.800:kind==='strawberry'?5:3.600,old),z=mix(.62,1,soft(q,.1,.8)),top=mix(DEEP,kind==='sunflower'?5:3,old),stem=[[0,top+1],[.6*(1-old),top*.66],[-.5*(1-old),top*.33],[0,-1]];
+  const r=ROOT[kind].map(([a,b,c,d,t,s])=>[[a,b,c,d].map(([x,y])=>[x*mix(.7,1,root),top+y*mix(.8,mix(1,1.160,old),root)]),t*z,part(root,s,s+.38)]);
+  return[...r.map(([p,t,f])=>way(limb(p,t*1.150,t*.3,f),'#d9bb84')),...r.map(([p,t,f])=>way(limb(p.map(([x,y])=>[x-t*.1,y-t*.06]),t*.66,t*.16,f),'#fbeecb')),
+   way(limb(stem,w*.8,w,shoot),kind==='apple'?hue('#dfe6a8','#80491f',part(q,.3,.52)):hue('#cfdc94',GREEN[1],part(q,.35,.8))),way(limb(stem.map(([x,y])=>[x-w*.15,y]),w*.44,w*.5,shoot),kind==='apple'?hue('#f3f6cf','#a5683a',part(q,.3,.52)):hue('#eef4c4',GREEN[0],part(q,.35,.8))),
+   g(mv(0,DEEP,1-soft(q,.3,.62)*.999,root?-16:0),SEED[kind],{opacity:seed?n2(1-soft(q,.3,.6)):0})];
+}
+const PLANT={sunflower,strawberry,apple};
+// A small leafy plant far away, and a bed full of them
+const tuft=(()=>{const l=[[-70,9,.66],[70,9,.66],[-35,12,.82],[35,12,.82],[0,13,.94]],f=d=>l.map(([a,m,s])=>spin(d,a*.9,s,Math.sin(a*Math.PI/180)*m,-Math.cos(a*Math.PI/180)*m)).join('');return L(l.map(([a,m])=>`M0 0Q0 ${n2(-m*.6)} ${n2(Math.sin(a*Math.PI/180)*m)} ${n2(-Math.cos(a*Math.PI/180)*m-1)}`).join(''),'#58b04c',1.800)+P(f('M0 2C-7-2-7-12 0-18C7-12 7-2 0 2Z'),'#5cbd50')+P(f('M0 2C7-2 7-12 0-18Z'),'#3d9a45')})();
+
+// ---------- Things to work with. 0,0 is the point that they stand on, or turn around
+const shovel=R(-1.800,-43,3.600,28,1.800,'#b8733a')+R(-1.800,-43,2.400,28,1.200,'#dd9656')+P('M-7-50.500Q-7-53.500-4.200-53.500H4.200Q7-53.500 7-50.500C7-46 4.400-42.300 1.800-40.500H-1.800C-4.400-42.300-7-46-7-50.500ZM-3.700-50.200C-3.500-47.600-2-45.400 0-44.300C2-45.400 3.500-47.600 3.700-50.200Z','#d12c49','fill-rule="evenodd"')+L('M-5.300-50.500Q-5.100-47-2.700-44','#ff8095',1.100)
+ +P('M-7.500-17H7.500V-7C7.500-3 3.500 .6 0 2.400C-3.500 .6-7.500-3-7.500-7Z','#7f8fb3')+P('M-7.500-17H5.300V-7.500C5.300-3.800 2.400-.6-.8 1.300C-4 0-7.500-3.400-7.500-7Z','#b7c4dd')+R(-3.400,-19.500,6.800,4.500,1.500,'#62729a')+L('M-4.400-13.500V-7.500','#fff',1.500,'opacity=".8"');
+const can=L('M9-14.500C21-17 23.500-3.500 11.500-2.500','#1c62b5',3.800)+L('M9-15C20-17 21.500-4.500 11.500-3.400','#5db0ff',1.500)+P('M-9-2.500L-25-16.500L-21.500-20.500L-7.500-11Z','#1c62b5')+P('M-9-4.500L-25-17.500L-22.400-20.500L-7.500-11.500Z','#3f9bff')+T(-24.600,-20.200,1,E(.6,.6,6.300,3.100,'#1c62b5')+E(0,0,6.100,2.900,'#8cc8ff')+[-3.600,-1.200,1.200,3.600].map(x=>E(x,0,.6,.6,'#1c62b5')).join(''),-46)
+ +L('M-8-17C-7-27.500 7-27.500 8-17','#1c62b5',3.400)+L('M-8.400-17C-7.400-27 6.400-27.200 7.600-17.600','#5db0ff',1.300)+P('M-11-17H11L12.800-.5Q13 2.500-0 2.500T-12.800-.5Z','#1c62b5')+P('M-11-17H8.600L10.200-1.200Q10 1-1.600 1T-12.700-1.200Z','#3f9bff')+P('M-11.900-9H11.900L12.400-4.600H-12.400Z','#ffcd32')+P('M9.300-9H11.900L12.400-4.600H9.700Z','#f2a50f')+E(0,-17,11,2.700,'#144c90')+E(-.3,-17.300,10.200,2,'#0f3a70')+L('M-8.400-13.500L-8.800-11.400','#fff',1.500,'opacity=".7"');
+// A small picture of what every plant gives, 20 x 20
+const LOGO={sunflower:T(0,0,.52,pic(sunHead({open:1,still:1}))),strawberry:T(0,-9.500,1.080,`<g color="#f0324c">${berrySkin}</g>${CAP}`),apple:T(0,1,.245,`<g color="#f0324c">${appleSkin}</g>`)};
+const packet=k=>{const z='L-9.500-32.500L-7-31L-4.500-32.500L-2-31L.500-32.500L3-31L5.500-32.500L8-31L10.500-32.500L12.500-31';return P(`M-12.500-31${z}V0Q12.500 2 10.500 2H-10.500Q-12.500 2-12.500 0Z`,'#d7b878')+P('M-12.500-31L-9.500-32.500L-7-31L-4.500-32.500L-2-31L.5-32.500L3-31L5.500-32.500L8-31L10.300-32V-1.500Q10.300 0 8.500 0H-10.500Q-12.500 0-12.500-2Z','#fff3d3')+P('M-12.500-27.500H10.300V-22.500H-12.500Z',{sunflower:'#3f9bff',strawberry:'#3fbf57',apple:'#ff8420'}[k])+P('M10.300-27.500H12.500V-22.500H10.300Z','#2b1a5a','opacity=".22"')+T(-1,-11.300,.96,LOGO[k])};
+// The basket: the back, what lies in it, and the front
+const basketBack=L('M-15-13C-13-36 13-36 15-13','#a9692f',3.800)+L('M-15.400-13C-13.400-35 12.400-35.400 14.500-14','#e0a45a',1.400)+E(0,-13,18,4.600,'#8a5426'),basketFront=P('M-18-13Q0-6 18-13L14.500 0Q14 2.500 0 2.500T-14.500 0Z','#a9692f')+P('M-18-13Q0-6 18-13L17.400-10.500Q12 .2-1.500 .8T-14.800-1.500Z','#d99a52')+L('M-15.800-6Q0 .6 15.800-6M-14.600-1.600Q0 3.600 14.400-1.600','#a9692f',1.100)+L('M-10.500-10.700L-8.600 1M-3.500-9.700L-3 2M3.500-9.700L3 2M10.500-10.700L8.600 1','#a9692f',1)+L('M-18-13Q0-6 18-13','#efbd7c',2.200);
+const beeArt=`<g class="wing">${E(1,-8.500,4.600,7.200,'#cfeeff','transform="rotate(-24)" opacity=".95"')+E(6.500,-7.500,4.200,6.400,'#b6e2fa','transform="rotate(14)" opacity=".95"')}</g>`+P('M10.500 1.500L15 .2L11 4.500Z','#2b1a5a')+E(1.500,2,10.500,7.600,'#e59b14')+E(1,1.500,9.900,7,'#ffd23c')+`<clipPath id="bb"><ellipse cx="1.500" cy="2" rx="10.500" ry="7.600"/></clipPath><g clip-path="url(#bb)">${R(-1.500,-8,3.600,20,0,'#3b2a66')+R(5.200,-8,3.600,20,0,'#3b2a66')}</g>`+E(-8.600,.6,6,5.900,'#e59b14')+E(-9,.2,5.500,5.400,'#ffd23c')+L('M-11.500-4.600Q-13.400-8-15.800-7.600M-8.200-5.200Q-8.800-9.200-11.200-9.800','#3b2a66',.9)+E(-15.800,-7.600,1,1,'#3b2a66')+E(-11.300,-9.900,1,1,'#3b2a66')+E(-11,-.4,1.300,1.700,'#2b1a5a')+E(-11.400,-1,.5,.5,'#fff')+L('M-11.600 2.800Q-10 4.200-8.200 3','#2b1a5a',.8)+E(-7.300,1.900,1.400,1,'#ff8a7a','opacity=".8"');
+const flutter=i=>{const [a,b]=[['#ff8fb5','#e8548a'],['#ffb347','#ee8420']][i];return`<g class="wing2">${[1,-1].map(s=>`<g transform="scale(${s} 1)">`+P('M0-1C2-7 7-9 8.500-6.500C9.500-3.500 5 .5 0 1Z',a)+P('M0 .5C4 0 7 1.500 6.300 4C5.500 7 1.500 5 0 2Z',b)+E(6,-5.200,1.300,1.300,'#fff','opacity=".8"')+'</g>').join('')}</g>`+L('M0-3Q.6-6.500 2.600-7.800M0-3Q-.6-6.500-2.600-7.800','#3b2a66',.6)+R(-.9,-3.600,1.800,8.400,.9,'#3b2a66')};
+const cloudArt=P('M-50 20C-74 20-76-10-52-13C-54-42-14-48-2-26C14-46 50-36 46-10C70-10 72 20 48 20Z','#b3c0da')+P('M-50 15C-70 15-72-9-50-12C-52-38-14-44-3-22C12-42 45-33 41-9C63-10 64 15 44 15Z','#e9eff9')+L('M-42-16C-41-27-32-33-24-32','#fff',5,'opacity=".9"');
+const moonArt=E(1.500,1.500,27,27,'#e9c978')+E(0,0,26,26,'#fff0bb')+E(13,-12,4.600,4.600,'#f3dc98')+E(-15,12,3.400,3.400,'#f3dc98')+E(8,16,2.600,2.600,'#f3dc98')+L('M-13-3Q-9 1.500-5-3M5-3Q9 1.500 13-3','#8a6a2c',2.300)+L('M-4 7Q0 10.500 4 7','#8a6a2c',2.200);
+const blob=(x,pal='#dbe6f7')=>P('M-13 4C-19 2-19-7-12-9C-11-16-1-17 3-13C9-17 17-12 15-5C19-1 16 7 9 7C5 11-3 11-7 8C-10 9-13 7-13 4Z',pal)+P('M-13 2.800C-18 1-18-7-12-9C-11-16-1-17 3-13C9-17 16-12 14-6C17.500-2 15 5.500 8 5.500C4 9.400-3 9.400-7 6.600C-10 7.600-13 6-13 2.800Z','#fff')+E(14.500,12.500,2.900,2.700,'#fff')+E(20.500,17,1.800,1.700,'#fff')+x;
+const SUNNY=T(50,50,1.040,sun(0,0,1)),dropOf=(x,y,z)=>T(x,y,z,T(-50,-50,1,Pics.D['💧'])),DIRT=P('M6 78C14 56 26 50 36 38C44 28 60 28 68 40C78 52 88 58 94 78Q96 86 86 86H14Q4 86 6 78Z','#7d4a26')+P('M6 76C14 55 26 49 36 37C43 29 56 29 63 40C72 52 82 58 88 76Q89 82 80 82H14Q4 82 6 76Z','#a9713f')+E(40,56,4,3,'#7d4a26')+E(60,66,4.600,3.200,'#7d4a26')+E(28,70,3.600,2.600,'#c9935c')+E(52,46,3,2.300,'#c9935c')+E(74,72,3.400,2.400,'#c9935c');
+
+// ---------- Places on the screen. In the garden everything is counted in hundredths of the highest plant, from the foot of the plant
+let W=0,H=0,u=10,tall=false,X={s:4,x:0,y:0},mode='grow',kind='sunflower',lv=1,S=null;
+const fresh=()=>({g:0,open:0,fr:[0,0,0],wilt:0,sway:0,off:[],root:0,shoot:0,seed:0,pit:0,fill:0,heap:0,wet:0,soil:1,pat:0,day:0,moon:-1,night:0,shade:0,beam:0});
+function layout(){
+  const st=$('stage').getBoundingClientRect(),gm=$('game').getBoundingClientRect(),top=st.top-gm.top,lab=$('lab');W=gm.width;H=gm.height;
+  lab.style.cssText=`left:${gm.left-st.left}px;top:${-top}px;width:${W}px;height:${H}px`;tall=matchMedia('(max-aspect-ratio:12/10)').matches;u=$('one').getBoundingClientRect().width/100;
+  const cards=mode==='need'||mode==='next',row=tall?Math.max(52,10*u):0;X={top};
+  if(cards){const h=st.height,deep=mode==='need'?36:0;X.table=top+h-(tall?1*u:.2*u);X.s=mode==='need'?Math.min(h/((kind==='strawberry'?[46,46,47,49,51]:[46,50,58,68,78])[Math.min(K.stars,4)-(S?.won||0)]+deep),W/116):4;X.x=W/2;X.y=X.table-deep*X.s;
+    if(mode==='next'){const gap=tall?4.600*u:6.500*u,a=top+1*u,w=Math.min((X.table-a-.4*u)*.84,(W-3*u-2*gap)/3,W*.3),z=Math.min(w*(tall?1.450:1.190),X.table-a-.4*u);X.trio={w,h:z,gap,x:W/2-1.500*w-gap,y:X.table-z}}}
+  else{
+    const line=W-31.5*u>58*u,q=line?Math.min(5.500*u,(W-31.5*u)/13):Math.min((W-3.500*u)/12.600,6*u),ph=q*1.420,y=line?H-2*u-(tall?Math.max(5.500*u,ph/2+.4*u):5.2*u)-ph/2:H-2*u-row-1.800*u-ph;X.row={q,y,h:ph};
+    const low=mode==='grow'?H-y+.5*u:tall?row+3.500*u:1.800*u,free=H-top-low;X.s=Math.min(free/(96+36),W/122);X.x=W/2;X.y=top+96.500*X.s+(free-132*X.s)*.62;
+  }
+  X.half=W/2/X.s;X.z=mode==='need'?.78:mode==='grow'&&kind==='strawberry'&&X.half<68?.86:1;X.side=Math.min(47,X.half-18);X.sx=W-(tall?11.500*u:16*u);X.sy=top+(tall?8.500:7.400)*u;
+  X.bun={x:X.trio?X.trio.x>16*u?X.trio.x/2:-99*u:Math.max(tall?10.500*u:13*u,Math.min(20*u,X.x-76*X.s)),y:cards?X.table-.9*u:X.y-7.600*u,z:(tall?.056:.062)*u};
+  if(mode==='grow'&&X.z<1){X.bun.x*=.82;X.bun.z*=.8;X.bun.y+=1*u} // a wide plant on a small screen
+  // three pictures on a tall screen: the bunny looks over them
+  if(X.trio&&tall){const room=(X.trio.y-top)/u;X.over=room>24;if(X.over)X.bun={x:W/2,y:X.trio.y-.3*u,z:.056*u*Math.min(1.600,room/25)}}
+}
+const px=(x,y)=>[X.x+x*X.s,X.y+y*X.s],NS='http://www.w3.org/2000/svg';
+const full=(id,x)=>`<svg id="${id}" class="lay" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${x}</svg>`;
+const VB=[-64,-106,128,146],garden=id=>{const [x,y]=px(VB[0],VB[1]);return`<svg id="${id}" class="lay" style="transform:translate(${x}px,${y}px)" width="${VB[2]*X.s}" height="${VB[3]*X.s}" viewBox="${VB.join(' ')}" aria-hidden="true"></svg>`};
+
+// ---------- The garden around it: sky, hills, fence, and the ground cut open so that the roots can be seen
+function farArt(){
+  const y=mode==='need'||mode==='next'?X.table:X.y,a=y-(tall?17:15)*u;
+  return P(`M0 ${a+3*u}Q${W*.2} ${a-6*u} ${W*.46} ${a+1.500*u}T${W} ${a-1*u}V${H}H0Z`,'#c9efa4')+P(`M0 ${a+9*u}Q${W*.28} ${a+2*u} ${W*.56} ${a+8*u}T${W} ${a+5*u}V${H}H0Z`,'#a9df80')+P(`M0 ${y-5*u}Q${W*.5} ${y-8*u} ${W} ${y-5*u}V${H}H0Z`,'#8fd268')
+   +[[.06,-9.500,1.100],[.31,-9.200,.8],[.72,-10.500,.95],[.93,-9.800,1.200]].map(([x,z,k])=>T(W*x,y+z*u,.12*u*k,P('M-34 22C-54 22-54-6-34-8C-32-34 4-36 12-18C36-22 46 22 26 22Z','#5fb64f')+P('M-34 17C-50 17-50-5-33-7C-31-30 1-33 10-14C31-18 39 17 22 17Z','#79cb60'))).join('');
+}
+// White pickets from a to z, in pixels
+const fence=(a,z,y,h)=>{const w=2.500*u,n=Math.max(1,Math.round((z-a)/(w*1.550))),d=(z-a)/n;return R(a,y-h*.74,z-a,h*.13,0,'#d5dcef')+R(a,y-h*.34,z-a,h*.13,0,'#d5dcef')+Array.from({length:n},(_,i)=>{const x=a+i*d+(d-w)/2;return P(`M${x} ${y}V${y-h+w*.5}L${x+w/2} ${y-h}L${x+w} ${y-h+w*.5}V${y}Z`,'#cdd6ec')+P(`M${x} ${y}V${y-h+w*.5}L${x+w*.42} ${y-h+w*.08}L${x+w*.8} ${y-h+w*.5}V${y}Z`,'#fff')}).join('')};
+const hat=P('M-54-70C-54-122-34-136 2-136S56-122 56-70Z','#cf9a3a')+P('M-54-70C-54-120-36-132-2-132S46-120 46-70Z','#f2c867')+P('M-55-92Q0-80 56-92V-72Q0-60-55-72Z','#d12c49')+P('M-55-92Q0-80 46-90V-71Q0-61-55-72Z','#ff5476')+E(0,-66,112,17,'#cf9a3a')+E(-3,-69,107,14,'#f2c867')+L('M-78-71Q-40-79-8-80','#fff',5,'opacity=".6"');
+const paws=()=>T(X.bun.x,X.bun.y+.5*u,X.bun.z,[-74,74].map(x=>T(x,-4,1,Art.paw('bunny',0,0,1.050))).join(''));
+function bunnyArt(){
+  const q=X.bun,desk=mode==='need'||mode==='next',f=desk?X.table:X.y+1*u,h=desk?6.600*u:f-q.y,wood=mode==='next'?'':fence(-.6*u,q.x+(tall?8.500:11)*u,f,h)+(X.half>66?fence(W-Math.min((X.half-62)*X.s,20*u),W+.6*u,f,h):''),me=`<g class="bod">${T(q.x,q.y+1.200*u,q.z,`<g clip-path="url(#desk)">${T(0,-92,1,Art.bust('bunny')+hat)}</g>`)}</g>`;
+  return full('bunny',desk?wood+me:me+wood+paws());
+}
+// The sunlight: wide rings of light around the sun
+const beamArt=()=>[[50,.2],[33,.2],[18,.3]].map(([k,o])=>E(X.sx,X.sy,k*u,k*u,'#fff6c4',`opacity="${o}"`)).join('');
+function landArt(){
+  const {x,y,s}=X;if(mode==='need'||mode==='next'){ // a wooden table, the cards lie on its front
+    const t=X.table;return R(-9,t,W+18,H-t+9,0,'#d18b4e')+Array.from({length:5},(_,i)=>R(-9,t+(4.500+i*7.500)*u,W+18,.45*u,0,'#b8733a')).join('')+R(-9,t-.2*u,W+18,2.200*u,0,'#efb97d')+R(-9,t+2*u,W+18,.8*u,0,'#a9652f')+(X.over?'':paws())}
+  const q=(a,z)=>`${n2(x+a*s)} ${n2(y+z*s)}`,g=40,edge=m=>{let d='';const from=m<0?0:x+g*s,to=m<0?x-g*s:W;const n=Math.max(2,Math.round((to-from)/(5*u))),w=(to-from)/n;for(let i=n;i>0;i--)d+=`q${n2(-w/2)} ${n2(1.300*u)} ${n2(-w)} 0`;const k=1.800*u,t=n2(y-.7*u),b=n2(y+1.100*u);return m<0?`M${n2(from)} ${b}V${t}H${n2(to)}C${n2(to+k*.9)} ${t} ${n2(to+k*1.250)} ${n2(y+.5*u)} ${n2(to+k*.8)} ${n2(y+1.200*u)}C${n2(to+k*.4)} ${n2(y+1.800*u)} ${n2(to)} ${n2(y+1.500*u)} ${n2(to)} ${b}${d}Z`:`M${n2(to)} ${b}${d}C${n2(from)} ${n2(y+1.500*u)} ${n2(from-k*.4)} ${n2(y+1.800*u)} ${n2(from-k*.8)} ${n2(y+1.200*u)}C${n2(from-k*1.250)} ${n2(y+.5*u)} ${n2(from-k*.9)} ${t} ${n2(from)} ${t}H${n2(to)}Z`};
+  const tuft=a=>{const [c,d]=px(a,0);return T(c,d-.5*u,.1*u,P('M-9 4C-9-6-13-12-17-15C-9-14-5-8-4-3C-4-12-2-20 2-25C3-17 4-10 3-3C6-9 10-13 16-14C11-9 9-3 9 4Z','#5fb64f'))};
+  return R(-5,y,W+10,H-y+5,0,'#a66c3e')+P(`M-5 ${y}H${W+5}V${y+15*s}Q${W*.8} ${y+12*s} ${W*.6} ${y+15*s}T${W*.25} ${y+14*s}T-5 ${y+16*s}Z`,'#8d5730')
+   +[[-58,10,4.500,3],[-47,26,3.500,2.400],[52,8,4,2.700],[46,24,5,3.300],[-80,20,5,3.400],[76,16,4,2.800],[95,29,6,3.800],[-104,9,4,2.600],[-96,32,4,2.800],[118,10,4.500,3],[-130,24,6,4],[136,27,5,3.300],[30,33,3,2],[-27,34,3,2]].filter(([a])=>Math.abs(a)<X.half+4).map(([a,z,w,h])=>{const [c,d]=px(a,z);return E(c+.4*s,d+.4*s,w*s,h*s,'#6e4224')+E(c,d,w*s,h*s,'#c69a6c')+E(c-w*.3*s,d-h*.35*s,w*.34*s,h*.28*s,'#e6c79f')}).join('')
+   +[[-36,8],[37,13],[-66,4],[64,30],[-52,18],[24,28],[-20,29],[86,6],[-88,7],[108,20],[-116,16]].map(([a,z])=>{const [c,d]=px(a,z);return E(c,d,.9*s,.7*s,'#6e4224')}).join('')
+   +T(x,y,s,[-1,1].map(m=>P(`M${m*44} 1.500Q${m*38}-2.600 ${m*31}-1.500Q${m*24}-2 ${m*17} .8V3H${m*44}Z`,'#8d5730')+L(`M${m*41}-.3Q${m*37}-1.900 ${m*31}-.8Q${m*25}-1.300 ${m*20} .2`,'#a9713f',1)).join(''))+P(edge(-1),'#56a945')+P(edge(1),'#56a945')+T(0,-.55*u,1,P(edge(-1),'#82d05f')+P(edge(1),'#82d05f'))+[-44,-62,-86,-112,45,68,92,120].filter(a=>Math.abs(a)<X.half-3).map(tuft).join('');
+}
+// A friendly worm in the soil. It wiggles when it is tapped
+const WORM=[-53,17],wormArt=L('M-9 2Q-5-5 0 0T9-2','#d9697f',5.200)+L('M-9 1.300Q-5-5.700 0-.7T8.600-2.700','#ff9db0',3.400)+E(8.300,-3,.9,1.100,'#2b1a5a')+L('M6.600-.3Q8-.1 9-.9','#a83a55',.6);
+// The hole, the loose soil in it, and where it is wet
+const wall=(d,y)=>15.500*Math.pow(Math.max(0,1-Math.pow(y/d,2.400)),.5),bowl=(d,from)=>{if(d<.4||from>=d-.2)return'M0 0';const l=[],r=[];for(let i=0;i<=12;i++){const y=from+(d-from)*(1-Math.pow(1-i/12,2)),x=wall(d,y);l.push(n2(-x)+' '+n2(y));r.unshift(n2(x)+' '+n2(y))}return'M'+l.join('L')+'L'+r.join('L')+'Z'};
+function pitParts(s){
+  if(mode==='need')return[];const d=18.500*s.pit,f=18.500*(1-s.fill),w=s.wet;
+  const old=1-soft(s.g,.2,.6);return[way(bowl(d,0),'#5f3a1e',{opacity:n2(old)}),way(bowl(d-1.200,Math.max(0,f)),'#9a6338',{opacity:s.fill>.02?n2(old):0}),way(`M${n2(-27*w)} 0H${n2(27*w)}C${n2(27*w)} ${n2(17*w)} ${n2(11*w)} ${n2(25*w)} 0 ${n2(25*w)}S${n2(-27*w)} ${n2(17*w)} ${n2(-27*w)} 0Z`,'#3c2110',{opacity:n2(.42*Math.min(1,w*2))})];
+}
+const LUMP=P('M-15 1.500Q-13-5-8-8Q-5-12.500 0-12.500Q5-12.500 8-8Q13-5 15 1.500Z','#7d4a26')+P('M-15 1.500Q-13-5-8-8Q-5-12.500-.6-12.500Q3-12.200 5.400-8.200Q10-5 11.600 1.500Z','#a9713f')+[[-7,-3,1.300],[1,-7.500,1.500],[5,-2,1.200],[-3,-9.500,1]].map(([x,y,r])=>E(x,y,r*1.300,r,'#7d4a26')).join('')+E(-4,-5.600,1.300,1,'#c9935c')+E(2,-3.600,1.200,.9,'#c9935c');
+function frontParts(s){
+  if(mode==='need')return[];const h=s.heap<=0?0:mix(.45,1,s.heap),m=soft(s.fill,.66,1)*mix(1,.7,s.g);
+  return[g(mv(-31,0,h,0,h*(1-.12*s.pat)),LUMP),g(mv(0,0,m,0,m*(1-.34*s.pat)),[way('M-18.500 1.800Q-10-6.500 0-6.500T18.500 1.800Z',hue('#7d4a26','#54311a',s.wet*.8)),way('M-18.500 1.800Q-10-6.500-.6-6.500Q8-6.300 14.500 1.800Z',hue('#a9713f','#704424',s.wet*.8)),g('',[[-8,-1.400,1.300],[1,-3.700,1.500],[8,-.9,1.200]].map(([x,y,r])=>E(x,y,r*1.300,r,'#6e4224')).join(''))])];
+}
+// The glass pot of the quiz: soil goes in up to the brim
+function potArt(){return P('M-26-7L-21.500 31Q-21 35-17 35H17Q21 35 21.500 31L26-7Z','#cfeaf7','opacity=".72"')}
+function soilParts(s){const y=mix(34,0,s.soil),w=q=>25.300-q*.112,c=hue('#c08f5b','#7d4a26',s.wet),d=hue('#a87543','#5f3a1e',s.wet);return s.soil<.02?[]:[way(`M${n2(-w(y))} ${n2(y)}Q0 ${n2(y-3.500*s.soil)} ${n2(w(y))} ${n2(y)}L${n2(w(32))} 30Q20.800 33.500 17 33.500H-17Q-20.800 33.500 ${n2(-w(32))} 30Z`,c),way('M-22 20Q-8 16 4 20T22.500 19L21.600 30Q20.800 33.500 17 33.500H-17Q-20.800 33.500-21.600 30Z',d,{opacity:n2(soft(s.soil,.6,1)*.8)}),way('M-16 1L-13 7L-16 11M-13 7L-9 9M9 1L7 6L11 11M7 6L3 8M18 1L17 5','none',{stroke:'#8a5a30','stroke-width':.9,'stroke-linecap':'round',opacity:n2(soft(s.soil,.9,1)*(1-part(s.wet,0,.5))*.9)})]}
+const glassArt=()=>P('M-26-7L-21.500 31Q-21 35-17 35H17Q21 35 21.500 31L26-7L24-7L19.800 30.500Q19.400 33 17 33H-17Q-19.400 33-19.800 30.500L-24-7Z','#bfe3f5')+L('M-19.500 1L-17 22','#fff',2,'opacity=".75"')+L('M-15.200 1L-14.200 9','#fff',1.500,'opacity=".6"')+R(-28.500,-10.500,57,5,2.500,'#d9f1fb')+R(-28.500,-10.500,57,2.300,1.200,'#fff');
+
+// ---------- Things that move: a tool, the sun, the bee. x and y in garden units, or in u from the place of the sun (sky). z: how large its units are
+let sprites=[];
+function spr(id,art,box,o={}){
+  const [x0,y0,w,h]=box,e=document.createElementNS(NS,'svg'),r=Math.max(w,h)*.57;$(id)?.remove();e.id=id;e.setAttribute('viewBox',box.join(' '));e.setAttribute('class','spr');e.setAttribute('aria-hidden','true');
+  e.innerHTML=`<g class="bod">${art}</g><circle class="ringc" cx="${x0+w/2}" cy="${y0+h/2}" r="${r}" stroke-width="${r*.085}"/>`;
+  $('lab').append(e);const t={id,e,box,x:0,y:0,r:0,k:1,o:1,z:1,...o};sprites=sprites.filter(q=>q.id!==id);sprites.push(t);sizeSpr(t);put(t);return t;
+}
+const big=t=>(t.sky?u:X.s)*t.z,place=t=>t.at?t.at():t.sky?[X.sx+t.x*u,X.sy+t.y*u]:px(t.x,t.y);
+function sizeSpr(t){const q=big(t),[x0,y0,w,h]=t.box;t.e.setAttribute('width',w*q);t.e.setAttribute('height',h*q);t.e.style.transformOrigin=`${-x0*q}px ${-y0*q}px`}
+function put(t){const q=big(t),[x,y]=place(t);t.e.style.transform=`translate(${(x+t.box[0]*q).toFixed(1)}px,${(y+t.box[1]*q).toFixed(1)}px) rotate(${t.r.toFixed(1)}deg) scale(${t.k.toFixed(3)})`;t.e.style.opacity=t.o}
+const gone=t=>{t.e.remove();sprites=sprites.filter(q=>q!==t)};
+// Is this place on the screen on the thing, or close to it?
+const hits=(t,[a,b])=>{const q=big(t)*t.k,[x,y]=place(t),c=-t.r*Math.PI/180,dx=(a-x)/q,dy=(b-y)/q,lx=dx*Math.cos(c)-dy*Math.sin(c),ly=dx*Math.sin(c)+dy*Math.cos(c),[x0,y0,w,h]=t.box,m=Math.max(8/q,(54/q-Math.min(w,h))/2);return lx>x0-m&&lx<x0+w+m&&ly>y0-m&&ly<y0+h+m};
+
+// ---------- Changes in time. go: numbers of a thing move to new numbers. rate: a tap makes a film go faster
+let tws=[],raf=0,was=0,rate=1,bits=[],hand=null;
+const io=t=>t<.5?2*t*t:1-(2-2*t)**2/2,out=t=>1-(1-t)**3,fall=t=>t*t,bouncy=t=>{const q=t-1;return 1+2.400*q*q*q+1.400*q*q},FADE=['night','shade','beam','o'];
+const wake=()=>{if(!raf){was=performance.now();raf=requestAnimationFrame(tick)}};
+function go(o,to,ms=400,ease=io){
+  const keys=Object.keys(to);tws.filter(q=>q.o===o&&keys.includes(q.k)).forEach(q=>{tws.splice(tws.indexOf(q),1);q.ok()});
+  return new Promise(ok=>{let left=keys.length;const one=()=>{if(!--left)ok()};for(const k of keys){const still=CALM&&!FADE.includes(k);if(still)o[k]=to[k];tws.push({o,k,a:o[k],z:to[k],t:0,ms:still?Math.min(ms,300):ms,ease,ok:one})}wake()});
+}
+const during=(ms,f)=>new Promise(ok=>{tws.push({f,t:0,ms,ok});wake()}),wait=ms=>during(ms,()=>{}),later=(ms,f)=>wait(ms).then(f);
+// A row of movements, one after the other. A new row stops the old one
+async function play(t,list){const j=t.j=(t.j||0)+1;for(const [to,ms,ease] of list){await go(t,to,ms,ease);if(t.j!==j)return}}
+function tick(t){
+  raf=0;if(!$('lab'))return;const dt=clamp((t-was)/1000,0,.05),done=[];was=t;
+  for(const q of [...tws]){q.t+=dt*1000*rate;const p=Math.min(1,q.t/q.ms);if(q.f)q.f(p);else q.o[q.k]=q.a+(q.z-q.a)*q.ease(p);if(p===1)done.push(q)}
+  tws=tws.filter(q=>!done.includes(q));act?.run?.(dt*rate);crumble(dt);draw();done.forEach(q=>q.ok());
+  if(tws.length||bits.length||hand||S.pour)wake();
+}
+let sig=['',''],old={};
+function live(id,list){const e=$(id);if(!e)return;if(old[id]?.length===list.length)patch(e,list,old[id]);else e.innerHTML=flat(list);old[id]=list}
+function draw(){
+  if(mode!=='next'){
+    const a=[S.g,S.open,...S.fr,S.wilt,S.sway,S.root,S.shoot,S.seed,S.off.join('-')].join(),b=[S.pit,S.fill,S.heap,S.wet,S.soil,S.pat,S.g].join(),z=X.z;
+    if(a!==sig[0]){sig[0]=a;live('und',[g(mv(0,0,z),under(kind,S))]);live('plt',[g(mv(0,0,z),PLANT[kind](S))])}
+    if(b!==sig[1]){sig[1]=b;live('pit',mode==='need'?soilParts(S):pitParts(S));live('frt',frontParts(S))}}
+  $('night').style.opacity=S.night*.6;$('twinkle').style.opacity=S.night;$('shade').style.opacity=S.shade*.2;const b=$('beam').style;b.opacity=S.beam;if(!CALM)b.transform=`scale(${(.4+.6*S.beam).toFixed(3)})`;
+  const m=sprites.find(q=>q.id==='moon'),s=$('sun');if(m)m.o=clamp(1.700-Math.abs(S.moon)*2.100);if(s)s.style.zIndex=S.beam>.03?5:2;
+  sprites.forEach(put);
+}
+// The way of the sun and the moon. -1: behind the hill on the right, 0: its own place, 1: behind the hill on the left
+function sky(d){const h=[X.sx,X.sy],low=X.y+2*u,[a,c,z]=d<0?[[W-3*u,low],[W+1*u,X.sy+(low-X.sy)*.35],h]:[h,[W*.45,X.top-16*u],[W*.07,low]],t=d<0?1+d:d,m=1-t;return[0,1].map(i=>m*m*a[i]+2*m*t*c[i]+t*t*z[i])}
+
+// ---------- Small loose things: crumbs of soil, drops, sparks
+let ctx=null;
+function canvas(){const c=$('crumbs'),[x,y]=px(VB[0],VB[1]),w=VB[2]*X.s,h=VB[3]*X.s,q=Math.min(devicePixelRatio||1,1.500,1500/w);c.width=w*q;c.height=h*q;c.style.cssText=`width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;ctx=c.getContext('2d');ctx.setTransform(X.s*q,0,0,X.s*q,-VB[0]*X.s*q,-VB[1]*X.s*q)}
+const bit=o=>{if(!CALM&&bits.length<150)bits.push({vx:0,vy:0,g:0,t:0,life:1,r:1,...o});wake()};
+const SOIL=['#7d4a26','#a9713f','#c9935c'];
+const crumbs=(x,y,n,way=0)=>{for(let i=0;i<n;i++)bit({kind:'soil',x:x+rnd(-7,7),y:y+rnd(-2,2),vx:way+rnd(-22,22),vy:rnd(-85,-40),g:230,r:rnd(.7,1.900),c:SOIL[i%3],life:2,floor:rnd(-1,1)})};
+const sparks=(x,y,n,c='#ffe27a',w=9)=>{for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.3,.3);bit({kind:'star',x:x+Math.cos(a)*w*.4,y:y+Math.sin(a)*w*.4,vx:Math.cos(a)*rnd(9,20),vy:Math.sin(a)*rnd(9,20)-4,r:rnd(1.500,2.800),c:i%3?c:'#fff',life:rnd(.6,1)})}};
+function crumble(dt){
+  if(!ctx)return;if(!bits.length){if(ctx.dirty){ctx.clearRect(VB[0],VB[1],VB[2],VB[3]);ctx.dirty=false}return}
+  const more=[];bits=bits.filter(p=>{p.t+=dt/p.life;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.kind==='drop'&&p.y>(p.floor||0)){for(let i=0;i<2;i++)more.push({kind:'mist',x:p.x,y:p.floor||0,vx:rnd(-16,16),vy:rnd(-26,-12),g:150,r:p.r*.5,t:0,life:.28});if(Math.random()<.4)more.push({kind:'seep',x:p.x,y:2,vx:rnd(-3,3),vy:rnd(10,17),g:0,r:p.r*.8,t:0,life:rnd(.9,1.500)});return false}
+    return p.t<1&&!(p.kind==='soil'&&p.vy>0&&p.y>p.floor)});
+  bits.push(...more);const c=ctx;c.clearRect(VB[0],VB[1],VB[2],VB[3]);c.dirty=true;
+  for(const p of bits){const a=clamp(p.kind==='star'||p.kind==='pollen'?1.300-p.t*1.300:p.kind==='seep'?Math.sin(p.t*Math.PI)*.9:1);c.globalAlpha=a;
+    if(p.kind==='star'){const r=p.r*(1-p.t*.5);c.fillStyle=p.c;c.beginPath();for(let i=0;i<8;i++){const q=i%2?r*.36:r,w=i*Math.PI/4;c.lineTo(p.x+Math.cos(w)*q,p.y+Math.sin(w)*q)}c.fill()}
+    else if(p.kind==='ring'){c.globalAlpha=1-p.t;c.strokeStyle='#fff';c.lineWidth=1.200;c.beginPath();c.arc(p.x,p.y,3+p.t*9,0,7);c.stroke()}
+    else if(p.kind==='soil'||p.kind==='pollen'){c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+    else{const l=Math.hypot(p.vx,p.vy)||1,x=p.vx/l,y=p.vy/l,r=p.r;c.fillStyle=p.kind==='seep'?'#8fd4ff':'#4db4f0';c.beginPath();c.moveTo(p.x-x*r*2.300,p.y-y*r*2.300);c.quadraticCurveTo(p.x-y*r*1.500,p.y+x*r*1.500,p.x+x*r,p.y+y*r);c.quadraticCurveTo(p.x+y*r*1.500,p.y-x*r*1.500,p.x-x*r*2.300,p.y-y*r*2.300);c.fill()}}
+  c.globalAlpha=1;
+}
+
+// ---------- Sounds of the garden, made by the computer
+const snd=f=>{const q=K.out();if(q)f(q.ac,q.to,q.ac.currentTime+.01)};
+function tone(ac,to,t,a,z,vol,len,rise=.012,type='sine'){const q=ac.createOscillator(),v=ac.createGain();q.type=type;q.frequency.setValueAtTime(a,t);q.frequency.exponentialRampToValueAtTime(z,t+len);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+rise);v.gain.exponentialRampToValueAtTime(.0004,t+len);q.connect(v).connect(to);q.start(t);q.stop(t+len+.02)}
+let hiss;function rush(ac,to,t,f0,f1,vol,len){if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=hiss;q.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.02);v.gain.exponentialRampToValueAtTime(.0004,t+len);q.connect(f).connect(v).connect(to);q.start(t,Math.random()*.4);q.stop(t+len+.02)}
+const SCALE=[262,294,330,392,440,523,587,659,784,880,1047];
+const SND={
+ dig:()=>snd((ac,to,t)=>{rush(ac,to,t,900,260,.15,.17);tone(ac,to,t,210,90,.09,.14)}),
+ pat:()=>snd((ac,to,t)=>{rush(ac,to,t,420,180,.1,.1);tone(ac,to,t,240,110,.11,.12)}),
+ plip:()=>snd((ac,to,t)=>{tone(ac,to,t,520,980,.1,.1)}),
+ drop:()=>snd((ac,to,t)=>{const f=rnd(620,1250);tone(ac,to,t,f,f*1.700,.035,.07);rush(ac,to,t,2600,1500,.018,.12)}),
+ rise:()=>snd((ac,to,t)=>{[3,5,7].forEach((n,i)=>tone(ac,to,t+i*.09,SCALE[n],SCALE[n],.07,.34))}),
+ low:()=>snd((ac,to,t)=>{tone(ac,to,t,440,392,.05,.4,.05);tone(ac,to,t+.3,349,311,.05,.5,.05)}),
+ warm:()=>snd((ac,to,t)=>{[0,2,3,5].forEach((n,i)=>tone(ac,to,t+i*.07,SCALE[n],SCALE[n],.045,1.100,.12))}),
+ night:()=>snd((ac,to,t)=>{[[5,0],[3,.5],[4,1],[2,1.500]].forEach(([n,d])=>tone(ac,to,t+d,SCALE[n],SCALE[n],.045,.8,.08))}),
+ grow:(n=9,len=2.200)=>snd((ac,to,t)=>{for(let i=0;i<n;i++)tone(ac,to,t+i*len/n,SCALE[i+1],SCALE[i+1]*1.010,.05,.42,.02,'triangle')}),
+ buzz:()=>snd((ac,to,t)=>{for(let i=0;i<5;i++)tone(ac,to,t+i*.1,185+(i%2)*18,200-(i%2)*14,.045,.16,.04,'triangle')}),
+ leaf:()=>snd((ac,to,t)=>{rush(ac,to,t,3200,1800,.035,.14);rush(ac,to,t+.09,2600,1500,.03,.14)})};
+
+// ---------- What the child does now: a thing to use (sp), a place to tap (zone), and what happens then
+let act=null,idle=0,miss=0;
+const use=o=>new Promise(ok=>{rate=1;miss=0;act={...o,ok(){if(act===this){act=null;quietHint();ok()}}};act.ok=act.ok.bind(act);remind()});
+const quietHint=()=>{clearTimeout(idle);document.querySelectorAll('.help').forEach(e=>e.classList.remove('help','nudge'))};
+function remind(){quietHint();idle=setTimeout(hint,7000)}
+function hint(){const t=act?.sp;if(t){t.e.classList.remove('nudge');void t.e.getBoundingClientRect();t.e.classList.add('help','nudge')}}
+const where=e=>{const q=$('lab').getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]},un=([a,b])=>[(a-X.x)/X.s,(b-X.y)/X.s];
+function moveTo(t,a,b){if(t.sky){t.x=(a-X.sx)/u;t.y=(b-X.sy)/u}else[t.x,t.y]=un([a,b])}
+function hook(){
+  const st=$('stage');
+  st.onpointerdown=e=>{
+    if(hand||e.button)return;const p=where(e),[x,y]=un(p),a=act;if(!a){rate=Math.min(6,rate+4);return touch(p)}
+    const t=a.grab?a.grab(x,y):a.sp&&hits(a.sp,p)?a.sp:null;
+    if(t&&a.drop){const [c,d]=place(t);hand={t,a,id:e.pointerId,p,dx:c-p[0],dy:d-p[1],far:false};try{st.setPointerCapture(e.pointerId)}catch{}
+      if(a.hold){const h=hand;setTimeout(()=>{if(hand===h&&!h.far){hand=null;remind();a.hit(x,y,t)}},320)}return}
+    if(t||a.zone?.(x,y)){remind();miss=0;a.hit(x,y,t)}else touch(p)};
+  st.onpointermove=e=>{
+    if(!hand||e.pointerId!==hand.id)return;const h=hand,p=where(e);if(act!==h.a){hand=null;return}
+    if(!h.far){if(Math.hypot(p[0]-h.p[0],p[1]-h.p[1])<8)return;h.far=true;h.t.j=(h.t.j||0)+1;tws.filter(q=>q.o===h.t).forEach(q=>{tws.splice(tws.indexOf(q),1);q.ok()});K.fx('tick');quietHint()}
+    moveTo(h.t,p[0]+h.dx,p[1]+h.dy);h.a.over?.(h.t,...un(p));wake()};
+  st.onpointerup=st.onpointercancel=e=>{
+    if(!hand||e.pointerId!==hand.id)return;const h=hand;hand=null;if(act!==h.a)return;remind();miss=0;
+    if(!h.far)return e.type==='pointerup'&&h.a.hit(...un(h.p),h.t);h.a.drop(h.t)};
+}
+// The space bar or Enter (or a switch) does the next step too
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&act?.sp&&document.activeElement===document.body&&!e.repeat){e.preventDefault();remind();act.hit()}});
+// A tap somewhere else gets an answer too. After two of them the thing to use gets its ring
+function touch(p){
+  const [x,y]=un(p),q=X.bun;
+  if(mode!=='next'&&S.g>.1&&Math.abs(x)<12+34*S.g&&y<2&&y>-20-78*S.g){SND.leaf();wiggle()}
+  else if(Math.hypot(p[0]-q.x,p[1]-(q.y-9*u))<12*u){K.fx('pop',4);cheerUp()}
+  else if(S.night<.1&&mode!=='next'&&Math.hypot(p[0]-X.sx,p[1]-X.sy)<7*u){K.fx('note',5);const s=sprites.find(t=>t.id==='sun');if(s)go(s,{r:s.r+45},500)}
+  else{K.fx('tick');bit({kind:'ring',x,y,life:.5})}
+  if(act&&++miss>1)hint();
+}
+const wiggle=(k=.5,ms=700)=>during(ms,t=>{S.sway=Math.sin(t*Math.PI*4)*(1-t)*k});
+function cheerUp(){const q=$('bunny');if(!q)return;q.classList.remove('hopup');void q.getBoundingClientRect();q.classList.add('hopup')}
+
+// ---------- All steps of growing, always the same. They stand in a row on the screen
+const TICK='<svg viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></svg>',icon=x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+const ROW=k=>{const water=dropOf(50,50,1),heat=SUNNY;return[T(36,92,1.620,shovel,22),T(50,50,{sunflower:7,strawberry:7.300,apple:7.500}[k],SEED[k],18),DIRT,water,heat,water,heat,water,heat,T(-4,0,1,T(54,52,1.080,T(-50,-50,1,Pics.D['🐝']))),T(50,50,4.300,LOGO[k])]};
+let at=0;
+function stepsArt(){
+  $('steps')?.remove();if(mode!=='grow')return;const {q,y,h}=X.row,e=document.createElement('div');e.id='steps';e.className='lay';e.innerHTML=ROW(kind).map(x=>`<i style="width:${q}px;height:${q}px">${icon(x)}<b>${TICK}</b></i>`).join('');
+  $('lab').append(e);e.style.cssText=`height:${h}px;padding:0 ${h*.24}px;gap:${q*.12}px;left:${W/2}px;top:${y}px;translate:-50% 0`;now(at);
+}
+function now(i){at=i;[...($('steps')?.children||[])].forEach((e,j)=>e.className=j<i?'done':j===i?'now':'')}
+const ask=(t,said)=>K.ask('',t,said||t);
+
+// ---------- Build the garden. fit: the same garden at another size
+function build(){
+  $('lab')?.remove();$('stage').insertAdjacentHTML('beforeend','<div id="lab"><i id="one"></i></div>');sprites=[];tws=[];bits=[];act=null;hand=null;sig=['',''];old={};
+}
+function fit(){
+  const lab=$('lab');if(!lab)return;layout();old={};sig=['',''];
+  for(const id of ['sky','beam','far','bunny','land','pot','pit','und','plt','frt','glass','crumbs','shade','night','twinkle','paws'])$(id)?.remove();
+  const pot=mode==='need';
+  lab.insertAdjacentHTML('afterbegin',full('sky',R(0,0,W,H,0,'#a9e5ff')+P(`M0 ${H*.3}Q${W/2} ${X.top*.2} ${W} ${H*.3}V${H}H0Z`,'#c3eeff')+(mode==='next'||mode==='need'?'':T(W*(tall?.14:.31),X.top+(tall?.8:4)*u,.095*u,cloud(0,0,1,'#fff','#dcecf9'))+(!tall?T(W*.66,X.top+2.500*u,.085*u,cloud(0,0,1,'#fff','#dcecf9')):'')))
+   +full('beam',beamArt()).replace('class="lay"',`class="lay" style="transform-origin:${X.sx}px ${X.sy}px"`)+full('far',farArt())+bunnyArt()+full('land',landArt())
+   +(mode==='next'?'':(pot?garden('pot'):'')+garden('pit')+garden('und')+garden('plt')+garden('frt')+(pot?garden('glass'):'')+'<canvas id="crumbs" class="lay"></canvas>')
+   +'<div id="shade" class="lay"></div><div id="night" class="lay"></div>'+full('twinkle',[...Array(26)].map((_,i)=>{const x=(i*.618)%1*W,y=X.top*.4+((i*.367)%1)*(X.y-X.top-24*u);return E(x,y,(.18+.16*(i%3))*u,(.18+.16*(i%3))*u,'#fff','opacity=".85"')}).join('')));
+  if(pot){$('pot').innerHTML=potArt();$('glass').innerHTML=glassArt()}if(mode!=='next')canvas();else ctx=null;
+  if(mode==='grow'){stepsArt();worm()}sprites.forEach(t=>{t.size?.(t);sizeSpr(t)});if(mode==='next'){row3();if(X.over)lab.insertAdjacentHTML('beforeend',full('paws',paws()))}if(mode==='part')markFit();draw();
+}
+function worm(){const x=Math.max(WORM[0],15-X.half),t=sprites.find(q=>q.id==='worm');if(x>-33)return t&&gone(t);(t||spr('worm',wormArt,[-13,-8,26,14],{x,y:WORM[1]})).e.style.zIndex=7;sprites.find(q=>q.id==='worm').x=x}
+// The sun and the moon walk over the sky
+function heaven(){const z=tall?.108:.100;spr('sun',sun(0,0,1),[-50,-50,100,100],{sky:true,z,at:()=>sky(S.day)}).e.style.zIndex=2;spr('moon',moonArt,[-28,-28,57,57],{sky:true,z:.190,at:()=>sky(S.moon),o:0}).e.style.zIndex=16}
+// The thought of the plant: a drop, the sun, or a question mark
+const topOf=()=>({sunflower:76*S.g+(S.g>.5?12:5),strawberry:Math.max(26*soft(S.g,0,.24),54*soft(S.g,.1,.8)),apple:S.g<.35?26*soft(S.g,0,.24):mix(18,44,soft(S.g,.26,1))+50.500*mix(.34,1,soft(S.g,.3,1))})[kind]*X.z;
+function bubble(what){
+  const x={drop:dropOf(0,-3.500,.150),sun:T(0,-3.500,.155,sun(0,0,1)),ask:`<text x="0" y="2.500" font-family="Lilita One" font-size="17" text-anchor="middle" fill="#7c5cf0">?</text>`}[what];
+  const t=spr('bub',blob(x),[-20,-18,43,38],{k:.3,o:0,z:tall&&mode==='need'?.84:1.080});t.size=t=>{if(mode==='need'){const w=kind==='sunflower'?47:Math.max(47,(10+36*S.g)*.78+21);t.x=-Math.min(w,X.half-21,tall?99:(X.x-X.bun.x-8.500*u)/X.s-20);t.y=tall?-Math.min((X.y-X.top)/X.s-18,Math.max(32,topOf()+12)):-24;return}const h=topOf(),w=kind==='sunflower'?9+16*S.g:10+36*S.g,room=(X.y-X.top)/X.s-19,left=tall?X.half-21:Math.min(X.half-21,(X.x-X.bun.x-9*u)/X.s-20),hi=S.g>.1&&S.g<.4?23:S.g<.1?18:14,up=h+hi<room;t.x=-Math.min(left,up?31:w+21);t.y=-(up?Math.max(h+hi,tall&&mode==='grow'?52:26):Math.max(24,Math.min(room,h*.8)))};t.size(t);go(t,{k:1,o:1},380,bouncy);K.fx('pop',2);return t;
+}
+const appear=async t=>{t.o=0;t.k=.5;K.fx('pop',1);await go(t,{k:1,o:1},280,bouncy)},vanish=async t=>{quietHint();t.j=(t.j||0)+1;await go(t,{o:0,k:.6},200);gone(t)};
+const pop=async t=>{await go(t,{k:1.250,o:0},240,out);gone(t)};
+
+// Step 1: three taps with the shovel
+async function dig(){
+  now(0);ask('Dig a hole!');const t=spr('gear',shovel,[-9,-56,18,60],{x:X.side,y:-1,r:10});await appear(t);let n=0,up=true;
+  await use({sp:t,zone:(x,y)=>Math.abs(x)<32&&y>-20&&y<30,
+    hit(x,y,who,held){
+      if(n>2)return;const k=++n/3,done=this.ok;up=false;
+      if(!held)play(t,[[{x:4,y:18*k,r:-6},130,fall],[{x:-4,y:18*k-9,r:-36},170],[{x:19,y:-2,r:12},230]]);
+      later(held?10:120,()=>{SND.dig();crumbs(0,2,13,-26);go(S,{pit:k},160,out)});later(held?150:320,()=>go(S,{heap:k},280,bouncy));if(n===3)later(700,done)},
+    over(t){t.r=0;if(Math.abs(t.x)<20&&t.y>-4){if(up)this.hit(0,0,t,true)}else if(t.y<-12)up=true},
+    drop(t){if(!n&&Math.abs(t.x)<32&&t.y>-40)this.hit(0,0,t);else play(t,[[{x:19,y:-2,r:12},260]])}});
+  await vanish(t);
+}
+// Step 2: the seed falls out of its bag
+async function sow(){
+  now(1);ask('Put the seed in!');const t=spr('gear',packet(kind),[-13,-34,26,37],{x:X.side,y:-1});await appear(t);let once=false;
+  await use({sp:t,zone:(x,y)=>Math.abs(x)<32&&y>-50&&y<30,
+    hit(x,y,who,held){
+      if(once)return;once=true;const done=this.ok,ms=held?120:420;play(t,[[held?{r:-128}:{x:15,y:-38,r:-128},ms],[{r:-116},90],[{r:-132},90]]);
+      later(ms+120,async()=>{const q=held?t.x-13:0,s=spr('seed',SEED[kind],[-6,-7,12,14],{x:clamp(q,-7,7),y:held?t.y-2:-24});s.e.style.zIndex=9;K.fx('tick');await Promise.all([go(s,{x:0,r:300},420),go(s,{y:DEEP},420,fall)]);gone(s);S.seed=1;SND.plip();crumbs(0,15,4);done()})},
+    over(t){if(Math.abs(t.x-10)<24&&t.y<4&&t.y>-75)this.hit(0,0,t,true)},drop(t){if(!once)play(t,[[{x:X.side,y:-1,r:0},260]])}});
+  later(260,()=>vanish(t));await wait(620);
+}
+// Step 3: the soil goes back into the hole
+async function cover(){
+  now(2);ask('Cover the seed!');const home={x:-Math.min(48,X.half-(X.half<70?32:27)),y:X.half<75?-3:-1,r:9},t=spr('gear',shovel,[-9,-56,18,60],{...home});await appear(t);let n=0,far=true;
+  await use({sp:t,zone:(x,y)=>x>-52&&x<30&&y>-24&&y<30,
+    hit(x,y,who,held){
+      if(n>2)return;const k=++n/3,done=this.ok;far=false;if(!held)play(t,[[{x:-37,y:0,r:-20},120,fall],[{x:-16,y:-7,r:48},190],[home,260]]);
+      later(held?10:170,()=>{for(let i=0;i<15;i++)bit({kind:'soil',x:-28+rnd(-6,6),y:-6+rnd(-3,2),vx:rnd(34,66),vy:rnd(-58,-26),g:210,r:rnd(.8,1.900),c:SOIL[i%3],life:1.400,floor:rnd(0,9)});SND.dig();go(S,{heap:1-k},240)});
+      later(held?160:360,()=>go(S,{fill:k},320,out));if(n===3)later(760,done)},
+    over(t){t.r=0;if(t.x>-22&&t.x<22&&t.y>-16){if(far)this.hit(0,0,t,true)}else if(t.x<-27)far=true},
+    drop(t){if(!n&&Math.abs(t.x)<40)this.hit(0,0,t);else play(t,[[home,260]])}});
+  play(t,[[{x:2,y:-22,r:0},240]]);await wait(240);for(let i=0;i<2;i++){go(t,{y:-6},90,fall);await wait(90);SND.pat();S.pat=1;go(S,{pat:0},220,bouncy);go(t,{y:-16},130);await wait(200)}
+  await vanish(t);
+}
+// Steps 4, 6 and 8: water. A tap lets the can pour by itself, or the child holds it over the plant
+const ROSE=[-24.600,-20.200],rose=t=>{const r=t.r*Math.PI/180,[x,y]=ROSE.map(v=>v*t.z);return[t.x+x*Math.cos(r)-y*Math.sin(r),t.y+x*Math.sin(r)+y*Math.cos(r)]};
+function pouring(t,dt){t.w=(t.w||0)+dt*58;while(t.w>1){t.w--;const [x,y]=rose(t),f=rnd(-4.600,4.600);bit({kind:'drop',x:x+f*.7,y:y-f*.7,vx:-rnd(3,13),vy:rnd(14,28),g:170,r:rnd(.8,1.350),life:2,floor:mode==='need'?2:rnd(-2.500,1)})}t.q=(t.q||0)-dt;if(t.q<0){t.q=.085;SND.drop()}}
+async function water(c){
+  now(1+2*c);if(c>1){SND.low();go(S,{wilt:1},900);await wait(500)}const b=bubble('drop');ask(c>1?'The plant needs water.':'The seed needs water.');
+  const z=X.half<66?.86:1,home={x:Math.min(X.side,X.half-25*z),y:-1,r:0},t=spr('gear',can,[-33,-30,57,34],{...home,z});await appear(t);let self=false;
+  await use({sp:t,hold:true,zone:(x,y)=>Math.abs(x)<44&&y>-96&&y<30,
+    hit(){if(!self){self=true;go(t,{x:36,y:-16,r:-32},340)}},
+    run(dt){const [x,y]=rose(t),over=Math.abs(x)<30&&y<3;if(!self){const near=Math.abs(t.x-34)<32&&t.y<4&&hand?.far;t.r+=((near?-32:0)-t.r)*Math.min(1,dt*9)}S.pour=over&&t.r<-22;
+      if(S.pour){pouring(t,dt);S.wet=Math.min(1,S.wet+dt/1.500);if(S.wet===1){S.pour=false;hand=null;this.ok()}}},
+    over(){},drop(t){const [x]=rose(t);if(Math.abs(x)<36&&t.y>-100&&t.y<14){self=true;go(t,{x:clamp(t.x,20,52),y:Math.min(-14,t.y),r:-32},200)}else go(t,home,280)}});
+  S.pour=false;pop(b);go(t,home,320).then(()=>vanish(t));if(c>1){go(S,{wilt:0},800,bouncy);SND.rise();cheerUp()}await wait(c>1?900:600);
+}
+// Steps 5, 7 and 9: a cloud hides the sun
+async function shine(c){
+  now(2+2*c);const t=spr('cloud',cloudArt,[-77,-50,150,71],{sky:true,z:tall?.145:.128,x:26,y:3});go(S,{shade:1},900);if(c>1)go(S,{wilt:.45},900);await go(t,{x:-1.500,y:2.600},1000,out);
+  const b=bubble('sun');ask(c>1?'The plant needs sun.':'Push the cloud away!');const from=[t.x,t.y];
+  await use({sp:t,zone:(x,y)=>{const [a,d]=px(x,y);return Math.hypot(a-X.sx,d-X.sy)<9*u},
+    hit(){this.ok();K.fx('whoosh');go(t,{x:27,y:-1},850,fall)},over(){},
+    drop(t){const dx=t.x-from[0],dy=t.y-from[1];if(Math.hypot(dx,dy)<5)return go(t,{x:from[0],y:from[1]},300,bouncy);this.ok();K.fx('whoosh');go(t,{x:t.x+dx*1.300,y:t.y+Math.min(dy,2)*.8,o:0},800)}});
+  pop(b);go(S,{shade:0},600);go(S,{beam:1},700);go(S,{wilt:0},700,bouncy);SND.warm();const s=sprites.find(q=>q.id==='sun');play(s,[[{k:1.220,r:s.r+45},380,out],[{k:1},420]]);
+  if(c<2)ask('The sun warms the soil.');else cheerUp();await wait(c<2?1900:1100);gone(t);
+}
+// A day goes by: the sun goes down, a soft night with a moon, and the sun is back. Then the plant grows, in full light
+async function day(said,grow){
+  ask(said);go(S,{beam:0},500);go(S,{day:1},1300,fall);await wait(650);go(S,{night:1},750);await wait(250);S.moon=-1;go(S,{moon:1},2100,t=>t);SND.night();
+  await wait(1350);go(S,{night:0},850);S.day=-1;go(S,{day:0},1100,out);await wait(600);go(S,{wet:0},2400);await grow();
+}
+// A seed comes up after days, also the seed of an apple tree. But the tree itself needs years
+const years=c=>kind==='apple'&&(c===2||c===3)?'We wait many years.':'We wait many days.';
+const GROWN=[
+ async()=>{SND.grow(8,2);await go(S,{root:.36},900);await go(S,{shoot:1},500);await go(S,{g:.25,root:.5},1000,out)},
+ async()=>{SND.grow();await go(S,{g:.64,root:.78},2400,io)},
+ async()=>{SND.grow();go(S,{root:1},2000);await go(S,{g:1},1700,io);await go(S,{open:1},1500,t=>t)}];
+// Step 10: a bee comes to the flowers
+const HEADS={sunflower:[[-5.500,-77],[6,-76],[0,-68]],strawberry:[[-33,-25],[32,-26],[2,-22]].map(([x,y])=>[x*BIG,y*BIG]),apple:[[-25,-66],[23,-70],[1,-83]]},FIRST={sunflower:.45,strawberry:.3,apple:.3};
+async function bees(){
+  now(9);ask('Bees help flowers.');const t=spr('bee',beeArt,[-17,-17,33,28],{x:X.half+20,y:-62,z:1.150}),spots=()=>HEADS[kind].map(p=>p.map(v=>v*X.z)),been=[];t.e.classList.add('fly');SND.buzz();await go(t,{x:X.side-4,y:-52},1000,out);
+  await use({sp:t,zone:(x,y)=>spots().some(([a,b])=>Math.hypot(a-x,b-y)<17),
+    visit(i,ms){
+      if(i<0||been[i])return;been[i]=true;const [x,y]=spots()[i],done=this.ok,last=been.filter(Boolean).length===3;t.e.classList.add('fly');if(ms)go(t,{k:1},200);SND.buzz();if(ms)play(t,[[{x:x+4,y:y-3},ms]]);
+      later(ms,()=>{t.e.classList.remove('fly');go(t,{k:.74},160);K.fx('note',[2,4,7][been.filter(Boolean).length-1]);for(let k=0;k<9;k++)bit({kind:'pollen',x:x+rnd(-6,6),y:y+rnd(-5,5),vx:rnd(-9,9),vy:rnd(-15,-3),g:14,r:rnd(.5,1),c:k%2?'#ffd23c':'#fff3b0',life:rnd(.8,1.300)})});later(ms+260,()=>go(S.fr,{[i]:FIRST[kind]},700));if(last)later(ms+1100,done)},
+    hit(x,y,who){const at=spots(),free=at.map((s,i)=>i).filter(i=>!been[i]);if(!free.length)return;const d=i=>Math.hypot(at[i][0]-x,at[i][1]-y);this.visit(who||x===undefined?free[0]:free.sort((a,b)=>d(a)-d(b))[0],560)},
+    over(t){const i=spots().findIndex(([a,b],i)=>!been[i]&&Math.hypot(a-t.x,b-t.y)<13);if(i>=0)this.visit(i,0);else t.e.classList.add('fly')},drop(){}});
+  t.e.classList.add('fly');SND.buzz();play(t,[[{x:-X.half-22,y:-92,k:1},1500,io]]).then(()=>gone(t));await wait(500);
+}
+// Step 11: pick what the plant gives, and put it in the basket
+const SEEDS5=[[-4,1],[1,-3],[5,1],[0,3.500],[-1,-.5]].map(([x,y],i)=>T(x,y,.62,SEED.sunflower,i*40-60)).join('');
+const GIVES={sunflower:{at:[[0,-75],[0,-75],[0,-75]],art:SEEDS5,box:[-9,-8,18,16],z:1,say:'Pick the seeds!'},strawberry:{at:BERRIES.map(([x,y])=>[x*BIG,(y+3)*BIG+11]),art:T(0,-9.500,1.150,`<g color="#f0324c">${berrySkin}</g>${CAP}`),box:[-10,-14,20,25],z:1,say:'Pick the strawberries!'},apple:{at:APPLES.map(([x,y])=>[x,y-60]),art:T(0,0,.19,`<g color="#f0324c">${appleSkin}</g>`),box:[-9,-10,18,19],z:1,say:'Pick the apples!'}};
+const SLOT=[[-8.500,-15],[7.500,-15.500],[-.5,-16.500],[-5,-21],[4.500,-21.500],[0,-25]];
+async function pick(){
+  now(10);const f=GIVES[kind],all=f.at.length;ask(f.say);const bx=kind==='strawberry'?Math.min(64,X.half-18.500):X.side-1,t=spr('gear',basketBack+'<g class="inb"></g>'+basketFront,[-19,-33,38,37],{x:bx,y:0});if(kind==='strawberry'&&bx<60)t.e.style.zIndex=9;await appear(t);let inn=0;
+  const grab=i=>{S.off=Object.assign([...S.off],{[i]:true});const [x,y]=f.at[i];return spr('fr'+i,f.art,f.box,{x:x*X.z,y:y*X.z,z:X.z,i})},free=()=>f.at.map((_,i)=>i).filter(i=>!S.off[i]);
+  await use({sp:t,
+    grab(x,y){const d=i=>Math.hypot(f.at[i][0]*X.z-x,f.at[i][1]*X.z-y),i=free().sort((a,b)=>d(a)-d(b))[0];return i!==undefined&&d(i)<15?grab(i):null},
+    zone:(x,y)=>hits(t,px(x,y))||Math.abs(x)<44&&y<0&&y>-98,
+    hit(x,y,who){let q=who;if(!q){const i=free()[0];if(i===undefined)return;q=grab(i)}this.drop(q)},over(){},
+    drop(q){
+      const n=inn++,done=this.ok,a=[q.x,q.y],[sx,sy]=SLOT[n%6];K.fx('pop',n+2);SND.leaf();wiggle(.25,420);
+      const z=[t.x+sx*.9,sy];during(CALM?60:470,p=>{const e=io(p);q.x=mix(a[0],z[0],e);q.y=mix(a[1],z[1],e)-Math.sin(p*Math.PI)*13;q.r=p*(n%2?40:-40);q.k=mix(1,.82/q.z,p)}).then(()=>{gone(q);K.fx('drop');t.e.querySelector('.inb').insertAdjacentHTML('beforeend',T(sx*.9,sy,.82,f.art,n%2?40:-40));play(t,[[{k:1.080},80],[{k:1},140]]);if(n===all-1)later(350,done)})}});
+  return t;
+}
+// The end: the bunny eats one, and the plant dances
+const NAME={sunflower:'You grew a sunflower!',strawberry:'You grew strawberries!',apple:'You grew an apple tree!'};
+async function feast(t){
+  now(11);const f=GIVES[kind],b=()=>un([X.bun.x,X.bun.y-4*u]),q=spr('bite',f.art,f.box,{x:t.x,y:-24});ask('Yum!');const a=[q.x,q.y],z=b();
+  await during(CALM?60:800,p=>{const e=io(p);q.x=mix(a[0],z[0],e);q.y=mix(a[1],z[1],e)-Math.sin(p*Math.PI)*16;q.k=p<.8?1:mix(1,.2,(p-.8)*5)});gone(q);K.fx('pop',6);cheerUp();await wait(650);
+  K.won();ask(NAME[kind]);dance();
+}
+const SITS={sunflower:[[-17,-82],[20,-48]],strawberry:[[-20,-53],[26,-50]],apple:[[-24,-86],[28,-78]]};
+function dance(){
+  const top=Math.min(80,topOf());for(let i=0;i<4;i++)later(200+i*380,()=>sparks(rnd(-26,26),-top*rnd(.5,1),8,['#ffe27a','#ffb3c7','#b9f0a8'][i%3],12));
+  for(let i=0;i<6;i++)later(350+i*330,()=>K.fx('note',[0,2,4,7,4,7][i]));later(900,cheerUp);later(1900,cheerUp);
+  // at the end of a part two butterflies come and sit down on the plant
+  const sky=13-(X.y-X.top)/X.s;if(mode==='grow'||K.stars===K.total)SITS[kind].forEach(([x,y],i)=>{const t=spr('fly'+i,flutter(i),[-9,-9,18,17],{x:i?X.half+12:-X.half-12,y:Math.max(y-24,sky),k:X.z}),a=[t.x,t.y],z=X.z;t.e.classList.add('fly');later(500+i*500,()=>during(CALM?60:2200,p=>{const e=io(p);t.x=mix(a[0],x*z,e);t.y=mix(a[1],y*z,e)+Math.sin(p*13)*5*(1-p);t.r=Math.sin(p*13+1)*12*(1-p)}).then(()=>t.e.classList.remove('fly')))});
+  return during(2600,p=>{S.sway=Math.sin(p*Math.PI*6)*(1-p*p)*.85});
+}
+// One plant, from the seed to the basket
+async function grow(){
+  build();S=fresh();at=0;fit();heaven();draw();
+  await dig();await sow();await cover();
+  for(const c of [1,2,3]){await water(c);await shine(c);await day(years(c),GROWN[c-1]);const say=[['A sprout!'],['New leaves!'],[kind==='sunflower'?'A flower!':'Flowers!']][c-1][0];ask(say,'Look! '+say);cheerUp();sparks(0,-Math.min(80,topOf()),9);await wait(1500)}
+  await bees();await day(years(),async()=>{SND.grow();await go(S.fr,{0:1,1:1,2:1},2400,io)});await wait(300);
+  feast(await pick());
+}
+
+// ---------- The quiz. Level 1: what does the plant need? Every good answer makes it grow
+const NEEDS=[['soil','pizza','sock'],['water','phone','hat'],['sun','car','pizza'],['water','sock','car'],['sun','hat','phone']],SIZE=[.4,.4,.54,.7,.86,1];
+const WHY={pizza:'Plants do not eat pizza.',sock:'Plants do not wear socks.',phone:'Plants do not use phones.',hat:'Plants do not wear hats.',car:'Plants do not drive cars.'};
+const CARD={soil:DIRT,water:Pics.D['💧'],sun:SUNNY,pizza:Pics.D['🍕'],sock:Pics.D['🧦'],phone:Pics.D['📱'],hat:Pics.D['🎩'],car:Pics.D['🚗']};
+const small=(x,t,o='viewBox="-3 -3 106 106"')=>`<svg ${o} aria-hidden="true">${x}</svg><span>${t}</span>`;
+let order=[];
+function needIt(){
+  const n=Math.min(K.stars,4),[need]=NEEDS[n],me=lap;build();S=fresh();
+  Object.assign(S,{g:SIZE[n],root:.36+.14*n,shoot:1,soil:n?1:0,wet:n&&need!=='water'?.8:0,wilt:need==='water'?1:need==='soil'?.7:.3,shade:need==='sun'?1:0});let b;ask('What does the plant need?');
+  K.choose(K.shuffle(NEEDS[n]).map(k=>({k,ok:k===need,label:k,html:small(CARD[k],k)})),()=>{S.won=1;K.won();ask(`The plant needs ${need}.`,`Yes! The plant needs ${need}.`);pop(b);cheerUp();give(need,n,me)},c=>{K.oops(WHY[c.k]);wiggle(.3,500)});
+  // The cards are there: now it is clear how much room is left for the garden
+  fit();heaven();if(need==='sun')spr('cloud',cloudArt,[-77,-50,150,71],{sky:true,z:tall?.145:.128,x:-1.500,y:2.600});b=bubble('ask');draw();
+}
+// Give the plant what it needs, and see it grow
+async function give(need,n,me){
+  if(need==='soil'){for(let i=0;i<4;i++)later(i*150,()=>{SND.dig();for(let k=0;k<9;k++)bit({kind:'soil',x:rnd(-17,17),y:rnd(-34,-20),vx:0,vy:rnd(20,40),g:190,r:rnd(.9,2),c:SOIL[k%3],life:2,floor:34-i*9})});await go(S,{soil:1},1100);SND.pat()}
+  if(need==='water'){const t=spr('gear',can,[-33,-30,57,34],{x:42,y:-22,o:0});go(t,{o:1},200);await go(t,{x:33,y:-16,r:-32},380);act=null;let w=0;while(w<1&&me===lap){await wait(50);w+=.045;S.wet=Math.min(1,w*1.100);pouring(t,.05)}go(t,{r:0,x:44,o:0},400).then(()=>gone(t))}
+  if(need==='sun'){const t=sprites.find(q=>q.id==='cloud'),s=sprites.find(q=>q.id==='sun');K.fx('whoosh');go(t,{x:27},850,fall).then(()=>gone(t));go(S,{shade:0},600);go(S,{beam:1},700);SND.warm();play(s,[[{k:1.220,r:45},380,out],[{k:1},420]]);await wait(500)}
+  go(S,{wilt:0},800,bouncy);if(n){SND.grow(7,1.700);go(S,{root:.5+.125*n},1700);await go(S,{g:SIZE[n+1]},1800);if(n===4){await go(S,{open:1},1300,t=>t);sparks(0,-56,10);dance()}}else SND.rise();
+}
+// Level 2: what comes next? Two pictures, and a third that is missing
+const STAGE={seed:{},root:{root:.36},sprout:{g:.25,root:.5,shoot:1},plant:{g:.66,root:.8,shoot:1},flower:{g:1,open:1,root:1,shoot:1},green:{g:1,open:1,root:1,shoot:1,fr:[.34,.34,.34]},fruit:{g:1,open:1,root:1,shoot:1,fr:[1,1,1]}},LINE=Object.keys(STAGE),pose=s=>({...fresh(),seed:1,...STAGE[s]});
+const ROWS=[['root','sprout','plant','seed','flower'],['sprout','plant','flower','seed','fruit'],['seed','root','sprout','flower','plant'],['plant','flower','fruit','sprout','root'],['flower','green','fruit','sprout','plant']];
+const wordOf=(k,s)=>({seed:'seed',root:'root',sprout:'sprout',plant:k==='apple'?'small tree':'leaves',flower:k==='sunflower'?'flower':'flowers',green:k==='apple'?'small apples':'small',fruit:{sunflower:'seeds',strawberry:'strawberries',apple:'apples'}[k]})[s];
+const SAY={sprout:()=>'A sprout!',plant:()=>'New leaves!',flower:k=>k==='sunflower'?'A flower!':'Flowers!',fruit:k=>k==='apple'?'Apples!':'Strawberries!'};
+// A plant in the ground at one moment, as a picture. Young ones are shown closer by
+const VIEW={sunflower:[[-36,-60,72,90],[-54,-98,108,134]],strawberry:[[-42,-56,84,98],[-50,-66,100,116]],apple:[[-42,-74,84,106],[-54,-100,108,136]]},parts=(k,q)=>[...under(k,q),...PLANT[k](q)];
+const still=(k,s,alive)=>{const q=pose(s);const i=LINE.indexOf(s),v=i<2?[-19,-11,38,48]:i<3?[-31,-34,62,78]:VIEW[k][i>3?1:0];return`<svg viewBox="${v.join(' ')}" aria-hidden="true"><path d="M-400-300H400V0H-400Z" fill="#c8eeff"/><path d="M-400 0H400V300H-400Z" fill="#a66c3e"/><path d="M-400 0H400V3.500H-400Z" fill="#8d5730"/><g>${alive?flat(parts(k,q)):pic(parts(k,{...q,still:1}))}</g></svg>`};
+let trio=null;
+function row3(alive){
+  const lab=$('lab'),{w,h,gap,x,y}=X.trio;lab.querySelectorAll('.pic,.arr').forEach(e=>e.remove());if(!trio)return;
+  trio.forEach((s,i)=>{const e=document.createElement('div'),a=x+i*(w+gap);e.className='pic lay'+(s?'':' q');e.style.cssText=`left:${a}px;top:${y}px;width:${w}px;height:${h}px;${s?'':`font-size:${w*.6}px`}`;e.innerHTML=s?still(kind,s,alive&&i===2):'?';lab.append(e);
+    if(i)lab.insertAdjacentHTML('beforeend',`<svg class="arr lay" style="left:${a-gap*.9}px;top:${y+h/2-gap*.4}px" width="${gap*.8}" height="${gap*.8}" viewBox="0 0 24 24"><path d="M2.500 9.800Q2.500 8.800 3.500 8.800H12V5.400Q12 3.700 13.300 4.900L20.800 11.200Q21.700 12 20.800 12.800L13.300 19.100Q12 20.300 12 18.600V15.200H3.500Q2.500 15.200 2.500 14.200Z"/></svg>`)});
+}
+// The picture that was missing: the plant grows into it
+function growInto(from,to){
+  row3(true);const box=$('lab').querySelectorAll('.pic')[2],e=box.querySelector('g'),A=pose(from),B=pose(to);box.classList.add('in');let was=parts(kind,B);
+  const at=p=>{const q={...B},a=soft(p,0,.7),b=soft(p,.35,1);for(const k of ['g','root','shoot'])q[k]=mix(A[k],B[k],a);q.open=mix(A.open,B.open,b);q.fr=B.fr.map((f,i)=>mix(A.fr[i],f,p));const l=parts(kind,q);patch(e,l,was);was=l};
+  at(0);SND.grow(7,1.500);return during(CALM?60:1700,at);
+}
+function nextIt(again){
+  const n=Math.min(K.stars,4),[a,b,good,...bad]=ROWS[n];if(!n&&!again||!order.length)order=[...K.shuffle(KINDS),...K.shuffle(KINDS.slice(1))];kind=order[n];if(kind==='sunflower'&&bad[1]==='fruit')bad[1]='root'; // its seeds look like its flower
+  build();S=fresh();trio=[a,b,null];ask('What comes next?');
+  K.choose(K.shuffle([good,...bad]).map(s=>({s,ok:s===good,label:wordOf(kind,s),html:still(kind,s)+`<span>${wordOf(kind,s)}</span>`})),()=>{K.won();trio=[a,b,good];growInto(b,good);const t=SAY[good](kind);ask(t,'Yes! '+t);cheerUp()},c=>K.oops(LINE.indexOf(c.s)>LINE.indexOf(good)?'That comes later.':'That comes before.'));fit();
+}
+// Level 3: the parts. The child taps them on the plant itself
+const PARTS={flower:{say:'Tap the flower!',no:'That is the flower.',fact:'Flowers make seeds.',mark:()=>E(0,-75,24,24)},roots:{say:'Tap the roots!',no:'Those are the roots.',fact:'Roots drink water.',mark:()=>E(0,18,28,19)},leaf:{say:'Tap a leaf!',no:'That is a leaf.',fact:'Leaves need the sun.',mark:()=>{const q=leafAt(spot);return T(q.x,q.y,1,E(0,0,q.rx,q.ry),q.a)}},stem:{say:'Tap the stem!',no:'That is the stem.',fact:'The stem holds it up.',mark:()=>E(-.3,-18,7.500,17)},seeds:{say:'Tap the seeds!',no:'Those are the seeds.',fact:'Seeds grow into plants.',mark:()=>E(0,-75,11.500,11.500)}};
+const MINI={flower:T(0,0,1.080,LOGO.sunflower),roots:T(0,-6.500,.72,flat(ROOT.sunflower.map(([a,b,c,d,t])=>way(limb([a,b,c,d],t*1.700,t*.6),'#cf9a4e')))),leaf:T(-10.500,3,.84,sunLeaf,-8),stem:P('M-3 10.500C-.6 4-3.800-3-1.800-10.500H2.200C.4-3 3.400 4 1.400 10.500Z',GREEN[1])+P('M-3 10.500C-.6 4-3.800-3-1.800-10.500H.400C-1.400-3 1.400 4-.800 10.500Z',GREEN[0])+T(-1.200,2.500,.3,sunLeaf,-24)+T(0,-3.500,-.3,sunLeaf,20),seeds:[[-5.500,2.500],[0,-3],[5.500,3]].map(([x,y],i)=>T(x,y,1.150,SEED.sunflower,i*30-30)).join('')};
+let asked=null,slips=0,spot=2;
+// Where a leaf is, and which part is at this place. What was asked for is looked at first, and with a wider eye
+const leafAt=i=>{const [y,s,z]=SUNLEAF[i],r=(i*1.500-20)*Math.PI/180;return{x:s*z*(16.500*Math.cos(r)+1.500*Math.sin(r)),y:z*(16.500*Math.sin(r)-1.500*Math.cos(r))-y,rx:15.500*z+1.500,ry:9.500*z+2,a:(i*1.500-20)*s}};
+const onLeaf=(x,y,m=1)=>{const d=SUNLEAF.map((_,i)=>{const q=leafAt(i),c=q.a*Math.PI/180,a=x-q.x,b=y-q.y;return Math.hypot((a*Math.cos(c)+b*Math.sin(c))/q.rx,(b*Math.cos(c)-a*Math.sin(c))/q.ry)}),i=d.indexOf(Math.min(...d));return d[i]<m?i:-1};
+function partAt(x,y){
+  const f=Math.hypot(x,y+75),stem=m=>Math.abs(x)<m&&y<3&&y>-64;
+  if(asked==='seeds'&&f<12.500)return'seeds';if(f<25)return asked==='flower'||f>=10.500?'flower':'seeds';if(asked==='stem'&&stem(7.500))return'stem';
+  const i=asked==='leaf'||Math.abs(x)>4?onLeaf(x,y,1.120):-1;if(i>=0){spot=i;return'leaf'}
+  return stem(9)?'stem':y>1&&y<46&&Math.abs(x)<36?'roots':null;
+}
+function partIt(again){
+  const n=Math.min(K.stars,4);if(!n&&!again||!order.length)order=[...K.shuffle(['flower','roots','leaf','stem']),'seeds'];kind='sunflower';const p=asked=order[n],q=PARTS[p],me=lap;slips=0;spot=2;
+  build();S=fresh();Object.assign(S,{g:1,open:1,fr:[1,1,1],root:1,shoot:1,fill:1,pit:1,wet:.15});fit();heaven();draw();
+  const again2=()=>K.ask(`<svg viewBox="-12 -12 24 24">${MINI[p]}</svg>`,q.say);again2();idle=setTimeout(mark,9000);let back;
+  act={sp:null,zone:()=>true,hit:(x,y)=>{
+    clearTimeout(idle);const got=partAt(x,y);if(!got){K.fx('tick');bit({kind:'ring',x,y,life:.5});idle=setTimeout(mark,6000);return}
+    if(got===p){act=null;clearTimeout(back);mark(true);K.won();ask(q.fact,'Yes! '+q.fact);cheerUp();sparks(x,y,9);show(p);return}
+    K.fx('no');SND.leaf();wiggle(.3,500);ask(PARTS[got].no);if(++slips>1)mark();else idle=setTimeout(mark,9000);
+    clearTimeout(back);back=setTimeout(()=>{if(me===lap&&act)again2()},2300)}};
+}
+// A green line around the part
+function markFit(){const m=$('mark');if(m){m.remove();mark()}}
+function mark(ok){if(!asked)return;$('mark')?.remove();$('lab').insertAdjacentHTML('beforeend',garden('mark'));$('mark').innerHTML=PARTS[asked].mark();if(ok===true)later(1500,()=>$('mark')?.remove())}
+// What the part does, as a small film
+async function show(p){
+  await wait(500);
+  if(p==='roots'){const t=spr('gear',can,[-33,-30,57,34],{x:50,y:-24,o:0});go(t,{o:1},200);await go(t,{x:36,y:-16,r:-32},380);for(let i=0;i<26;i++){await wait(50);S.wet=Math.min(1,S.wet+.04);pouring(t,.05);if(i%3===0)bit({kind:'seep',x:rnd(-16,16),y:rnd(16,24),vx:0,vy:-12,r:1.200,life:1.400})}go(t,{r:0,x:48,o:0},400).then(()=>gone(t))}
+  if(p==='stem'){K.fx('whoosh');SND.leaf();for(const k of [1.500,-1.100]){await during(CALM?60:800,q=>{S.sway=Math.sin(q*Math.PI)*k});SND.leaf()}S.sway=0}
+  if(p==='leaf'){go(S,{beam:1},600);SND.warm();const s=sprites.find(q=>q.id==='sun');play(s,[[{k:1.220,r:45},380,out],[{k:1},420]]);await wait(700)}
+  if(p==='flower'){const t=spr('bee',beeArt,[-17,-17,33,28],{x:X.half+20,y:-84,z:1.150});t.e.classList.add('fly');SND.buzz();go(t,{k:.72},1000);await go(t,{x:13,y:-71},1000,out);t.e.classList.remove('fly');for(let k=0;k<9;k++)bit({kind:'pollen',x:rnd(2,14),y:rnd(-80,-70),vx:rnd(-9,9),vy:rnd(-15,-3),g:14,r:rnd(.5,1),c:k%2?'#ffd23c':'#fff3b0',life:rnd(.8,1.300)});await wait(500)}
+  if(p==='seeds'){ // the seeds fall on the ground, and new plants come up
+    await Promise.all((X.half<70?[-25,25,41]:[-41,41,-25,25]).map(async(a,i)=>{await wait(i*150);const s=spr('s'+i,SEED.sunflower,[-6,-7,12,14],{x:rnd(-4,4),y:-75+rnd(-4,4),k:.7}),x0=s.x,y0=s.y;K.fx('pop',i);await during(CALM?60:950,q=>{s.x=mix(x0,a,q);s.y=y0-Math.sin(q*2.600)*16+q*q*84;s.r=q*360});SND.plip();await go(s,{y:5,o:0},500);gone(s);
+      const t=spr('n'+i,flat(sunflower({...fresh(),g:.22})),[-12,-19,24,20],{x:a,y:.6,k:0});t.e.style.zIndex=10;K.fx('note',[0,2,4,7][i]);await go(t,{k:.56},700,bouncy)}))}
+  dance();
+}
+
+// ---------- The start page: a sunny garden with a glass house
+const straw=(x,y,z)=>T(x,y,z,Art.bust('bunny')+hat);
+const box=(w=118,y=78)=>R(-w,y,2*w,58,10,'#b8733a')+R(-w,y,2*w-6,52,9,'#d98f52')+R(-w,y+24,2*w-6,4,0,'#b8733a')+R(-w-9,y-8,2*w+18,16,8,'#eab073')+R(-w-9,y+3,2*w+18,6,3,'#c98548'),dirt=(w=106,y=74)=>P(`M${-w} ${y+4}Q${-w*.5} ${y-12} 0 ${y-10}T${w} ${y+4}Z`,'#7d4a26')+P(`M${-w} ${y+4}Q${-w*.5} ${y-8} 0 ${y-5}T${w} ${y+4}Z`,'#a9713f');
+const grown={...fresh(),still:1,g:1,open:1,root:1,shoot:1},art=x=>`<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${x}</svg>`;
+const START={
+ sunflower:art(T(-62,76,1.500,pic(sunflower({...grown,g:.8,sway:-.3})))+T(64,76,1.620,pic(sunflower({...grown,g:.8,sway:.3})))+T(0,74,2.240,pic(sunflower(grown)))+dirt()+box()),
+ strawberry:art(dirt()+T(0,70,2.520,pic(strawberry({...grown,fr:[1,1,0]})))+box()),
+ apple:art(T(0,104,2.420,pic(apple({...grown,fr:[1,1,1]})))+P('M-104 128Q-60 98 0 96T104 128V140H-104Z','#56a945')+P('M-104 130Q-60 102 0 100T98 130V140H-104Z','#82d05f')+T(-50,110,2.100,LOGO.apple,-20)+T(58,114,1.900,LOGO.apple,24)),
+ quiz:art(straw(0,4,.70)+R(-134,86,268,60,8,'#b8733a')+R(-134,86,263,54,8,'#d98f52')+R(-140,79,280,15,7,'#eab073')+R(-140,89,280,5,2.500,'#c98548')+T(-99,58,1.150,P('M-21 0H21L16 24Q15 27 12 27H-12Q-15 27-16 24Z','#c9532f')+P('M-21 0H16L12 22Q11 24 8 24H-12Q-15 24-16 22Z','#f0764a')+R(-25,-6,50,9,4.500,'#c9532f')+R(-25,-6,47,7,3.500,'#ff9468'))+T(-99,54,1.900,pic(sunflower({...grown,g:.4,open:0})))+T(84,80,1.500,can)+[-38,38].map(x=>T(x,84,.66,Art.paw('bunny',0,0,1))).join('')
+  +T(104,-88,2.050,P('M0-22C-14-22-22-15-22-4C-22 2-19 6-15 8.500L-20 18Q-10 16-5 12.700Q-2 13 0 13C14 13 22 6 22-4C22-15 14-22 0-22Z','#cfdcf0')+P('M-1-22.500C-15-22.500-23-15.500-23-4.500C-23 1.500-20 5.500-16 8L-20 17Q-11 15-6 11.800Q-3 12-1 12C13 12 20.500 5.500 20.500-4.500C20.500-15.500 13-22.500-1-22.500Z','#fff')+`<text x="-1" y="4" font-family="Lilita One" font-size="25" text-anchor="middle" fill="#7c5cf0">?</text>`))};
+const glassHouse=(x,y,z)=>T(x,y,z,P('M-120-150L0-238L120-150V0H-120Z','#dff6ff')+P('M20-238L0-238L120-150V0H60V-196Z','#bfe6f7')+P('M-96-20L-20-170H10L-66-20Z','#fff','opacity=".55"')+[-60,0,60].map(a=>L(`M${a} ${a?-194:-236}V0`,'#fff',7)).join('')+L('M-120-150H120M-120-72H120','#fff',7)+L('M-120 0V-150L0-238L120-150V0','#fff',11)+R(-30,-104,60,104,6,'#8fd8c9')+R(-30,-104,54,100,6,'#aeeade')+E(14,-50,4,4,'#fff')+R(-132,-8,264,18,6,'#c9d6ea')+R(-132,-8,258,13,6,'#eef4fc'));
+const bed=(x,y,w)=>P(`M${x-w} ${y+14}Q${x} ${y-16} ${x+w} ${y+14}Z`,'#8d5730')+[...Array(Math.round(w/34))].map((_,i,l)=>{const t=.16+.68*i/(l.length-1);return T(x-w+2*w*t,n2(y+17-60*t*(1-t)),1.250,tuft)}).join('');
+const scene=(()=>{const far=(y,c,d)=>P(`M0 ${y}Q220 ${y-96} 470 ${y-20}T940 ${y-34}T1440 ${y-18}V810H0Z`,c)+(d||'');
+ return `<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#8fdcff"/>${P('M0 360Q720 230 1440 360V560H0Z','#fff','opacity=".32"')}<g class="far">${sun(236,206,1.450)}${cloud(404,300,1.100)}${cloud(1110,206,1.300)}${cloud(1290,318,1)}</g><g class="pier">${sun(559,38,.6)}${cloud(800,216,.9)}</g>
+ <g class="far">${far(486,'#c9efa4')}${glassHouse(737,552,.66)}${P('M0 560Q320 500 700 536T1440 520V810H0Z','#a5dd7c')}${bed(1060,552,96)}${bed(380,552,84)}</g>
+ <g class="pier">${far(404,'#c9efa4')}${P('M0 470Q320 430 700 452T1440 440V810H0Z','#a5dd7c')}${P('M0 560Q400 530 760 548T1440 540V810H0Z','#96d56c')}</g>
+ ${P('M0 676Q300 640 720 660T1440 648V810H0Z','#82cf5e')}${P('M0 764Q400 738 760 758T1440 748V810H0Z','#74c452')}</svg>`})();
+
+// ---------- Parts and rounds
+let lap=0;
+function stop(){lap++;quietHint();tws=[];cancelAnimationFrame(raf);raf=0;hand=null;act=null;rate=1;bits=[]}
+function round(again){stop();K.clear();trio=asked=null;({grow,need:needIt,next:nextIt,part:partIt})[mode](again);hook()}
+const KINDS=['sunflower','strawberry','apple'],cls=document.body.classList;
+K.init({line:true,title:'Grow a Plant',host:'bunny',pickSay:'What do you want to grow?',scene,
+ colors:{bg:'#37ad52',ray:'#4cbd65',soft:'#a9e5ff',hill:'transparent',deep:'#1d7a36',sign:['#3fbf57','#ff8420','#ff5476']},
+ picks:[{id:'sunflower',label:'Sunflower',k:'#f0930a',k2:'#b86b00',art:START.sunflower,total:1},{id:'strawberry',label:'Strawberry',k:'#e6305c',k2:'#a81a40',art:START.strawberry,total:1},{id:'apple',label:'Apple tree',k:'#1f9d4d',k2:'#137036',art:START.apple,total:1},{id:'quiz',label:'Plant quiz',k:'#7c5cf0',k2:'#5636c2',art:START.quiz,levels:3,total:5}],
+ play(v,l){lv=l;mode=v==='quiz'?['need','next','part'][l-1]:'grow';kind=v==='quiz'?'':v;cls.toggle('over',mode==='grow'||mode==='part');cls.toggle('wide',mode==='need'||mode==='next');$('stage').innerHTML='';
+  if(v==='quiz'){order=[];if(mode==='need')kind=K.bag(['sunflower','strawberry'],'need')()}round()},
+ round,fit,leave(){stop();$('lab')?.remove();const s=$('stage');s.onpointerdown=s.onpointermove=s.onpointerup=s.onpointercancel=null;cls.remove('over','wide')}});
+}
+</script>
+</body>
+</html>

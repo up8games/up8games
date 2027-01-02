@@ -28,17 +28,18 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-sound]')
 addEventListener('message',e=>{if(e.data?.up8&&e.source!==window&&e.source!==parent)change(e.data.up8,true)});
 
 // ---------- Made by the browser itself, nothing is downloaded
-let ac,bus,fxb,vob,noise;
-function wake(){
-  if(document.hidden||resting){ac?.suspend();return}
+let ac,fxb,vob,noise;
+function wake(e){
+  if(document.hidden||resting){ac?.suspend();if(document.hidden)tape?.pause();return}
   if(!ac){
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
     ac=new C();const all=ac.createDynamicsCompressor();all.connect(ac.destination);
-    [bus,fxb,vob]=[0,0,0].map(()=>{const g=ac.createGain();g.connect(all);return g});bus.gain.value=0;
+    [fxb,vob]=[0,0].map(()=>{const g=ac.createGain();g.connect(all);return g});
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    setInterval(tick,150);
+    setInterval(tick,120);
   }
-  if(ac.state!=='running')ac.resume().then(tick,()=>{});else tick();
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+  if(e?.type&&set.music)roll(); // right inside the tap: some browsers only let music start there
 }
 // The home page rests while a game is open
 let resting=false;
@@ -65,31 +66,41 @@ function air(a,b,t,vol,len,to=fxb,type='bandpass',q=.9){
   s.connect(f).connect(g).connect(to);s.start(t,Math.random()*.5);s.stop(t+len);
 }
 
-// ---------- Music: a playlist, the songs are in music.js. Every song is played once before one comes back, also when the player goes to another game
-let mood='fun',song=null,at=0,from=0,last=-1,lane=null,playNote; // lane: the channel of this kind of music
-function nextSong(){
-  const all=Music[mood],k='up8-songs-'+mood;let left=[];
+// ---------- Music: a playlist of small sound files (made with tools/songs), so the computer hardly has to work for it.
+// Every song is played once before one comes back, also when the player goes to another game
+const HOME=(document.currentScript?.src||'').replace(/[^/]*$/,''), LOUD=.74, SOFT=.12; // softer while the voice reads
+const SONGS={fun:['sunny-side','hop-along','island-bus','clap-clap','train-to-the-beach','jelly-bounce','bubble-pop','kangaroo'],calm:['moon','clouds','look-up']};
+let mood='fun',song=null,last=-1,tape=null,knob=null,level=0,fails=0,swap=false;
+function pickSong(){
+  const all=SONGS[mood],k='up8-songs-'+mood;let left=[];
   try{const q=JSON.parse(sessionStorage.getItem(k)||'{}');left=(q.left||[]).filter(i=>i<all.length);last=q.last??last}catch{}
   if(!left.length){left=all.map((_,i)=>i);for(let i=left.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[left[i],left[j]]=[left[j],left[i]]}if(left.length>1&&left[0]===last)left.push(left.shift())}
   last=left.shift();try{sessionStorage.setItem(k,JSON.stringify({left,last}))}catch{}
-  return Music.make(all[last]);
+  return all[last];
 }
-// The kind of music: fun, or calm for bedtime and for the weather
-function music(kind){
-  if(kind===mood)return;mood=kind;song=null;
-  if(lane){const old=lane;lane=null;old.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>old.disconnect(),3000)}
-  if(ac)tick();
+// An iPhone does not let a page change how loud a file is, so there the music goes through the mixer
+function setLevel(v){level=Math.max(0,Math.min(1,v));if(knob)knob.gain.value=level;else tape.volume=level}
+function makeTape(){
+  tape=new Audio();tape.preload='auto';tape.volume=.5;
+  if(tape.volume!==.5&&ac){knob=ac.createGain();ac.createMediaElementSource(tape).connect(knob).connect(ac.destination)}
+  setLevel(0);tape.onplaying=()=>{fails=0};tape.onended=()=>setTimeout(()=>{song=null},1200);
+  tape.onerror=()=>{if(tape.getAttribute('src')){fails++;song=null}}; // the file did not come: try another song, and stop after three
 }
+function roll(){
+  if(fails>2||swap||mood==='off')return;
+  if(!tape)makeTape();
+  if(!song){song=pickSong();tape.src=HOME+'music/'+song+'.mp3'}
+  if(tape.paused&&!tape.ended)tape.play().catch(()=>{});
+}
+// Called a few times a second. Plays, pauses and slides the music to the right loudness
 function tick(){
-  if(!ac||ac.state!=='running'||typeof Music==='undefined')return;
-  const now=ac.currentTime;
-  bus.gain.setTargetAtTime(!set.music?0:talking()?.08:.5,now,.12); // softer while the voice reads
-  if(!set.music)return;
-  if(!lane){lane=ac.createGain();lane.connect(bus);playNote=Music.band(ac,lane)}
-  if(!song||at>=song.list.length&&now>from+song.len+1.4){song=nextSong();at=0;from=now+.12}
-  const n=song.list[at];if(n&&from+n.t<now)from=now+.06-n.t; // after a pause it goes on where it was
-  while(at<song.list.length&&from+song.list[at].t<now+.6){const e=song.list[at++];playNote(e,from+e.t)}
+  const quiet=document.hidden||resting||!set.music||swap||mood==='off',to=quiet?0:talking()?SOFT:LOUD;
+  if(tape&&level!==to)setLevel(Math.abs(to-level)<.06?to:level+(to-level)*.45);
+  if(quiet){if(tape&&!tape.paused&&(level<.02||document.hidden))tape.pause();if(swap&&level<.02){swap=false;song=null}return}
+  if(ac.state==='running')roll();
 }
+// The kind of music: fun, calm for bedtime and for the weather, or off for a game where the child makes the music
+function music(kind){if(kind===mood)return;mood=kind;if(song)swap=true}
 
 // ---------- Effects
 const FX={
@@ -102,6 +113,7 @@ const FX={
   drop:t=>{bubble(420,150,t,.22,.13);air(900,300,t,.05,.1)},
   whoosh:t=>air(400,3200,t,.09,.35),
   good:t=>[[72,0,.3,.17],[76,.09,.3,.17],[79,.18,.3,.17],[84,.27,.7,.2]].forEach(([m,d,l,v])=>note(m,t+d,v,l,fxb)),
+  night:t=>[[79,0],[76,.32],[72,.64],[67,1]].forEach(([m,d])=>note(m,t+d,.9,.1,fxb)), // good night: falls softly
   no:t=>{bubble(300,210,t,.16,.16);bubble(250,170,t+.17,.16,.24)},
   win:t=>[[67,0,.3,.17],[72,.1,.3,.17],[76,.2,.3,.17],[79,.3,.3,.17],[76,.42,.25,.15],[79,.52,.3,.17],[84,.64,1,.22],[72,.64,1,.13]].forEach(([m,d,l,v])=>note(m,t+d,v,l,fxb)),
 };
@@ -130,7 +142,7 @@ const can=t=>!RECORDED||cut(t).every(s=>known(find(s)));
 const clip=k=>{if(Object.keys(made).length>90)made={};return made[k]||=ac.decodeAudioData(Uint8Array.from(atob(PACK[k]),c=>c.charCodeAt(0)).buffer)};
 let reading=0,playing=[],until=0,heard; // reading goes up when something new is said, so an older line stops by itself
 const talking=()=>!!(synth?.speaking||ac&&ac.currentTime<until);
-function hush(){reading++;playing.forEach(s=>{try{s.stop()}catch{}});playing=[];until=0;synth?.cancel()}
+function hush(){reading++;playing.forEach(s=>{try{s.stop()}catch{}});playing=[];until=0;if(heard){heard=null;synth.cancel()}}
 const WARM=/natural|premium|enhanced|neural/i,KIND=/google uk english female|karen|natasha|matilda|samantha|sonia|libby|jenny|aria|ava|allison|serena|kate|moira|tessa|catherine|zira|hazel/i;
 const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|junior|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|daniel|rishi|aman/i;
 const voices=()=>{const rate=v=>{const l=v.lang.replace('_','-');return(WARM.test(v.name)?20:0)+(/google uk english female/i.test(v.name)?12:0)+(KIND.test(v.name)?8:0)+(l==='en-AU'?3:l==='en-GB'?2:0)};
@@ -166,5 +178,5 @@ function readAll(list,on,done){
 // For games with their own sounds: null while the sound is off or the browser still blocks it
 const out=()=>set.sound&&ac?.state==='running'?{ac,to:fxb}:null;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>{show();wake()}):setTimeout(()=>{show();wake()});
-return{show,music,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state},get song(){return song?.name}};
+return{show,music,fx,speak,readAll,hush,wake,rest,out,add,where,voice,key,can,talking,get on(){return{...set}},get state(){return ac?.state},get song(){return song},get tape(){return tape}};
 })();

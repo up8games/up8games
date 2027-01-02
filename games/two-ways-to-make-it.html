@@ -35,7 +35,7 @@ header{display:flex;align-items:center;gap:clamp(10px,1.6vw,28px);padding:var(--
 #say{flex:1;font-size:clamp(23px,4.8vmin,62px);font-weight:700;line-height:1.1;text-wrap:balance}
 #say.sum{font-size:clamp(34px,9vmin,110px);line-height:1}
 .end .model h2{font-size:clamp(24px,5vmin,62px);line-height:1.15}
-.oops #say{flex:0 1 auto;margin:0 auto 0 .3em;font-size:clamp(21px,3.9vmin,50px);border-radius:.5em;background:#fff;box-shadow:0 0 0 .35em #fff,0 0 0 .55em var(--go)}
+.oops #say{flex:0 1 auto;margin:0 auto 0 .3em;font-size:clamp(21px,3.9vmin,50px);border-radius:.5em;background:#fff;box-shadow:0 0 0 .35em #fff,0 0 0 .55em #ffb020}
 .oops header .btn:first-of-type{margin-left:.5em}
 main{flex:1;min-height:0;display:grid;gap:clamp(14px,2.6vw,48px);padding:0 max(16px,2vw) calc(var(--gap) + var(--d))}
 main.second{grid-template-rows:clamp(84px,15vmin,170px) minmax(0,1fr);gap:var(--gap)}
@@ -48,7 +48,7 @@ main.end{grid-template-columns:repeat(2,minmax(0,1fr))}
 .box b{font-weight:600;font-size:clamp(19px,min(3.8vmin,2.6vw),50px);align-self:center}
 .box i{font-style:normal;font-weight:700;font-size:1.95em;line-height:1}
 .whole{background:var(--purple);box-shadow:0 var(--d) 0 var(--purple2);color:#fff;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(4px,1vw,20px)}
-.whole .tray{height:100%}
+.whole .tray{height:100%}[data-live] .whole{touch-action:none;cursor:grab}.part{transition:scale .15s}.part.over{scale:1.03}
 .g{background:var(--green);box-shadow:0 var(--d) 0 var(--green2);color:#fff}
 .y{background:var(--yellow);box-shadow:0 var(--d) 0 var(--yellow2)}
 .part .tray{grid-column:1/-1}
@@ -65,7 +65,7 @@ main.end{grid-template-columns:repeat(2,minmax(0,1fr))}
 .strip h2 svg{width:1.5em;height:1.5em;padding:.25em;border-radius:50%;background:var(--green);fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .strip .box{display:flex;align-items:center;gap:.6em;padding:4px .9em;border-radius:calc(var(--r)*.75);box-shadow:none}
 .strip .tray{flex:1;height:100%}
-.oops .strip{box-shadow:0 0 0 var(--d) var(--go)}
+.oops .strip{box-shadow:0 0 0 var(--d) #ffb020}
 footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,24px);padding:clamp(8px,1.4vmin,18px) max(16px,2vw) max(clamp(18px,2.6vmin,30px),env(safe-area-inset-bottom,0px))}
 footer .btn{--edge:#8cc4a3;min-height:clamp(60px,9.5vmin,106px);padding:.2em .5em}
 footer .btn:disabled{background:#c9ecd4;color:#3f6a55;box-shadow:none;cursor:default}
@@ -104,17 +104,18 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
  .model .whole .tray{grid-area:2/1/3/3}.model .whole i{grid-area:1/2}
 }
 @media(max-aspect-ratio:7/8) and (min-width:700px){#nums{grid-template-columns:repeat(3,minmax(0,1fr))}#nums button{font-size:8.5vmin}.dots{grid-template-columns:repeat(var(--c),2.4vmin);padding:5px 9px}.dots.many{width:80%;grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-height:480px) and (min-width:700px){.dots,[data-live] h2{display:none}main.second{grid-template-rows:50px minmax(0,1fr);gap:8px}.strip .box{padding-block:0}[data-live]{grid-template-rows:minmax(0,1fr) 12px minmax(0,1.6fr)}}
 @media(max-width:699px){
- body{height:auto;min-height:100%}
- main.end{grid-template-columns:minmax(0,1fr)}
- main.second{grid-template-rows:auto auto}
- .model{height:380px}
+ body{height:auto;min-height:100%}body.play{height:max(100svh,640px)}
+ main{gap:8px}main.end{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+ main.second{grid-template-rows:auto minmax(0,1fr)}
+ #pal{display:none}
  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip .box{min-height:60px}
  #top{gap:8px}#star1{width:64px}#top h1{font-size:27px}#top p{font-size:16px}#top div{flex:1 1 200px}#grown{min-height:48px}
  #pages .btn{font-size:1em;padding:.3em;white-space:nowrap}
  #nums{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr)}.dots{padding:4px 6px}.many{width:92%;gap:1px}#objs{gap:8px}#objs .btn{flex-direction:column;gap:0;padding:6px 4px;border-radius:24px;font-size:15px}
  header{flex-wrap:wrap}#say{flex:1 0 100%;order:3}.oops #say{flex:0 0 calc(100% - 1em);margin:.5em}#num{margin-right:auto}#pal{order:0}
- footer{grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;bottom:0;z-index:5;background:#5ccb7f}
+ footer{grid-template-columns:repeat(3,58px) minmax(0,1fr);gap:8px;position:sticky;bottom:0;z-index:5;background:#5ccb7f}footer .btn{min-height:58px}#read,#undo,#again{font-size:0;padding:0}#read svg,#undo svg,#again svg{width:28px;height:28px}#teach{font-size:16px;padding:.4em .9em}.oops header .btn:first-of-type{margin-left:0}
 }
 </style>
 </head>
@@ -143,7 +144,7 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
 <header hidden>
  <div id="num">4</div>
  <svg id="pal" viewBox="0 0 100 100" aria-hidden="true" hidden><use href="#pal0"/></svg>
- <h1 id="say" aria-live="polite">Make 4. Tap a part box.</h1>
+ <h1 id="say" aria-live="polite"></h1>
  <button class="btn round" data-sound="sound"></button><button class="btn round" data-sound="music"></button>
  <button id="teach" class="btn">All numbers</button>
 </header>
@@ -156,8 +157,8 @@ dialog .btn{--edge:#cfc2f3;background:#ece5ff;width:100%}
 </footer>
 <dialog id="dlg" aria-label="For grown-ups"><h2>For grown-ups</h2><div class="grid">
  <button id="range" class="btn"></button><button id="swap" class="btn"></button><button id="full" class="btn">Full screen</button><button id="close" class="btn">Done</button></div></dialog>
+<script src="taps.js" onerror="document.write('<script src=../up8games/games/taps.js><\/script>')"></script>
 <script src="place.js" onerror="document.write('<script src=../up8games/games/place.js><\/script>')"></script>
-<script src="music.js" onerror="document.write('<script src=../up8games/games/music.js><\/script>')"></script>
 <script src="sound.js" onerror="document.write('<script src=../up8games/games/sound.js><\/script>')"></script>
 <script>
 {
@@ -199,8 +200,7 @@ function message(aloud){
   if(rep==='same')return 'You already made that way. Try another.';
   if(rep)return 'Those parts are just swapped. Try another.';
   if(!left())return sum(now(),aloud);
-  if(S.phase==='first')return `Make ${n}. Tap a part box.`;
-  return left()===S.n?`Way 1 is saved. Make ${n} a new way.`:`Make ${n} a new way.`;
+  return S.phase==='first'?`Make ${n}. Tap green or yellow.`:`Make ${n} a new way.`;
 }
 
 const {fx,hush}=Sound, speak=t=>Sound.speak(t);
@@ -278,12 +278,12 @@ function drawHome(){
 }
 
 // A short guard stops one shaky or bouncing tap from counting twice. It is not a timer on the child.
-let quiet=0;
+let quiet=0,same=0;
 const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
 const save=()=>{past.push(copy(S))};
 const tell=()=>{draw();speak(warm())};
 
-function begin(n){S={phase:'first',n,obj:set.obj,a:empty(),b:empty()};past=[];shown='';home=false;tell();scrollTo(0,0)}
+function begin(n){same=0;S={phase:'first',n,obj:set.obj,a:empty(),b:empty()};past=[];shown='';home=false;tell();scrollTo(0,0)}
 // Counting up stays on the same page of numbers: 10 goes back to 2, 20 to 11, 30 to 21
 const after=n=>{const [lo,hi]=PAGES.find(p=>n<=p[1]);return n<hi?n+1:lo};
 // Mix: every number comes up once before any repeats, and never the same one twice running
@@ -297,12 +297,34 @@ function fromBag(){
 }
 
 stage.addEventListener('click',e=>{
-  const t=e.target.closest('[data-box]'); if(!t||!left()||!guard())return;
+  const t=e.target.closest('[data-box]'); if(!t||!left()||!guard(200))return;
   const p=t.dataset.box, m=now(); save();
-  const used=new Set([...m.g,...m.y]); let id=S.n-1; while(used.has(id))id--;
+  const used=new Set([...m.g,...m.y]); let id=pick??S.n-1; while(used.has(id))id--;
   m[p].push(id); draw(); fx(repeat()?'no':left()?'pop':'good',m[p].length-1);
   speak(left()?cap(W[m[p].length])+'!':warm());
 });
+// A star can be dragged to a box too. A tap on the purple box shows where to tap. Is everything placed, then the red button nods
+let held=null,pick=null;
+const over=e=>[...stage.querySelectorAll('[data-live] .part')].find(b=>{const r=b.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top-20&&e.clientY<r.bottom+20});
+const nod=list=>list.forEach(x=>x.animate([{},{scale:1.05},{}],450));
+stage.addEventListener('pointerdown',e=>{
+  if(held||!e.target.closest('[data-live]'))return;
+  if(!left()){fx('tick');return nod([$('go')])}
+  if(!e.target.closest('.whole'))return;
+  const near=[...stage.querySelectorAll('[data-live] .whole [data-id]')].map(o=>{const r=o.getBoundingClientRect();return{o,far:Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)/r.width}}).sort((a,b)=>a.far-b.far)[0];
+  held={el:near.far<.9?near.o:null,x:e.clientX,y:e.clientY,id:e.pointerId}});
+addEventListener('pointermove',e=>{
+  if(!held?.el||e.pointerId!==held.id)return;const x=e.clientX-held.x,y=e.clientY-held.y;if(!held.far&&Math.hypot(x,y)<8)return;
+  held.far=true;held.el.style.cssText=`z-index:9;scale:1.15;translate:${x}px ${y}px`;const b=over(e);stage.querySelectorAll('.part').forEach(p=>p.classList.toggle('over',p===b))});
+const letGo=e=>{
+  if(!held||e.pointerId!==held.id)return;const {el,far}=held;held=null;stage.querySelectorAll('.part.over').forEach(p=>p.classList.remove('over'));
+  if(!far){if(e.type==='pointerup'&&left()){fx('tick');speak('Tap green or yellow.');nod(stage.querySelectorAll('[data-live] .part'))}return}
+  if(e.type==='pointerup'){pick=+el.dataset.id;over(e)?.querySelector('.hit')?.click();pick=null}
+  if(el.isConnected)el.style.cssText='transition:translate .3s,scale .3s'}; // not on a box: it goes back
+addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);
+// Half a minute without a tap: the line is read once more
+let idle,told=false;const wait=tap=>{if(tap)told=false;clearTimeout(idle);if(!told)idle=setTimeout(()=>{if(!home&&S.phase!=='end'&&!document.hidden){told=true;speak(message(true))}},30000)};
+for(const e of ['pointerdown','keydown'])document.addEventListener(e,wait);
 $('read').onclick=()=>speak(message(true));
 $('undo').onclick=()=>{if(!past.length||!guard())return;fx('click');hush();S=past.pop();draw()};
 $('again').onclick=()=>{
@@ -314,7 +336,10 @@ $('go').onclick=()=>{
   if(!guard(700))return;
   if(S.phase==='end'){fx('click');return begin(mix?fromBag():after(S.n))}
   const rep=repeat(); save();
-  if(rep)S.b=empty();else S.phase=S.phase==='first'?'second':'end';
+  if(rep){S.b=empty();
+    // The same way for the second time: one box is already one fuller, so what comes now is always new
+    if(++same>1){const a=S.a.g.length;let g=a<S.n?a+1:0;if(!set.swap&&g===S.n-a)g+=g<S.n?1:-1;S.b[g?'g':'y']=Array.from({length:g||1},(_,i)=>S.n-1-i)}}
+  else S.phase=S.phase==='first'?'second':'end';
   fx(S.phase==='end'?'win':'click'); tell();
 };
 $('teach').onclick=()=>{if(!guard(500))return;hush();home=true;draw();scrollTo(0,0)};

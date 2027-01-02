@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ice Cream Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* ---------- The stall seen from inside: the beach outside, a wooden counter with the customer behind it, and the freezer with the tubs in front */
+body.play{background:#bfe9fb}#game{background:none;overflow:hidden}body.line #game .title{display:none}#ear{margin-right:auto}
+#shop{position:absolute;inset:0;display:grid}#shop svg,.tub svg{pointer-events:none}
+#sea,#roof,#poles{position:absolute;pointer-events:none;left:calc(var(--u)*-2.4);right:calc(var(--u)*-2.4);z-index:-1}
+#sea,#poles{grid-row:1/-1;grid-column:1/-1;top:var(--up);bottom:0}#sea{grid-row:1/var(--l)}#sea svg,#roof svg,#ledge svg{display:block;width:100%;height:100%;overflow:hidden}
+#roof{top:var(--up);height:calc(var(--u)*10.4)}
+#poles::before,#poles::after{content:"";position:absolute;top:0;bottom:0;width:calc(var(--u)*1.7);background:linear-gradient(90deg,#e4b377 62%,#c98e4e 0)}#poles::after{right:0}
+#shop{--up:calc(var(--u)*-2.8 - max(52px,var(--u)*5));--l:2}
+#who,#wish,#spot{position:relative;min-height:0;min-width:0}#who{z-index:2}#wish{z-index:2;pointer-events:none}#spot{z-index:3}
+#ledge{position:relative;grid-column:1/-1;margin-inline:calc(var(--u)*-2.4);z-index:1;pointer-events:none}
+.guest{position:absolute;left:calc(50% - var(--u)*var(--g)/2);width:calc(var(--u)*var(--g));height:calc(var(--u)*var(--g)*1.097);bottom:calc(var(--u)*var(--g)*-.0667);touch-action:none}.guest>svg{width:100%;height:100%}.in{overflow:hidden}
+.late :is(.p-sauce,.p-sprinkles,.p-wafer,.p-cherry){opacity:.26}#wish svg{position:absolute;inset:calc(var(--u)*-2.6) 0 0;width:100%;height:auto;max-height:none}#wish>svg{height:calc(100% + var(--u)*2.6)}
+#stand,#ice{position:absolute;inset:calc(var(--u)*-2) 0 calc(var(--u)*-4.2);width:100%;height:auto}#stand{pointer-events:none}#stand svg,#ice svg{width:100%;height:100%}#ice{touch-action:none;cursor:pointer}.give #ice{cursor:grab}#ice.drag{scale:1;cursor:grabbing}#ice.drag .front,#ice.drag #ready{display:none}
+#guest:focus-visible,#ice:focus-visible{outline-offset:-6px;border-radius:calc(var(--u)*3)}
+#tower,#foot{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+/* The rack with cones, cups and toppings */
+#rack{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1)}
+#rack::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-1.1) calc(var(--u)*-1.1) 0;border-radius:calc(var(--u)*2.2) calc(var(--u)*2.2) 0 0;background:#c98e4e;box-shadow:inset calc(var(--u)*.5) calc(var(--u)*.5) 0 #e4b377}
+.dish{position:relative;border-radius:calc(var(--u)*1.5);background:#fff8ea;box-shadow:inset 0 calc(var(--u)*-.5) 0 #f1e0c2;touch-action:none}.dish svg{position:absolute;inset:0;width:100%;height:100%;padding:5% 5% 8%}
+.tub{position:relative;flex:1 1 0;min-width:0;max-width:calc(var(--u)*16);height:calc(var(--u)*12.4);touch-action:none}.tub svg{position:absolute;inset:0;width:100%;height:100%}
+.help::after{content:"";position:absolute;z-index:1;inset:calc(var(--u)*-.5);border:max(5px,calc(var(--u)*.75)) solid #0f9255;border-radius:calc(var(--u)*2.2);pointer-events:none}
+/* The freezer under the tubs */
+footer::before{content:"";position:absolute;z-index:0;left:calc(var(--u)*-3);right:calc(var(--u)*-3);top:calc(var(--u)*-1.3);bottom:calc(var(--u)*-3);background:linear-gradient(#fff 1.1em,#a9d3ec 0 1.6em,#c6e6f7 0);font-size:calc(var(--u)*1)}
+footer{z-index:2}footer>*{position:relative}#choices{gap:calc(var(--u)*.9);align-items:end}
+.thing svg{overflow:visible}.tall{display:none}.joy .eye{display:none}.tongue{transform:scaleX(0)}#undo,.own #again{display:none}.own.can #undo{display:flex}
+@media(min-aspect-ratio:12/10){
+ #shop{bottom:calc(var(--u)*13.2);grid-template:minmax(0,1fr) calc(var(--u)*4.6)/calc(var(--u)*27) calc(var(--u)*22) minmax(0,1fr) calc(var(--u)*25);--g:27}
+ #ledge{grid-row:2}#who{grid-area:1/1}#wish{grid-area:1/2;margin-left:calc(var(--u)*-2)}#spot{grid-area:1/3}.own #spot{grid-column:1/4}
+ #rack{grid-area:1/4;align-self:end;margin-bottom:calc(var(--u)*-1.5);padding:0 calc(var(--u)*1.1) calc(var(--u)*1.1)}#rack::before{inset:calc(var(--u)*-1.1) 0 0}.six #rack{grid-template-columns:repeat(3,1fr)}.dish{height:calc(var(--u)*15)}.six .dish{height:calc(var(--u)*10.6)}
+ body.over footer{height:calc(var(--u)*12.4)!important;align-items:end;column-gap:calc(var(--u)*1);grid-template-columns:max(52px,calc(var(--u)*5)) minmax(0,1fr) calc(var(--u)*12.5)}
+}
+/* A phone on its side: wider buttons on the rack */
+@media(max-height:480px) and (min-aspect-ratio:19/10){#shop{grid-template-columns:calc(var(--u)*27) calc(var(--u)*22) minmax(0,1fr) calc(var(--u)*30)}}
+@media(min-aspect-ratio:12/10) and (max-aspect-ratio:163/100){
+ #shop{bottom:calc(var(--u)*12);grid-template-columns:calc(var(--u)*31) calc(var(--u)*24) minmax(0,1fr) calc(var(--u)*19.5);--g:31}body.over footer{height:calc(var(--u)*11)!important}.tub{height:calc(var(--u)*11)}.six #rack{grid-template-columns:1fr 1fr}
+}
+@media(max-aspect-ratio:12/10){
+ .tall{display:inline}footer{position:relative;height:calc(var(--u)*10.5);align-items:end;column-gap:calc(var(--u)*1);grid-template-columns:max(52px,calc(var(--u)*5)) minmax(0,1fr) calc(var(--u)*12.5)}
+ #shop{bottom:calc(var(--u)*-.1);grid-template:minmax(0,1fr) calc(var(--u)*33) calc(var(--u)*4.6)/calc(var(--u)*34) minmax(0,1fr) calc(var(--u)*21);--g:32;--l:3}
+ #ledge{grid-row:3}#who{grid-area:2/1}#wish{grid-area:1/1}#spot{grid-area:1/2/3/3}.own #spot{grid-column:1/3}
+ #rack{grid-area:1/3/3/4;align-self:end;margin-bottom:calc(var(--u)*-1.5);padding:0 calc(var(--u)*1.1) calc(var(--u)*1.1);grid-template-columns:1fr 1fr}#rack::before{inset:calc(var(--u)*-1.1) 0 0}.dish{height:calc(var(--u)*15)}.six .dish{height:calc(var(--u)*12.5)}.tub{height:calc(var(--u)*10.5)}
+}
+@media(max-aspect-ratio:1/1){
+ #shop{grid-template:minmax(0,1fr) calc(var(--u)*27) calc(var(--u)*4.6) auto/minmax(0,1fr) minmax(0,1fr);--g:28}.own #spot{margin-left:calc(var(--u)*9)}
+ #spot{grid-area:1/2/3/3}#rack{grid-area:4/1/5/3;margin:0;padding:calc(var(--u)*1.2) 0 calc(var(--u)*1.9);grid-template-columns:repeat(2,calc(var(--u)*20));justify-content:center}.six #rack{grid-template-columns:repeat(6,minmax(0,1fr))}.six .dish{height:calc(var(--u)*13)}
+ #rack::before{inset:calc(var(--u)*-.1) calc(var(--u)*-2.4) calc(var(--u)*-3);border-radius:0;box-shadow:none}.tub{max-width:none;height:calc(var(--u)*11.5)}
+}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#shop{grid-template-rows:minmax(0,1fr) calc(var(--u)*32) calc(var(--u)*4.6) auto;--g:34}#roof{height:calc(var(--u)*16)}#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6)}.tub{height:calc(var(--u)*17.5)}.six .dish{height:calc(var(--u)*14)}}
+</style>
+</head>
+<body>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,two}=Art,{b,o,C,Q,cloud}=Pics,INK='#2b1a5a',n1=v=>+v.toFixed(1);
+const svg=(box,t,x='')=>`<svg viewBox="${box}" aria-hidden="true" ${x}>${t}</svg>`;
+// ---------- The ice cream. Six kinds, each with its own colour and its own little pieces
+const put=(l,f)=>l.map(([x,y,r])=>T(x,y,1,f,r)).join('');
+const ICE={
+ berry:{name:'Strawberry',c:'#ff91b6',d:'#ee6596',bit:P('M-7-5Q0-10 7-5Q6 5 0 8Q-6 5-7-5Z','#dd2c5b')+E(-2,-2,1.300,1.800,'#ffd9a0')+E(2.500,1,1.300,1.800,'#ffd9a0')},
+ choc:{name:'Chocolate',c:'#93603f',d:'#6f452b',bit:R(-7,-4.500,14,9,2.500,'#3f2416')+L('M-4-1.500H2','#8a5a3c',2)},
+ banana:{name:'Banana',c:'#ffe05c',d:'#f0bb2a',bit:P('M-10-4Q0 5 10-4Q8 8 0 8.500T-10-4Z','#fffbe0')+L('M-8 1Q0 9 8 1','#dba21c',2.500)},
+ mint:{name:'Mint',c:'#93e6b6',d:'#5cca8d',bit:P('M-10 0Q-2-9 10 0Q-2 9-10 0Z','#2a945a')+L('M-6 0H5','#93e6b6',1.800)},
+ blue:{name:'Blueberry',c:'#7fb0ff',d:'#4f87ec',bit:C0(7.500,'#3c4fc0')+E(-2.500,-2.500,2.400,2.400,'#b8c8ff')},
+ van:{name:'Vanilla',c:'#fff5d8',d:'#e4cb98',bit:E(0,0,2.200,2.200,'#b0843f')}};
+function C0(r,f){return E(0,0,r,r,f)}
+const KINDS=Object.keys(ICE),SPOT=[[-33,-8,20],[-13,-27,-15],[16,-9,40],[33,-22,-30],[-14,8,60],[38,4,10]];
+const DOME='M-54 12C-58-24-34-50 0-50S58-24 54 12C57 25 44 32 36 23C31 34 16 34 10 25C4 36-11 36-17 25C-23 34-38 32-41 22C-48 28-57 23-54 12Z';
+const scoop=k=>{const f=ICE[k];return two(DOME,f.c,f.d,-5,-6)+(k==='van'?L('M-34 4Q-10 16 18 4M-22-16Q2-4 30-14','#ecd6a4',5)+put([[-30,-14,0],[-8,-32,0],[14,-24,0],[32,-4,0],[-14,0,0],[6,12,0],[-38,8,0]],f.bit):put(SPOT,f.bit))+L('M-38-18Q-31-35-16-40','#fff',6.500,'opacity=".65"')};
+// What it stands in. The top edge is at 0
+const waffle=L('M-30 4L14 74M-4 4L27 54M22 4L36 28M30 4L-14 74M4 4L-27 54M-22 4L-36 28','#d08a35',4);
+const BASE={
+ cone:{rim:-116,name:'Cone',draw:()=>two('M-45 0H45L9 104Q0 117-9 104Z','#f3ba63','#d99440',-5,-2)+waffle+two(Q(-51,-9,102,19,9),'#f8cc82','#e0a24c',-2,-4)},
+ cup:{rim:-90,name:'Cup',draw:()=>two('M-57 0H57L47 80Q45 90 35 90H-35Q-45 90-47 80Z','#9a72f0','#7448d8',-5,-3)+P('M-37 8H-22L-19 88H-30ZM-6 8H9L8 88H-5ZM25 8H40L32 88H19Z','#fff','opacity=".85"')+two(Q(-62,-9,124,19,9),'#b795ff','#8a5fe6',-2,-4)}};
+const STEP=60,mid=(base,i)=>BASE[base].rim-22-i*STEP;
+// On top of the highest scoop
+const stick=two('M-10-84H10V16H-10Z','#f3c27c','#d3954a',-3,0)+L('M-8-62L8-74M-8-40L8-52M-8-18L8-30M-8 4L8-8','#9c5f2c',5)+E(0,-84,10,5,'#ffe0ad')+E(0,-84,5.500,2.500,'#8a5a34');
+const TOPS={
+ wafer:{name:'Wafer',back:1,x:40,y:-70,r:30,draw:()=>T(16,-20,1,stick,24)},
+ sauce:{name:'Sauce',x:0,y:-28,r:46,draw:()=>two('M-49-4C-50-34-28-53 0-53S50-34 49-4C49 9 37 10 34-1C31-12 25-10 23 2C21 19 8 19 6 3C4-8-5-8-8 4C-11 22-24 21-25 4C-26-8-33-8-35 1C-38 10-49 9-49-4Z','#e0234f','#b31240',-3,-4)+L('M-33-22Q-26-37-12-42','#ffb3c6',6)},
+ sprinkles:{name:'Sprinkles',x:0,y:-28,r:46,draw:()=>[[-34,-14,30],[-20,-32,-40],[-4,-44,10],[14,-36,60],[30,-22,-20],[40,-4,50],[-10,-18,80],[8,-14,-35],[-28,2,-10],[22,-2,20],[-8,2,45],[0,-30,-70]].map(([x,y,r],i)=>T(x,y,1,L('M-5 0H5','#fff',9)+L('M-5 0H5',['#ef3b56','#2f9bff','#ffb400','#1fae62','#9a5cf5'][i%5],6),r)).join('')},
+ cherry:{name:'Cherry',x:0,y:-64,r:27,draw:()=>L('M1-72Q4-92 20-98','#3b8a3a',5)+o(0,-62,17,'#ef3047','#bd1733')+L('M-8-65Q-7-71-2-73','#fff',4.500,'opacity=".8"')}};
+const TOPK=['wafer','sauce','sprinkles','cherry'];
+// A plate, and the little stand that holds a cone: a round top with a hole, on legs. The front of the top lies over the cone
+const FRONT='<g class="front">'+P('M-58-50C-58-42-32-36 0-36S58-42 58-50V-44C58-36 32-30 0-30S-58-36-58-44Z','#2a9db4')+P('M-58-50C-58-42-32-36 0-36S58-42 58-50C58-52 57-53 55-54H24C24-50 13-47 0-47S-24-50-24-54H-55C-57-53-58-52-58-50Z','#5fd3e4')+L('M-46-46Q-36-42-22-41','#bdf1f8',3.500)+'</g>';
+const BACK=L('M-44-42L-48-3M44-42L48-3','#2a9db4',9)+L('M-46-42L-50-3M42-42L46-3','#5fd3e4',5)+E(0,-44,58,14,'#2a9db4')+E(0,-50,58,14,'#5fd3e4')+E(0,-54,24,6.500,'#1b7488');
+const plate=E(0,6,84,14,'#8a5a2c','opacity=".35"')+two('M-74-4H74V4Q72 14 0 14T-74 4Z','#fff','#cfe0ee',0,-3)+E(0,-4,74,11,'#f6fbff')+E(0,-4,54,7,'#dbe9f4');
+const foot=w=>plate+(w.base==='cone'?BACK+FRONT:'');
+// The whole ice cream, standing at 0
+function ice(w,hold=true){
+  const f=(k,t)=>`<g class="p-${k}">${t}</g>`,n=w.scoops.length;let s='';
+  if(!w.base)return'';
+  s+=f('base',T(0,BASE[w.base].rim,1,BASE[w.base].draw()));
+  if(w.base==='cone'&&hold)s+=FRONT;
+  const tops=b=>TOPK.filter(t=>w.tops.includes(t)&&!!TOPS[t].back===b).map(t=>T(0,mid(w.base,n-1),1,f(t,TOPS[t].draw()))).join('');
+  w.scoops.forEach((k,i)=>{if(i===n-1)s+=tops(true);s+=T(0,mid(w.base,i),1,f('s'+i,scoop(k)))});
+  return s+(n?tops(false):'');
+}
+const high=w=>!w.base?120:w.scoops.length?-mid(w.base,w.scoops.length-1)+50+(w.tops.includes('wafer')||w.tops.includes('cherry')?50:4):-BASE[w.base].rim+12;
+
+// ---------- The tubs and the rack
+const sparkle=(x,y,r,c)=>P(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`,c);
+const SIGN={berry:'🍓',choc:'🍫',banana:'🍌',mint:'🌿',blue:'🫐'},flower=[0,1,2,3,4].map(i=>`<g transform="rotate(${i*72})">${E(0,-9,6.500,9,'#fff3cf','stroke="#e7c46a" stroke-width="2"')}</g>`).join('')+C0(5.500,'#ffbf24');
+const HEAP='M12 94C-2 72 16 52 41 56C47 33 92 29 103 50C126 42 152 62 138 94Z',INTUB=[[30,72,20],[55,60,-20],[82,52,40],[80,77,-15],[107,64,-30],[127,78,10],[55,82,70]];
+const tub=k=>{const f=ICE[k];return svg('0 0 150 140',L('M75 60V30','#b9cde0',6)+`<g class="heap">${two(HEAP,f.c,f.d,-3,-4)}${k==='van'?L('M30 74Q52 86 76 72M74 56Q98 66 116 58M92 82Q110 86 128 76','#ecd6a4',5)+put([[34,66,0],[58,62,0],[80,64,0],[104,70,0],[122,64,0],[68,78,0],[44,80,0]],f.bit):put(INTUB,f.bit)}${L('M44 64Q51 49 66 46','#fff',5.500,'opacity=".6"')}</g>`
+ +two(Q(6,84,138,55,14),'#f7fbff','#b9d2e6',-4,-4)+P('M6 106H140V119H6Z',f.d)+two(Q(0,79,150,15,7.500),'#fff','#cfe0ee',0,-3)
+ +o(75,26,25,'#fff','#cfe0ee')+(SIGN[k]?Pics.get(SIGN[k],75,26,34):T(75,26,1.050,flower)),'preserveAspectRatio="xMidYMax meet"')};
+const coneS=T(0,0,1,BASE.cone.draw()),cupS=T(0,0,1,BASE.cup.draw());
+const DISH={
+ cone:()=>svg('-59 -62 118 184',T(0,-48,1,coneS)+T(0,-24,1,coneS)+T(0,0,1,coneS)),
+ cup:()=>svg('-68 -52 136 162',T(0,-34,1,cupS)+T(0,-12,1,cupS)+T(0,10,1,cupS)),
+ sauce:()=>svg('0 0 100 120',two('M42 34L46 8Q50 2 54 8L58 34Z','#fff','#d5e4f0',-2,-2)+two('M28 52Q28 34 42 32H58Q72 34 72 52V104Q72 116 60 116H40Q28 116 28 104Z','#e0234f','#b31240',-4,-3)+R(28,62,44,34,4,'#fff')+Pics.get('🍓',50,79,28)+L('M36 50Q37 42 44 40','#ffb3c6',5)),
+ sprinkles:()=>svg('0 0 100 120',two(Q(20,34,60,82,14),'#eef8ff','#c3dcee',-4,-3)+[[32,62,30],[46,56,-40],[62,60,10],[70,74,60],[56,76,-20],[38,78,70],[30,92,-35],[46,94,20],[62,92,-70],[70,102,10],[40,106,50],[54,106,-10]].map(([x,y,r],i)=>T(x,y,1,L('M-5 0H5',['#ef3b56','#2f9bff','#ffb400','#1fae62','#9a5cf5'][i%5],7),r)).join('')+two(Q(16,16,68,22,8),'#ff7ba8','#e0527f',-2,-3)+[34,50,66].map(x=>E(x,24,3.500,3.500,'#fff')).join('')+L('M29 52V76','#fff',5,'opacity=".8"')),
+ wafer:()=>svg('0 0 100 120',[[30,-16],[70,16],[42,-5],[59,6]].map(([x,r])=>T(x,92,.92,stick,r)).join('')+two('M20 58H80L73 108Q72 116 64 116H36Q28 116 27 108Z','#3fc4d8','#2a9db4',-4,-3)+R(15,53,70,12,6,'#8be0ee')),
+ cherry:()=>svg('0 0 100 120',L('M38 66Q40 40 54 26M62 64Q62 44 54 26','#3b8a3a',5)+P('M54 26Q72 14 84 26Q72 38 54 26Z','#58b947')+[[30,76],[70,74],[50,66]].map(([x,y])=>o(x,y,16,'#ef3047','#bd1733')+L(`M${x-8} ${y-4}Q${x-7} ${y-10} ${x-1} ${y-11}`,'#fff',4,'opacity=".8"')).join('')+two('M12 82H88Q86 112 62 116H38Q14 112 12 82Z','#fff','#cfe0ee',-4,-3)+L('M22 92H76','#8ecbf0',5))};
+
+// ---------- The beach outside. No people, only a calm summer day
+const leaf=(r,s=1)=>`<g transform="rotate(${r}) scale(${s})">${two('M0 0C22-34 74-44 118-10C84-14 74-6 66 2C60-4 50-2 44 6C36 0 20 0 0 0Z','#3fb565','#2a9150',-1,-4)}</g>`;
+const palm=(x,y,s,f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})">${two('M-14 4C-10-90 2-170 34-232L50-224C26-166 16-90 18 4Z','#c9905a','#a5703f',-4,0)}${L('M-9-40H15M-5-82H19M2-124H26M12-166H34M24-202H42','#a5703f',5)}<g transform="translate(42 -230)">${leaf(150)}${leaf(196,.95)}${leaf(-122,.8)}${leaf(34)}${leaf(-10)}${leaf(-58,.9)}${o(-6,10,11,'#8a5a34','#6d4325',3)}${o(14,12,11,'#8a5a34','#6d4325',3)}</g></g>`;
+const sail=(x,y,s,c,d)=>T(x,y,s,L('M0 0V-92','#a5703f',5)+P('M5-90Q56-56 58-12H5Z',c)+P('M5-90Q34-54 32-12H5Z',d)+P('M-5-78Q-36-48-38-12H-5Z','#fff')+two('M-50-4H64Q56 22 40 24H-30Q-46 20-50-4Z','#fff','#cfe0ee',0,-5)+R(-46,2,104,6,0,'#ef3b56'));
+const shade=(x,y,s,r,c,d)=>T(x,y,s,L('M0 0V-150','#f4f4fb',9)+P('M-118-128Q-96-214 0-218T118-128Q100-112 78-128Q60-112 40-128Q20-112 0-128Q-20-112-40-128Q-60-112-78-128Q-100-112-118-128Z',d)+P('M-118-130Q-96-216 0-220Q-60-196-78-130Q-98-114-118-130ZM-40-130Q-32-196 0-220Q32-196 40-130Q20-114 0-130Q-20-114-40-130ZM78-130Q60-196 0-220Q96-216 118-130Q98-114 78-130Z','#fff')+P('M-78-130Q-60-196 0-220Q-32-196-40-130Q-60-114-78-130ZM40-130Q32-196 0-220Q60-196 78-130Q60-114 40-130Z',c)+E(0,-220,7,7,d),r);
+const ball=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/40})">${o(0,0,40,'#fff','#d5e4f0')}${P('M0-40C-26-26-26 26 0 40C-30 40-40 18-40 0S-30-40 0-40Z','#ff5f8f')}${P('M0-40C26-26 26 26 0 40C12 20 12-20 0-40Z','#ffc93a')}${E(0,-38,7,4,'#fff')}</g>`;
+const castle=(x,y,s)=>T(x,y,s,two('M-46 6L-40-34H-28V-46H-16V-34H-6V-58H6V-34H16V-46H28V-34H40L46 6Z','#f0c26a','#d9a347',-3,-3)+L('M0-58V-78','#a5703f',4)+P('M0-80L22-72L0-64Z','#ef3b56')+P('M-9 6V-10Q0-20 9-10V6Z','#b97c3d'));
+const sand=(y,f,h)=>P(`M0 ${y}Q180 ${y-30} 380 ${y-4}T760 ${y-14}T1140 ${y-2}T1440 ${y-20}V810H0Z`,'#fff')+P(`M0 ${y+14}Q180 ${y-16} 380 ${y+10}T760 ${y}T1140 ${y+12}T1440 ${y-6}V810H0Z`,f)+P(`M0 ${y+h}Q260 ${y+h-30} 620 ${y+h-6}T1440 ${y+h-20}V810H0Z`,'#fbd98f');
+const sea=y=>R(0,y,1440,480,0,'#55c5ea')+R(0,y,1440,30,0,'#7fd8f3')+P(`M0 ${y+90}Q180 ${y+74} 360 ${y+90}T720 ${y+90}T1080 ${y+90}T1440 ${y+90}V810H0Z`,'#3fb2de');
+const promenade=R(0,640,1440,170,0,'#f4dcc6')+R(0,640,1440,13,0,'#fff3e6')+R(0,653,1440,7,0,'#dcb899')+L('M0 716H1440M0 774H1440M120 662L96 716M360 662L340 716M600 662L588 716M840 662L852 716M1080 662L1100 716M1320 662L1344 716M200 716L170 774M470 716L454 774M720 716V774M970 716L986 774M1240 716L1270 774','#e6c5a9',5);
+// A wooden deck over the sand: in a tall window the upper two things stand on it
+const deck=[...Array(13)].map((_,i)=>two(Q(40+i*113,452,22,62,4),'#b97c3d','#8f5b2b',-4,0)).join('')+R(0,392,1440,64,0,'#eec48d')+R(0,392,1440,7,0,'#ffe0b5')+L('M0 414H1440M0 434H1440M130 399V414M420 414V434M560 399V414M700 434V456M860 399V414M1010 414V434M1180 399V414M300 434V456M1300 434V456','#d8a569',3)+R(0,456,1440,18,0,'#b97c3d')+R(0,474,1440,8,0,'#8a5a2c','opacity=".18"');
+const SCENE=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#bdeaff"/>
+ <g class="far">${o(1096,236,58,'#ffe27a','#ffcb3a')+cloud(196,196,1.300,'#fff','#e2f4ff')+cloud(1270,196,.9,'#fff','#e2f4ff')+cloud(640,210,.8,'#fff','#e2f4ff')}${sea(330)}${L('M420 396H480M980 400H1060M560 452H660M180 462H250M1060 456H1150M820 430H880','#d3f4ff',6)}
+  ${sail(588,372,.76,'#ffc93a','#f0a92c')+sail(930,360,.52,'#ff7ba8','#e0527f')}${sand(500,'#ffe5a8',90)}${shade(548,604,.72,-7,'#ff7ba8','#e0527f')+ball(628,604,23)+castle(924,606,1)}${palm(70,660,1.500)+palm(1376,664,1.560,-1)}</g>
+ <g class="tall">${o(470,196,46,'#ffe27a','#ffcb3a')+cloud(910,236,1,'#fff','#e2f4ff')+cloud(360,300,.8,'#fff','#e2f4ff')}${sea(262)}${L('M330 352H400M660 336H730M1000 360H1080','#d3f4ff',6)}${sail(720,302,.56,'#ffc93a','#f0a92c')}${sand(372,'#ffe5a8',200)}${deck}${shade(350,612,.8,-7,'#ff7ba8','#e0527f')+shade(1100,618,.84,8,'#3fc4d8','#2a9db4')+castle(570,606,1)+ball(884,606,24)}</g>${promenade}</svg>`;
+const isle=T(1010,384,1,E(0,2,92,9,'#a5e6f8')+two('M-70 0Q-40-26 0-26T70 0Z','#ffe3a0','#f2c96e',0,-4)+`<g transform="translate(-14 -18) scale(.3)">${palm(0,0,1)}</g><g transform="translate(22 -18) scale(-.23 .23)">${palm(0,0,1)}</g>`);
+const VIEW=`<svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="600" fill="#c9eefd"/>${o(770,160,38,'#ffe99a','#ffd95e')}${cloud(960,128,1,'#fff','#e2f4ff')+cloud(1290,196,1,'#fff','#e2f4ff')+cloud(214,170,1.100,'#fff','#e2f4ff')}
+ ${R(0,378,1440,222,0,'#86dcf3')}${P('M0 426Q180 414 360 426T720 426T1080 426T1440 426V600H0Z','#6fcfee')+L('M610 402H680M860 410H920M420 446H520M960 456H1060M700 470H770','#c4f0fc',5)}${isle}${sail(690,396,.62,'#ffc93a','#f0a92c')}
+ ${P('M0 520Q180 498 380 518T760 510T1140 520T1440 506V600H0Z','#fff')+P('M0 532Q180 510 380 530T760 522T1140 532T1440 518V600H0Z','#ffeab8')+P('M0 574Q260 556 620 570T1440 560V600H0Z','#fbdc9a')}</svg>`;
+const RN=20,roof=`<svg viewBox="0 0 ${RN*100} 106" preserveAspectRatio="xMidYMin slice">${Array.from({length:RN},(_,i)=>P(`M${i*100} 0H${i*100+100}V58A50 46 0 0 1 ${i*100} 58Z`,i%2?'#ffd3e2':'#e0527f')+P(`M${i*100} 0H${i*100+100}V49A50 46 0 0 1 ${i*100} 49Z`,i%2?'#fff0f6':'#ff7ba8')).join('')}</svg>`;
+const ledge=`<svg viewBox="0 0 400 50" preserveAspectRatio="none">${R(0,0,400,50,0,'#b97c3d')}${R(0,0,400,32,0,'#f0bd7e')}${R(0,0,400,7,0,'#ffdba8')}</svg>`;
+
+// ---------- The customers
+const EYE={dino:[50,-22],fox:[48,2],bunny:[45,4],bear:[47,6]},GUESTS=Object.keys(EYE);
+// mode: wait (paws on the counter), want (paws up), eat (holds the ice cream and licks it), bye (waves)
+function guest(k,mode,w){
+  const [ex,ey]=EYE[k],joy=mode==='eat'||mode==='bye',H=w?high(w):1,z=Math.min(.88,322/H);
+  const held=w?`<g id="hold" transform="translate(116 142)"><g id="held"><g transform="scale(${n1(z*100)/100})">${ice(w,false)}</g></g></g>`:'';
+  return `<svg class="in" x="-165" y="-212" width="330" height="340" viewBox="-165 -212 330 340"><g id="body"><g class="${joy?'joy':''}">${Art.bust(k)}${joy?[-ex,ex].map(x=>L(`M${x-15} ${ey+5}Q${x} ${ey-15} ${x+15} ${ey+5}`,INK,8)).join(''):''}</g>`
+   +(joy?`<g transform="translate(6 62)"><g id="tongue" class="tongue">${two('M-4-5C18-9 42-18 64-31C80-40 94-25 84-12C66 6 28 13 0 11C-9 10-11-4-4-5Z','#ff7f9f','#e0557c',-1,-4)+L('M8 2Q40-4 66-17','#e0557c',3)}</g></g>`:'')+'</g></svg>'
+   +(mode==='want'?Art.cheer(k):mode==='wait'?Art.paw(k,-88,128)+Art.paw(k,88,128):`<g transform="translate(-104 ${mode==='bye'?40:128})"><g id="hand">${Art.paw(k,0,0)}</g></g>${held}${Art.paw(k,116,132,.95)}`);
+}
+const puffs=(rx,ry,r,n)=>E(0,0,rx+r*.3,ry+r*.3,'#fff')+Array.from({length:n},(_,i)=>{const a=(i+.35)/n*2*Math.PI;return E(n1(rx*Math.cos(a)),n1(ry*Math.sin(a)),r,r,'#fff')}).join('');
+const CLOUD=[[78,76,42,9],[74,122,42,12]].map(([rx,ry,r,n])=>{const c=puffs(rx,ry,r,n),H=ry+r+6;return{w:rx+r+8,h:H,t:`<g transform="translate(5 7)" opacity=".16">${c.replace(/#fff/g,INK)}</g>`+c+[[-rx-4,H+6,15],[-rx-28,H+30,9]].map(([x,y,r])=>E(x+2,y+3,r,r,INK,'opacity=".14"')+E(x,y,r,r,'#fff')).join('')}});
+const RING='fill="none" stroke="#0f9255" stroke-width="9"';
+// The thought cloud: the ice cream that the customer wants, with a green ring around the part that comes next
+function wish(w,next){
+  const H=high(w),c=CLOUD[w.scoops.length>2?1:0],z=Math.min(.94,(c.h*2-50)/H),n=w.scoops.length-1,late=next&&next[0]!=='top';let r=''; // what lies on top stays pale until it is its turn, so that it does not hide the scoop in the ring
+  if(next){const [k,v,i]=next;r=k==='base'?`<rect x="-76" y="${BASE[v].rim-20}" width="152" height="${-BASE[v].rim+32}" rx="40" ${RING}/>`:k==='scoop'?`<ellipse cx="0" cy="${mid(w.base,i)-8}" rx="72" ry="54" ${RING}/>`:`<circle cx="${TOPS[v].x}" cy="${mid(w.base,n)+TOPS[v].y}" r="${TOPS[v].r+12}" ${RING}/>`}
+  return svg(`${-c.w-24} ${-c.h} ${c.w*2+34} ${c.h*2+48}`,c.t+T(0,H*z/2,n1(z*100)/100,(late?'<g class="late">':'<g>')+ice(w,false)+`</g><g id="ring" data-want="${next?next[1]:''}">${r}</g>`),'preserveAspectRatio="xMidYMid meet"');
+}
+
+// ---------- Small soft sounds of its own
+const s0=f=>{const s=K.out();if(s)f(s.ac,s.to,s.ac.currentTime+.01)};
+const tone1=(ac,to,t,f,g,len,type='sine')=>{const q=ac.createOscillator(),a=ac.createGain();q.type=type;f.forEach((v,i)=>i?q.frequency.exponentialRampToValueAtTime(v,t+len*i/(f.length-1)):q.frequency.setValueAtTime(v,t));a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.01);a.gain.setValueAtTime(g,t+len*.35);a.gain.exponentialRampToValueAtTime(.0006,t+len);q.connect(a).connect(to);q.start(t);q.stop(t+len+.02)};
+const HISS=new WeakMap(),hiss=(ac,to,t,f,g,len,q=1.200)=>{let n=HISS.get(ac);if(!n){n=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;HISS.set(ac,n)}
+  const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=n;b.type='bandpass';b.Q.value=q;f.forEach((v,i)=>i?b.frequency.exponentialRampToValueAtTime(v,t+len*i/(f.length-1)):b.frequency.setValueAtTime(v,t));a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+len*.25);a.gain.exponentialRampToValueAtTime(.0006,t+len);s.connect(b).connect(a).connect(to);s.start(t,Math.random()*.4);s.stop(t+len+.02)};
+const up=(a,o,t)=>tone1(a,o,t,[330,560],.08,.08),SAY={
+ plop:i=>s0((a,o,t)=>{hiss(a,o,t,[1500,700],.1,.14);tone1(a,o,t+.29,[330-i*6,130],.15,.15);tone1(a,o,t+.33,[262*2**([0,2,4,7,9,12,14,16][i%8]/12)],.055,.22,'triangle')}),
+ back:()=>s0((a,o,t)=>{tone1(a,o,t,[240,430],.1,.2);tone1(a,o,t+.26,[400,170],.12,.2)}),
+ cone:()=>s0((a,o,t)=>{up(a,o,t);hiss(a,o,t+.28,[2600,1700],.12,.07,2);tone1(a,o,t+.28,[420,300],.12,.1,'triangle')}),
+ cup:()=>s0((a,o,t)=>{up(a,o,t);hiss(a,o,t+.28,[1300,800],.12,.08,2);tone1(a,o,t+.28,[260,190],.14,.13,'triangle')}),
+ sauce:()=>s0((a,o,t)=>{up(a,o,t);hiss(a,o,t+.08,[500,1300,700],.16,.4,3);tone1(a,o,t+.42,[300,160],.12,.14)}),
+ sprinkles:()=>s0((a,o,t)=>{up(a,o,t);[0,.05,.09,.15,.2,.27].forEach((d,i)=>tone1(a,o,t+.22+d,[1250+(i*370)%900],.07,.07,'triangle'))}),
+ wafer:()=>s0((a,o,t)=>{up(a,o,t);[0,.05,.09].forEach(d=>hiss(a,o,t+.28+d,[3200,1900],.26,.05,1.500))}),
+ cherry:()=>s0((a,o,t)=>{up(a,o,t);tone1(a,o,t+.28,[420,880],.14,.11)}),
+ lick:i=>s0((a,o,t)=>{hiss(a,o,t,[700,2100],.1,.17,2.500);tone1(a,o,t+.03,[260+i*40,520+i*60],.09,.16)}),
+ bell:()=>s0((a,o,t)=>{tone1(a,o,t,[1319],.05,.5,'triangle');tone1(a,o,t+.17,[1047],.05,.7,'triangle')}),
+ hm:()=>s0((a,o,t)=>{tone1(a,o,t,[230,260],.09,.14,'triangle');tone1(a,o,t+.16,[290,330],.09,.18,'triangle')}),
+ done:()=>s0((a,o,t)=>{tone1(a,o,t,[784],.06,.22,'triangle');tone1(a,o,t+.14,[1047],.06,.4,'triangle')}),
+ tip:()=>s0((a,o,t)=>tone1(a,o,t,[330,300],.08,.1))};
+
+// ---------- Playing
+const PLAN={sell:[[1,0],[1,0],[2,0],[2,0],[2,0]],big:[[3,1],[3,1],[3,1],[4,2],[4,2]]},MAX=8;
+const flavour=K.bag(KINDS,'flavour'),holder=K.bag(['cone','cup'],'base'),topping=K.bag(TOPK,'topping'),visitor=K.bag(GUESTS,'visitor');
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let mode='sell',who='dino',want=null,have={scoops:[],tops:[]},state='',miss=0,turn=-1,hist=[],last=['',0],wait=[],moves=[],nap=0,old=Place.read('ice'),kept=null;
+const later=(f,ms)=>wait.push(setTimeout(f,ms));
+const calm=()=>{wait.forEach(clearTimeout);wait=[];clearTimeout(nap);const l=moves;moves=[];l.forEach(a=>a.cancel())};
+const go=(el,frames,ms,o={})=>{if(!el||still.matches)return;const a=el.animate(frames,{duration:ms,easing:'ease-in-out',...o});moves.push(a);if(moves.length>30)moves.shift();return a};
+const copy=w=>({base:w.base,scoops:[...w.scoops],tops:[...w.tops]});
+const some=(bag,n,l=[])=>{while(l.length<n){const k=bag();if(!l.includes(k))l.push(k)}return l};
+const cls=(k,on)=>document.body.classList.toggle(k,!!on);
+// What comes next in the order: [kind, which, place], or null when the ice cream is ready
+function need(){
+  if(!want)return null;if(!have.base)return['base',want.base];
+  const i=have.scoops.length;if(i<want.scoops.length)return['scoop',want.scoops[i],i];
+  const t=want.tops.find(t=>!have.tops.includes(t));return t?['top',t]:null}
+const button=(k,v)=>document.querySelector(`[data-k="${k}"][data-v="${v}"]`);
+const unhelp=()=>document.querySelectorAll('.help').forEach(e=>e.classList.remove('help'));
+// After two misses, or after a while without a tap, the right thing gets a green ring
+function help(){const q=need();if(q&&state==='make')button(q[0],q[1])?.classList.add('help')}
+const rest=()=>{clearTimeout(nap);nap=setTimeout(()=>{if(mode!=='own')return help();if(state==='make'&&!have.scoops.length)document.querySelectorAll('.tub').forEach((e,i)=>later(()=>nod(e),i*130))},9000)};
+// As large as fits. Make your own: the ice cream gets a little smaller while the tower grows
+const size=()=>Math.max(.5,Math.min(1.500,408/high(mode==='own'?{...have,tops:['cherry'],scoops:[...have.scoops,'van'].slice(0,MAX)}:want),($('spot').clientWidth/($('board').getScreenCTM()?.a||1)-6)/186));
+function tower(){const z=size(),t=`scale(${z.toFixed(3)})`;$('tower').style.transform=$('foot').style.transform=t;$('foot').innerHTML=foot(have);
+  $('tower').innerHTML=ice(have)+(state==='give'?`<rect id="ready" x="-88" y="${-high(have)-18}" width="176" height="${high(have)+32}" rx="70" fill="none" stroke="#0f9255" stroke-width="${n1(9/z)}"/>`:'');return z}
+const person=(m,w)=>{$('guest').innerHTML=svg('-165 -212 330 362',guest(who,m,w),'preserveAspectRatio="xMidYMax meet"')};
+const cloudNow=()=>{$('wish').innerHTML=want?wish(want,need()):''};
+// From the screen to the drawing of the ice cream
+const spotOf=(el,z=1)=>{const r=el.getBoundingClientRect(),m=$('board').getScreenCTM();return[(r.x+r.width/2-m.e)/m.a/z,(r.y+r.height*.45-m.f)/m.d/z]};
+// The newest part flies from where it was tapped and lands with a small squash
+function fly(key,el,y,low){
+  const z=size(),[a,c]=spotOf(el,z),g=$('tower').querySelector('.p-'+key);if(!g)return;const dx=a,dy=c-y,up=Math.min(0,dy)-70/z;g.style.transformOrigin=`0 ${low}px`;
+  go(g,[{transform:`translate(${n1(dx)}px,${n1(dy)}px) scale(.8)`,easing:'cubic-bezier(.3,.6,.5,1)'},{transform:`translate(${n1(dx*.4)}px,${n1(up)}px) scale(1.04)`,offset:.3,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'none',offset:.56},{transform:'scale(1.15,.8)',offset:.68},{transform:'scale(.95,1.070)',offset:.82},{transform:'none'}],540,{easing:'linear'});
+  const w=key[0]==='s'&&key.length===2?Math.min(3.200,.5*have.scoops.length):0;go($('sway'),[{transform:'none'},{transform:'none',offset:.25},{transform:`scale(1.03,.955) rotate(${w*.4}deg)`,offset:.31},{transform:`rotate(${w}deg)`,offset:.46},{transform:`rotate(${-w*.6}deg)`,offset:.68},{transform:`rotate(${w*.25}deg)`,offset:.86},{transform:'none'}],1200)}
+const like=()=>go($('body'),[{transform:'none'},{transform:'none',offset:.5},{transform:'translateY(7px) scale(1.02,.98)',offset:.7},{transform:'none'}],560);
+const nod=el=>go(el.querySelector('.heap')||el.firstElementChild,[{transform:'none'},{transform:'scale(1.05,.86)'},{transform:'none'}],240);
+function add(k,v,el){
+  if(!state)return;if(state!=='make'&&state!=='give'){SAY.tip();return nod(el)}
+  const own=mode==='own',q=need(),n=have.scoops.length;
+  const yes=own?k==='base'?have.base!==v:k==='scoop'?n<MAX:n&&!have.tops.includes(v):q&&q[0]===k&&(q[1]===v||k==='top'&&want.tops.includes(v)&&!have.tops.includes(v));
+  if(!yes)return refuse(k,v,el);
+  if(own){hist.push(copy(have));if(hist.length>40)hist.shift();cls('can',1)}
+  if(k==='base')have.base=v;else(k==='scoop'?have.scoops:have.tops).push(v);
+  last=[v,performance.now()];miss=0;unhelp();rest();nod(el);
+  if(!own&&!need())state='give';
+  tower();const key=k==='base'?'base':k==='scoop'?'s'+n:v;
+  fly(key,el,k==='base'?BASE[v].rim:mid(have.base,k==='scoop'?n:n-1),k==='base'?-BASE[v].rim:k==='scoop'?26:-20);
+  k==='scoop'?SAY.plop(n):SAY[v]();
+  if(own){if(have.scoops.length)K.ready();if(k==='scoop'&&n===MAX-1)later(wow,420);return}
+  like();cloudNow();if(state==='give')ready();
+}
+// Eight scoops: as high as it goes
+function wow(){if(state!=='make')return;K.fx('good');const z=size(),y=(mid(have.base,MAX-1)-20)*z;[[-74,-10,20,'#ffc93a'],[74,-34,16,'#ff7ba8'],[62,34,13,'#9a72f0'],[-62,44,14,'#2f9bff']].forEach(([x,d,r,c],i)=>{$('air').insertAdjacentHTML('beforeend',`<g opacity="0">${sparkle(0,0,r,c)}</g>`);const g=$('air').lastChild,a=go(g,[[0,0],[1,1],[1,1],[0,0]].map(([k,o])=>({transform:`translate(${x}px,${n1(y+d)}px) scale(${k}) rotate(${k*40}deg)`,opacity:o})),900,{delay:i*90});if(a)a.onfinish=a.oncancel=()=>g.remove();else g.remove()})}
+// Not this one now: the scoop hops out and goes back into its tub
+function refuse(k,v,el){
+  nod(el);if(v===last[0]&&performance.now()-last[1]<700)return SAY.tip();
+  if(k==='scoop'){const [x,y]=spotOf(el),z=size(),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=scoop(v);$('air').append(g);
+    const a=go(g,[[0,-10,.6],[12,-120,.9],[16,-150,.9],[12,-120,.9],[0,6,.5]].map(([a,c,f],i)=>({transform:`translate(${n1(x+a)}px,${n1(y+c)}px) scale(${f})`,easing:i<2?'ease-out':'ease-in'})),560);
+    if(a)a.onfinish=a.oncancel=()=>g.remove();else g.remove()}
+  else go(el,[{transform:'none'},{transform:'translateY(-14%) rotate(-3deg)'},{transform:'none'},{transform:'translateY(-4%)'},{transform:'none'}],420);
+  SAY.back();
+  if(mode==='own'){if(k==='top'&&!have.scoops.length)document.querySelectorAll('.tub').forEach(nod);return}
+  if(state==='give')return show();
+  rest();show();if(!have.base)['cone','cup'].forEach(v=>nod(button('base',v)));if(++miss>1)help()}
+const GIVE='Ready! Give the ice cream.';
+// Look here: the ring in the cloud, or the ice cream that is ready
+const show=()=>{const e=state==='give'?$('ready'):$('ring');if(e){e.style.transformBox='fill-box';e.style.transformOrigin='center';go(e,[{transform:'none'},{transform:'scale(1.16)'},{transform:'none'}],420)}};
+function ready(){clearTimeout(nap);cls('give',1);go($('ready'),[{opacity:0},{opacity:0,offset:.6},{opacity:1}],620);K.say(GIVE);later(()=>{person('want');SAY.done();if(K.stars<2)K.speak(GIVE)},420);hint()}
+// Nothing happens for a while: the ice cream hops a little towards the customer
+const hint=(n=0)=>{clearTimeout(nap);if(n<3)nap=setTimeout(()=>{if(state!=='give')return;if($('ice').classList.contains('drag'))return hint(n);const r=$('who').getBoundingClientRect(),q=$('ice').getBoundingClientRect(),d=Math.sign(r.x+r.width/2-q.x-q.width/2)*9;go($('ice'),[{transform:'none'},{transform:`translate(${d}%,-4%)`},{transform:`translate(${d}%,-4%)`,offset:.6},{transform:'none'}],900);if(!n)K.speak(GIVE);hint(n+1)},8000+n*8000)};
+
+// A tap on the customer or on the thought cloud: look at the ring, and the right thing nods
+function poke(){
+  if(state==='give')return give();if(state!=='bye'&&(state!=='make'||!want))return;
+  SAY.hm();go($('guest').firstElementChild,[{transform:'none'},{transform:'translateY(-3%)'},{transform:'none'}],300);
+  const q=state==='make'&&need();if(q){show();nod(button(q[0],q[1]))}}
+
+// ---------- The customer gets the ice cream
+function give(){
+  if(state!=='give'&&state!=='walk')return;calm();
+  const g=$('tower'),from=g.getBoundingClientRect(),w=copy(have);state='eat';last=['',performance.now()];cls('give',0);unhelp();
+  g.innerHTML='';$('wish').innerHTML='';K.fx('whoosh');person('eat',w);
+  const h=$('hold'),to=$('held').getBoundingClientRect(),m=h.getScreenCTM(),k=from.height/to.height,x=(from.x+from.width/2-to.x-to.width/2)/m.a,y=(from.bottom-to.bottom)/m.d;
+  go($('held'),[{transform:`translate(${n1(x)}px,${n1(y)}px) scale(${n1(k*100)/100})`},{transform:`translate(${n1(x*.5)}px,${n1(y*.5-50)}px) scale(${n1((k+1)*50)/100})`},{transform:'none'}],460);
+  const thanks=turn%2?'I love ice cream!':'Yum! Thank you!';K.say(thanks);later(()=>K.speak(thanks),520);
+  [0,1,2].forEach(i=>later(()=>lick(i),540+i*430));later(enjoyed,1900);
+}
+function lick(i){
+  SAY.lick(i);const t=$('tongue');if(still.matches){t.style.transform='scaleX(1)';return}
+  go(t,[{transform:'scaleX(0)'},{transform:'scaleX(1)',offset:.45},{transform:'scaleX(1) rotate(-9deg)',offset:.7},{transform:'scaleX(0)'}],390);
+  go($('body'),[{transform:'none'},{transform:'rotate(3.5deg)'},{transform:'none'}],400);go($('held'),[{transform:'none'},{transform:'rotate(5deg)',offset:.6},{transform:'none'}],400)}
+// Happy: waves goodbye with closed eyes, and Next is there
+const HEART=P('M0 17C-24 0-22-22-9-20Q-2-19 0-11Q2-19 9-20C22-22 24 0 0 17Z','#ff5f8f')+L('M-12-11Q-11-14-8-15','#fff',3.500);
+function enjoyed(){
+  if(state!=='eat')return;calm();state='bye';person('bye',have);
+  const g=$('guest').firstChild;[[-92,-118,.8],[-20,-176,1.100],[66,-150,.9]].forEach(([x,y,z],i)=>{g.insertAdjacentHTML('beforeend',`<g opacity="0">${HEART}</g>`);go(g.lastChild,[[30,.3,0],[0,1,1],[-26,1,1],[-44,1,0]].map(([d,k,o])=>({transform:`translate(${x}px,${y+d}px) scale(${k*z})`,opacity:o})),1500,{delay:120+i*190,easing:'linear'})});
+  go($('hand'),[0,-22,16,-22,16,-22,0].map(r=>({transform:`rotate(${r}deg)`})),1500);go($('body'),[{transform:'none'},{transform:'translateY(-7px)'},{transform:'none'},{transform:'translateY(-7px)'},{transform:'none'}],900);
+  K.won();
+}
+const WALK=[[-112,0],[-84,-4],[-56,0],[-28,-4],[0,0]].map(([x,y])=>({transform:`translate(${x}%,${y}%)`}));
+function comeIn(ms=620,delay=0){go($('guest').firstElementChild,WALK,ms,{delay,fill:'backwards',easing:'linear'})}
+function goOut(){if(still.matches)return;const c=document.createElement('div');c.className='guest';c.style.pointerEvents='none';c.append($('guest').firstElementChild.cloneNode(true));c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));$('guest').after(c);
+  c.firstChild.animate([...WALK].reverse(),{duration:480,easing:'linear',fill:'forwards'}).onfinish=()=>c.remove()}
+
+const tubs=()=>{$('choices').innerHTML=KINDS.map(k=>`<button class="tub" data-k="scoop" data-v="${k}" aria-label="${ICE[k].name}">${tub(k)}</button>`).join('');tap($('choices'))};
+// Everything answers the moment the finger comes down. The keyboard works too
+const tap=root=>{root.onpointerdown=e=>{const b=e.target.closest('[data-k]');if(b){e.preventDefault();add(b.dataset.k,b.dataset.v,b)}};root.onclick=e=>{const b=e.target.closest('[data-k]');if(b&&e.detail===0&&e.isTrusted)add(b.dataset.k,b.dataset.v,b)}};
+function play(id){
+  calm();mode=id;want=null;state='';for(const k of ['give','can'])cls(k,0);cls('own',id==='own');cls('six',id!=='sell');
+  const d=id==='sell'?['cone','cup']:['cone','cup','sauce','sprinkles','wafer','cherry'];
+  const box='viewBox="-90 -430 180 462" preserveAspectRatio="xMidYMax meet" aria-hidden="true"';
+  $('stage').innerHTML=`<div id="shop"><div id="sea">${VIEW}</div><div id="poles"></div><div id="roof">${roof}</div><div id="who"><button id="guest" class="guest" aria-label="Customer"></button></div><div id="wish"></div><div id="ledge">${ledge}</div>
+   <div id="spot"><div id="stand"><svg ${box}><g id="foot"></g></svg></div><button id="ice" aria-label="Your ice cream"><svg id="board" ${box}><g id="sway"><g id="tower"></g></g><g id="air"></g></svg></button></div>
+   <div id="rack">${d.map(v=>`<button class="dish" data-k="${BASE[v]?'base':'top'}" data-v="${v}" aria-label="${(BASE[v]||TOPS[v]).name}">${DISH[v]()}</button>`).join('')}</div></div>`;
+  tap($('rack'));
+  K.drag($('spot'),'#ice',{can:()=>state==='give',start:()=>K.fx('tick'),drop:(el,x,y)=>{const r=$('who').getBoundingClientRect(),q=$('ice').getBoundingClientRect();if(x<r.right+q.width*.25&&y<r.bottom+60&&y>r.top-60){give();return true}K.fx('tick');return false},tap:give});
+  $('ice').addEventListener('pointerdown',()=>{if(state==='make'){SAY.tip();show();go($('sway'),[0,-3,3,-1.500,0].map(r=>({transform:`rotate(${r}deg)`})),420)}});
+  $('guest').onpointerdown=poke;$('stage').onpointerdown=e=>{if(want&&state!=='bye'&&!e.target.closest('#guest')&&K.inside($('wish'),e.clientX,e.clientY))poke()};
+  $('guest').onclick=e=>{if(e.detail===0&&e.isTrusted&&state==='give')give()};
+  // A tap on the picture while the customer eats: straight on
+  $('stage').onclick=e=>{if(state==='eat'&&performance.now()-last[1]>900&&!e.target.closest('.dish'))enjoyed()};
+  if(id==='own'){const w=kept||old?.scoops&&old;kept=null;return fresh(w)}round();
+}
+// Make your own: an empty cone is ready
+function fresh(w){calm();mode='own';want=null;hist=[];state='make';have=w?copy(w):{base:'cone',scoops:[],tops:[]};old=null;cls('can',0);K.clear();tubs();$('guest').innerHTML='';tower();if(have.scoops.length)K.ready();K.ask('','','Make your own ice cream!');rest()}
+function undo(){if(mode!=='own'||state!=='make'||!hist.length)return;calm();have=hist.pop();cls('can',hist.length);tower();SAY.back();if(!have.scoops.length){$('next').classList.remove('show');$('next').disabled=true}}
+function round(again){
+  if(mode==='own')return again?fresh():finale();
+  const out=state==='bye'||state==='eat';if(out&&!again)goOut();
+  calm();cls('give',0);K.clear();tubs();old=null;
+  if(!again||!want){const [n,t]=PLAN[mode][Math.min(4,K.stars)];want={base:holder(),scoops:some(flavour,n),tops:some(topping,t)};who=GUESTS[++turn%4]}
+  have={base:null,scoops:[],tops:[]};state='make';miss=0;last=['',0];
+  person('wait');tower();cloudNow();
+  if(!again){comeIn(620,out?260:0);go($('wish'),[{transform:'scale(.5)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none',opacity:1}],380,{delay:out?800:560,fill:'backwards'});if(K.stars||out)later(SAY.bell,out?260:60)}
+  K.ask('','','Make the same ice cream.',!again&&K.stars>1);rest();
+}
+// The end of Make your own: a friend comes and eats it
+function finale(){if(state!=='make')return;calm();state='walk';cls('can',0);K.clear();tubs();who=visitor();person('want');SAY.bell();comeIn(760);last=['',performance.now()];later(give,1150)}
+// Whoever taps the back arrow by accident finds the own ice cream again
+function leave(){if(mode==='own'&&state==='make'&&have.scoops.length)kept=copy(have);calm();state='';for(const k of ['give','can','own','six'])cls(k,0);$('stage').onclick=$('stage').onpointerdown=null}
+
+// ---------- The start page: a stall on the boulevard, a giant ice cream, and a cone that waits for you
+const mini=(w,x,y,z)=>T(x,y,z,ice(w,false));
+const STALL=Art.stall({a:'#ff7ba8',b:'#e0527f',p:'#ffe3ee',who:'bear',name:'',games:[]}).replace('</svg>',mini({base:'cone',scoops:['berry'],tops:[]},96,86,.4)+mini({base:'cone',scoops:['mint','van'],tops:[]},170,90,.34)+mini({base:'cone',scoops:['blue'],tops:[]},244,86,.4)
+ +R(34,378,272,92,16,'#fff')+T(84,440,.66,scoop('choc'))+T(170,440,.66,scoop('berry'))+T(256,440,.66,scoop('banana'))+'</svg>');
+const CONE=foot({base:'cone'}),GIANT=svg('-130 -470 260 500',CONE+ice({base:'cone',scoops:['choc','banana','blue','berry'],tops:['sauce','wafer','cherry']}));
+const MAKE=svg('-160 -400 320 430',CONE+ice({base:'cone',scoops:[],tops:[]})+T(0,-206,1.080,two('M52-4H150Q166-4 166 10T150 24H46Z','#dfe8f2','#b4c4d6',-2,-3)+two(Q(92,-10,86,40,18),'#3fc4d8','#2a9db4',-3,-4)+scoop('berry')+two('M-58 4H58C56 38 30 52 0 52S-56 38-58 4Z','#eef3f9','#b4c4d6',-4,-4)+L('M-40 18Q-34 34-16 40','#fff',6),-28)+sparkle(-96,-196,22,'#ffc93a')+sparkle(-70,-320,15,'#ff7ba8')+sparkle(96,-130,16,'#3fc4d8')+sparkle(-112,-96,13,'#9a72f0'));
+document.body.classList.add('over');
+K.init({line:true,plain:true,more:'More ice cream',title:'Ice Cream Shop',host:'bear',pickSay:'Small ones, big ones, or make your own?',undo,
+ colors:{bg:'#35b6e0',ray:'#52c3e7',soft:'#dff5ff',sign:['#ff6f9f','#ffc93a']},scene:SCENE,
+ picks:[{id:'sell',label:'Small ones',k:'#d93a72',k2:'#a82453',total:5,art:STALL},{id:'big',label:'Big ones',k:'#7c4ff2',k2:'#5a2fce',total:5,art:GIANT},{id:'own',label:'Make your own',k:'#0c8a94',k2:'#07636b',total:1,art:MAKE}],
+ play,round,leave,fit(){if(state==='make'||state==='give')tower()}});
+old=null;Place.keep('ice',()=>mode==='own'&&state==='make'&&!$('game').hidden?have:null);
+}
+</script>
+</body>
+</html>

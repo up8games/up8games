@@ -34,8 +34,8 @@
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -47,7 +47,7 @@ const K=Kit,$=K.$,{P,L,E,R,T,two}=Art,{b,o,Q,bubble}=Pics,INK=People.INK;
 // ---------- Food. id: [picture, name, group, colour]. Photos stand in photos/<id>.webp; without a photo the drawing is used
 const PHOTOS=new Set([]);
 const FOOD={
- apple:['🍎','apple','fruit','red'],banana:['🍌','banana','fruit','yellow'],strawberry:['🍓','strawberry','fruit','red'],orange:['🍊','orange','fruit','orange'],grapes:['🍇','grapes','fruit','purple'],watermelon:['🍉','watermelon','fruit'],pear:['🍐','pear','fruit','green'],pineapple:['🍍','pineapple','fruit','yellow'],kiwi:['🥝','kiwi','fruit','green'],cherries:['🍒','cherries','fruit','red'],lemon:['🍋','lemon','fruit','yellow'],mango:['🥭','mango','fruit','orange'],peach:['🍑','peach','fruit','orange'],blueberries:['🫐','blueberries','fruit','purple'],
+ apple:['🍎','apple','fruit','red'],banana:['🍌','banana','fruit','yellow'],strawberry:['🍓','strawberry','fruit','red'],orange:['🍊','orange','fruit','orange'],grapes:['🍇','grapes','fruit','purple'],watermelon:['🍉','watermelon','fruit'],pear:['🍐','pear','fruit','green'],pineapple:['🍍','pineapple','fruit','yellow'],kiwi:['🥝','kiwi','fruit','green'],cherries:['🍒','cherries','fruit','red'],lemon:['🍋','lemon','fruit','yellow'],mango:['🥭','mango','fruit','orange'],peach:['🍑','peach','fruit','orange'],blueberries:['🫐','blueberries','fruit'],
  carrot:['🥕','carrot','veg','orange'],broccoli:['🥦','broccoli','veg','green'],corn:['🌽','corn','veg','yellow'],cucumber:['🥒','cucumber','veg','green'],tomato:['🍅','tomato','veg','red'],eggplant:['🍆','eggplant','veg','purple'],peas:['🫛','peas','veg','green'],lettuce:['🥬','lettuce','veg','green'],salad:['🥗','salad','veg'],
  egg:['🥚','egg','more'],fish:['🐟','fish','more'],bread:['🍞','bread','more'],milk:['🥛','milk','drink'],water:['water','water','drink'],cheese:['🧀','cheese','more'],rice:['🍚','rice','more'],
  sandwich:['🥪','sandwich','main'],wrap:['🌯','wrap','main'],riceball:['🍙','rice ball','main'],sushi:['🍣','sushi','main'],pasta:['🍝','pasta','main'],
@@ -57,7 +57,7 @@ const pic=k=>PHOTOS.has(k)?`<img src="photos/${k}.webp" alt="" draggable="false"
 // The same food inside a drawing, z high, in the middle of x,y
 const inArt=(k,x,y,z,r=0)=>PHOTOS.has(k)?T(x,y,1,`<image href="photos/${k}.webp" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}"/>`,r):Pics.get(FOOD[k][0],x,y,z,r);
 PHOTOS.forEach(k=>{new Image().src=`photos/${k}.webp`}); // ready before they are needed, so nothing waits
-const DAY=ids(f=>['fruit','veg','more','drink'].includes(f[2])),SOME=ids(f=>f[2]==='treat'),day=K.bag(DAY),some=K.bag(SOME),veg=K.bag(ids((f,k)=>f[2]==='veg'&&k!=='salad')),fruit=K.bag(ids(f=>f[2]==='fruit'));
+const DAY=ids(f=>['fruit','veg','more','drink'].includes(f[2])),SOME=ids(f=>f[2]==='treat'),day=K.bag(DAY),some=K.bag(SOME),veg=K.bag(ids((f,k)=>f[2]==='veg'&&k!=='salad'&&k!=='tomato')),fruit=K.bag(ids(f=>f[2]==='fruit'));
 const item=(k,i=0)=>`<button class="item in" data-f="${k}" aria-label="${name(k)}" style="animation-delay:${i*.05}s">${pic(k)}<span>${name(k)}</span></button>`;
 let mode='',lv=1,n=0,live=0;
 function round(same){
@@ -85,7 +85,7 @@ function lunch(){
   const by=g=>K.shuffle(ids(f=>f[2]===g)),box=Array(5).fill(null);
   const all=lv===1?K.shuffle([...by('main').slice(0,2),...by('fruit').slice(0,3),...by('veg').slice(0,2),...['cheese','egg','bread'].slice(0,2),'water',...by('treat').slice(0,2)]):null;
   let list=[],shelf,page=0,shut=false;
-  if(lv>1){list=[by('main')[0],by('fruit')[0],by('veg')[0],K.shuffle(['water','milk'])[0]];shelf=K.shuffle([...list,...K.shuffle(Object.keys(FOOD).filter(k=>!list.includes(k))).slice(0,6-list.length)])}
+  if(lv>1){list=[by('main')[0],by('fruit')[0],by('veg')[0],K.shuffle(['water','milk'])[0],K.shuffle(['cheese','egg','bread'])[0]];shelf=K.shuffle([...list,...K.shuffle(Object.keys(FOOD).filter(k=>!list.includes(k))).slice(0,6-list.length)])}
   const text=lv===1?'Pack a lunch!':'Pack the food on the list!';
   $('stage').innerHTML=`<div id="pack">${list.length?`<div id="list"><b>My lunch</b>${list.map(k=>`<button data-l="${k}" aria-label="${name(k)}"><i></i>${lv===2?pic(k):''}<span>${name(k)}</span></button>`).join('')}</div>`:''}<div id="lunch">${box.map((_,i)=>`<button data-i="${i}" aria-label="Empty place"></button>`).join('')}</div>${lv===1?'<div id="side"><button id="ready" class="big go" hidden>Ready!</button></div>':''}</div>`;
   const places=[...document.querySelectorAll('#lunch button')];
@@ -95,10 +95,10 @@ function lunch(){
   const full=()=>box.every(Boolean);
   const put=(el,i)=>{
     const k=el.dataset.f;if(shut)return false;
-    if(lv>1&&!list.includes(k)){K.oops('That is not on the list.');el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
+    if(lv>1&&!list.includes(k)){K.oops('That is not on the list.');K.ring([...document.querySelectorAll('#shelf .item:not(.used)')].find(e=>list.includes(e.dataset.f)));el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
     // The big place is for the food that fills you up; anywhere else is fine too
     if(i<0||box[i])i=FOOD[k][2]==='main'&&!box[0]?0:box.findIndex((x,j)=>!x&&(j||full()));if(i<0)i=box.indexOf(null);if(i<0){K.oops('Your lunch box is full.');return false}
-    box[i]=k;draw(i);el.classList.add('used');K.fx('drop');
+    box[i]=k;draw(i);K.unring();el.classList.add('used');K.fx('drop');
     if(lv===1){$('ready').hidden=box.filter(Boolean).length<3;if(full())later(close,900);else K.speak(box.filter(Boolean).length===3?say(k)+' Yum!':say(k));return true}
     document.querySelector(`[data-l="${k}"]`).classList.add('ok');
     if(list.every(x=>box.includes(x)))later(close,700);else K.speak(say(k)+' What else?');return true};
@@ -116,11 +116,11 @@ const COL={red:['#f0424f','#c9253a'],orange:['#ff962b','#dd7410'],yellow:['#ffd9
 const CX=320,CY=338,RAD=i=>288-i*40,spot=(i,a)=>[CX-RAD(i)*Math.cos(a),CY-RAD(i)*Math.sin(a)];
 function rainbow(){
   const got={};let i=0;
-  const draw=()=>`<div class="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="A rainbow"><rect width="640" height="360" fill="#bfe8ff"/>${Pics.cloud(70,64,.9)+Pics.cloud(580,80,.8)+Pics.sun(566,40,.5)}${colours.map((c,k)=>`<path data-c="${c}" d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${got[c]?COL[c][0]:'#fff'}" stroke-width="39" ${got[c]?'':`stroke-opacity=".8"`}/>${got[c]?'':`<path d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${COL[c][0]}" stroke-width="39" stroke-opacity="${lv===2||k===i?.45:.2}" pointer-events="none"/>`}`).join('')}<path d="M0 322Q160 300 320 318T640 312V360H0Z" fill="#7ed06a"/>${colours.map((c,k)=>got[c]?`<g ${got.last===c?'class="foam"':''}>${inArt(got[c],...spot(k,Math.PI*(.5+(k-2)*.1)),54)}</g>`:'').join('')}</svg></div>`;
+  const draw=()=>`<div class="hold"><svg class="scene" viewBox="0 0 640 360" aria-label="A rainbow"><rect width="640" height="360" fill="#bfe8ff"/>${Pics.cloud(70,64,.9)+Pics.cloud(580,80,.8)+Pics.sun(566,40,.5)}${colours.map((c,k)=>`<path data-c="${c}" d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${got[c]?COL[c][0]:'#fff'}" stroke-width="39" ${got[c]?'':`stroke-opacity=".8"`}/>${got[c]?'':`<path d="M${CX-RAD(k)} ${CY}A${RAD(k)} ${RAD(k)} 0 0 1 ${CX+RAD(k)} ${CY}" fill="none" stroke="${COL[c][0]}" stroke-width="39" stroke-opacity="${lv===2||k===i?.45:.2}" pointer-events="none"/>`}`).join('')}<path d="M0 322Q160 300 320 318T640 312V360H0Z" fill="#7ed06a"/>${colours.map((c,k)=>got[c]?`<g ${got.last===c?'class="foam"':''}>${E(...spot(k,Math.PI*(.5+(k-2)*.1)),29,29,'#fff')}${inArt(got[c],...spot(k,Math.PI*(.5+(k-2)*.1)),45)}</g>`:'').join('')}</svg></div>`;
   const done=()=>{$('choices').innerHTML='';const t='You made a food rainbow!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)};
   const miss=(el,t)=>{el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops(t);return false};
-  const put=(el,c)=>{const k=el.dataset.f;if(FOOD[k][3]!==c)return miss(el,lv===1?`Find a food that is ${c}.`:'That is not the same colour.');
-    got[c]=k;got.last=c;el.classList.add('used');K.fx('pop',Object.keys(got).length*2);$('stage').innerHTML=draw();return true};
+  const put=(el,c)=>{const k=el.dataset.f;if(FOOD[k][3]!==c){if(lv===1)K.ring([...document.querySelectorAll('#shelf .item')].find(e=>FOOD[e.dataset.f][3]===c));return miss(el,lv===1?`Find a food that is ${c}.`:'That is not the same colour.')}
+    K.unring();got[c]=k;got.last=c;el.classList.add('used');K.fx('pop',Object.keys(got).length*2);$('stage').innerHTML=draw();return true};
   // Which band lies under the mouse or finger
   const band=(x,y)=>{const s=document.querySelector('.scene');if(!s||!K.inside(s,x,y))return null;const q=new DOMPoint(x,y).matrixTransform(s.getScreenCTM().inverse()),d=Math.hypot(q.x-CX,q.y-CY),k=Math.round((288-d)/40);return colours[Math.max(0,Math.min(4,k))]};
   const shelf=l=>{$('choices').innerHTML=`<div id="shelf">${l.map(item).join('')}</div>`};
@@ -133,10 +133,12 @@ function rainbow(){
     delete $('choices').dataset.wait;step();
     return K.drag($('choices'),'.item',{start:()=>K.fx('tick'),drop:(el,x,y)=>K.inside(document.querySelector('.scene'),x,y)&&take(el),tap:el=>K.guard(200)&&take(el)});
   }
-  let held=null;const q='Put the food on the same colour.';
+  // The food stays in the hand until it lies right. After two misses its own colour gets a green ring
+  let held=null;const q='Put the food on the same colour.',wrong={};
+  const hold=el=>{held?.classList.remove('held');held=el;el?.classList.add('held');$('bandring')?.remove();if(el&&wrong[el.dataset.f]>1){const k=colours.indexOf(FOOD[el.dataset.f][3]),r=RAD(k)+17,s=RAD(k)-17,d=`M${CX-r} ${CY}A${r} ${r} 0 0 1 ${CX+r} ${CY}L${CX+s} ${CY}A${s} ${s} 0 0 0 ${CX-s} ${CY}Z`;document.querySelector('.scene').insertAdjacentHTML('beforeend',`<g id="bandring" fill="none" stroke-linejoin="round" pointer-events="none"><path d="${d}" stroke="#fff" stroke-width="12"/><path d="${d}" stroke="#0f9255" stroke-width="6"/></g>`)}};
   $('stage').innerHTML=draw();K.ask('',q,q);shelf(K.shuffle(colours.map(c=>byCol[c]())));
-  const take=(el,c)=>{el.classList.remove('held');held=null;if(!c||!put(el,c))return false;K.speak(K.cap(c)+'!');if(colours.every(c=>got[c]))later(done,1000);return true};
-  K.drag($('choices'),'.item',{start:el=>{K.fx('tick');held?.classList.remove('held');held=null;K.speak(say(el.dataset.f))},drop:(el,x,y)=>{const c=band(x,y);return !!c&&take(el,c)},tap:el=>{if(el.classList.contains('used'))return;K.fx('tick');held?.classList.remove('held');held=held===el?null:el;held?.classList.add('held');K.speak(say(el.dataset.f))}});
+  const take=(el,c)=>{if(!put(el,c)){wrong[el.dataset.f]=(wrong[el.dataset.f]||0)+1;hold(el);return false}hold(null);K.speak(K.cap(c)+'!');if(colours.every(c=>got[c]))later(done,1000);return true};
+  K.drag($('choices'),'.item',{start:el=>{K.fx('tick');hold(el);el.classList.remove('held');K.speak(say(el.dataset.f))},drop:(el,x,y)=>{const c=band(x,y);if(c)return take(el,c);hold(el);return false},tap:el=>{if(el.classList.contains('used'))return;K.fx('tick');hold(el);K.speak(say(el.dataset.f))}});
   $('stage').onclick=e=>{const c=e.target.dataset?.c||band(e.clientX,e.clientY);if(held&&c)take(held,c);else if(c)K.speak(K.cap(c)+'.')};
 }
 // ---------- 4. A smoothie. Level 1: three things you like. Level 2: follow the recipe
@@ -155,7 +157,7 @@ function blender(inn,c,state){
     <path d="${JUG}" fill="#f4fbff" fill-opacity=".75"/><g clip-path="url(#jug)">
      ${c&&state!=='pour'?`<path d="M200 112Q250 96 306 112T412 112V290H200Z" fill="url(#mix)"/><ellipse cx="306" cy="112" rx="92" ry="11" fill="${light}"/>${state==='buzz'?`<g class="whirl"><ellipse cx="306" cy="150" rx="60" ry="60" fill="none" stroke="${light}" stroke-width="10" stroke-dasharray="70 40"/><ellipse cx="306" cy="150" rx="30" ry="30" fill="none" stroke="${dark}" stroke-width="8" stroke-dasharray="36 24"/></g>`:''}${[[250,128,6],[282,120,4],[330,126,7],[364,120,5],[310,136,4],[262,150,4],[352,148,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".45"/>`).join('')}`:''}
      ${c&&state==='pour'?`<path d="M236 232Q306 224 378 232V290H236Z" fill="url(#mix)"/>`:''}
-     ${c?'':inn.map((k,i)=>`<g class="${i===inn.length-1?'dive':''}">${k==='milk'?`<path d="M236 ${222}Q306 214 380 222V290H236Z" fill="#fff"/><ellipse cx="306" cy="222" rx="72" ry="8" fill="#f3f7fb"/>`:inArt(k,[272,342,304,300][i],[222,216,152,96][i],i>1?86:80,[-14,16,4,-20][i])}</g>`).join('')}
+     ${c?'':inn.map((k,i)=>`<g class="${i===inn.length-1?'dive':''}">${k==='milk'?`<path d="M236 ${222}Q306 214 380 222V290H236Z" fill="#fff" stroke="#8fb9d6" stroke-width="4"/><ellipse cx="306" cy="222" rx="72" ry="8" fill="#dcebf6" stroke="#8fb9d6" stroke-width="3"/>`:inArt(k,[272,342,304,300][i],[222,216,152,96][i],i>1?86:80,[-14,16,4,-20][i])}</g>`).join('')}
      ${c?'':`<path d="M284 274L306 262 328 274M292 262L306 254 320 262" stroke="#7c8aa5" stroke-width="6" fill="none" stroke-linecap="round"/>`}</g>
     <path d="${JUG}" fill="url(#glass)" stroke="#b9d2e3" stroke-width="3"/><path d="M234 58L252 232" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><path d="M252 58L266 176" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>${[110,146,182,218].map((y,i)=>`<path d="M${372-i*4} ${y}h-18" stroke="#8fb0c6" stroke-width="3"/>`).join('')}
     ${c||state==='full'?`<path d="M206 20Q206 12 216 12H396Q406 12 406 20L402 42H210Z" fill="#37415e"/><path d="M212 20H398" stroke="#6b7899" stroke-width="5" stroke-linecap="round"/><rect x="282" y="0" width="48" height="16" rx="6" fill="#252d46"/>`:''}
@@ -172,8 +174,8 @@ function smoothie(){
   draw();ask();$('choices').innerHTML=`<div id="shelf">${list.map(item).join('')}</div>`;
   const put=el=>{
     const k=el.dataset.f;if(busy||inn.length===count||el.classList.contains('used'))return false;
-    if(need&&need[inn.length]!==k){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('Look at the recipe.');return false}
-    inn.push(k);el.classList.add('used');draw();K.fx('drop');
+    if(need&&need[inn.length]!==k){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops('Look at the recipe.');K.ring([...document.querySelectorAll('#shelf .item:not(.used)')].find(e=>e.dataset.f===need[inn.length]));return false}
+    K.unring();inn.push(k);el.classList.add('used');draw();K.fx('drop');
     if(inn.length<count){ask();return true}
     draw(null,'full');const q='Press the button to blend!';K.ask('',q,q);
     later(()=>{$('choices').innerHTML='<button class="choice" id="go">Blend!</button>'},500);return true};

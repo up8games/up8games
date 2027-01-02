@@ -18,8 +18,8 @@
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -32,10 +32,10 @@ const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,cloud,get:G}=Pics;
 const S=[
  ['The dog can run','.','🐕'],['The sun is hot','.','☀️'],['My fish can swim','.','🐠'],['Sam has a red bus','.','🚌'],['The frog is green','.','🐸'],['My dog is Max','.','🐶'],['We like to read','.','📚'],['The cat is asleep','.','catnap'],
  ['Where is my hat','?','🎩'],['Can a pig fly','?','🐷'],['What is in the box','?','📦'],['Who is at the door','?','🚪'],['Can I have an apple','?','🍎'],['How old are you','?','🎂'],['Do you like milk','?','🥛'],
- ['Stop','!','🛑'],['Look out','!','⚠️'],['We won','!','🏆'],['Hooray','!','🎉'],['Help me','!','🆘'],['What a big shark','!','🦈'],
- ['The bird can sing','.','🐦'],['I like pizza','.','🍕'],['My mum is Anna','.','👩'],['The moon is out','.','🌙'],['Ben can ride a bike','.','🚲'],['We went to the beach','.','🏖️'],['The ball is in the net','.','🥅'],['I can see Mia','.','👧'],['The bee is on the flower','.','🐝'],['My cat is Coco','.','🐈'],['It is time for bed','.','🛏️'],['Leo and I can swim','.','🏊'],['Kai and Mia like to run','.','🏃'],['My dog Max is big','.','🐶'],['Can I play with Zara','?','⚽'],
- ['Where is the bus','?','🚌'],['Can we go to the park','?','🛝'],['Is it raining','?','🌧️'],['Who ate my cake','?','🍰'],['When can I play','?','⚽'],['What is the time','?','⏰'],['Can Mia come too','?','👧'],['Do frogs jump','?','🐸'],['Why is the baby sad','?','👶'],
- ['Wow','!','🤩'],['Happy birthday','!','🎂'],['I love it','!','😍'],['That is so funny','!','😂'],['Hurry up','!','🏃'],['We found the treasure','!','💎'],['Look at the rainbow','!','🌈'],['Ouch','!','🤕'],['What a tall giraffe','!','🦒']];
+ ['Stop','!','🛑'],['Look out','!','⚠️'],['Hooray','!','🎉'],['Help me','!','🆘'],
+ ['The bird can sing','.','🐦'],['I like pizza','.','🍕'],['My mum is Anna','.','👩'],['The moon is out','.','🌙'],['Ben can ride a bike','.','🚲'],['We went to the beach','.','🏖️'],['The ball is in the net','.','🥅'],['I can see Mia','.','👧'],['The bee can fly','.','🐝'],['My cat is Coco','.','🐈'],['It is time for bed','.','🛏️'],['Leo and I fly a kite','.','🪁'],['Kai and Mia like to run','.','🏃'],['My dog Max is big','.','🐶'],['Can I play with Zara','?','⚽'],
+ ['Where is the bus','?','🚌'],['Can we go to the park','?','🛝'],['Is it raining','?','🌧️'],['Who ate my cake','?','🍰'],['When can I play','?','⚽'],['What is the time','?','⏰'],['Can Mia come too','?','👧'],['Do frogs jump','?','🐸'],['Why is the baby awake','?','👶'],
+ ['Wow','!','🤩'],['Happy birthday','!','🎂'],['Hurry up','!','🏃'],['Ouch','!','🤕']];
 const MARKS=['.','?','!'],FACE={'.':'🙂','?':'🤔','!':'😲'},WHY={'.':'We are telling. Telling ends with a full stop.','?':'We are asking. Asking ends with a question mark.','!':'That is a big feeling! It ends with an exclamation mark.'};
 const NAME={'.':'Full stop','?':'Question mark','!':'Exclamation mark'};
 // A wrong end mark: what it is for, and what we are doing here
@@ -43,7 +43,7 @@ const USE={'.':'A full stop is for telling.','?':'A question mark is for asking.
 const needs=w=>/^[A-Z]/.test(w),count=s=>s[0].split(' ').filter(needs).length,len=s=>s[0].split(' ').length;
 // Every end mark comes up equally often, and short shouts are only used for the end mark
 const bags=Object.fromEntries(MARKS.map(m=>[m,K.bag(S.filter(s=>s[1]===m))])),nextMark=[K.bag(['.','?','.','?']),K.bag(MARKS)],LONG=S.filter(s=>len(s)>2);
-const nextCap=[K.bag(LONG.filter(s=>count(s)===1)),K.bag(LONG.filter(s=>count(s)>1))],nextOrder=[K.bag(S.filter(s=>len(s)===3||len(s)===4)),K.bag(S.filter(s=>len(s)>4))];
+const nextCap=[K.bag(LONG.filter(s=>count(s)===1)),K.bag(LONG.filter(s=>count(s)>1))],nextOrder=[3,5].map(n=>K.bag(S.filter(s=>count(s)===1&&len(s)>=n&&len(s)<(n<5?5:99)))); // with two names, two orders would be right
 let mode='cap',lv=1,s,words,fixed,phase;
 const full=()=>s[0]+s[1];
 function round(same){
@@ -58,7 +58,7 @@ function round(same){
 }
 function draw(now){
   $('line').innerHTML=words.map((w,i)=>phase==='cap'&&!fixed[i]?`<button data-w="${i}">${w.toLowerCase()}</button>`:`<b class="${i===now?'fixed':''}">${needs(w)&&mode!=='end'?`<em>${w[0]}</em>${w.slice(1)}`:w}</b>`).join('')
-    +(mode==='cap'?`<b>${s[1]}</b>`:`<b class="end ${phase==='done'?'full':''}">${phase==='done'?s[1]:''}</b>`);
+    +(mode==='cap'?`<b>${s[1]}</b>`:phase==='cap'?'':`<b class="end ${phase==='done'?'full':''}">${phase==='done'?s[1]:''}</b>`);
 }
 const left=()=>words.filter((w,i)=>needs(w)&&!fixed[i]).length;
 function askCap(){K.ask('','Tap the word that needs a capital letter.',`${full()} Tap the word that needs a capital letter.`)}

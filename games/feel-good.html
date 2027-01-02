@@ -32,8 +32,8 @@
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -63,7 +63,7 @@ const NEED=[
  ['My legs are tired.',['🛋️','Have a rest'],['🏃','Keep running'],['🧗','Climb a wall'],'A rest helps your body.'],
  ['I am hungry.',['🍎','Eat some fruit'],['🍬','Eat lots of lollies'],['🍽️','Eat nothing'],'Good food gives you energy.'],
  ['I feel angry.',['🌬️','Take slow breaths'],['📢','Shout'],['✊','Hit something'],'Slow breaths help you feel calm.'],
- ['I feel sad.',['🗣️','Talk to someone'],['🤐','Tell nobody'],['🚪','Hide away'],'Talking helps.'],
+ ['I feel sad.',['🗣️','Talk to someone'],['✊','Hit something'],['📢','Shout'],'Talking helps.'],
  ['It is too loud!',['🎧','Make it quiet'],['📢','Make more noise'],['📺','Turn the TV up'],'Quiet feels good.'],
  ['I just got up.',['🥣','Eat breakfast'],['🍫','Eat chocolate'],['🍽️','Eat nothing'],'Breakfast gives you energy.'],
  ['It is bedtime.',['📖','Read a book'],['📱','Take the iPad to bed'],['🎮','Play games'],'A book helps you sleep.'],
@@ -84,20 +84,20 @@ function charge(same){
     const end=got===4?' The battery is full!':'';K.ask(K.em(g[0]),why,why+end,true);K.speak(`Yes! ${why}${end}`)},()=>{lit(-1);K.oops('That does not help.')});
   const read=()=>K.readAll([say,...list.map(x=>x[1]+'?')],i=>lit(i-1),()=>lit(-1));K.onRead(read);read();
 }
-// ---------- 2. Feels good, or too much? The same thing can be fine, or far too much
+// ---------- 2. Just right, or too much? The same thing can be fine, or far too much. Nothing here where children differ (friends, noise they like)
 const clock=(x,y,r,f)=>E(x,y+1.500,r+4,r+4,'#2b1a5a','opacity=".18"')+E(x,y,r+4,r+4,'#fff')+(f>=1?E(x,y,r,r,'#ff5476'):E(x,y,r,r,'#dfe5f2')+P(`M${x} ${y}V${y-r}A${r} ${r} 0 0 1 ${(x+r*Math.sin(f*6.283)).toFixed(1)} ${(y-r*Math.cos(f*6.283)).toFixed(1)}Z`,'#3fc457'))+E(x,y,2,2,INK);
 const art=x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`,pile=(k,z=44)=>[[26,72],[50,76],[74,72],[38,48],[62,48],[50,24]].map(([x,y],i)=>G(k,x,y,z,(i*23)%40-18)).join('');
 const vol=(k,c)=>[0,1,2,3,4].map(i=>R(14+i*15,92-(i+1)*6,11,(i+1)*6,3,i<k?c:'#dfe5f2')).join('');
-const GOOD=[['a bit of iPad',G('📱',44,46,86)+clock(78,76,17,.16)],['one lolly',G('🍬',50,50,86)],['soft music',G('🎵',50,34,62)+vol(1,'#3fc457')],['sun with a hat',G('☀️',34,34,64)+G('👒',62,70,66)],['a good sleep',G('😴',50,52,88)],['a glass of water',G('water',50,50,90)],['a walk',G('🚶',50,50,98)],['time with friends',T(28,24,.33,People.full(People.LIST[1],{arms:'wave'}))+T(72,24,.33,People.full(People.LIST[0],{arms:'wave'}))],['a rest',G('🛋️',50,54,92)],['a bit of TV',G('📺',46,46,84)+clock(78,76,17,.16)],['one piece of pizza',G('🍕',50,50,86)],['reading a book',G('📖',50,50,92)],['swimming',G('🏊',50,50,94)],['some fruit',G('🍌',34,50,58)+G('🍎',64,56,62)]];
+const GOOD=[['a bit of iPad',G('📱',44,46,86)+clock(78,76,17,.16)],['one lolly',G('🍬',50,50,86)],['soft music',G('🎵',50,34,62)+vol(1,'#3fc457')],['sun with a hat',G('☀️',34,34,64)+G('👒',62,70,66)],['a good sleep',G('😴',50,52,88)],['a glass of water',G('water',50,50,90)],['a walk',G('🚶',50,50,98)],['a rest',G('🛋️',50,54,92)],['a bit of TV',G('📺',46,46,84)+clock(78,76,17,.16)],['one piece of pizza',G('🍕',50,50,86)],['reading a book',G('📖',50,50,92)],['some fruit',G('🍌',34,50,58)+G('🍎',64,56,62)]];
 const MUCH=[['iPad all day',G('📱',44,46,86)+clock(78,76,17,1)],['a pile of lollies',pile('🍬',46)],['very loud music',G('📢',56,34,62)+vol(5,'#ff5476')],['all day in the hot sun',G('☀️',66,30,54)+G('🥵',40,62,66)],['TV all night',G('📺',46,54,84)+G('🌙',82,24,38)],['lots of soft drink',[[22,54],[50,50],[78,54]].map(([x,y])=>G('🥤',x,y,64)).join('')],['games all night',G('🎮',46,58,82)+G('🌙',80,22,38)],['a pile of hot chips',[[26,66],[74,66],[50,58],[50,26]].map(([x,y])=>G('🍟',x,y,54)).join('')],['a whole cake',G('🎂',50,50,92)],['sitting all day',G('🛋️',46,46,86)+clock(78,76,17,1)]];
 const good=K.bag(GOOD),much=K.bag(MUCH);
 const face=(f,eyes,x='')=>`<svg viewBox="-56 -66 112 112" aria-hidden="true">${People.head(People.LIST[3],0,0,1,f,eyes)}${x}</svg>`;
 function sort(){
   const m=(lv===1?[4,6,6]:[6,8,8])[n-1]||6,make=(f,i,yes,no)=>Array.from({length:m/2},()=>{const g=f();return{html:art(g[1]),label:g[0],in:i,yes,no}});
-  const q='Does it feel good, or is it too much?';K.ask('',q,q);
-  K.sort(K.shuffle([...make(good,0,'That feels good!','That one feels good.'),...make(much,1,'That is too much!','That one is too much.')]),
-   [{k:'#2fb8a8',k2:'#137a6e',html:face('big'),label:'Feels good'},{k:'#ff8a5c',k2:'#c4481a',html:face('sad','shut',L('M-22-60q-9-9 0-15t0-15M0-64q-9-9 0-15t0-15M22-60q-9-9 0-15t0-15'.replace(/-60|-64/g,y=>y),'#ff5476',0)),label:'Too much'}],
-   yes=>{const t='You know what feels good!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
+  const q='Is it just right, or too much?';K.ask('',q,q);
+  K.sort(K.shuffle([...make(good,0,'Just right!','That one is just right.'),...make(much,1,'That is too much!','That one is too much.')]),
+   [{k:'#2fb8a8',k2:'#137a6e',html:face('big'),label:'Just right'},{k:'#ff8a5c',k2:'#c4481a',html:face('sad','shut',L('M-22-60q-9-9 0-15t0-15M0-64q-9-9 0-15t0-15M22-60q-9-9 0-15t0-15'.replace(/-60|-64/g,y=>y),'#ff5476',0)),label:'Too much'}],
+   yes=>{const t='You know what is just right!';K.ask(K.pic('pal'),t,t,true);K.won();K.speak(`${yes} ${K.cheer()} ${t}`)});
 }
 // ---------- 3. Sleep well: a real room in the evening. Turn off everything that keeps us awake, then close the curtains. Bulbs show how many are left
 const THINGS={tv:'The TV is off.',lamp:'The lamp is off.',ipad:'The iPad is off.',music:'The music is off.',phone:'The phone is off.',game:'The game is off.',light:'The big light is off.'};
@@ -108,10 +108,10 @@ function sleep(){
   const bulbs=()=>`<span id="left2">${Array.from({length:m},(_,i)=>K.em('💡',i<on.length?'':'off')).join('')}</span>`;
   const ring=k=>{const q=room.box(k);$('ring')?.remove();if(q)$('room').insertAdjacentHTML('beforeend',`<i id="ring" style="left:${q.x*100}%;top:${q.y*100}%;width:${Math.max(q.w*116,10)}%;aspect-ratio:1"></i>`)};
   const glow=()=>$('halo')?.classList.toggle('on',on.includes('light'));
-  K.ask(bulbs(),`${m} things are on.`,`Time to sleep! ${K.cap(NUM[m])} things are on.| Turn them off.`);
+  K.ask(bulbs(),`Turn off ${m} things.`,`Time to sleep! ${K.cap(NUM[m])} things are on.| Turn them off.`);
   const me=live;Room.load().then(()=>{if(me!==live||!$('room'))return;room=Room.mount($('room'),{on:[...on,'window'],moon:1.3});const q=room.box('light');$('room').insertAdjacentHTML('beforeend',`<i id="halo" style="left:${q.x*100}%;top:${(q.y+q.h*.1)*100}%"></i>`);glow()});
   const night=()=>{wait=true;K.ask('','It is dark and quiet.','Now it is dark and quiet.',true);
-    later(()=>{$('room').insertAdjacentHTML('beforeend',`<div id="night"><svg viewBox="0 0 640 360">${[[34,34,1],[64,18,.7],[104,30,1.200],[146,16,.8],[176,40,.7],[524,34,.9],[560,62,.7],[588,26,1.200],[612,70,.8]].map(([x,y,z],i)=>`<g class="cell" style="animation-delay:${i*.12}s">${T(x,y,z,P('M0-8L2.300-2.700 8-2.400 3.600 1.300 5 7 0 3.900-5 7-3.600 1.300-8-2.400-2.300-2.700Z','#eaffb8'),i*25)}</g>`).join('')}</svg></div>`);const t='Good night! Sleep well.';K.ask(K.em('🌙'),t,t,true);K.won();K.speak(`${K.cheer()} ${t}`)},3000)};
+    later(()=>{$('room').insertAdjacentHTML('beforeend',`<div id="night"><svg viewBox="0 0 640 360">${[[34,34,1],[64,18,.7],[104,30,1.200],[146,16,.8],[176,40,.7],[524,34,.9],[560,62,.7],[588,26,1.200],[612,70,.8]].map(([x,y,z],i)=>`<g class="cell" style="animation-delay:${i*.12}s">${T(x,y,z,P('M0-8L2.300-2.700 8-2.400 3.600 1.300 5 7 0 3.900-5 7-3.600 1.300-8-2.400-2.300-2.700Z','#eaffb8'),i*25)}</g>`).join('')}</svg></div>`);const t='Good night! Sleep well.';K.ask(K.em('🌙'),t,t,true);K.won('night');K.speak(`${K.cheer()} ${t}`)},3000)};
   $('stage').onclick=e=>{
     if(!room||wait||!K.inside($('room'),e.clientX,e.clientY)||!K.guard(250))return;
     const k=room.hit(e.clientX,e.clientY),i=on.indexOf(k);
@@ -119,7 +119,7 @@ function sleep(){
     if(k==='window'&&open){open=false;miss=0;$('ring')?.remove();room.set('window',false);K.fx('whoosh');if(!on.length)night();return K.speak('The curtains are closed.'+(on.length?'':' Now it is dark and quiet.'))}
     if(!on.length){K.fx('click');ring('window');return K.speak('Now close the curtains.')}
     // After two misses a ring shows one thing that is still on
-    if(i<0){miss++;K.fx('click');if(miss>1)ring(on[0]);return K.speak(k&&!THINGS[k]&&k!=='window'?'That can stay.':'Look for a light or a screen.')}
+    if(i<0){miss++;K.fx('click');if(miss>1)ring(on[0]);return K.speak(k&&!THINGS[k]&&k!=='window'?'That can stay.':'Look for something that is on.')}
     miss=0;$('ring')?.remove();on.splice(i,1);room.set(k,false);glow();K.fx('pop',m-on.length);
     if(on.length){K.ask(bulbs(),`${on.length} left`,`${K.cap(NUM[on.length])} left.`,true);return K.speak(`${THINGS[k]} ${K.cap(NUM[on.length])} left.`)}
     if(!open){night();return K.speak(`${THINGS[k]} Now it is dark and quiet.`)}
@@ -136,16 +136,16 @@ const ACT={
  wake:{pic:'☀️',label:'Wake up',n:2,say:'Good morning! Open the curtains.',end:'Hello, sunshine!',hint:[200,210],draw:(i,d)=>{const c=(x,w,open)=>b(`M${x} 52H${x+(open?34:w)}V268Q${x+(open?17:w/2)} 278 ${x} 268Z`,'#ff8fb5','#e0668f')+(open?'':L(`M${x+w*.25} 60V262M${x+w*.5} 60V264M${x+w*.75} 60V262`,'#e0668f',5));return inside(i?'#ffe9c2':'#c5b4e0','#e5b57a')+T(-60,0,1,window2(214,62,216,190,'#9fe0ff',i?sun(366,116,.8)+P('M214 210Q290 180 430 214V252H214Z','#8fd97c'):'')+c(196,126,i>0)+(i>1?c(414,34,true):c(322,126,false))+L('M180 50H464','#a9662a',10))+kid(486,112,1.040,{arms:i>1?'up':'down',eyes:i>1?'open':'shut',face:i>1?'big':'flat'})+(i<2?`<rect width="640" height="360" fill="#2b1a5a" opacity="${.34-i*.2}" pointer-events="none"/>`:'')}},
  eat:{pic:'🥣',label:'Eat breakfast',n:4,say:'Eat your breakfast!',end:'Breakfast gives you energy.',hint:[330,214],draw:i=>inside('#ffe9a8','#e5b57a')+window2(60,50,130,120,'#9fe0ff',sun(128,104,.5))+kid(320,92,1.150,{arms:i%2?'ear':'front',face:i>3?'big':i%2?'oh':'smile'})+(i%2?T(320,92,1.150,L('M46 12L16 26','#9aa7bd',6)+E(11,28,9,6,'#c9d2e4')+E(10,26,5,3.500,'#ffd943')):'')+b('M40 246H600V276H40Z','#d98f52','#b8733a')+R(90,272,26,90,0,'#b8733a')+R(524,272,26,90,0,'#b8733a')+T(320,228,1.250,E(0,-22,52,13,'#fff6e0')+(i<4?[[-26,-26],[-6,-20],[16,-27],[32,-20]].slice(i).map(([x,y],k)=>o(x,y,8,['#f2444f','#5b74e0','#ffd943','#f2444f'][(k+i)%4])).join(''):E(0,-22,46,9,'#dfe5f2'))+b('M-54-22H54Q50 20 20 22H-20Q-50 20-54-22Z','#3f9bff','#2878d6'))+G('water',470,206,76)+G('🍌',180,220,62)},
  stretch:{pic:'🙋',label:'Stretch',n:4,say:'Stretch up high!',end:'That feels good!',hint:[320,70],draw:i=>inside('#d3f3d8','#e5b57a')+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+R(170,318,300,20,10,'#9a5cf5')+`<g class="wob">${kid(320,112,1.080,{arms:i>=4?'up':i%2?['M-29 62Q-56 40-44-6','M29 62Q44 84 46 112']:i?['M-29 62Q-44 84-46 112','M29 62Q56 40 44-6']:'down',face:i>=4?'big':'smile'})}</g>`},
- jump:{pic:'🤸',label:'Jump',n:5,more:10,count:1,say:'Jump!',end:'Moving makes you strong.',hint:[250,290],draw:(i,d)=>grass()+tree(560,200,1.200)+tree(66,216,.9)+E(320,332,70-(i?10:0),9,'#2b1a5a','opacity=".14"')+`<g class="${i?'jump':''}">${kid(320,112,1.080,{arms:i?'up':'down',legs:i&&!d?'jump':'stand',face:'big'})}</g>`},
+ jump:{pic:'🤸',card:()=>`<svg viewBox="0 0 100 100" aria-hidden="true">${E(50,95,22,4,'#2b1a5a','opacity=".14"')}${T(50,27,.33,People.full(p,{arms:'up',legs:'jump',face:'big'}))}</svg>`,label:'Jump',n:5,more:10,count:1,say:'Jump!',end:'Moving makes you strong.',hint:[250,290],draw:(i,d)=>grass()+tree(560,200,1.200)+tree(66,216,.9)+E(320,332,70-(i?10:0),9,'#2b1a5a','opacity=".14"')+`<g class="${i?'jump':''}">${kid(320,112,1.080,{arms:i?'up':'down',legs:i&&!d?'jump':'stand',face:'big'})}</g>`},
  ball:{pic:'⚽',label:'Play ball',n:3,more:5,count:1,say:'Kick a goal!',end:'Moving makes you strong.',hint:[260,250],draw:(i,d)=>grass()+tree(60,206,1)+`<path d="M420 300V130H606V300" fill="none" stroke="#fff" stroke-width="12"/>${L('M426 160H600M426 190H600M426 220H600M426 250H600M426 280H600M452 136V298M482 136V298M512 136V298M542 136V298M572 136V298','#fff',2.500,'opacity=".8"')}`+kid(196,118,1,{legs:i?'kick':'stand',arms:i?'wide':'down',face:'big'})+`<g class="${i?'goal':''}">${G('⚽',282,300,46)}</g>`},
  dance:{pic:'🎵',label:'Dance',n:5,more:8,say:'Dance to the music!',end:'Dancing feels good!',hint:[240,240],draw:i=>inside(['#e0d6ff','#ffd3de','#d3f3d8','#ffe9a8','#cfeefc','#e0d6ff'][i%6],'#b79be8')+E(320,326,150,18,'#fff','opacity=".5"')+b(Q(530,200,84,104,12),'#5b6580','#434c66')+o(572,266,26,'#c9d2e4')+o(572,224,13,'#c9d2e4')+`<g class="wob">${kid(320,108,1.080,{arms:POSE[i%6],legs:i%2?'jump':i?'walk':'stand',face:'big'})}</g>`+notes(Math.min(5,i))},
  read:{pic:'📖',label:'Read a book',n:4,more:6,say:'Read a book. Turn the page.',end:'Reading is good for your brain.',hint:[420,262],draw:i=>inside('#ffe9c2','#d9a066')+T(320,210,1,b('M-170-30Q-170-70-130-70H130Q170-70 170-30V90H-170Z','#3fc4b4','#2aa394')+b('M-206 6Q-206-20-180-20T-154 6V104H-206ZM206 6Q206-20 180-20T154 6V104H206Z','#4fd6c5','#2aa394'))+kid(320,126,.96,{arms:'front',face:'smile'})+T(320,250,1.500,at2(G('📖',0,0,100)))+T(345,246,1,G(['🐱','🐸','🦁','🐳','🦆','🐶','🐰'].map(k=>Pics.has(k)?k:'🐟')[i%7],26,0,44))+T(286,246,1,G(['☀️','🌳','🌙','🌊','🏠','🌈','⭐'].map(k=>Pics.has(k)?k:'☁️')[i%7],0,0,42))+T(520,130,1,R(-4,0,8,160,0,'#8a5a35')+b('M-40-46H40L54 6H-54Z','#ffd23c','#f2a50f'))},
- water:{pic:'water',label:'Drink water',n:4,say:'Drink some water.',end:'Water is the best drink.',hint:[400,262],draw:i=>inside('#cfeefc','#9fd4ec',318)+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+kid(300,150,2,{arms:['M-29 62Q-46 90-14 92','M29 62Q62 84 44 74'],face:i>3?'big':i%2?'oh':'smile'})+(i>3?'':L('M318 196L372 180L384 250','#ff5476',9))+T(392,272,1.700,b('M-30-46H30L23 40Q22 46 16 46H-16Q-22 46-23 40Z','#eaf6fd','#b9d8ec')+(i<4?P(`M${-28+i*1.400} ${-32+i*17}Q0 ${-38+i*17} ${28-i*1.400} ${-32+i*17}L21 38Q20 42 15 42H-15Q-20 42-21 38Z`,'#5cc0f7'):'')+(i>3?'':L('M-5-40L0 32','#ff5476',5,'opacity=".55"'))+L('M-20-34L-15 26','#fff',4,'opacity=".8"'))+T(392,272,1,E(-44,16,15,13,p.skin)+E(44,20,15,13,p.dark))},
+ water:{pic:'water',label:'Drink water',n:4,say:'Drink some water.',end:'Water is the best drink.',hint:[400,262],draw:i=>inside('#cfeefc','#9fd4ec',318)+window2(56,56,120,120,'#9fe0ff',sun(128,104,.5))+kid(300,150,2,{arms:['M-29 62Q-46 90-14 92','M29 62Q62 84 44 74'],face:i>3?'big':i%2?'oh':'smile'})+(i>3?'':L('M318 196L372 180L384 250','#ff5476',9))+T(392,272,1.700,b('M-30-46H30L23 40Q22 46 16 46H-16Q-22 46-23 40Z','#eaf6fd','#b9d8ec')+(i<4?P(`M${-28+i*1.400} ${-32+i*17}Q0 ${-38+i*17} ${28-i*1.400} ${-32+i*17}L21 38Q20 42 15 42H-15Q-20 42-21 38Z`,'#5cc0f7'):'')+(i>3?'':L('M-5-40L0 32','#ff5476',5,'opacity=".55"'))+L('M-20-34L-15 26','#fff',4,'opacity=".8"'))+T(392,272,1,E(-44,16,15,13,p.skin))},
  breathe:{pic:'🌬️',label:'Slow breaths',n:3,slow:6200,say:'Breathe in. And breathe out.',start:'Take three slow breaths. Tap the balloon.',end:'Now you feel calm.',hint:[470,220],draw:i=>inside('#ffd9b0','#e5a878')+window2(50,50,130,120,'#ffb07a',E(116,126,24,24,'#ffe08a'))+kid(250,112,1.060,{arms:'front',eyes:'shut',face:'smile'})+`<g class="${i?'inhale':''}">${T(470,210,1.300,Pics.D['🎈'].replace(/^/,'<g transform="translate(-50 -70)">')+'</g>')}</g>`},
- sleep:{pic:'🌙',label:'Go to bed',n:2,say:'Time for bed. Turn off the light.',end:'Good night! Sleep well.',hint:[520,176],draw:i=>{const night=i>0;return inside('#8f86c9','#6f5a86')+window2(250,46,150,130,'#2b3a7a',G('🌙',350,92,56)+[[276,70],[300,130],[380,150]].map(([x,y])=>E(x,y,2.500,2.500,'#fff')).join(''))+b('M28 150H52V330H28Z','#a9683c','#8b522c')+b('M40 262H470V312H40Z','#a9683c','#8b522c')+b('M454 210H478V330H454Z','#a9683c','#8b522c')+b(Q(52,236,412,38,14),'#fff','#d3d9ee')+b(Q(60,196,112,54,24),'#fff','#dfe5f2')+T(122,206,.92,People.head(p,0,0,1,'smile',i>1?'shut':'open'),-80)+(i>1?b('M150 190Q230 172 330 190T462 206V290H150Z','#ff8a5c','#e0662f')+L('M150 196Q156 240 150 288','#ffd0b8',14):b('M330 190Q400 176 462 206V290H330Q346 240 330 190Z','#ff8a5c','#e0662f')+T(0,0,1,b('M166 214H336V262H166Z',p.shirt,p.sd)))+T(540,232,1,R(-52,54,104,12,4,'#a9683c')+R(-42,66,10,40,0,'#8b522c')+R(32,66,10,40,0,'#8b522c')+R(-5,10,10,44,0,'#8a5a35')+E(0,54,26,6,'#8a5a35')+b('M-26-44H26L42 12H-42Z',night?'#a99fd0':'#ffe08a',night?'#8f86c9':'#f2bd45'))+(night?`<rect width="640" height="360" fill="#141c48" opacity=".5" pointer-events="none"/>`:E(540,206,120,110,'#ffe08a','opacity=".28" pointer-events="none"'))+(i>1?W('z',196,150,40,'#fff',FONT)+W('z',226,116,30,'#fff',FONT)+W('z',250,90,22,'#fff',FONT):'')}}};
+ sleep:{pic:'🌙',snd:'night',label:'Go to bed',n:2,say:'Time for bed. Turn off the light.',end:'Good night! Sleep well.',hint:[520,176],draw:i=>{const night=i>0;return inside('#8f86c9','#6f5a86')+window2(250,46,150,130,'#2b3a7a',G('🌙',350,92,56)+[[276,70],[300,130],[380,150]].map(([x,y])=>E(x,y,2.500,2.500,'#fff')).join(''))+b('M28 150H52V330H28Z','#a9683c','#8b522c')+b('M40 262H470V312H40Z','#a9683c','#8b522c')+b('M454 210H478V330H454Z','#a9683c','#8b522c')+b(Q(52,236,412,38,14),'#fff','#d3d9ee')+b(Q(60,196,112,54,24),'#fff','#dfe5f2')+T(122,206,.92,People.head(p,0,0,1,'smile',i>1?'shut':'open'),-80)+(i>1?b('M150 190Q230 172 330 190T462 206V290H150Z','#ff8a5c','#e0662f')+L('M150 196Q156 240 150 288','#ffd0b8',14):b('M330 190Q400 176 462 206V290H330Q346 240 330 190Z','#ff8a5c','#e0662f')+T(0,0,1,b('M166 214H336V262H166Z',p.shirt,p.sd)))+T(540,232,1,R(-52,54,104,12,4,'#a9683c')+R(-42,66,10,40,0,'#8b522c')+R(32,66,10,40,0,'#8b522c')+R(-5,10,10,44,0,'#8a5a35')+E(0,54,26,6,'#8a5a35')+b('M-26-44H26L42 12H-42Z',night?'#a99fd0':'#ffe08a',night?'#8f86c9':'#f2bd45'))+(night?`<rect width="640" height="360" fill="#141c48" opacity=".5" pointer-events="none"/>`:E(540,206,120,110,'#ffe08a','opacity=".28" pointer-events="none"'))+(i>1?W('z',196,150,40,'#fff',FONT)+W('z',226,116,30,'#fff',FONT)+W('z',250,90,22,'#fff',FONT):'')}}};
 function at2(t){return t}
 const DAYS=[['wake'],['eat','stretch'],['jump','ball','dance'],['read','water','breathe'],['sleep']],PLAN=[['wake','eat','jump','water','sleep'],['wake','stretch','ball','breathe','sleep'],['wake','eat','dance','read','sleep']];
-const WHEN=['It is morning.','It is morning.','It is lunch time.','It is afternoon.','It is night.'];let plan,runs=-1;
+const WHEN=['It is morning.','It is morning.','It is play time.','It is afternoon.','It is night.'];let plan,runs=-1;
 function day(same){
   if(!same){if(n===1||!plan){p=nextPerson();plan=lv===1?PLAN[++runs%PLAN.length]:[]}}
   const opts=DAYS[n-1];
@@ -154,18 +154,18 @@ function day(same){
   const c=document.body.classList;c.remove('over');c.add('wide');const q=`${WHEN[n-1]}| What will you do?`;
   $('stage').innerHTML=scene(['','#9fe0ff','#9fe0ff','#ffc98a'][n-1]?grass(n===4?'#ffd0a0':'#9fe0ff')+tree(560,200,1.200)+tree(66,216,.9)+kid(320,112,1.080,{arms:'hips',face:'smile'})+battery(470,150,.8,K.stars):'');
   K.ask('','What will you do?',q);
-  K.choose(K.shuffle(opts).map(k=>({html:K.em(ACT[k].pic)+`<span>${ACT[k].label}</span>`,label:ACT[k].label,ok:true,k})),x=>{plan[n-1]=x.k;K.fx('pop',3);later(()=>{$('choices').innerHTML='';c.add('over');c.remove('wide');act(x.k)},420)},()=>{});
+  K.choose(K.shuffle(opts).map(k=>({html:(ACT[k].card?.()||K.em(ACT[k].pic))+`<span>${ACT[k].label}</span>`,label:ACT[k].label,ok:true,k})),x=>{plan[n-1]=x.k;K.fx('pop',3);later(()=>{$('choices').innerHTML='';c.add('over');c.remove('wide');act(x.k)},420)},()=>{});
 }
 function act(id){
   const a=ACT[id],N=lv===2&&a.more||a.n;let i=0,busy=false;document.body.classList.add('act');
   const text=a.count?`${a.say} ${N} times!`:a.say,show=x=>{$('stage').innerHTML=scene(a.draw(i,x)+battery(594,60,.42,K.stars)+(i||x?'':finger(...a.hint))+(a.count&&i?`<g class="num">${W(i,430,110,86,'#fff',`${FONT} text-anchor="middle" stroke="${INK}" stroke-width="12" paint-order="stroke" stroke-linejoin="round"`)}</g>`:''),a.label)};
   show();K.ask('',id==='breathe'?'Tap the balloon.':text,id==='breathe'?a.start:a.count?`${a.say} ${K.cap(NUMW[N])} times!`:a.say);
-  $('stage').onclick=()=>{
-    if(busy||i>=N||!K.guard(a.slow?400:330))return;i++;K.fx(a.count?'pop':'note',i);show();
+  $('stage').onclick=e=>{
+    if(!e.target.closest('.scene')||busy||i>=N||!K.guard(a.slow?400:330))return;i++;K.fx(a.count?'pop':'note',i);show();
     if(a.slow){busy=true;K.ask('','Breathe in…','Breathe in.');later(()=>K.ask('','And breathe out…','And breathe out.'),3200);later(()=>{busy=false;if(i>=N)end();else K.ask('','Once more. Tap the balloon.','Once more.')},a.slow);return}
     if(a.count)K.speak(K.cap(NUMW[i])+'!');if(id==='sleep'&&i===1)K.ask('','Now pull up the blanket.','Now pull up the blanket.');
     if(i>=N){busy=true;later(end,a.count?900:800)}};
-  const end=()=>{$('stage').onclick=null;const g=K.stars+1;K.won();$('stage').innerHTML=scene(a.draw(N,true)+battery(594,60,.42,g,g-1),a.label);const t=a.end+(g===5?' What a great day!':'');K.ask(K.pic('pal'),a.end,t,true);K.speak(`${t}`)};
+  const end=()=>{$('stage').onclick=null;const g=K.stars+1;K.won(a.snd);$('stage').innerHTML=scene(a.draw(N,true)+battery(594,60,.42,g,g-1),a.label);const t=a.end+(g===5?' What a great day!':'');K.ask(K.pic('pal'),a.end,t,true);K.speak(`${t}`)};
 }
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 // ---------- The start page: a park from morning to night, and the bear in every mood

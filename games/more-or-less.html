@@ -16,12 +16,13 @@
 .side b{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*1.5);min-width:1.5em;padding:0 .25em;border-radius:.4em;background:#2b1a5a;color:#fff;font-size:calc(var(--u)*6.5);line-height:1.35;font-weight:700;animation:pop .4s}
 .tower{grid-template-rows:repeat(5,var(--s))}.tower span{transform:none;animation:pop .35s}
 .extra{background:#ffe07a;border-radius:24%}
+#oops{top:auto;bottom:calc(var(--u)*2.2)} /* the numbers stand at the top here */
 .side.yes{outline:calc(var(--u)*.9) solid #1f9d55}.side.no{opacity:.5;animation:shake .4s}
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -32,13 +33,13 @@
 const K=Kit,$=K.$,{P,L,E,R,T,W}=Art,{b,o,Q,sun,cloud,get:G}=Pics;
 const nextPair=K.bag([['⭐','🍎'],['🚗','🍌'],['🐠','⚽'],['🍎','🚗'],['🍓','🍊'],['🦆','🐸'],['🧁','🍩'],['🐝','🍓'],['🎈','⭐'],['🐱','🐶']]);
 const MAX=[5,10,20],GAP=[2,2,3]; // smallest difference, so the groups never look the same
-let mode='more',lv=0,nums,things,want,stage,jig,nextWant,nextLeft;
+let mode='more',lv=0,nums,things,want,stage,jig,nextWant,nextLeft,nextNums;
 const Q1=()=>want==='more'?'Which has more?':'Which has less?';
 
 function round(same){
   K.clear();
   if(!same||!nums){
-    const max=MAX[lv],gap=GAP[lv],low=lv===2?3:1,big=low+gap+Math.floor(Math.random()*(max-low-gap+1)),small=low+Math.floor(Math.random()*(big-gap-low+1));
+    const [big,small]=nextNums();
     nums=nextLeft()?[big,small]:[small,big];things=K.shuffle(nextPair());want=nextWant();jig=nums.map(n=>Array.from({length:n},()=>[Math.random()*2-1,Math.random()*2-1]))}
   stage='ask';draw();$('stage').onclick=tapped;K.ask('',Q1(),Q1());
 }
@@ -64,7 +65,7 @@ function fit(){
 }
 function tapped(e){
   const el=e.target.closest('.side');if(!el||el.disabled||stage==='done'||!K.guard())return;
-  if(+el.dataset.i!==goal()){stage='help';draw();K.say(Q1());return K.oops('Look at the towers.')}
+  if(+el.dataset.i!==goal()){stage='help';draw();K.say(Q1());return K.oops(want==='more'?'That one has less.':'That one has more.')}
   stage='done';draw();const x=nums[goal()],y=nums[1-goal()],said=`${K.cap(K.W[x])} is ${want} than| ${K.W[y]}.`;
   K.ask(K.pic('pal'),`${x} is ${want} than ${y}.`,said,true);K.won();K.speak(`${K.cheer()} ${said}`);
 }
@@ -84,7 +85,8 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><r
 K.init({line:true,ladder:true,title:'More or Less',host:'dino',pickSay:'Do you want to find more, or less? Pick one.',scene,
  colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#ffecd0',hill:'#ffd9a3',deep:'#d27c00',sign:['#ff5476','#3fc457']},
  picks:[{id:'more',label:'More',k:'#7c5cf0',k2:'#5636c2',art:PICK.more,levels:3,total:5},{id:'less',label:'Less',k:'#2f8fe8',k2:'#1a66b4',art:PICK.less,levels:3,total:5},{id:'both',label:'More or less',k:'#e0358a',k2:'#a51c61',art:PICK.both,levels:3,total:5}],
- play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1],'side');const w=K.bag(['more','less','more','less'],'want');nextWant=()=>mode==='both'?w():mode;round()},
+ play(v,l){mode=v;lv=l-1;nums=null;nextLeft=K.bag([0,0,1,1],'side');
+  const all=[];for(let b=1;b<=MAX[lv];b++)for(let s=lv===2?3:1;s<=b-GAP[lv];s++)all.push([b,s]);nextNums=K.bag(all,'pair');const w=K.bag(['more','less','more','less'],'want');nextWant=()=>mode==='both'?w():mode;round()},
  round,fit,leave(){$('stage').onclick=null}});
 }
 </script>

@@ -10,7 +10,7 @@
 #stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
 .view{height:100%;aspect-ratio:16/9;max-width:100%;border-radius:calc(var(--u)*3);background:#fff;box-shadow:0 calc(var(--u)*.8) 0 var(--edge);overflow:hidden;display:block}
 .view svg{width:100%;height:100%;overflow:hidden}.view .who,.view .where{transition:opacity .4s}.view.just-who .where{opacity:.18}.view.just-where .who{opacity:.12}
-button.view{cursor:pointer}
+button.view{cursor:pointer}.pale{background:#d9ebff}
 @keyframes hopp{0%,100%{transform:none}50%{transform:translateY(-12px)}}.hopp .who{animation:hopp .6s 4}
 .wide footer{height:calc(var(--u)*16)}.wide .choice{width:calc(var(--u)*21);height:calc(var(--u)*14.5);font-size:max(15px,calc(var(--u)*2.2))}.wide .choice svg{border-radius:calc(var(--u)*1.6)}
 .slots{display:flex;gap:calc(var(--u)*3);height:100%;align-items:center}
@@ -24,8 +24,8 @@ button.view{cursor:pointer}
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -61,8 +61,8 @@ const OWN={princess:gown('#ff8fc0','#e0629c',L('M8 138Q50 152 92 138','#fff',5,'
 const body=k=>{const [c,d,t]=COAT[k];return E(35,141,15,7.500,d)+E(65,141,15,7.500,d)+L('M28 94Q12 104 13 119',c,13)+L('M72 94Q88 104 87 119',d,13)+b('M50 80Q79 80 79 113Q79 140 50 140T21 113Q21 80 50 80Z',c,d)+E(50,118,18,19,t)};
 const toon=k=>k==='hero'||k==='mermaid'?low(WHO[k][1],1.440):k==='ghost'?T(50,80,1.300,T(-50,-50,1,D['👻'].replace(/<ellipse[^>]*#cbe7ff[^>]*\/>/,''))):k==='owl'?low('🦉',1.300):(OWN[k]||body(k))+D[WHO[k][1]];
 // Standing in a scene: feet at x,y
-const stand=(k,x,y,z)=>T(x,y,z,T(-50,-148,1,toon(k))),card=k=>`<svg viewBox="-14 -8 128 164" aria-hidden="true">${toon(k)}</svg>`;
-const EVENTS={gift:['finds a present','🎁'],rain:['gets wet in the rain','🌧️'],cake:['has a birthday party','🎂'],balloon:['has a red balloon','🎈'],map:['looks for treasure','🗺️'],book:['reads a book','📖'],kite:['flies a kite','🪁'],pizza:['eats a pizza','🍕'],drum:['plays a drum','🥁'],bike:['finds a bike','🚲'],key:['finds a key','🔑'],hat:['gets a new hat','🎩'],rainbow:['sees a rainbow','🌈']},UP=['rain','balloon','kite','rainbow'];
+const stand=(k,x,y,z)=>T(x,y,z,T(-50,-148,1,toon(k))),card=k=>`<svg viewBox="-14 -8 128 164" aria-hidden="true">${R(-14,-8,128,164,24,'#d9ebff')}${E(50,146,46,7,'#b9d3f2')}${toon(k)}</svg>`;
+const EVENTS={gift:['finds a present','🎁'],apple:['eats an apple','🍎'],cake:['has a birthday party','🎂'],balloon:['has a red balloon','🎈'],map:['looks for treasure','🗺️'],book:['reads a book','📖'],kite:['flies a kite','🪁'],pizza:['eats a pizza','🍕'],drum:['plays a drum','🥁'],bike:['finds a bike','🚲'],key:['finds a key','🔑'],hat:['gets a new hat','🎩'],rainbow:['sees a rainbow','🌈']},UP=['balloon','kite','rainbow'];
 const the=w=>w.replace(/^an?/,'the'),last=w=>w.split(' ').pop(); // "a dragon" becomes "the dragon"
 const place=(k,inner='')=>`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="where">${PLACES[k][1]}</g>${inner}</svg>`;
 // The two answers always look the same: a person for character, a landscape for setting
@@ -73,7 +73,7 @@ const IS={who:'A character is who is in the story.',where:'The setting is where 
 const PREP={beach:'at',castle:'at',school:'at',farm:'on',sea:'in'},inPlace=p=>`${PREP[p]||'in'} ${PLACES[p][0]}`;
 // Word-card sentences. Each one fits the picture. Level 1 is short, level 2 is longer
 const LINES=[(w,p)=>`The ${w} is ${inPlace(p)}.`,(w,p,x)=>`The ${w} ${EVENTS[x][0]}.`,w=>`I can see ${WHO[who][0]}.`,(w,p)=>`Look at the ${w} ${inPlace(p)}!`,(w,p)=>`Is the ${w} ${inPlace(p)}?`,(w,p,x)=>`The ${w} ${EVENTS[x][0]} ${inPlace(p)}.`];
-const nextLine=[K.bag([0,1,2]),K.bag([3,4,5])];
+const nextLine=[K.bag([1,2]),K.bag([0,3,4,5])];
 // Every character has its own three places and three things that happen. So each sentence can be recorded in one go
 const WHOS=Object.keys(WHO),pick3=(l,a,b)=>[0,1,2].map(j=>l[(a+j*b)%l.length]),placesOf=w=>pick3(Object.keys(PLACES),WHOS.indexOf(w)*5,5),eventsOf=w=>pick3(Object.keys(EVENTS),WHOS.indexOf(w)*4,5);
 const longOf=w=>{const i=WHOS.indexOf(w),e=['key','book','pizza','drum','bike','kite'];return[['school',e[i%6]],['space',e[(i+3)%6]]]};
@@ -88,7 +88,7 @@ const named=w=>`${K.cap(w?WHO[who][0]:PLACES[spot][0])}! ${IS[kind]}`; // "A dra
 // 1. Is it a character or a setting? Level 2: find it in the picture. Level 3: say what it is and type the name
 function what(){
   cls('wide');const w=kind==='who',q='Is it a character or a setting?';
-  $('stage').innerHTML=`<div class="view">${w?card(who):place(spot)}</div>`;K.ask('',q,q);
+  $('stage').innerHTML=`<div class="view${w?' pale':''}">${w?card(who):place(spot)}</div>`;K.ask('',q,q);
   K.choose([{html:PERSON+'<span>Character</span>',label:'Character',ok:w},{html:LAND+'<span>Setting</span>',label:'Setting',ok:!w}],()=>{
     const t=`${K.cap(w?WHO[who][0]:PLACES[spot][0])} is a ${w?'character':'setting'}!`;
     if(lv===3)return later(()=>nameIt(w,t),600);
@@ -101,15 +101,16 @@ function nameIt(w,t){
   K.type(word,$('name'),()=>{K.ask(K.pic('pal'),t,named(w),true);K.won();K.speak(`${K.cheer()} ${K.cap(word)}! ${IS[kind]}`)});
 }
 function find(){
-  cls('over');const w=kind==='who',q=w?'Who is in the story? Tap the character.':'Where are they? Tap the setting.';
-  $('stage').innerHTML=`<button class="view" aria-label="Story picture">${place(spot,`<g class="who" data-who="1"><rect x="106" y="38" width="108" height="136" fill="transparent"/>${stand(who,160,170,.86)}</g>`)}</button>`;K.ask('',q,q);
+  cls('over');const w=kind==='who',q=w?'Who is in the story? Tap the character.':'Where is the story? Tap the setting.';let miss=0;
+  $('stage').innerHTML=`<button class="view" aria-label="Story picture">${place(spot,`<g class="who" data-who="1">${w?'<rect x="106" y="38" width="108" height="136" fill="transparent"/>':''}${stand(who,160,170,.86)}</g>`)}</button>`;K.ask('',q,q);
   $('stage').onclick=e=>{
     const v=$('stage').firstChild;if(solved||!v.contains(e.target)||!K.guard())return;
-    if(!!e.target.closest('[data-who]')!==w)return K.oops(w?'Look for who is in the story.':'Tap the place around them.');
+    if(!!e.target.closest('[data-who]')!==w){if(++miss>1)v.classList.add(w?'just-who':'just-where'); // after two misses the other half fades
+      return K.oops(w?'Look for who is in the story.':'Tap the place, not the character.')}
     solved=true;v.classList.add(w?'just-who':'just-where');const t=w?`${K.cap(the(WHO[who][0]))} is the character!`:`${K.cap(PLACES[spot][0])} is the setting!`;
     K.ask(K.pic('pal'),t,named(w),true);K.won();K.speak(`${K.cheer()} ${named(w)}`)};
 }
-const scene=(p,w,x)=>`<div class="view">${place(p,`<g class="who">${x&&x!=='rain'?G(EVENTS[x][1],UP.includes(x)?212:216,UP.includes(x)?64:142,UP.includes(x)?74:62):''}${x==='rain'?G('🌧️',140,36,90):''}${stand(w,138,172,.82)}</g>`)}</div>`;
+const scene=(p,w,x)=>`<div class="view">${place(p,`<g class="who">${x?G(EVENTS[x][1],UP.includes(x)?212:216,UP.includes(x)?64:142,UP.includes(x)?74:62):''}${stand(w,138,172,.82)}</g>`)}</div>`;
 // 2. Put the word cards in order
 function build(){
   cls();const t=LINES[form](last(WHO[who][0]),spot,ev),q='Put the words in order.';
@@ -119,12 +120,12 @@ function build(){
 // 3. Pick a character, a setting and something that happens. Every answer is right. Level 2: write a sentence about it
 function make(){
   cls('wide');story=[];
-  const from=[()=>WHOS,()=>placesOf(story[0]),()=>eventsOf(story[0])],img=[card,k=>place(k),k=>K.em(EVENTS[k][1])],name=[k=>WHO[k][0],k=>PLACES[k][0],k=>EVENTS[k][0]],q=['Who is in your story?','Where are they?','What happens?'];
+  const from=[()=>WHOS,()=>placesOf(story[0]),()=>eventsOf(story[0])],img=[card,k=>place(k),k=>K.em(EVENTS[k][1])],name=[k=>WHO[k][0],k=>PLACES[k][0],k=>EVENTS[k][0]],q=['Who is in your story?','Where is your story?','What happens?'];
   const step=()=>{
     const i=story.length;if(i===3)return lv===2?writeIt():tell();
     $('stage').innerHTML='<div class="slots">'+[0,1,2].map(n=>`<div class="box3 ${n<i?'full':n===i?'now':''}">${n<i?img[n](story[n]):n===i?'?':''}</div>`).join('')+'</div>';
     K.ask('',q[i],q[i],true);const list=K.shuffle(from[i]()).slice(0,3),lit=j=>[...$('choices').children].forEach((x,k)=>x.classList.toggle('lit',k===j));
-    K.choose(list.map(k=>({k,html:img[i](k)+`<span>${K.cap(name[i](k))}</span>`,label:name[i](k),ok:true})),c=>{lit(-1);K.hush();K.fx('pop',i*3);K.onRead(null);story.push(c.k);later(step,550)});
+    K.choose(list.map(k=>({k,html:img[i](k)+`<span>${K.cap(name[i](k))}</span>`,label:name[i](k),ok:true})),c=>{lit(-1);K.hush();K.fx('pop',i*3);K.onRead(null);story.push(c.k);later(()=>{step();K.guard(700)},550)});
     const read=()=>K.readAll([q[i],...list.map(k=>K.cap(name[i](k))+'.')],j=>lit(j-1),()=>lit(-1));K.onRead(read);read()};
   step();
 }
@@ -150,7 +151,7 @@ const LINE=(x,y,w,f)=>`M${x} ${y}q${w/2} ${f} ${w} 0`;
 const world=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="dusk" x2="0" y2="1"><stop offset="0" stop-color="#7a5ae0"/><stop offset=".55" stop-color="#c48cf5"/><stop offset="1" stop-color="#ffc4dd"/></linearGradient></defs><rect width="1440" height="810" fill="url(#dusk)"/>${Array.from({length:30},(_,i)=>E(i*173%1440,i*61%260,2.400+i%3,2.400+i%3,'#fff','opacity=".85"')).join('')}${G('🌙',150,160,130)}${cloud(330,260,1.700,'#fff','#e6d8ff')}${cloud(1010,230,1.400,'#fff','#e6d8ff')}
  <path d="M0 560Q200 430 420 520T860 500 1180 440 1440 480V810H0Z" fill="#8f6fe6"/>${T(1230,352,2.700,T(-50,-50,1,D['🏰']))}<path d="M0 600Q260 500 560 566T1440 540V810H0Z" fill="#6cc46a"/>${[[60,540,2],[150,560,1.500],[1390,560,1.900],[1040,540,1.100]].map(([x,y,z])=>tree(x,y+40,z)).join('')}${G('🍄',246,584,58)}
  <path d="M-40 690Q340 560 720 680Q1100 560 1480 690V810H-40Z" fill="#b5359a"/><path d="M-20 680Q350 556 720 672V810H-20Z" fill="#fff7ea"/><path d="M1460 680Q1090 556 720 672V810H1460Z" fill="#f6ead6"/>${L(LINE(60,716,560,-76)+LINE(820,716,560,-76)+LINE(40,760,600,-76)+LINE(800,760,600,-76),'#dccdf0',7)}<path d="M720 672V810" stroke="#dcc9b0" stroke-width="6"/></svg>`;
-K.init({line:true,title:'Story Parts',host:'fox',pickSay:'Who is it? Where are they? Or make your own story! Pick one.',scene:world,
+K.init({line:true,title:'Story Parts',host:'fox',pickSay:'Who or where? Build a sentence? Or make a story? Pick one.',scene:world,
  colors:{bg:'#9d7bf5',ray:'#ab8df8',soft:'#ece5ff',hill:'#d6c8fb',deep:'#7450d3',sign:['#ff5476','#ffbf24']},
  picks:[{id:'what',label:'Who or where?',k:'#2f8fe8',k2:'#1a66b4',art:PICK.what,levels:3,total:5},{id:'build',label:'Build a sentence',k:'#f0730a',k2:'#b75002',art:PICK.build,levels:2,total:5},{id:'make',label:'Make a story',k:'#1f9d55',k2:'#14713c',art:PICK.make,levels:2,total:3}],
  play(v,l){mode=v;lv=l;round()},round,leave(){story=[];live++;K.onRead(null);$('stage').onclick=null;cls()}});

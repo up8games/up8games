@@ -35,14 +35,14 @@
 @media(min-aspect-ratio:12/10){.post{display:none}}
 /* The bag for an emergency */
 #sack{height:100%;aspect-ratio:1.06;max-width:96%}#sack>svg{width:100%;height:100%}#sack.over{transform:scale(1.03)}#sack .cell{animation:pop .45s;transform-box:fill-box;transform-origin:center}
-.pack footer{height:calc(var(--u)*15)}#shelf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*13)));justify-content:center;gap:calc(var(--u)*1.2);width:100%}#shelf .item{height:calc(var(--u)*14);font-size:max(13px,calc(var(--u)*1.75))}#shelf .used{visibility:hidden}
+.pack footer{height:calc(var(--u)*15)}#shelf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*13)));justify-content:center;gap:calc(var(--u)*1.2);width:100%}#shelf .item{height:calc(var(--u)*14);font-size:max(13px,calc(var(--u)*1.75))}#shelf .used{visibility:hidden}#shelf .not{opacity:.3;cursor:default}
 @media(max-aspect-ratio:12/10){#shelf{grid-template-columns:repeat(calc(var(--n)/2),minmax(0,calc(var(--u)*22)))}.pack footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.pack #choices{grid-area:c}.pack #left{grid-area:l}.pack #next{grid-area:n}#shelf .item{height:calc(var(--u)*18)}}
 @media(min-aspect-ratio:9/10) and (max-aspect-ratio:12/10){#shelf .item{height:calc(var(--u)*14.5)}.pack footer{gap:calc(var(--u)*1.2)!important}}
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -64,18 +64,20 @@ const IS={
   tornado:{name:'tornado',a:'a ',facts:['A tornado is wind that spins.','A tornado spins very fast.'],far:['cyclone','storm','dust']},
   drought:{name:'drought',a:'a ',facts:['In a drought, there is no rain for a long time.','The ground is very dry.'],far:['dust','fire']},
   dust:{name:'dust storm',a:'a ',facts:['In a dust storm, the wind blows the dust.','It is hard to see in a dust storm.'],far:['drought','tornado','fire','cyclone','storm']}};
-const clips=ks=>ks.flatMap(k=>Array.from({length:S.clips[k]||0},(_,i)=>({k,src:`${k}-${i+1}.mp4`}))),BIG=['fire','flood','storm'];
-const LOOK=[clips(BIG),clips(Object.keys(IS).filter(k=>!BIG.includes(k))),BIG.flatMap(k=>Array.from({length:S.after[k]||0},(_,i)=>({k,src:`after-${k}-${i+1}.webp`})))];
+const UNCLEAR=['after-fire-3.webp','after-flood-2.webp','flood-8.mp4']; // you cannot see at once what happened there, or (the film) a truck drives through the flood, and that is just what you should not do
+const clips=ks=>ks.flatMap(k=>Array.from({length:S.clips[k]||0},(_,i)=>({k,src:`${k}-${i+1}.mp4`}))).filter(x=>!UNCLEAR.includes(x.src)),BIG=['fire','flood','storm'];
+const LOOK=[clips(BIG),clips(Object.keys(IS).filter(k=>!BIG.includes(k))),BIG.flatMap(k=>Array.from({length:S.after[k]||0},(_,i)=>({k,src:`after-${k}-${i+1}.webp`})).filter(x=>!UNCLEAR.includes(x.src)))];
 // ---------- 2. Stay safe. After the usual Australian advice: leave early, stay out of flood water, go inside when you hear thunder.
 // [the picture, what you see, the safe answer, [another answer, why not] two times, why]. An answer is the name of a photo; = puts other words with it
-const ACT={tell:'Tell a grown-up',forest:'Go and look',hide:'Hide',leave:'Leave with a grown-up',toys:'Stay and play',sleep:'Go to sleep',firefighters:'Firefighters',cook:'A cook',dog:'A dog',stayin:'Stay inside',soccer:'Play soccer',openwin:'Open the window',lightmatch:'Light them',pocket:'Keep them',pourwater:'Put water on it',walkaway:'Walk away',wood:'Put wood on it',mow:'Cut the grass',campfire:'Make a campfire',picnic:'Have a picnic',rake:'Rake them up',far:'Stay away',climb:'Climb on it',pickup:'Pick it up',lollies:'Give it lollies',stop:'Stop',drivewater:'Drive in the water',bikewater:'Ride in the water',uphill:'Go up high',swim:'Go for a swim',fish:'Go fishing',playin:'Play inside',puddle:'Play in the water',slide:'Go on the slide',wade:'Walk in',call:'Call triple zero',wash:'Wash your hands',eat:'Eat a snack',rubeyes:'Rub your eyes',turnback:'Go another way',bike:'Ride past it',reach:'Touch it',boots:'Wear boots',barefoot:'Go with bare feet',socks:'Wear socks',helpers:'Go with the helpers',tv:'Watch TV',goin:'Go inside',undertree:'Stand under a tree',towel:'Get out',jump:'Jump over it',rainwalk:'Go for a walk',kite:'Fly a kite',hug:'Hug a grown-up',runout:'Run outside',carseat:'Stay in the car',cardoor:'Get out',catch:'Catch it',torch:'Use a torch',candle:'Light a candle',toybox:'Bring them inside',trampoline:'Jump on the trampoline',gohome:'Go home',sandcastle:'Build a sandcastle',handin:'Put your hand in',jumpin:'Jump in'};
+const ACT={tell:'Tell a grown-up',forest:'Go and look',hide:'Hide',leave:'Leave with a grown-up',toys:'Stay and play',sleep:'Go to sleep',firefighters:'Firefighters',cook:'A cook',dog:'A dog',stayin:'Stay inside',soccer:'Play soccer',openwin:'Open the window',lightmatch:'Light them',pocket:'Keep them',walkaway:'Walk away',wood:'Put wood on it',mow:'Cut the grass',campfire:'Make a campfire',picnic:'Have a picnic',rake:'Rake them up',far:'Stay away',climb:'Climb on it',pickup:'Pick it up',lollies:'Give it lollies',stop:'Stop',drivewater:'Drive in the water',bikewater:'Ride in the water',uphill:'Go up high',swim:'Go for a swim',fish:'Go fishing',playin:'Play inside',puddle:'Play in the water',slide:'Go on the slide',wade:'Walk in',call:'Call triple zero',wash:'Wash your hands',eat:'Eat a snack',rubeyes:'Rub your eyes',turnback:'Go another way',bike:'Ride past it',reach:'Touch it',boots:'Wear boots',barefoot:'Go with bare feet',socks:'Wear socks',helpers:'Go with the helpers',tv:'Watch TV',goin:'Go inside',undertree:'Stand under a tree',towel:'Get out',jump:'Jump over it',rainwalk:'Go for a walk',kite:'Fly a kite',hug:'Sit with a grown-up',runout:'Run outside',carseat:'Stay in the car',cardoor:'Get out',catch:'Catch it',torch:'Use a torch',candle:'Light a candle',toybox:'Bring them inside',trampoline:'Jump on the trampoline',gohome:'Go home',sandcastle:'Build a sandcastle',handin:'Put your hand in',jumpin:'Jump in'};
+const SAME={s_scared:'storm-4.mp4'}; // shows a film of part 1: no photos of children
 const DO=[
  ['f_smoke','You see smoke in the bush.','tell',['forest','Stay away from the smoke.'],['hide','Do not hide. Tell someone.'],'Tell a grown-up right away.','camp'],
  ['f_near','A bushfire is near your house.','leave',['toys','It is not safe to stay.'],['sleep','It is not safe to stay.'],'Leave early with a grown-up.','fire'],
  ['f_help','The fire is big. Who can help?','firefighters',['cook','A cook makes food.'],['dog','A dog can\'t put out a fire.'],'Call triple zero. Firefighters will help.','fire'],
  ['f_haze','It is smoky outside.','stayin',['soccer','Smoke makes you cough.'],['openwin','Then the smoke comes in.'],'Stay inside. Shut the doors and windows.'],
  ['f_match','You find matches.','tell',['lightmatch','Matches can burn you.'],['pocket','Matches are not a toy.'],'Do not touch matches. Tell a grown-up.'],
- ['f_camp','The campfire is still hot.','pourwater',['walkaway','A hot fire can start again.'],['wood','Then the fire gets bigger.'],'A grown-up puts water on the fire.','camp'],
+ ['f_camp','The campfire is still hot.','tell',['walkaway','A hot fire can start again.'],['wood','Then the fire gets bigger.'],'A grown-up puts water on the fire.','camp'],
  ['f_grass','Long, dry grass burns fast. What helps?','mow',['campfire','A fire near dry grass is not safe.'],['picnic','That does not stop a fire.'],'A grown-up cuts the grass.'],
  ['f_leaves','Dry leaves burn fast. What helps?','rake',['campfire','A fire near dry leaves is not safe.'],['leaveit=Leave them there','Dry leaves can burn.'],'Clean up the dry leaves.'],
  ['f_black','The fire is over. The trees are black.','far',['climb=Climb a tree','A burnt tree can fall.'],['picnic','The ground can still be hot.'],'Stay away. Burnt trees can fall.'],
@@ -103,10 +105,10 @@ const DO=[
  ['s_soccer','You play soccer. You hear thunder.','goin',['soccer=Keep playing','Lightning can hit you.'],['undertree','Lightning can hit a tree.'],'Stop the game. Go inside.','storm'],
  ['s_wind','A storm is coming. Your toys are outside.','toybox',['trampoline','The wind is too strong.'],['kite','The wind is too strong.'],'Strong wind can blow your toys away.','wind'],
  ['s_beach','You are at the beach. Dark clouds come.','gohome',['swim','Water is not safe in a storm.'],['sandcastle','A storm is coming.'],'Go home before the storm comes.','wind']
-].filter(x=>S.sit.includes(x[0])).map(([id,t,good,b1,b2,why,sound])=>({src:id+(S.films.includes(id)?'.mp4':'.webp'),t,good:[good],bad:[b1,b2],why,sound}));
+].filter(x=>SAME[x[0]]||S.sit.includes(x[0])).map(([id,t,good,b1,b2,why,sound])=>({src:SAME[id]||id+(S.films.includes(id)?'.mp4':'.webp'),t,good:[good],bad:[b1,b2],why,sound}));
 // ---------- 3. The bag you pack before the weather comes: [thing, its name, why or why not]
 const NEED=[['water','water','You need clean water.'],['torch','torch','A torch helps in the dark.'],['firstaid','first aid kit','It helps when you are hurt.'],['phone','phone','You can call for help.'],['food','tins of food','You need food that lasts.'],['jacket','warm jacket','It keeps you warm.'],['medicine','medicine','Some people need medicine.'],['radio','radio','The radio tells you the news.'],['batteries','batteries','A torch needs batteries.'],['blanket','blanket','A blanket keeps you warm.'],['raincoat','raincoat','It keeps you dry.'],['boots','boots','Boots keep your feet dry.'],['hat','hat','A hat keeps the sun off.'],['toothbrush','toothbrush','You need clean teeth.']],
- LEAVE=[['tv','TV','That is too big for a bag.'],['couch','couch','That is too big for a bag.'],['bed','bed','That is too big for a bag.'],['bike','bike','That is too big for a bag.'],['icecream','ice cream','Ice cream melts.'],['chair','chair','That is too big for a bag.'],['piano','piano','That is too big for a bag.'],['balloons','balloons','You do not need that now.'],['lamp','lamp','That is too big for a bag.'],['guitar','guitar','That is too big for a bag.'],['cake','cake','You need food that lasts.'],['fishbowl','fish bowl','The water can spill.']];
+ LEAVE=[['tv','TV','That is too big for a bag.'],['couch','couch','That is too big for a bag.'],['bed','bed','That is too big for a bag.'],['bike','bike','That is too big for a bag.'],['icecream','ice cream','Ice cream melts.'],['chair','chair','That is too big for a bag.'],['piano','piano','That is too big for a bag.'],['balloons','balloons','You do not need that now.'],['lamp','lamp','A lamp needs a plug.'],['guitar','guitar','That is too big for a bag.'],['cake','cake','You need food that lasts.']];
 const next={look:LOOK.map((l,i)=>K.bag(l,'look'+i)),safe:K.bag(DO,'safe'),need:K.bag(NEED,'need'),leave:K.bag(LEAVE,'leave')},fact=Object.fromEntries(Object.keys(IS).map(k=>[k,K.bag(IS[k].facts,k)]));
 let mode='look',lv=1,task,order,live=0;
 const later=(f,ms)=>{const me=live;setTimeout(()=>{if(me===live&&!$('game').hidden)f()},ms)};
@@ -166,11 +168,11 @@ function safe(){
 const sack=inn=>`<svg viewBox="-170 -162 340 326" aria-hidden="true">${P('M-34-84Q-34-148 0-148T34-84','none','stroke="#a51c3c" stroke-width="14"')}${L('M-128-20Q-164 50-138 122M128-20Q164 50 138 122','#a51c3c',17)}${P('M-124-36Q-126-96-72-96H72Q126-96 124-36Z','#8e1c38')}${inn.map((x,i)=>`<g${i===inn.length-1?' class="cell"':''}>${Cards.thingAt(x[0],[0,-50,50,-94,94][i],[-98,-94,-94,-84,-84][i],84,[0,-7,7,-15,15][i])}</g>`).reverse().join('')}${b('M-128-54Q0-30 128-54L136 130Q138 158 108 158H-108Q-138 158-136 130Z','#ff5476','#d23558')}${L('M-122-38Q0-15 122-38','#ffbf24',7,'stroke-dasharray="1 11"')}${b(Q(-82,34,164,98,22),'#ff7a94','#e0506e')}${BOX(-60,52,120,9,4,'#c62f50')}${G('⭐',0,97,54)}</svg>`;
 function bag(){
   quiet();const m=lv===1?4:5,good=Array.from({length:m},next.need),bad=Array.from({length:lv===1?2:3},next.leave),list=K.shuffle([...good,...bad]),inn=[];
-  $('stage').innerHTML='<div id="sack" role="img" aria-label="Your bag">'+sack([])+'</div>';const q='Pack your bag. What do you need?';K.ask('',q,`Wild weather is coming! ${q}`);
+  $('stage').innerHTML='<div id="sack" role="img" aria-label="Your bag">'+sack([])+'</div>';const q=`Pack ${m} things. What do you need?`;K.ask('',q,`Wild weather is coming! Pack ${K.W[m]} things. What do you need?`);
   $('choices').innerHTML=`<div id="shelf" style="--n:${list.length}">${list.map((x,i)=>`<button class="item in" data-i="${i}" aria-label="${x[1]}" style="animation-delay:${i*.05}s">${thing(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
   const put=el=>{
     const x=list[el.dataset.i];if(el.classList.contains('used')||inn.length===m)return false;
-    if(!good.includes(x)){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');K.oops(x[2]);return false}
+    if(!good.includes(x)){el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss','not');el.disabled=true;K.oops(x[2]);return false}
     inn.push(x);el.classList.add('used');K.fx('drop');$('sack').innerHTML=sack(inn);
     if(inn.length<m){K.speak(`${K.cap(x[1])}. ${x[2]}`);return true}
     later(()=>{$('choices').innerHTML='';const t='Your bag is ready!';K.ask('',t,t,true);K.won();K.speak(`${x[2]} ${K.cheer()} ${t}`)},450);return true};

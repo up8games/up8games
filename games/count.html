@@ -13,12 +13,13 @@
 .tap b{position:absolute;right:0;bottom:0;width:50%;height:50%;box-shadow:0 0 0 max(2px,calc(var(--s)*.03)) #fff;border-radius:50%;background:#2b1a5a;color:#fff;display:grid;place-items:center;font-size:calc(var(--s)*.31);font-weight:700;animation:pop .35s}
 .tap .tick{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .now{z-index:1}.now b{background:#e6305c}
-@keyframes float{50%{transform:translateY(-3%)}}.thing svg{animation:float 4s ease-in-out infinite}.pick:nth-child(2n) .thing svg{animation-delay:-2s}
+@media(max-aspect-ratio:1/1){#choices{min-height:calc(var(--u)*11)}}
+@keyframes float{50%{transform:translateY(-3%)}}.thing svg{animation:float 4s ease-in-out 3}.pick:nth-child(2n) .thing svg{animation-delay:-2s}
 </style>
 </head>
 <body>
+<script src="taps.js"></script>
 <script src="place.js"></script>
-<script src="music.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="people.js"></script>
@@ -54,8 +55,9 @@ function fit(){
 const TICK='<svg class="tick" viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></svg>';
 function badges(numbers){done.forEach((i,k)=>{const x=$('stage').children[i]?.querySelector('b');if(x)x.innerHTML=numbers?k+1:TICK})}
 function tapped(e){
-  const el=e.target.closest('[data-i]');if(!el||asking||solved)return;
-  const i=+el.dataset.i;if(done.includes(i))return; // one number for each thing, never two
+  const el=e.target.closest('[data-i]');if(!el)return;
+  // One number for each thing, never two. A second tap only says its number again
+  const i=+el.dataset.i,was=done.indexOf(i);if(was>=0){K.fx('pop',was);if(!asking&&!solved)K.speak(K.cap(K.W[was+1])+'!');return}
   done.push(i);const k=done.length;
   $('stage').querySelector('.now')?.classList.remove('now');
   el.classList.add('done','now');el.insertAdjacentHTML('beforeend',`<b>${k}</b>`);el.setAttribute('aria-label',`${K.cap(THINGS[thing][0])} ${k}`);
@@ -86,7 +88,7 @@ const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><d
  <path d="M0 560L170 420 330 556 470 452 640 566 830 430 1000 560 1180 440 1440 580V810H0Z" fill="#9ccfe6"/><path d="M170 420L212 456 190 462 172 448 150 464 126 456ZM830 430L876 468 850 470 832 456 806 474 784 466ZM1180 440L1230 474 1204 478 1182 462 1158 480 1136 474Z" fill="#fff"/><path d="M0 590Q260 510 560 570T1100 556 1440 580V810H0Z" fill="#a6de7c"/><path d="M0 660Q360 600 760 646T1440 636V810H0Z" fill="#86cd61"/><path d="M0 810Q420 690 780 728T1440 712V810Z" fill="#6cb94b"/>${[[60,640,1.100],[1390,626,1.300],[720,610,.8]].map(([x,y,z])=>T(x,y,z,R(-9,-20,18,70,5,'#a9662a')+o(-26,-36,32,'#45b04a','#2f8a38')+o(28,-40,34,'#45b04a','#2f8a38')+o(0,-66,42,'#58c553','#379238'))).join('')}</svg>`;
 K.init({line:true,ladder:true,title:'Count',host:'dino',pickSay:'How far do you want to count?',scene,
  colors:{bg:'#4fc46a',ray:'#66d07e',soft:'#dff5e4',hill:'#bdeac8',deep:'#2c9a47',sign:['#ff5476','#ffbf24']},
- picks:[[5,'#7c5cf0','#5636c2','#c9b8ff',5],[10,'#2f8fe8','#1a66b4','#b5dcff',5],[20,'#e0358a','#a51c61','#ffb8da',5],[30,'#f0730a','#b75002','#ffd6a8',5]].map(([v,k,k2,l,t],i)=>({id:String(v),label:`Count to ${v}`,k,k2,art:balloon(String(v),k,k2,l,i?'':dino),levels:1,total:t})),
+ picks:[[5,'#7c5cf0','#5636c2','#c9b8ff',5],[10,'#2f8fe8','#1a66b4','#b5dcff',5],[20,'#e0358a','#a51c61','#ffb8da',5],[30,'#f0730a','#b75002','#ffd6a8',3]].map(([v,k,k2,l,t],i)=>({id:String(v),label:`Count to ${v}`,k,k2,art:balloon(String(v),k,k2,l,i?'':dino),levels:1,total:t})),
  play(v){max=+v;n=0;nextN=K.bag(Array.from({length:max-LOW[max]+1},(_,i)=>i+LOW[max]),'to'+max);round()},
  round,fit,leave(){stop();$('stage').onclick=null}});
 }

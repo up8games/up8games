@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Train Track</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* The whole window is one landscape, and the round buttons lie on top of it */
+#game{background:none;grid-template-rows:auto minmax(0,1fr)!important}
+#game .bar{position:relative;z-index:6;pointer-events:none}#game .bar button{pointer-events:auto}
+#game footer{position:absolute;z-index:6;left:max(10px,calc(var(--u)*2.4));right:max(10px,calc(var(--u)*2.4));bottom:max(10px,calc(var(--u)*1));height:auto!important;display:flex!important;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#game footer button{pointer-events:auto}#choices{display:none}
+#game #next{width:max(86px,calc(var(--u)*12.5));height:max(66px,calc(var(--u)*10))}
+#world text,.thing text,#host text{text-anchor:middle;font-family:'Lilita One',sans-serif}
+@media(max-height:430px){#game footer{bottom:4px}#game #next{width:80px;height:50px}}
+.earned{display:none!important} /* free time: nothing to collect on the start page */
+#world{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world>*{position:absolute}#world svg{position:absolute;inset:0;width:100%;height:100%}
+.tile,.deco{width:var(--c);height:var(--c);touch-action:none}
+/* A loose piece of track stands up like a button. In the right place it turns, sinks into the ground and stays there */
+.tile{--w:0s}
+.tile .top{transform:translateY(-7%) scale(.95) rotate(var(--d,0deg));transition:transform .18s cubic-bezier(.3,1.45,.5,1) var(--w)}
+.tile.flat .top{transform:translateY(0) scale(1) rotate(var(--d,0deg))}
+.base,.slab{transition:opacity .2s var(--w)}.flat .base,.flat .slab{opacity:0}
+.gold{opacity:0;transition:opacity .2s calc(var(--w) + .1s)}.on .gold{opacity:1}
+.tile.up{z-index:1}
+.ring{position:absolute;inset:-3% 1% 1% 1%;border:max(6px,calc(var(--c)*.065)) solid #0f9255;border-radius:19%;outline:max(2px,calc(var(--c)*.02)) solid #fff;opacity:0;transition:opacity .4s}.help .ring{opacity:1}.help{z-index:2}
+.tile:focus-visible{outline:5px solid var(--ink);outline-offset:-6px;border-radius:16%}
+#train{inset:0;overflow:hidden;pointer-events:none}.veh{position:absolute;width:calc(var(--c)*1.3);height:calc(var(--c)*1.3);left:0;top:0;will-change:transform;pointer-events:none}.veh>*{position:absolute;inset:0;width:100%;height:100%}.rider{will-change:transform}
+.puff{left:0;top:0;width:calc(var(--c)*.2);height:calc(var(--c)*.2);margin:calc(var(--c)*-.1);border-radius:50%;background:radial-gradient(circle at 40% 36%,#fff 60%,#d3dff2 62%);opacity:0;pointer-events:none;z-index:900}
+#guest{width:calc(var(--c)*.8);height:calc(var(--c)*.8);left:0;top:0;pointer-events:none}
+.wave{transform-box:fill-box;transform-origin:20% 90%}.hi .wave{animation:wave .5s ease-in-out 4 alternate}
+@keyframes wave{to{transform:rotate(24deg)}}
+.spot{width:0;height:0;pointer-events:none}.spot i{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:5px solid #fff;animation:spot .4s ease-out forwards}@keyframes spot{from{transform:scale(.4)}to{transform:scale(1.2);opacity:0}}
+.thing svg{overflow:visible!important}
+@media(max-aspect-ratio:12/10){#picks .pick{height:auto}.thing svg{height:min(calc(var(--u)*52),calc(50vh - 150px))!important;max-height:none!important}}
+</style>
+</head>
+<body>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,tone,FUR}=Art,{b,o,Q,C,ey,sun,cloud,get:G}=Pics,INK='#2b1a5a',STILL=matchMedia('(prefers-reduced-motion:reduce)');
+
+// ---------- The puzzle. Ways: 0 up, 1 right, 2 down, 3 left. The train comes in from the left, the station is always on the second row
+const STEP=[[0,-1],[1,0],[0,1],[-1,0]],EXIT=1,straight=(a,z)=>(a+2)%4===z;
+// Every route without crossings: a list of [x, y, where it comes in, where it goes out]
+function routes(n,m){
+  const all=[],seen=new Set(),p=[];
+  const go=(x,y,from)=>{
+    const k=x+y*9;if(x<0||y<0||x>=n||y>=m||seen.has(k))return;seen.add(k);
+    for(let d=0;d<4;d++){if(d===from)continue;p.push([x,y,from,d]);if(x===n-1&&y===EXIT&&d===1)all.push(p.map(q=>[...q]));else go(x+STEP[d][0],y+STEP[d][1],(d+2)%4);p.pop()}
+    seen.delete(k)};
+  for(let r=0;r<m;r++)go(0,r,3);
+  return all;
+}
+// How many ways there are to lay these pieces up to the station. It has to be one
+function answers(path,n){
+  const kind=new Map(path.map(([x,y,a,z])=>[x+y*9,straight(a,z)]));let found=0;
+  const go=(x,y,from,seen)=>{const k=x+y*9;if(x<0||!kind.has(k)||seen.includes(k))return;
+    for(const d of kind.get(k)?[(from+2)%4]:[(from+1)%4,(from+3)%4])if(x===n-1&&y===EXIT&&d===1)found++;else go(x+STEP[d][0],y+STEP[d][1],(d+2)%4,[...seen,k])};
+  go(path[0][0],path[0][1],3,[]);return found;
+}
+// Level: columns, rows, shortest and longest route, pieces that lie wrong (0 = all)
+const SCENERY={},LEVEL=[,[3,2,4,6,2],[4,2,5,8,4],[4,3,7,10,6],[5,3,9,13,0]],BAGS={};
+const nextRoute=l=>(BAGS[l]||=(()=>{const [n,m,lo,hi]=LEVEL[l],list=routes(n,m).filter(p=>p.length>=lo&&p.length<=hi&&p.some(q=>!straight(q[2],q[3]))&&answers(p,n)===1),s=Math.max(1,list.length/90);return K.bag(list.filter((_,i)=>Math.floor(i/s)!==Math.floor((i-1)/s)),'route'+l)})())();
+// A piece: c curve or not, r quarter turns. A curve joins right and down, a straight piece left and right
+const ends=t=>t.c?[(1+t.r)%4,(2+t.r)%4]:[(1+t.r)%4,(3+t.r)%4];
+const rightTurn=(c,a,z)=>{for(let r=0;r<4;r++){const e=ends({c,r});if(e.includes(a)&&e.includes(z))return r}};
+const need=t=>{for(let n=0;n<4;n++)if(ends({c:t.c,r:t.r+n}).includes(t.a)&&ends({c:t.c,r:t.r+n}).includes(t.z))return n};
+
+// ---------- The places. Every place has its own colours, its own driver and its own things in the landscape
+const PLACE={
+  farm:{label:'Farm',k:'#1f9d55',k2:'#14713c',driver:'bear',sky:['#8ed6ff','#e2f6ff'],far:['#8fce74','#7fc463'],ground:'#98d56c',cell:'#a6de7c',slab:'#c9f2a4',rim:'#e6fbd0',side:'#b07a45',side2:'#8a5a2e',bed:'#efdcb2',bed2:'#dcc38e',wood:'#a5703f',
+    loco:['#ef3b47','#ffb52e','#ffca2c'],cars:['#3f9bff','#ffb52e','#9a5cf5'],wall:'#fff0d2',roof:'#e8483f',stone:'#c9b08a'},
+  beach:{label:'Beach',k:'#2f8fe8',k2:'#1a66b4',driver:'dino',sky:['#7fd0ff','#d9f4ff'],far:['#45b7e6','#ecc183'],ground:'#ffe0a0',cell:'#ffe8b4',slab:'#fff6dc',rim:'#ffffff',side:'#dea760',side2:'#bd8440',bed:'#e9c58c',bed2:'#d6ab68',wood:'#a5703f',
+    loco:['#2f8fe8','#ff9a3d','#ffca2c'],cars:['#ff7a5c','#1fb5a8','#9a5cf5'],wall:'#ffffff',roof:'#1fb5a8',stone:'#d9b27a'},
+  snow:{label:'Snow',k:'#7c4ff2',k2:'#5527bd',driver:'fox',sky:['#a9cdf7','#eef5ff'],far:['#dbe9fb','#f7fbff'],ground:'#e3eefb',cell:'#eef5ff',slab:'#ffffff',rim:'#ffffff',side:'#a3bfe6',side2:'#7f9fce',bed:'#c6d6ec',bed2:'#aec2de',wood:'#8a5a3c',
+    loco:['#8a5cf0','#ff6f9f','#ffca2c'],cars:['#ff6f9f','#ffb52e','#1fb5a8'],wall:'#c98a52',roof:'#e0358a',stone:'#9db2d3'}};
+let place='farm',level=1,N,M,tiles=[],cellsFree=[],tall=false,friends=[],riders=0,look;
+
+// ---------- The train, seen from above and a little from the front. Every part is a flat shape with a height, so it looks right from every side
+const DARK='#333c61';let g,ca,sa,U;
+const pt=(x,y,z=0)=>[(x*ca-y*sa)*U,(x*sa+y*ca-z)*U];
+function shape(x,y,w,h,r,z){const [X,Y]=pt(x,y,z),p=w/2,q=h/2;g.save();g.translate(X,Y);g.transform(ca,sa,-sa,ca,0,0);g.scale(U,U);g.moveTo(r-p,-q);g.arcTo(p,-q,p,q,r);g.arcTo(p,q,-p,q,r);g.arcTo(-p,q,-p,-q,r);g.arcTo(-p,-q,p,-q,r);g.closePath();g.restore()}
+const paint=c=>{g.fillStyle=c;g.fill()},flat=(x,y,w,h,r,z,c)=>{g.beginPath();shape(x,y,w,h,r,z);paint(c)};
+function side(x,y,w,h,r,z0,z1,c){
+  flat(x,y,w,h,r,z0,c);const hw=w/2-r,hh=h/2-r,X=(Math.abs(hw*ca)+Math.abs(hh*sa)+r)*U,Y=((ca<0?-1:1)*hw*sa-(sa<0?-1:1)*hh*ca)*U,[cx,cy]=pt(x,y);
+  g.beginPath();g.moveTo(cx-X,cy-Y-z0*U);g.lineTo(cx-X,cy-Y-z1*U);g.lineTo(cx+X,cy+Y-z1*U);g.lineTo(cx+X,cy+Y-z0*U);g.closePath();paint(c)}
+const block=(x,y,w,h,r,z0,z1,c,k=tone(c,.78))=>{side(x,y,w,h,r,z0,z1,k);flat(x,y,w,h,r,z1,c)};
+// Something round on the long side (a wheel) or on the front (a lamp)
+function disc(x,y,z,r,c,front){const [X,Y]=pt(x,y,z);g.save();g.translate(X,Y);front?g.transform(-sa,ca,0,-1,0,0):g.transform(ca,sa,0,-1,0,0);g.scale(U,U);g.beginPath();g.arc(0,0,r,0,7);g.restore();paint(c)}
+function line(x0,y0,x1,y1,z,w,c,a=1){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w*U;g.lineCap='round';g.beginPath();g.moveTo(...pt(x0,y0,z));g.lineTo(...pt(x1,y1,z));g.stroke();g.globalAlpha=1}
+const wheels=(xs,w,r)=>{const s=ca>=0?1:-1;for(const x of xs){disc(x,s*w/2,r,r,DARK);disc(x,s*w/2,r,r*.45,'#c9d2e4')}};
+// An open box to sit in. near: only the part in front of the rider
+function seat([x,y,w,h,r,z0,z1,c],near){
+  const k=tone(c,.78),t=4;if(near){const cy=Math.round(pt(x,y,z1)[1]);g.save();g.beginPath();g.rect(-999,cy,1998,999);g.clip()}
+  side(x,y,w,h,r,z0,z1,k);flat(x,y,w,h,r,z1,c);
+  if(near){g.globalCompositeOperation='destination-out';flat(x,y,w-2*t,h-2*t,r-1,z1,'#000');g.globalCompositeOperation='source-over';g.restore();return}
+  g.save();g.beginPath();shape(x,y,w-2*t,h-2*t,r-1,z1);g.clip();paint(tone(c,.5));flat(x,y,w-2*t,h-2*t,r-1,z0+3,tone(c,.64));g.restore();
+}
+const LOCO=([c,trim,gold])=>({seat:[-20,0,28,34,7,12,24,c],
+  low(){side(1,0,66,28,6,1,6,DARK);block(0,0,70,34,8,6,12,trim);wheels([-22,0,20],34,7.5);block(36,0,5,30,2.4,5,11,trim);if(sa>.05){disc(39,-10,8,4,DARK,1);disc(39,10,8,4,DARK,1)}},
+  parts:[[12,()=>{block(12,0,42,26,11,12,22,c);block(12,0,40,18,9,22,26,tone(c,1.12),c);line(0,-6,24,-6,26,2.6,'#fff',.55);if(sa>.05){disc(33,0,18,10.5,tone(c,.62),1);disc(33,0,18,8.5,tone(c,1.16),1);disc(33,0,20,4,'#fff3c4',1);disc(33,0,20,2.6,gold,1)}}],
+    [5,()=>block(5,0,11,11,5.5,26,31,gold)],[22,()=>{block(22,0,11,11,5.5,24,38,DARK);block(22,0,15,15,7.5,37,42,gold);flat(22,0,9,9,4.5,42,'#262d4b')}]]});
+const WAGON=c=>({seat:[0,0,46,34,8,7,20,c],low(){block(0,0,58,7,3,5,8,'#5b6580');side(0,0,46,26,5,1,6,DARK);wheels([-14,14],34,7)},parts:[]});
+function drawVeh(v,a){
+  v.a=a;ca=Math.cos(a);sa=Math.sin(a);U=v.px/130;const me=v.seat[0]*sa;
+  for(const near of [0,1]){
+    const cv=v.cv[near];g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.translate(Math.round(cv.width*.5),Math.round(cv.height*.6));
+    if(!near){g.save();g.translate(3*U,5*U);g.globalAlpha=.17;flat(0,0,v.seat[0]?72:50,36,12,0,'#1c1b3a');g.restore();v.low()}
+    const list=[[me,()=>seat(v.seat,near)],...v.parts.map(([x,f])=>[x*sa,f])].sort((p,q)=>p[0]-q[0]);
+    list.forEach(([d,f])=>{if(d===me||(d>me+1)===!!near)f()});
+  }
+  v.rider.style.transform=`translate(${v.seat[0]*ca/130*v.css}px,${(v.seat[0]*sa-v.seat[6])/130*v.css}px)`;
+}
+// Head and shoulders of an animal, as it sits in a wagon. 0,0 is the edge of the wagon
+const SIT='<clipPath id="sit"><path d="M-220-300H220V120Q220 170 80 170H-80Q-220 170-220 120Z"/></clipPath>';
+const sitting=k=>`<g transform="translate(0 -17) scale(.165)"><g clip-path="url(#sit2)">${Art.bust(k)}</g></g>`;
+
+// ---------- Drawings of the landscape, on tiles of 100 x 100
+const arc=r=>`M100 ${100-r}A${r} ${r} 0 0 0 ${100-r} 100`,way=(c,o)=>c?arc(50+o):`M0 ${50-o}H100`;
+const SLEEP=[Array.from({length:6},(_,i)=>`M${(8.33+i*16.67).toFixed(1)} 27V73`).join(''),Array.from({length:5},(_,i)=>{const a=(9+18*i)*Math.PI/180,x=Math.cos(a),y=Math.sin(a);return `M${(100-27*x).toFixed(1)} ${(100-27*y).toFixed(1)}L${(100-73*x).toFixed(1)} ${(100-73*y).toFixed(1)}`}).join('')];
+const S=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
+const rails=(c,p,gold)=>gold?S(way(c,0),'#fff3c9',40,'opacity=".7"')+S(SLEEP[+c],p.wood,8)+[13,-13].map(d=>S(way(c,d),'#c77a00',9.5)+S(way(c,d),'#ffcb1f',6.5)+S(way(c,d+1.2),'#fff6c4',1.8)).join('')
+  :S(way(c,0),p.bed2,56)+S(way(c,0),p.bed,50)+S(SLEEP[+c],p.wood,8)+[13,-13].map(d=>S(way(c,d),'#5f6b8c',6.5)+S(way(c,d+.8),'#bcc7df',3.2)).join('');
+const tree=(x,y,z)=>T(x,y,z,E(3,4,26,8,INK,'opacity=".13"')+R(-6,-22,12,28,4,'#a9662a')+o(-16,-34,18,'#45b04a','#2f8a38')+o(17,-36,19,'#45b04a','#2f8a38')+o(0,-54,25,'#58c553','#379238')+E(-9,-62,6,4,'#fff','opacity=".28"'));
+const bush=(x,y,z,c='#58c553',k='#379238')=>T(x,y,z,E(1,2,24,6,INK,'opacity=".12"')+o(-13,-9,11,c,k)+o(13,-9,11,c,k)+o(0,-15,14,c,k));
+const tuft=(x,y,c)=>L(`M${x-5} ${y}L${x-7} ${y-8}M${x} ${y}V${y-11}M${x+5} ${y}L${x+7} ${y-8}`,c,3);
+const flower=(x,y,c)=>E(x-3.6,y,3.6,3.6,c)+E(x+3.6,y,3.6,3.6,c)+E(x,y-3.6,3.6,3.6,c)+E(x,y+3.6,3.6,3.6,c)+E(x,y,2.6,2.6,'#ffd23c');
+const under=(w=30,y=86)=>E(52,y,w,7,INK,'opacity=".13"');
+const cow=under(34,84)+L('M30 62V82M40 64V82M62 64V82M72 62V82','#fff',8)+L('M30 80V82M40 80V82M62 80V82M72 80V82',INK,8)+L('M22 46Q12 50 14 64',"#fff",4)+E(14,66,4,5,'#8a5433')+b('M22 44Q22 34 34 34H70Q82 34 82 46V58Q82 70 70 70H34Q22 70 22 58Z','#fff','#dfe3f2')+P('M34 34H52Q56 50 44 54T30 44ZM60 70Q58 58 70 56T82 64Q79 70 70 70Z','#8a5433')+L('M66 24Q62 16 66 12M86 24Q90 16 86 12','#e9d3a8',4)+E(60,30,7,4,'#8a5433')+E(92,30,7,4,'#8a5433')+b('M62 30Q62 18 76 18T90 30V42Q90 54 76 54T62 42Z','#fff','#dfe3f2')+P('M76 18Q90 18 90 30V36Q80 36 78 26Z','#8a5433')+b('M62 44Q62 38 76 38T90 44Q90 56 76 56T62 44Z','#ffb6ca','#f48fac')+E(71,46,1.8,2.4,'#b8405f')+E(81,46,1.8,2.4,'#b8405f')+ey(70,30,.72)+ey(83,30,.72);
+const sheep=(x,y,z)=>T(x,y,z,E(2,26,26,6,INK,'opacity=".13"')+L('M-10 12V26M10 12V26',INK,6)+[[-16,0],[16,2],[-8,-12],[10,-12],[0,8],[0,-4]].map(([a,c])=>o(a,c,12,'#fff','#d6daee')).join('')+E(12,-7,6,3.6,'#e6ad88','transform="rotate(-20 12 -7)"')+E(37,-7,6,3.6,'#e6ad88','transform="rotate(20 37 -7)"')+b('M14-9Q14-17 24.500-17T35-9V3Q35 14 24.500 14T14 3Z','#ffd9bf','#eeb592')+ey(20,-2,.66)+ey(29,-2,.66)+L('M21.500 6Q24.500 9 27.500 6',INK,1.8)+o(24.500,-15,8.5,'#fff','#d6daee')+o(17,-13,5.5,'#fff','#d6daee')+o(32,-13,5.5,'#fff','#d6daee'));
+const pond=b(C(50,54,42,30),'#5cc4f2','#3aa3d8')+E(38,44,16,6,'#fff','opacity=".35"')+L('M12 46V26M18 42V20M82 78V60','#3f9a32',4)+E(12,24,3.5,7,'#a9662a')+E(18,18,3.5,7,'#a9662a')+G('🦆',56,46,36);
+const bale=(x,y,z)=>T(x,y,z,E(3,22,26,6,INK,'opacity=".13"')+b(Q(-26,-22,52,44,20),'#ffd257','#e3a92a')+`<circle cx="-8" r="19" fill="#ffe08a"/><path d="M-8 0m-12 0a12 12 0 1 0 12-12M-8 0m-5 0a5 5 0 1 0 5-5" fill="none" stroke="#d99a1c" stroke-width="3" stroke-linecap="round"/>`);
+const barn=under(36,88)+b('M18 86V46L50 20L82 46V86Z','#ef4f4a','#c8332f')+L('M12 50L50 18L88 50','#fff',7)+R(36,54,28,32,2,'#a92a28')+L('M37 55L63 85M63 55L37 85M37 55H63V85H37Z','#fff',3.4)+o(50,40,7,'#ffe9b0','#e3c070');
+const veg=[28,52,76].map((y,i)=>b(Q(10,y-7,80,16,8),'#a9713d','#8a5a2e')+[24,42,60,78].map(x=>i===1?o(x,y-4,8,'#ff9a3d','#dd7410')+L(`M${x} ${y-12}v-4`,'#3f9a32',3.4):E(x-3.4,y-7,3.400,7,'#58b947',`transform="rotate(-22 ${x} ${y})"`)+E(x+3.4,y-7,3.400,7,'#4aa63c',`transform="rotate(22 ${x} ${y})"`)).join('')).join('');
+const sunf=(x,y,z)=>T(x,y,z,L('M0 0V-34','#3f9a32',5)+b('M0-10Q14-22 22-14Q14-4 0-6Z','#58b947')+Array.from({length:10},(_,i)=>E(0,-58,6,10,i%2?'#ffc21f':'#ffd23c',`transform="rotate(${i*36} 0 -46)"`)).join('')+o(0,-46,9.5,'#8a5433','#6b3d22'));
+// The beach
+const palm=(x,y,z)=>T(x,y,z,E(6,3,24,7,INK,'opacity=".13"')+L('M0 1Q-9-28 5-54','#b5733c',9)+L('M-6-12L4-14M-7-26L3-28M-4-40L6-42','#8a5433',3)+[[-1,46],[1,50],[-1,4],[1,6],[-1,-34],[1,-36]].map(([f,r])=>`<g transform="translate(5 -55) scale(${f} 1) rotate(${r})">${b('M0-3C12-20 34-16 44 8C30-2 14 0 0 5Z',r>40?'#3fa844':'#58c553',r>40?'#2f8a38':'#379238',-1,-2)}</g>`).join('')+o(1,-50,5,'#8a5433','#6b3d22')+o(10,-50,5,'#8a5433','#6b3d22'));
+const parasol=(x,y,z)=>T(x,y,z,E(8,2,30,7,INK,'opacity=".13"')+L('M0 0L-9-56','#e9eef8',5)+T(-10,-54,1,b('M-38 6Q-34-34 0-34T38 6Q30-2 19 4Q10-4 0 4Q-10-4-19 4Q-30-2-38 6Z','#ff5f6d','#d9414f')+P('M-19 4Q-16-26 0-34Q16-26 19 4Q10-4 0 4Q-10-4-19 4Z','#fff')+E(0,-35,3.5,3.5,'#ffca2c'),-9));
+const towel=(x,y,c)=>T(x,y,1,b('M-20-9H24L18 11H-26Z',c)+L('M-9-9L-15 11M5-9L-1 11','#fff',4));
+const ball=(x,y,r)=>T(x,y,r/16,E(2,15,15,4,INK,'opacity=".13"')+o(0,0,16,'#fff','#d3dbec')+P('M0-16A16 16 0 0 1 14-8L0 0ZM15 6A16 16 0 0 1 2 16L0 0ZM-9 13A16 16 0 0 1-16-2L0 0Z','#ff5f6d')+P('M14-8A16 16 0 0 1 15 6L0 0Z','#ffca2c')+P('M2 16A16 16 0 0 1-9 13L0 0Z','#3f9bff')+P('M-16-2A16 16 0 0 1 0-16L0 0Z','#37c4b0')+E(0,0,3.4,3.4,'#fff'));
+const star5=(x,y,z,c='#ff8a5c')=>T(x,y,z,b('M0-14L4.500-5 14-4 7 3 9 13 0 8-9 13-7 3-14-4-4.500-5Z',c)+`<path d="M0-14L4.500-5 14-4 7 3 9 13 0 8-9 13-7 3-14-4-4.500-5Z" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`,12);
+const shell=(x,y,z)=>T(x,y,z,b('M-12 6Q-12-12 0-12T12 6Q6 10 0 10T-12 6Z','#ffc3d7','#f08fb0')+L('M0 8V-8M-5 7L-7-5M5 7L7-5','#f08fb0',2));
+const castle=under(38,86)+b('M14 86L18 56H82L86 86Z','#f5c573','#d9a04a')+[[20,34,18],[62,34,18]].map(([x,y,w])=>b(`M${x} 62V${y}h5v5h3.500v-5h5v5h3.500v-5h5V62Z`,'#f9d288','#dcaa55')).join('')+b('M38 62V26h6v5h5v-5h6v5h5v-5h6V62Z','#ffdc9a','#e2b25f')+b('M43 86V72Q43 63 51 63T59 72V86Z','#a9713d','#8a5a2e')+L('M52 26V8','#8a5433',3)+P('M53 8L68 13L53 19Z','#ff5f6d')+E(29,48,3,4,'#b9813a')+E(71,48,3,4,'#b9813a');
+const pool=b('M8 54C6 34 28 24 50 26S96 32 92 56 66 84 44 82 10 74 8 54Z','#c9a87c','#a98758')+b('M17 54C16 40 32 33 50 34S85 40 83 56 62 75 46 74 18 68 17 54Z','#5cd0f0','#36acd6')+E(40,45,14,5,'#fff','opacity=".35"')+G('🐠',54,56,30)+star5(86,78,.8);
+const cart=under(36,90)+L('M20 46V12M80 46V12','#c9d2e4',4)+b('M10 20Q12 4 50 4T90 20L86 24H14Z','#ff8fb5','#e56a95')+P('M28 23Q29 7 42 4.500L40 23ZM60 23L58 4.500Q71 7 72 23Z','#fff')+b(Q(14,44,72,34,6),'#fff','#d6daee')+R(14,44,72,8,4,'#37c4b0')+G('🍦',50,42,40)+[30,70].map(x=>E(x,82,10,10,INK)+E(x,82,4.500,4.500,'#c9d2e4')).join('');
+const boards=under(36,88)+[[24,'#ff7a5c','#fff',-7],[50,'#37c4b0','#ffca2c',0],[76,'#ffca2c','#ff5f6d',7]].map(([x,c,d,r],i)=>T(x,86,1,b('M-12 0Q-16-50 0-76Q16-50 12 0Z',c)+P('M-3 0V-64Q0-71 3-64V0Z',d),r)+E(x,88,16,5,'#f2cf8b')).join('');
+const turtle=under(34,78)+[[20,70,-30],[74,76,20],[30,46,-60]].map(([x,y,r])=>E(x,y,11,7,'#7cc96a',`transform="rotate(${r} ${x} ${y})"`)).join('')+o(80,50,13,'#8fd97c','#6bb858')+ey(83,47,.75)+L('M84 56Q88 58 91 55',INK,2)+b('M14 66Q14 30 46 30T78 66Q78 72 46 72T14 66Z','#3fa66a','#2d8352')+L('M46 31V48M30 54L46 48L62 54M30 54V70M62 54V70M30 54L19 48M62 54L73 48','#8fe0ac',3.4);
+const hut=under(34,90)+b(Q(18,38,64,50,3),'#fff','#d3dff0')+[24,44,64].map(x=>R(x,40,10,47,0,'#4aa8f0')).join('')+b('M10 42L46 12Q50 9 54 12L90 42Q91 46 87 46H13Q9 46 10 42Z','#ff7a5c','#dc583b')+R(37,54,26,34,3,'#fff')+R(40,57,20,31,2,'#ffca2c')+E(55,73,1.900,1.900,INK)+star5(50,28,.55,'#fff');
+// The snow
+const tier=(y,w,h,f)=>{const e=y-h*(1-f),k=w*f;return b(`M0 ${y-h}L${w} ${y}Q0 ${y+11} ${-w} ${y}Z`,'#35a57c','#247f5e')+P(`M0 ${y-h-1}L${k} ${e}Q${k*.8} ${e+5} ${k*.52} ${e+1}Q${k*.26} ${e+7} 0 ${e+1}Q${-k*.28} ${e+7} ${-k*.56} ${e+1}Q${-k*.8} ${e+5} ${-k} ${e}Z`,'#fff')};
+const pine=(x,y,z)=>T(x,y,z,E(4,3,26,7,'#5f7fb0','opacity=".22"')+R(-5,-12,10,16,3,'#8a5a3c')+tier(-6,30,44,.74)+tier(-29,24.5,38,.72)+tier(-52,18.5,32,.52));
+const snowman=under(28,90)+L('M28 58L8 44M12 47L6 50M72 58L92 44M88 47L94 50','#8a5a3c',4)+o(50,70,22,'#fff','#c9dbf3',20)+o(50,36,17,'#fff','#c9dbf3')+P('M33 48Q50 58 67 48L68 56Q50 66 32 56Z','#ef3b56')+b('M58 54L72 58L68 78L56 74Z','#ef3b56','#c41f3c')+b('M36 22V6Q36 2 40 2H60Q64 2 64 6V22Z','#3c456e','#2b3354')+R(28,19,44,7,3.500,'#3c456e')+R(36,14,28,5,0,'#ffca2c')+E(43,34,2.800,3.600,INK)+E(57,34,2.800,3.600,INK)+P('M49 38L66 42L49 44Z','#ff9a3d')+E(50,70,2.600,2.600,INK)+E(50,80,2.600,2.600,INK);
+const igloo=under(40,84)+b('M10 82Q10 24 54 24T92 82Z','#fff','#c4d8f2')+L('M12 62H52M88 62H78M20 42H84M32 42V28M54 24V42M74 42V30M24 62V43M44 62V43M66 44V52M84 62V46','#a9c3e6',2.800)+b('M28 84V66Q28 48 46 48T64 66V84Z','#eef5ff','#b4cbea')+P('M35 84V67Q35 55 46 55T57 67V84Z','#34428a');
+const penguin=(x,y,z,f=1)=>T(x,y,1,`<g transform="scale(${f*z} ${z})">${E(2,30,20,5,'#5f7fb0','opacity=".25"')+E(-8,29,8,4,'#ff9a3d')+E(8,29,8,4,'#ff9a3d')+b('M0-30C18-30 21-12 21 6S16 30 0 30-21 24-21 6-18-30 0-30Z','#3f4f97','#2e3b78')+P('M0-20C5-27 15-22 14-11C16 0 15 26 0 26S-16 0-14-11C-15-22-5-27 0-20Z','#fff')+E(-6,-13,2.600,3.400,INK)+E(6,-13,2.600,3.400,INK)+P('M-5-8Q0-11 5-8L0-2Z','#ff9a3d')+b('M20-4Q32 6 27 18Q19 14 18 4Z','#3f4f97','#2e3b78')+b('M-20-4Q-32 6-27 18Q-19 14-18 4Z','#3f4f97','#2e3b78')}</g>`);
+const icePond=b(C(50,58,43,27),'#a6dcf7','#7fbfe6')+L('M20 54Q34 44 50 50M58 72Q70 66 80 68','#fff',4,'opacity=".8"')+penguin(50,44,.95);
+const cabin=under(40,90)+b(Q(18,44,64,44,3),'#b9794a','#945c34')+L('M18 55H82M18 66H82M18 77H82','#945c34',2.400)+R(66,10,10,22,2,'#8f9bb8')+b('M8 50L46 14Q50 11 54 14L92 50Q94 56 88 56H12Q6 56 8 50Z','#fff','#c9dbf3')+b('M30 88V68Q30 62 36 62H44Q50 62 50 68V88Z','#6b3d22','#55301a')+R(57,62,18,16,2,'#fff')+R(59,64,14,12,1,'#ffd257')+R(64,6,14,6,3,'#fff');
+const skis=under(30,90)+L('M34 88L28 14Q27 6 33 5M50 88L50 12Q51 4 57 5','#ff6f9f',7)+L('M31 40L30 30M50 40V30','#fff',7)+L('M68 90L72 26M82 90L84 28',"#5b6580",3.400)+L('M62 82H75M76 82H89',"#37c4b0",4)+L('M72 32V22M84 34V24',INK,6)+E(40,90,22,6,'#fff')+E(76,91,15,5,'#fff');
+const fort=under(40,88)+b('M10 86V46H24V56H34V46H48V56H58V46H72V56H82V46H90V86Z','#fff','#c9dbf3')+L('M10 66H90M30 66V56M52 86V66M70 66V56M24 86V66M78 86V66',"#a9c3e6",2.600)+L('M40 46V12',"#8a5a3c",4)+b('M42 12Q54 6 62 12T76 12V28Q68 32 60 28T42 28Z','#7c4ff2','#5f34cf');
+const DECO={
+  farm:[()=>tree(36,84,.98)+bush(74,88,.9)+flower(86,66,'#fff'),()=>cow+tuft(12,92,'#6fb24a')+tuft(90,90,'#6fb24a'),()=>pond,()=>sheep(34,38,.92)+sheep(58,70,.92),()=>bale(36,46,1)+bale(66,72,1),()=>barn,()=>veg,()=>sunf(24,88,.95)+sunf(76,90,.9)+sunf(50,94,1.1),()=>tree(31,62,.76)+tree(65,90,.9)+tuft(34,92,'#6fb24a')],
+  beach:[()=>palm(44,88,1.08)+shell(82,86,.7),()=>parasol(58,74,.8)+towel(38,84,'#3f9bff')+ball(82,82,10),()=>castle,()=>G('🦀',50,48,62)+star5(82,82,.8)+shell(18,84,.6),()=>pool,()=>cart,()=>boards,()=>turtle+shell(84,88,.6),()=>hut,()=>palm(28,62,.62)+palm(60,92,.82)],
+  snow:[()=>pine(30,72,.8)+pine(68,91,.98),()=>T(50,90,.95,T(-50,-90,1,snowman)),()=>igloo,()=>icePond,()=>cabin,()=>G('🛷',50,64,78)+G('🎁',38,38,34)+G('🎁',62,42,26),()=>penguin(34,42,.95)+penguin(66,66,.9,-1),()=>skis,()=>fort,()=>pine(46,90,1.02)+E(80,86,13,8,'#fff')+E(78,84,11,7,'#f6faff')]};
+
+// ---------- The station and the friend who waits there
+const clock=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/>`+L(`M${x} ${y-r*.55}V${y}L${x+r*.42} ${y+r*.24}`,INK,2.8);
+function station(p){ // 0,0 is the middle of the ground line
+  return E(4,0,70,7,INK,'opacity=".14"')+b(Q(-58,-62,116,62,4),p.wall,tone(p.wall,.86))+R(-58,-10,116,10,2,tone(p.wall,.78))
+   +b('M-15 0V-30Q-15-44 0-44T15-30V0Z','#8a5433','#6b3d22')+E(9,-20,2.2,2.2,'#ffd23c')+[-42,42].map(x=>R(x-12,-42,24,24,4,'#fff')+R(x-9,-39,18,18,2,'#8fdcff')+L(`M${x} -39V-21`,'#fff',3)).join('')
+   +b('M-70-56L-54-88H54L70-56Q70-52 66-52H-66Q-70-52-70-56Z',p.roof,tone(p.roof,.8),-3,-4)+L('M-50-82H-10','#fff',4,'opacity=".4"')+b('M-22-54V-88L0-106L22-88V-54Z',p.wall,tone(p.wall,.86))+L('M-26-86L0-107L26-86',tone(p.roof,.86),7)+clock(0,-76,12);
+}
+// A whole animal, standing. 0,0 is the middle of the head, just like in the wagon
+const figure=k=>{const f=FUR[k],arm=(d,c)=>L(d,c,30);return `<g transform="scale(.165)">${E(0,262,92,16,INK,'opacity=".18"')+R(-46,190,36,64,16,f.s)+R(10,190,36,64,16,f.s)+E(-32,252,30,15,f.c)+E(32,252,30,15,f.c)+arm('M-52 98L-84 156',f.s)+Art.shirt(k)+P('M-73 180H73Q76 226 62 234H8L0 216L-8 234H-62Q-76 226-73 180Z','#34428a')}<g class="wave">${arm('M56 100L98 44',f.c)+E(102,36,23,23,f.c)}</g>${Art.ears(k)+Art.head(k)}</g>`};
+
+// ---------- Where everything stands. c is the size of a tile. In a tall window the board lies on its side: the train comes from above
+function measure(){
+  const W=innerWidth,H=innerHeight,top=document.querySelector('#game .bar').getBoundingClientRect().bottom,next=$('next').getBoundingClientRect().top,back=$('again').getBoundingClientRect().top,foot=$('again').getBoundingClientRect().height+Math.max(10,parseFloat(getComputedStyle(document.querySelector('#game footer')).bottom)||10)+6;
+  const wide=Math.min(W/(N+3.25),(H-top-14)/(M+.32)),high=Math.min(W/(M+.7),(H-top-foot)/(N+2.86)),t=high>wide*1.06,c=Math.floor(t?high:wide),room=t?0:H-top-14-c*(M+.32);
+  const cols=t?M:N,rows=t?N:M,x=t?(W-cols*c)/2:W-(1.9+N)*c-(W-(N+3.25)*c)/2,y=t?top+1.72*c+Math.max(0,H-top-foot-c*(N+2.86))*.5:Math.min(top+c*.2+room*.45,Math.max(top+c*.2,next-c*1.82),Math.max(top+c*.1,back-c*(M>2?2.82:1.82)));
+  return{W,H,top,c,x:Math.round(x),y:Math.round(y),cols,rows,tall:t,key:[W,H,Math.round(top),c].join()};
+}
+// Turns the board over its corner when the window goes from wide to tall
+function flip(){const w=d=>3-d;for(const t of [...tiles,...cellsFree]){[t.x,t.y]=[t.y,t.x];if(t.a===undefined)continue;t.a=w(t.a);t.z=w(t.z);t.r=t.c?(4-t.r%4)%4:(1+t.r)%2;t.deg=t.r*90}tall=!tall}
+const enter=()=>tall?0:3,leaveWay=()=>tall?2:1;
+// The line the train rides over, in tiles: a straight piece, the route, and a straight piece past the station
+let line0=[],LEN=0;const LEAD=3;
+function layTrack(){
+  const [f]=tiles,l=tiles[tiles.length-1],[ix,iy]=STEP[(enter()+2)%4],out=[];
+  const edge=(t,d)=>[t.x+.5+STEP[d][0]/2,t.y+.5+STEP[d][1]/2],e0=edge(f,f.a),e1=edge(l,l.z);
+  out.push({n:LEAD,at:s=>[e0[0]+ix*(s-LEAD),e0[1]+iy*(s-LEAD)]});
+  for(const t of tiles){const p=edge(t,t.a),q=edge(t,t.z);
+    if(!t.c)out.push({n:1,at:s=>[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s]});
+    else{const m=[p[0]+q[0]-t.x-.5,p[1]+q[1]-t.y-.5],a0=Math.atan2(p[1]-m[1],p[0]-m[0]);let da=Math.atan2(q[1]-m[1],q[0]-m[0])-a0;if(da>4)da-=Math.PI*2;if(da<-4)da+=Math.PI*2;out.push({n:Math.PI/4,at:s=>{const a=a0+da*s/(Math.PI/4);return[m[0]+Math.cos(a)/2,m[1]+Math.sin(a)/2]}})}}
+  const [ox,oy]=STEP[l.z];out.push({n:99,at:s=>[e1[0]+ox*s,e1[1]+oy*s]});
+  line0=out;LEN=out.slice(0,-1).reduce((n,p)=>n+p.n,0);
+}
+const on=s=>{for(const p of line0){if(s<=p.n)return p.at(s);s-=p.n}return[0,0]};
+
+// ---------- Drawing the board. Behind it lies the horizon of the place, and around it a few small things
+const fitz=(h,c,foot,high)=>Math.max(.3,Math.min(1,(h-c*foot-6)/(c*high)));
+const HORIZON={
+  farm:(W,h,c)=>P(`M0 ${h+4}V${h-c*.2}Q${W*.16} ${h-c*.56} ${W*.36} ${h-c*.2}T${W*.7} ${h-c*.24}T${W} ${h-c*.34}V${h+4}Z`,'#a5dc88')+P(`M0 ${h+6}V${h-c*.05}Q${W*.25} ${h-c*.28} ${W*.52} ${h-c*.06}T${W} ${h-c*.08}V${h+6}Z`,'#86cb66')
+    +[[.165,.02,.3],[.2,.06,.38],[.235,.03,.28],[.6,.02,.34],[.64,.05,.42],[.675,.02,.3]].map(([x,d,z])=>tree(W*x,h-c*d,c/100*z*1.5*fitz(h,c,.06,.51))).join(''),
+  beach:(W,h,c)=>R(0,h-c*.4,W,c*.46,0,'#45b7e6')+R(0,h-c*.15,W,c*.2,0,'#74cff0')+L(`M${W*.06} ${h-c*.26}h${c*.3}M${W*.3} ${h-c*.3}h${c*.22}M${W*.52} ${h-c*.24}h${c*.34}M${W*.8} ${h-c*.29}h${c*.26}`,'#fff',c*.022,'opacity=".55"')
+    +T(W*.225,h-c*.24,Math.min(c/100*.62,(h-c*.24-6)/62),b('M-34 0H34L24 16H-22Z','#ff5f6d','#d9414f')+P('M-2-6V-58L26-6Z','#fff')+P('M-7-6V-48L-26-6Z','#ffe3a3')+L('M-4 0V-60','#8a5433',3.4))
+    +T(W*.645,h-c*.26,c/100*.5*fitz(h,c,.26,.34),E(0,8,52,12,'#ffe0a0')+palm(-8,6,.9)+palm(18,8,.7))+L(`M0 ${h-c*.02}q${c*.25} ${-c*.05} ${c*.5} 0${`t${c*.5} 0`.repeat(Math.ceil(W/c*2))}`,'#fff',c*.05),
+  snow:(W,h,c)=>[[.02,.5,.2],[.2,.74,.19],[.37,.56,.16],[.62,.62,.18],[.78,.84,.2],[.97,.6,.18]].map(([x,z,w])=>[x,z*fitz(h,c,0,.84),w]).map(([x,z,w])=>P(`M${W*(x-w)} ${h+4}L${W*x} ${h-c*z}L${W*(x+w)} ${h+4}Z`,'#b9d2f0')+P(`M${W*x} ${h-c*z}L${W*(x+w)} ${h+4}H${W*(x+w*.3)}Z`,'#a5c3e8')+P(`M${W*x} ${h-c*z}L${W*(x+w*.34)} ${h-c*z*.66+1.4}L${W*(x+w*.16)} ${h-c*z*.74}L${W*(x+w*.04)} ${h-c*z*.58}L${W*(x-w*.12)} ${h-c*z*.72}L${W*(x-w*.34)} ${h-c*z*.66+1.4}Z`,'#fff')).join('')
+    +P(`M0 ${h+6}V${h-c*.1}Q${W*.25} ${h-c*.3} ${W*.5} ${h-c*.08}T${W} ${h-c*.12}V${h+6}Z`,'#f4f9ff')+[[.17,.05,.32],[.2,.1,.42],[.238,.04,.3],[.61,.05,.34],[.65,.06,.44]].map(([x,d,z])=>pine(W*x,h-c*d,c/100*z*fitz(h,c,.1,.4))).join('')};
+const BITS={farm:[()=>bush(0,0,.8),()=>tuft(0,0,'#6fb24a')+tuft(16,7,'#6fb24a'),()=>flower(0,0,'#fff')+flower(15,8,'#ffb0d0')+tuft(4,14,'#6fb24a'),()=>flower(0,0,'#ffb0d0')+flower(-13,7,'#fff')],
+  beach:[()=>shell(0,0,.7),()=>star5(0,0,.7),()=>E(0,2,24,5,'#f2cf8b')+tuft(-6,2,'#8fbf5a')+tuft(7,4,'#8fbf5a'),()=>shell(0,0,.5)+star5(20,6,.5,'#ff9fb0')],
+  snow:[()=>E(2,3,26,7,'#c9dbf3')+E(0,0,24,8,'#fff'),()=>E(3,3,16,5,'#c9dbf3')+E(1,1,15,6,'#fff'),()=>pine(0,0,.42),()=>E(2,2,20,6,'#c9dbf3')+E(0,0,19,6.5,'#fff')]};
+const BIG={farm:tree,beach:palm,snow:pine};
+function land(v){ // everything that never moves
+  const {W,H,c,x,y,cols,rows}=v,p=look,u=c/100,hz=tall?y-.82*c:y-.14*c,out=[],r0=tall?tiles[0].x:tiles[0].y,mid=(r0+.5)*c,ex=(EXIT+.5)*c;
+  out.push(`<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient>${SIT.replace('sit','sit2')}</defs>`,R(0,0,W,H,0,p.ground),R(0,0,W,hz+2,0,'url(#sky)'));
+  if(!tall)out.push(hz>c*.9?cloud(W*.27,hz*.36,u*.8)+cloud(W*.66,hz*.3,u*.66):'',HORIZON[place](W,hz,c),P(`M0 ${hz+c*.06}Q${W*.3} ${hz-c*.05} ${W*.6} ${hz+c*.02}T${W} ${hz}V${hz+c}H0Z`,p.ground));
+  else out.push(R(x+mid-.36*c,y-1.5*c,.72*c,.72*c,0,'#2b2147'));
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)out.push(R(x+i*c+c*.025,y+j*c+c*.025,c*.95,c*.95,c*.13,p.cell)); // the grid: soft squares in the ground
+  // small things on the free ground, never under a button, the track or the station
+  const no=[[x-.25*c,y-.3*c,x+cols*c+.25*c,y+rows*c+.28*c],[0,H-96,120,H],[W-190,H-150,W,H],[0,0,W,hz+.16*c],
+    ...(tall?[[x+mid-.5*c,0,x+mid+.5*c,y],[x+ex-2*c,y+rows*c,x+ex+.5*c,H]]:[[0,y+mid-.9*c,x,y+mid+.5*c],[x+cols*c,y+ex-2*c,W,y+ex+.5*c]])];
+  const free=(a,b,r)=>a>r*.6&&a<W-r*.6&&b<H-r*.3&&!no.some(n=>a+r>n[0]&&a-r<n[2]&&b+r*.3>n[1]&&b-r*.9<n[3]);
+  const spots=[];for(let b0=hz+.5*c;b0<H;b0+=.44*c)for(let a0=.3*c;a0<W;a0+=.62*c)spots.push([a0+(Math.random()-.5)*.3*c,b0+(Math.random()-.5)*.2*c]);
+  const put=[],far=(a,b,r)=>put.every(q=>Math.hypot(a-q[0],b-q[1])>r+q[2]);let big=0,small=0;
+  for(const [a,b] of K.shuffle(spots)){if(big<3&&free(a,b,.5*c)&&far(a,b,.5*c)){big++;put.push([a,b,.5*c,BIG[place](0,0,.95)])}else if(small<9&&free(a,b,.24*c)&&far(a,b,.34*c)){put.push([a,b,.24*c,BITS[place][small++%4]()])}}
+  put.sort((m,n)=>m[1]-n[1]).forEach(([a,b,,t])=>out.push(T(a,b,u,t)));
+  return out.join('');
+}
+// In a tall window the train comes out of a tunnel. This is the hill in front of it, with the hole cut out
+function hill(v){
+  const {W,c,x,y}=v,p=look,hb=y-.8*c,m=x+(tiles[0].x+.5)*c,w=.33*c,h=.68*c,arch=`M${m-w} ${hb}V${hb-h+w}A${w} ${w} 0 0 1 ${m+w} ${hb-h+w}V${hb}`,t=hb-h-.22*c,ring=(c,w,x='')=>`<path d="${arch}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
+  const shape=`M0 ${hb}V${hb-.44*c}Q${m-1.7*c} ${hb-.5*c} ${m-.95*c} ${hb-.78*c}Q${m-.5*c} ${t} ${m} ${t}T${m+.95*c} ${hb-.78*c}Q${m+1.7*c} ${hb-.5*c} ${W} ${hb-.44*c}V${hb}Z`;
+  return `<linearGradient id="in" x2="0" y2="1"><stop offset="0" stop-color="#2b2147"/><stop offset=".7" stop-color="#2b2147" stop-opacity="0"/></linearGradient><path d="${arch}Z" fill="url(#in)"/><path d="${shape+arch}Z" fill="${p.far[1]}" fill-rule="evenodd"/>${ring(tone(p.stone,.78),c*.17)}${ring(p.stone,c*.13,`stroke-dasharray="${c*.13} ${c*.02}"`)}`
+   +[[0,m-w*1.13],[m+w*1.13,W]].map(([a,z])=>R(a,hb-1,z-a,c*.05,0,tone(p.far[1],.88))).join('')+[-1,1].map(q=>R(m+q*w-.1*c,hb-1.5,.2*c,.07*c,.02*c,tone(p.stone,.78))).join('')+[[-1.35,.02,.62],[1.3,.0,.7],[1.72,.04,.5]].map(([a,d,z])=>BIG[place](m+a*c,hb+d*c,z*c/100)).join('');
+}
+function straightTrack(v,from,to,cross,gold){ // a straight piece outside the board, along the way of the train
+  const {c,x,y}=v,n=Math.ceil(to-from);let s='';
+  for(let i=0;i<n;i++){const at=from+i;s+=tall?`<g transform="translate(${x+cross*c+c} ${y+at*c}) scale(${c/100}) rotate(90)">${rails(0,look,gold)}</g>`:`<g transform="translate(${x+at*c} ${y+cross*c}) scale(${c/100})">${rails(0,look,gold)}</g>`}
+  return s;
+}
+let V,box,els=[],veh=[],guest,puffs=[],pi=0;
+function draw(){
+  V=measure();if(V.tall!==tall)flip();
+  const {W,H,c,x,y}=V,p=look,long=tall?V.rows:V.cols,a=tiles[0],z=tiles[tiles.length-1],r0=tall?a.x:a.y,r1=EXIT;layTrack();
+  const svg=(t,z='',cls='')=>`<svg viewBox="0 0 ${W} ${H}" class="${cls}" style="pointer-events:none;${z}">${t}</svg>`;
+  const past=Math.ceil((tall?(H-y)/c:(W-x)/c)-long+1),back=tall?2:Math.ceil(x/c+1),[px,py]=[x+(tall?r1+.5:long)*c,y+(tall?long:r1+.5)*c],u=c/100;
+  // the platform lies along the track, the station stands behind it
+  const plat=tall?T(px-1.24*c,py+1.0*c,u*.8,station(p))+R(px-.66*c,py+.16*c,.37*c,1.0*c,.06*c,'#8f9bb8')+R(px-.66*c,py+.11*c,.37*c,.98*c,.06*c,'#dfe4ef')+R(px-.36*c,py+.15*c,.035*c,.9*c,.01*c,'#ffca2c')
+    :T(px+.9*c,py-.56*c,u,station(p))+R(px+.1*c,py-.56*c,1.66*c,.31*c,.06*c,'#8f9bb8')+R(px+.1*c,py-.60*c,1.66*c,.29*c,.06*c,'#dfe4ef')+R(px+.16*c,py-.355*c,1.54*c,.035*c,.01*c,'#ffca2c');
+  let lead=straightTrack(V,-back,0,r0)+straightTrack(V,-back,0,r0,1);if(tall)lead=`<clipPath id="tun">${R(0,y-1.5*c,W,1.5*c,0,'')}</clipPath><g clip-path="url(#tun)">${lead}</g>`;
+  box=document.createElement('div');box.id='world';box.style.setProperty('--c',c+'px');
+  box.innerHTML=svg(land(V))+svg(lead+straightTrack(V,long,long+past,r1)+`<g class="gold last">${straightTrack(V,long,long+past,r1,1)}</g>`+plat)+(tall?svg(hill(V),'z-index:600'):'')
+   +cellsFree.map((t,i)=>`<div class="deco" data-d="${i}" style="left:${x+t.x*c}px;top:${y+t.y*c}px"><svg viewBox="0 0 100 100">${t.draw()}</svg></div>`).join('')
+   +tiles.map((t,i)=>`<button class="tile${t.fix?' flat':''}" data-i="${i}" aria-label="Track" style="left:${x+t.x*c}px;top:${y+t.y*c}px;--d:${t.deg}deg"><svg class="base" viewBox="0 0 100 100">${R(5,12,94,92,15,INK,'opacity=".16"')}${R(2.5,5,95,94,15,p.side2)}${R(2.5,3,95,91,15,p.side)}</svg><svg class="top" viewBox="0 0 100 100"><g class="slab">${R(0,0,100,100,15,p.rim)}${R(3.5,3.5,93,93,12,p.slab)}</g>${rails(t.c,p)}<g class="gold">${rails(t.c,p,1)}</g></svg><i class="ring"></i></button>`).join('')
+   +`<div id="train"></div><div id="guest"><svg viewBox="-40 -30 80 80">${figure(friends[riders])}</svg></div>`+Array.from({length:10},()=>'<i class="puff"></i>').join('');
+  $('stage').replaceChildren(box);els=[...box.querySelectorAll('.tile')];guest=box.querySelector('#guest');puffs=[...box.querySelectorAll('.puff')];
+  // the train. In a tall window everything above the tunnel is cut off
+  const train=box.querySelector('#train'),cut=V.cut=tall?y-1.48*c:0;train.style.top=cut+'px';train.style.zIndex=tall?10:12;
+  const dpr=Math.min(2,devicePixelRatio||1),css=c*1.3,mk=(kind,off)=>{const d=document.createElement('div');d.className='veh';const n=Math.round(css*dpr);d.innerHTML=`<canvas width="${n}" height="${n}"></canvas><svg class="rider" viewBox="-65 -78 130 130"></svg><canvas width="${n}" height="${n}"></canvas>`;train.append(d);return{...kind,off,el:d,cv:d.querySelectorAll('canvas'),rider:d.querySelector('.rider'),px:n,css,a:null}};
+  veh=[mk(LOCO(p.loco),.4),...p.cars.map((k,i)=>mk(WAGON(k),1.07+i*.555))];
+  const inn=riders+(state==='hop'||state==='done'||state==='bye');
+  veh[0].rider.innerHTML=sitting(p.driver);for(let i=0;i<inn;i++)veh[i+1].rider.innerHTML=sitting(friends[i]);guest.hidden=inn>riders;
+  const spot=tall?[px-.49*c,py+.8*c]:[px+.45*c,py-.47*c];guest.spot=[spot[0],spot[1]-.43*c];guest.style.transform=`translate(${guest.spot[0]-.4*c}px,${guest.spot[1]-.3*c}px)`;guest.style.zIndex=11;
+  show();put(pos);
+}
+const depth=y=>10+Math.round(y/V.H*400);
+// Puts the nose of the train at s tiles along the line
+let pos=LEAD-.06;
+function put(s,bob=0){
+  const {c,x,y}=V;
+  veh.forEach((v,i)=>{
+    const f=on(s-v.off+.17),r=on(s-v.off-.17),a=Math.atan2(f[1]-r[1],f[0]-r[0]),cx=x+(f[0]+r[0])/2*c,cy=y+(f[1]+r[1])/2*c;
+    if(v.a===null||Math.abs(a-v.a)>.003)drawVeh(v,a);
+    v.el.style.transform=`translate(${(cx-v.css*.5).toFixed(1)}px,${(cy-v.css*.6-V.cut).toFixed(1)}px)`;v.cx=cx;v.cy=cy;const z=depth(cy);if(z!==v.zi)v.el.style.zIndex=v.zi=z;
+  });
+}
+
+// ---------- Playing
+let state='',taps=0,good=0,timers=new Set(),raf=0,idle=0;
+const later=(f,ms)=>{const t=setTimeout(()=>{timers.delete(t);f()},ms);timers.add(t);return t};
+const stop=()=>{timers.forEach(clearTimeout);timers.clear();cancelAnimationFrame(raf);raf=0};
+// The pieces the train can reach, and how many of those already lie right
+function reach(){
+  let lit=0,right=0,x=tiles[0].x,y=tiles[0].y,from=enter();const at=new Map(tiles.map((t,i)=>[t.x+t.y*9,i])),list=[];
+  for(;;){const i=at.get(x+y*9);if(i===undefined||x<0||y<0||list.includes(i))break;const e=ends(tiles[i]);if(!e.includes(from))break;const to=e[0]===from?e[1]:e[0];list.push(i);if(need(tiles[i])===0&&right===i)right++;
+    if(i===tiles.length-1&&to===leaveWay())break;x+=STEP[to][0];y+=STEP[to][1];from=(to+2)%4}
+  return{list,right};
+}
+function show(fresh){
+  const {right}=reach();let w=0; // only the pieces that lie right turn gold, from the station on
+  els.forEach((e,i)=>{const t=tiles[i],lit=i<right,fix=t.fix||lit;
+    if(fresh&&(lit&&!e.classList.contains('on')||fix&&!t.fix))e.style.setProperty('--w',(w++*.07).toFixed(2)+'s');else if(!fresh)e.style.setProperty('--w','0s');
+    e.classList.toggle('on',lit);if(fix&&!t.fix){t.fix=true}e.classList.toggle('flat',!!t.fix);e.dataset.n=need(t)});
+  box.querySelector('.last').parentNode.parentNode.classList.toggle('on',right===tiles.length);
+  return{right,w};
+}
+function turn(i){
+  const t=tiles[i],e=els[i];
+  if(t.fix||state!=='play'){nod(e.querySelector('.top'));K.fx('tick',i);return}
+  t.r=(t.r+1)%4;t.deg+=90;e.style.setProperty('--w','0s');e.style.setProperty('--d',t.deg+'deg');clack();
+  e.classList.add('up');later(()=>e.classList.remove('up'),200);
+  const was=good,{right,w}=show(true);good=right;taps++;
+  if(right>was){taps=0;ring(false);chime(was,right)}
+  watch();
+  if(right===tiles.length)ready(w);else if(taps>=10)ring(true);
+}
+function ring(onn){
+  els.forEach(e=>e.classList.remove('help'));if(!onn)return;
+  const i=tiles.findIndex((t,i)=>!t.fix&&need(t));if(i<0)return;els[i].classList.add('help');K.speak('Tap the one with the green ring.');taps=0;
+}
+// Nothing happens for a while: a little help comes by itself
+function watch(){clearTimeout(idle);timers.delete(idle);idle=later(()=>{if(state==='play'&&!box.querySelector('.help'))ring(true)},level===1&&!K.stars?12000:22000)}
+const nod=e=>{if(!STILL.matches)e.animate([{transform:getComputedStyle(e).transform},{transform:getComputedStyle(e).transform+' scale(1.05)'},{transform:getComputedStyle(e).transform}],{duration:200})};
+const wiggle=e=>{if(!STILL.matches)e.animate([{transform:'none'},{transform:'rotate(-3deg) scale(1.04)'},{transform:'rotate(2.5deg) scale(1.03)'},{transform:'none'}],{duration:340,easing:'ease-out'})};
+
+function round(same){
+  stop();K.clear();state='play';taps=0;good=0;pos=LEAD-.06;if(!same)riders=Math.min(K.stars,2);
+  if(!same||!tiles.length)make();else tiles.forEach(t=>{t.r=t.r0;t.deg=t.r*90;t.fix=t.fix0});
+  draw();good=show().right;watch();
+  K.ask('','Turn the track','Turn the track for the train.');
+  if(!STILL.matches){guest.classList.add('hi')}
+}
+function make(){
+  tall=false;[N,M]=LEVEL[level];const path=nextRoute(level),wrong=LEVEL[level][4]||path.length;
+  const loose=new Set(K.shuffle(path.map((_,i)=>i)).slice(0,wrong));
+  tiles=path.map(([x,y,a,z],i)=>{const c=!straight(a,z),r=rightTurn(c,a,z),off=loose.has(i)?c?1+(Math.random()*(level<2?2:3)|0):1:0,q=(r+4-off)%4;return{x,y,a,z,c,r:q,deg:q*90,fix:!off}});
+  const used=new Set(path.map(([x,y])=>x+y*9)),art=SCENERY[place]||=K.bag(DECO[place],'things '+place);cellsFree=[];
+  for(let y=0;y<M;y++)for(let x=0;x<N;x++)if(!used.has(x+y*9))cellsFree.push({x,y,draw:art()});
+  tiles.forEach(t=>{t.r0=t.r;t.fix0=t.fix});
+}
+// The track is ready: toot, and there it goes
+function ready(w){
+  state='go';clearTimeout(idle);ring(false);K.ask('','Toot toot!','Here comes the train!');
+  later(toot,w*70+160);later(ride,STILL.matches?400:w*70+700);
+}
+let boost=1;
+function ride(){
+  state='ride';boost=1;const end=LEN+1.6;let v=0,last=performance.now(),puffAt=pos;
+  if(STILL.matches){pos=end;put(pos);return arrive()}
+  const cruise=Math.max(1.75,LEN/5.6);
+  const step=now=>{
+    const dt=Math.min(.05,(now-last)/1000);last=now;const left=end-pos;
+    v=Math.min(cruise*boost,v+(1.5+boost)*dt,Math.sqrt(2*1.5*boost*left)+.04);pos=Math.min(end,pos+v*dt);put(pos);
+    if(pos-puffAt>.42){puffAt=pos;puff();chuff(Math.min(1,v/cruise))}
+    if(end-pos<.006){raf=0;return arrive()}raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+function puff(){
+  if(STILL.matches)return;const v=veh[0],c=V.c,e=puffs[pi++%puffs.length],x=v.cx+Math.cos(v.a)*.22*c,y=v.cy+(Math.sin(v.a)*.22-.44)*c,dx=-Math.cos(v.a)*.16*c;
+  e.animate([{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:.95},{transform:`translate(${x+dx}px,${y-.3*c}px) scale(1.25)`,opacity:.8,offset:.55},{transform:`translate(${x+dx*1.6}px,${y-.5*c}px) scale(1.7)`,opacity:0}],{duration:1150,easing:'ease-out'});
+}
+// The friend hops into the next empty wagon
+function arrive(){
+  state='hop';const k=riders,w=veh[k+1],c=V.c,who=friends[k],x1=w.cx,y1=w.cy-(20+17)/100*c,[x0,y0]=guest.spot,to=(x,y,s='')=>`translate(${x-.4*c}px,${y-.3*c}px) ${s}`;
+  const sit=()=>{if(state!=='hop')return;guest.hidden=true;w.rider.innerHTML=sitting(who);K.fx('pop',4+k);if(!STILL.matches)w.el.animate([{transform:w.el.style.transform},{transform:w.el.style.transform+' scale(1.05,.93)'},{transform:w.el.style.transform}],{duration:260});
+    state='done';later(()=>{K.won();K.speak(k<2?`${NAME[who]} gets on the train.`:'Everyone is on the train!');if(k===2&&!STILL.matches)later(bye,1500)},260)};
+  if(STILL.matches)return sit();
+  guest.style.zIndex=950;K.fx('whoosh');guest.animate([{transform:to(x0,y0)},{transform:to(x0,y0+.03*c,'scale(1.06,.92)'),offset:.16},{transform:to((x0+x1)/2,Math.min(y0,y1)-.42*c),offset:.6,easing:'ease-in'},{transform:to(x1,y1)}],{duration:720,easing:'ease-out',fill:'forwards'});later(sit,720);
+}
+// After the last round the train rides on with all the friends. The Next button is there all the time
+function bye(){
+  state='bye';toot();let v=0,last=0,puffAt=pos;const end=LEN+(tall?(V.H-V.y)/V.c-V.rows:(V.W-V.x)/V.c-V.cols)+3.1;
+  const step=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;v=Math.min(2.4,v+1.1*dt);pos+=v*dt;put(pos);if(pos-puffAt>.42){puffAt=pos;puff();chuff(Math.min(1,v/2.4)*.8)}raf=pos<end?requestAnimationFrame(step):0};
+  raf=requestAnimationFrame(step);
+}
+const NAME={bear:'Bear',fox:'Fox',bunny:'Bunny',dino:'Dino'};
+
+// ---------- Own sounds: the piece of track, the golden rails, the steam and the whistle
+const tone0=(a,to,f,t,len,vol,type='sine',f1=f)=>{const s=a.createOscillator(),k=a.createGain();s.type=type;s.frequency.setValueAtTime(f,t);if(f1!==f)s.frequency.exponentialRampToValueAtTime(f1,t+len);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(vol,t+.006);k.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(k).connect(to);s.start(t);s.stop(t+len+.02)};
+let hiss;const noise=a=>{if(!hiss){hiss=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=a.createBufferSource();s.buffer=hiss;s.loop=true;return s};
+function air(a,to,t,len,f,q,vol){const s=noise(a),l=a.createBiquadFilter(),k=a.createGain();l.type='bandpass';l.frequency.value=f;l.Q.value=q;k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(vol,t+len*.2);k.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(l).connect(k).connect(to);s.start(t,Math.random()*.3);s.stop(t+len+.02)}
+function clack(){const s=K.out();if(!s){K.fx('click');return}const {ac,to}=s,t=ac.currentTime+.005;tone0(ac,to,330,t,.06,.16,'triangle',190);air(ac,to,t,.03,2600,1.4,.09);tone0(ac,to,520,t+.085,.07,.13,'triangle',300);air(ac,to,t+.085,.03,3400,1.4,.07)}
+const UP=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33];
+function chime(a,z){const s=K.out();if(!s)return;const {ac,to}=s;for(let i=a;i<z;i++){const f=392*2**(UP[i%15]/12),t=ac.currentTime+.13+(i-a)*.07;tone0(ac,to,f,t,.5,.09);tone0(ac,to,f*2,t,.3,.026);tone0(ac,to,f*4,t,.12,.014)}}
+function chuff(v){const s=K.out();if(!s)return;const {ac,to}=s,t=ac.currentTime+.005;air(ac,to,t,.15,520,.8,.05+.05*v);air(ac,to,t+.11,.11,760,.8,.03+.03*v)}
+function toot(){const s=K.out();if(!s)return;const {ac,to}=s,t0=ac.currentTime+.01;
+  for(const [d,len] of [[0,.17],[.27,.46]])for(const [f,v] of [[466.2,.075],[554.4,.06],[698.5,.05]]){const t=t0+d,a=ac.createOscillator(),k=ac.createGain();a.type='triangle';a.frequency.setValueAtTime(f*.95,t);a.frequency.linearRampToValueAtTime(f,t+.05);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(v,t+.035);k.gain.setValueAtTime(v,t+len-.07);k.gain.linearRampToValueAtTime(0,t+len);a.connect(k).connect(to);a.start(t);a.stop(t+len+.02)}
+  air(ac,to,t0,.17,1900,.7,.02);air(ac,to,t0+.27,.46,1900,.7,.02)}
+
+// Every tap answers at once
+addEventListener('pointerdown',e=>{
+  const w=e.target.closest?.('#world');if(!w||e.button)return;const t=e.target.closest('.tile'),d=e.target.closest('.deco'),{c}=V,x=e.clientX,y=e.clientY;
+  const near=(p,q,r)=>Math.hypot(x-p,y-q)<r*c;
+  if(veh.some(v=>near(v.cx,v.cy-.18*c,.42))&&!(t&&state==='play')){toot();puff();if(state==='ride')boost=Math.min(2.4,boost+.5);return}
+  if(t)return turn(+t.dataset.i);
+  if(state==='ride')boost=Math.min(2.4,boost+.5);
+  if(guest&&!guest.hidden&&state==='play'&&near(guest.spot[0],guest.spot[1]+.1*c,.36)){K.fx('tick',2);guest.classList.remove('hi');void guest.offsetWidth;guest.classList.add('hi');return}
+  K.fx('tick',d?1:0);if(d)return wiggle(d.firstChild);
+  const s=document.createElement('div');s.className='spot';s.style.cssText=`left:${x}px;top:${y}px`;s.innerHTML='<i></i>';w.append(s);setTimeout(()=>s.remove(),420);
+});
+addEventListener('click',e=>{const t=e.detail===0&&e.target.closest?.('.tile');if(t)turn(+t.dataset.i)}); // the keyboard
+
+// ---------- The start page: three locomotives seen from the front, each in its own little world
+const WORLD={
+  farm:[E(0,112,148,30,'#7cc25f')+E(-3,108,146,28,'#a6de7c')+T(-112,84,1.35,bale(0,0,1)),T(118,118,1.25,sunf(0,0,1))+T(92,122,.9,sunf(0,0,1))+T(-122,122,1,flower(0,0,'#fff')+flower(16,6,'#ffb0d0'))],
+  beach:[E(0,112,148,30,'#dfb06a')+E(-3,108,146,28,'#ffe3a8')+T(104,100,1.45,palm(0,0,1)),T(-116,104,1.5,ball(0,0,16))+T(118,120,1.1,star5(0,0,1))],
+  snow:[E(0,112,148,30,'#b4cbea')+E(-3,108,146,28,'#fff')+T(-108,104,1.45,pine(0,0,1)),T(84,38,.84,snowman)]};
+function front(id){
+  const p=PLACE[id],[c,t,gold]=p.loco,k=tone(c,.78),d=p.driver,[far,near]=WORLD[id];
+  return `<svg viewBox="-150 -208 300 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SIT}${far}${b('M-58 84H58L96 140H-96Z',p.bed,p.bed2)}${L('M-62 92H62M-72 106H72M-84 122H84',p.wood,9)}${L('M-42 84L-68 140M42 84L68 140','#5f6b8c',9)}
+   ${E(0,112,104,15,INK,'opacity=".18"')}${T(0,-116,.62,`<g clip-path="url(#sit)">${Art.bust(d)}</g>`)}
+   ${b(Q(-88,-50,176,124,26),c,k,-7,-6)}${R(-88,-50,176,16,8,tone(c,1.24))}${T(0,0,.62,Art.paw(d,-104,-66)+Art.paw(d,104,-66))}
+   ${b('M-18-36L-14-62H14L18-36Z',DARK,'#262d4b')}${b(Q(-25,-72,50,15,7),gold)}
+   ${E(4,26,62,62,k)}${E(0,22,61,61,DARK)}${o(0,22,52,tone(c,1.12),c)}${`<circle cx="0" cy="22" r="37" fill="none" stroke="${k}" stroke-width="4"/>`}${[0,60,120,180,240,300].map(a=>E(44.500*Math.cos(a*Math.PI/180),22+44.500*Math.sin(a*Math.PI/180),3,3,gold)).join('')}${o(0,22,14,gold)}${L('M-36 2Q-28-18-10-23','#fff',6,'opacity=".6"')}
+   ${b('M-92 94H92L80 122Q78 126 72 126H-72Q-78 126-80 122Z',DARK,'#262d4b')}${L('M-62 98L-56 122M-36 98L-33 122M-12 98L-11 122M12 98L11 122M36 98L33 122M62 98L56 122',gold,7)}
+   ${b(Q(-102,68,204,30,13),t,tone(t,.8),-4,-5)}${[-68,68].map(x=>E(x+2,84,22,22,DARK)+o(x,82,18,'#fff6cf','#ffe08a')+E(x-5,76,6,4.500,'#fff')).join('')}${near}</svg>`;
+}
+const arches=Array.from({length:17},(_,i)=>`M${i*90+12} 470V376Q${i*90+12} 342 ${i*90+45} 342T${i*90+78} 376V470Z`).join('');
+const mini=(x,y,z,c,i)=>T(x,y,z,i?b(Q(-24,-26,48,22,5),c)+E(-13,0,6,6,DARK)+E(13,0,6,6,DARK):b(Q(-28,-28,40,24,5),c)+b(Q(-30,-46,20,42,4),c)+R(-26,-41,11,13,2,'#d8f3ff')+R(2,-42,8,16,2,DARK)+E(-18,0,7,7,DARK)+E(0,0,6,6,DARK)+E(14,0,5,5,DARK));
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="day" x2="0" y2="1"><stop offset="0" stop-color="#6fcbff"/><stop offset=".6" stop-color="#c8edff"/><stop offset="1" stop-color="#f4fbe6"/></linearGradient></defs><rect width="1440" height="810" fill="url(#day)"/>${sun(150,250,1.300)}${cloud(330,210,1.500)}${cloud(1110,200,1.600)}${cloud(1370,290,1.200)}
+ <path d="M-40 470L180 330 330 430 470 350 640 470ZM760 470L960 340 1090 420 1240 318 1480 470Z" fill="#b5d9ee"/><path d="M180 330L232 365 204 360 184 346 160 362 132 361ZM960 340L1008 372 984 368 962 354 938 368 910 373ZM1240 318L1296 354 1268 350 1244 336 1216 352 1186 353Z" fill="#fff"/>
+ <path fill-rule="evenodd" d="M0 322H1440V470H0Z${arches}" fill="#cdbfae"/><path d="M0 316H1440V330H0Z" fill="#e2d6c6"/>${[0,1,2,3].map(i=>mini(560-i*56,310,1,['#ef3b47','#3f9bff','#ffb52e','#9a5cf5'][i],i)).join('')}${[[548,262,9],[530,250,13],[506,240,17]].map(([x,y,r])=>E(x,y,r,r,'#fff','opacity=".9"')).join('')}
+ <path d="M0 440Q300 392 640 436T1440 420V810H0Z" fill="#b4e394"/><path d="M0 520Q340 470 760 512T1440 498V810H0Z" fill="#98d56c"/>${tree(36,560,1.500)}${tree(1404,566,1.600)}${bush(480,548,1.400)}${bush(960,552,1.500)}<path d="M0 660Q420 600 800 640T1440 626V810H0Z" fill="#83c95f"/><path d="M0 760Q420 724 800 744T1440 736V810H0Z" fill="#6cb94b"/></svg>`;
+const game={line:true,more:'More trains',total:3,title:'Train Track',host:'bear',pickSay:'Where will the train go?',scene,
+ colors:{bg:'#3fa95c',ray:'#58bb72',soft:'#98d56c',hill:'#98d56c',deep:'#1c7a3c',sign:['#ff5476','#ffbf24']},
+ picks:Object.entries(PLACE).map(([id,p])=>({id,label:p.label,k:p.k,k2:p.k2,art:front(id),levels:4,total:3})),
+ play(v,l){place=v;level=l;look=PLACE[v];game.host=look.driver;friends=K.shuffle(['bear','dino','fox','bunny'].filter(k=>k!==look.driver));tiles=[];round()},
+ round,fit(){if(state&&V&&measure().key!==V.key)draw()},leave(){stop();state='';K.hush()}};
+K.init(game);
+}
+</script>
+</body>
+</html>

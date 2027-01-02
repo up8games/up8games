@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match It</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* The cards get the whole screen, the round buttons of the kit lie in the corners */
+#grid{position:absolute;inset:0;display:grid;place-content:center;gap:var(--g);touch-action:none;transition:transform .4s}
+.mem{position:relative;width:var(--w);height:var(--h);touch-action:none;border-radius:calc(var(--w)*.13)}
+.mem:focus-visible{outline-offset:calc(var(--w)*.06)}
+.face{position:absolute;inset:0;border:calc(var(--w)*.055) solid #fff;border-radius:calc(var(--w)*.13);background-clip:padding-box;box-shadow:0 max(3px,calc(var(--w)*.045)) 0 var(--edge);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .3s cubic-bezier(.4,.1,.3,1);will-change:transform}
+.front{background-color:#eaf3ff;display:grid;place-items:center;transform:perspective(calc(var(--w)*5)) rotateY(-180deg)}
+.front svg{width:90%;max-height:94%}
+.back{background:var(--medal) center/62% auto no-repeat,var(--tile) center/25% auto;background-clip:padding-box;transform:perspective(calc(var(--w)*5)) rotateY(0deg)}
+.up .front{transform:perspective(calc(var(--w)*5)) rotateY(0deg)}.up .back{transform:perspective(calc(var(--w)*5)) rotateY(180deg)}
+/* The green ring means one thing: look here. Only at the very end all cards get a green edge */
+.mem::after{content:"";position:absolute;inset:calc(var(--w)*-.035);border:calc(var(--w)*.06) solid #0f9255;border-radius:calc(var(--w)*.165);opacity:0;transition:opacity .25s;pointer-events:none}
+.all .mem.ok::after,.mem.help::after{opacity:1}.mem.ok::after{inset:calc(var(--w)*-.018);border-width:calc(var(--w)*.043);border-color:#35b866;border-radius:calc(var(--w)*.148)}
+.deal{animation:deal .45s cubic-bezier(.2,.75,.3,1) backwards;animation-delay:calc(var(--i)*38ms)}
+@keyframes deal{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.hop1{animation:jump .5s ease-out}
+@keyframes jump{32%{transform:translateY(-13%) scale(1.05)}66%{transform:none}82%{transform:translateY(-3.5%)}}
+.nudge{animation:nudge .24s}
+@keyframes nudge{45%{transform:scale(1.05)}}
+@media(hover:hover){.mem:not(.up):hover{transform:translateY(-3%)}}
+#ask svg{overflow:visible}
+/* The cards lie on the cloth of the picnic table */
+#game{--c:calc(var(--u)*5.2);background:repeating-linear-gradient(90deg,rgb(255 84 118/.08) 0 var(--c),transparent 0 calc(var(--c)*2)) calc(50% + var(--c)/2) 0,repeating-linear-gradient(rgb(255 84 118/.08) 0 var(--c),transparent 0 calc(var(--c)*2)),#fff4f5}
+/* The cards use the whole screen at every size; the round buttons lie on top, in the corners */
+#game{grid-template-rows:auto minmax(0,1fr)!important;overflow:clip}
+footer{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom:calc(var(--u)*2);height:auto!important;align-items:end;pointer-events:none}footer button{pointer-events:auto}
+.upright{display:none}
+@media(max-aspect-ratio:12/10){#game>.bar [data-sound=sound]{margin-left:auto}.upright{display:inline}}
+@media(prefers-reduced-motion:no-preference){.pick:nth-child(2n) .thing svg .fan{animation-delay:-2s}}
+</style>
+</head>
+<body class="over">
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,tone,INK}=Art,{b,o,Q,box,s:sh,wheel,water,sun,cloud}=Pics,Y='#ffd23c',YD='#f2a50f';
+// ---------- More things that go, 100 x 100, in the style of Pics
+const OWN={};
+OWN.plane=b('M50 40L38 17Q37 13 41 13H49Q52 13 54 16L72 40Z','#2c64c6')+b('M12 48L4 21Q3 16 8 16H16Q19 16 21 19L38 42Z','#3f7fe8','#2c64c6')+P('M5.500 25L4 20Q4 16 8 16H16Q19 16 21 19L24 23Z',Y)+b('M7 45C14 37 30 35 44 35H70C86 35 98 43 98 51C98 60 86 66 70 66H36C20 66 9 58 7 45Z','#fff','#cfd8ec',-2,-5)+P('M74 40H80C88 41 93 45 95 49H78Q74 49 74 45Z','#6cc3f5')+[38,49,60].map(x=>E(x,46,3.900,4.300,'#6cc3f5')).join('')+L('M14 56H92','#ff5476',3.600)+b('M44 53H70L45 87Q43 90 39 90H31Q27 90 28.500 86Z','#3f7fe8','#2c64c6')+b('M11 52H27L17 65Q15 67 12 67H8Q4 67 5.500 63Z','#3f7fe8','#2c64c6');
+OWN.heli=L('M12 13H96','#8fa0bd',5)+L('M54 27V12','#5b6580',6)+E(54,13,6,4.500,'#5b6580')+L('M42 74L38 87M70 74L74 87','#7889a8',4.500)+L('M26 88H82Q90 88 92 81','#5b6580',5.500)+b('M34 42L7 36Q2 35 2 40V46Q2 50 6 51L32 62Z','#ff5476','#d23558')+b('M2 24Q2 20 6 20H10Q13 20 14 23L18 42L4 42Z',Y,YD)+b('M24 52C24 35 39 26 55 26C78 26 92 40 92 57C92 69 82 76 68 76H46C32 76 24 67 24 52Z','#ff5476','#d23558')+P('M60 32C76 32 86 43 87 56H64Q60 56 60 52Z','#dff3ff')+P('M60 32C64 32 68 33 71.500 34.500L62 56Q60 55 60 52Z','#fff')+R(36,40,17,17,5,'#dff3ff')+R(25,61,66,5,0,'#fff','opacity=".92"')+sh('M33 44Q36 36 43 32',3.500);
+OWN.rocket=T(50,50,1,P('M-11 34H11C12 42 5 46 0 53C-5 46-12 42-11 34Z','#ff9a2b')+P('M-6 34H6C6 39 3 42 0 46C-3 42-6 39-6 34Z','#ffe98a')+b('M-20 4C-33 10-37 22-35 37L-17 28Z','#ff5476','#d23558')+b('M20 4C33 10 37 22 35 37L17 28Z','#ff5476','#d23558')+b('M0-50C16-37 23-18 23 0C23 12 21 22 17 30H-17C-21 22-23 12-23 0C-23-18-16-37 0-50Z','#fff','#cfd8ec',-4,-2)+P('M0-50C8-43.500 14-35 17.500-25.500Q0-18-17.500-25.500C-14-35-8-43.500 0-50Z','#ff5476')+P('M4-46.500C10-40.500 14.500-33.500 17.500-25.500Q12-23 6-22Q9-34 4-46.500Z','#d23558')+E(0,-3,12.500,12.500,'#3c456e')+E(0,-3,9,9,'#6cc3f5')+L('M-5-5Q-4-9 0-9.500','#fff',2.600)+R(-17,27,34,7,3,'#3c456e')+P('M-3.500 12H3.500V34Q0 40-3.500 34Z','#ff5476'),16);
+OWN.balloon=L('M37 74L42 86M63 74L58 86','#a9662a',3)+b('M50 3C75 3 90 20 90 40C90 58 71 68 62 77H38C29 68 10 58 10 40C10 20 25 3 50 3Z','#ff5476','#d23558',-4,-3)+P('M50 3C60 3 68 20 68 40C68 58 60 68 56 77H44C40 68 32 58 32 40C32 20 40 3 50 3Z',Y)+P('M50 3C60 3 68 20 68 40C68 58 60 68 56 77H50C56 62 60 52 60 38C60 24 56 10 50 3Z',YD)+R(37,75,26,5,2.500,'#a9662a')+box(40,84,20,14,4,'#d98f52','#b8733a')+R(38,83,24,5,2.500,'#f0b57c')+sh('M19 38Q20 22 32 14',4.500);
+OWN.train=E(20,11,7,6,'#cdd6ea')+E(33,7,5.500,4.500,'#cdd6ea')+b('M10 21H30L27 30V42H13V30Z','#3c456e','#2b3156')+b('M8 74V50Q8 38 20 38H60V74Z','#4a5690','#38427a',-2,-4)+R(24,38,6,36,0,Y)+R(42,38,6,36,0,Y)+b('M34 38V33Q34 28 39 28H43Q48 28 48 33V38Z',Y,YD)+b(Q(56,20,36,56,5),'#ef3b47','#c41f33')+R(50,13,47,9,4.500,'#3c456e')+R(63,29,22,20,4,'#dff3ff')+P('M67 29H75L67 49Q63 49 63 45V33Q63 29 67 29Z','#fff')+E(9,55,4,7,Y)+R(4,72,90,7,3,'#ef3b47')+P('M10 79H0L8 92H18Z','#8a94bd')+wheel(28,84,10)+wheel(50,84,10)+wheel(78,80,14.500)+L('M28 84H50L78 82','#c9d2e4',3.400);
+OWN.digger=b('M6 52Q6 46 12 46H58V74H6Z','#ffa62b','#e07f0c')+b(Q(28,18,32,42,6),'#ffa62b','#e07f0c')+R(34,24,20,19,3.500,'#dff3ff')+P('M37 24H45L37 43Q34 43 34 40V27Q34 24 37 24Z','#fff')+L('M60 56L74 22L92 42','#c96c06',11)+L('M59 55L73 21L91 41','#ffa62b',8.500)+E(73,21.500,3.400,3.400,'#3c456e')+E(91,42,3.400,3.400,'#3c456e')+b('M82 44L98 46V58Q96 69 82 68L76 60Q84 58 82 44Z','#8a94bd','#67719b')+R(8,54,16,5,2.500,'#fff','opacity=".8"')+b(Q(4,70,62,23,11.500),'#3c456e','#2b3156')+[16,35,54].map(x=>E(x,81.500,6.500,6.500,'#8a94bd')+E(x,81.500,2.600,2.600,'#3c456e')).join('');
+OWN.sub=L('M56 24V11Q56 7 60 7H68','#7889a8',5.500)+E(69,7,3.200,4.500,'#3c456e')+b(Q(38,22,30,24,8),Y,YD)+P('M4 42Q12 48 12 57T4 74Q-1 73 0 67Q4 58 0 49Q-1 43 4 42Z','#ef3b47')+b('M8 58C8 43 28 36 50 36S96 42 96 58S72 84 50 84 8 74 8 58Z',Y,YD,-3,-6)+[32,54,76].map(x=>E(x,57,10,10,'#ef8a1c')+E(x,57,7,7,'#6cc3f5')+L(`M${x-4} ${56}Q${x-3.500} ${52.500} ${x} ${52}`,'#fff',2.200)).join('')+R(36,76,30,8,4,'#ef8a1c')+[[86,24,5],[94,13,3.500],[82,10,2.500]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#8fd0f0" stroke-width="1.800"/>`).join('');
+OWN.sail=L('M50 70V8','#a9662a',5)+b('M54 12C74 22 86 40 88 62H54Z','#ff8fb5','#ea6a97')+b('M46 18V62H14C18 44 30 28 46 18Z',Y,YD)+P('M50 6L66 11L50 17Z','#ef3b47')+b('M6 68H94Q90 84 78 90H24Q10 84 6 68Z','#b5733c','#8f5526')+R(6,67,88,6,3,'#e5a566')+water(86);
+OWN.scooter=L('M74 82L61 18','#8fa0bd',6.500)+L('M42 24L78 14','#3c456e',7.500)+L('M42 24L48 22.400M72 15.700L78 14','#ff5476',8.500)+L('M17 78Q10 72 12 63','#158f86',6)+L('M20 77H50Q62 77 67 66L70 57','#158f86',11)+L('M20 75.500H50Q60 75.500 65 65L68 56','#1fb8a8',8)+R(26,70.500,22,4,2,'#fff','opacity=".55"')+wheel(18,86,10.500)+wheel(75,86,10.500);
+OWN.racer=b('M4 40Q4 36 8 36H20Q23 36 23 39V43H14V58H8V43Q4 43 4 40Z','#3c456e','#2b3156')+o(51,35,12,'#ff5476','#d23558')+P('M52 29H62.500Q64 35 62.500 39H54Q51 39 51 35Z','#cdefff')+b('M6 68V60Q6 53 14 52L34 50L40 44Q42 42 45 42H58Q61 42 64 44L74 51C86 52 96 57 98 66V72Q98 75 94 75H10Q6 75 6 71Z','#9a5cf5','#7436cf')+P('M70 50L74 51C86 52 96 57 98 66L74 62Z',Y)+E(48,60,9.500,9.500,'#fff')+`<path d="M48 54.500A3 2.700 0 1 1 48 59.900A3.600 3.200 0 1 1 48 66.200A3.600 3.200 0 1 1 48 59.900A3 2.700 0 1 1 48 54.500Z" fill="none" stroke="#2b1a5a" stroke-width="2.600"/>`+wheel(23,75,13)+wheel(78,75,13)+sh('M28 56H34',3);
+const draw=k=>OWN[k]||Pics.D[k],pic=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${draw(k)}</svg>`,at=(k,x,y,z,r=0)=>T(x,y,z/100,T(-50,-50,1,draw(k)),r);
+// ---------- The decks. Pictures in one group look a little alike (an orange cat and a lion, two kinds of fish), so a game never has two of the same group
+const DECK={
+ animals:['🐱 🦁 🦊','🐭 🐺','🐶 🐻 🐵 🦉','🦒','🐷','🐸 🦖','🐛 🦀 🐉','🐰 🦄','🐔 🦆 🐦','🐳 🐟 🦈','🐝','🦇','🦘'],
+ food:['🍎 🍓 🍒 🍅 🍊 🍑 🥭 🍋 🧃','🍌','🍍 🌽','🧀','🍇 🍆 🫐','🥦 🍐 🥒 🫛','🍉 🥝','🥕','🍕','🍔 🥪','🍟 🍿','🍩 🍭','🧁 🎂 🍰','🍦','🍪 🍫','🍝 🍚','🥚 🥛'],
+ cars:['🚗 🚕','🚌 🚒 🚐','🚜','🚢 sail','🚲 scooter','plane','heli','rocket','balloon','train','digger','sub','racer'],
+ mix:['🐸 🦖 🌵','🐷 🦄','🦊 🦁 🐱','🐝','🦆 🐦','🐳 ☂️','🍕','🍎 🍓 🍄','🍉','🍦','🧁','🚗 👟','rocket','⚽','🎈 balloon','🧸 🐻','🎁 🎒','🌈','⭐ 🔔','🍌 🌙','🏰','🤖','🎩','🥁','🎨','🍇'],
+};
+for(const k in DECK)DECK[k]=DECK[k].map(g=>g.split(' '));
+const PAIRS=[3,4,6,8,10],groups={},one={};
+for(const k in DECK){groups[k]=K.bag(DECK[k],k);one[k]=DECK[k].map((g,i)=>K.bag(g,k+i))}
+const take=(d,n)=>{const got=new Set();while(got.size<n)got.add(groups[d]());return[...got].map(g=>one[d][DECK[d].indexOf(g)]())};
+
+// ---------- The back of the cards: a soft lattice with a star in the middle, in the colour of the deck
+const url=(x,z)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}">${x}</svg>`)}")`;
+const STAR='M0-46C5-46 8-42 11-36L17-22 33-20C45-18 47-8 39-1L27 11 30 28C32 40 22 45 12 39L0 32-12 39C-22 45-32 40-30 28L-27 11-39-1C-47-8-45-18-33-20L-17-22-11-36C-8-42-5-46 0-46Z',STARL='M0-46C5-46 8-42 11-36L17-22 33-20C45-18 47-8 39-1L30 8C18 26 0 34-24 37C-29 36-31 33-30 28L-27 11-39-1C-47-8-45-18-33-20L-17-22-11-36C-8-42-5-46 0-46Z';
+const star=(x,y,z)=>T(x,y,z,P(STAR,YD)+P(STARL,Y)+L('M-26-9L-13-11','#fff',6,'opacity=".75"'));
+const SPARK='M30 12C33 24 36 27 48 30C36 33 33 36 30 48C27 36 24 33 12 30C24 27 27 24 30 12Z';
+const lattice=c=>R(0,0,60,60,0,c)+P('M30 0L60 30L30 60L0 30Z',tone(c,1.120))+P(SPARK,tone(c,1.340))+[[0,0],[60,0],[0,60],[60,60]].map(([x,y])=>E(x,y,6,6,tone(c,1.340))).join('');
+const medal=d=>E(60,63,54,54,d)+E(60,60,54,54,'#fff')+E(60,60,46,46,d)+star(60,61,.72);
+const COL={animals:['#ff9433','#c9600a'],food:['#f0528d','#bb2a63'],cars:['#3494ec','#1a66b4'],mix:['#7c5cf0','#5636c2']};
+
+// ---------- Playing
+let deck='animals',lv=1,n=3,cards=[],els=[],open=[],phase='',misses=0,found=0,live=0,idle=0,told=false,born=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+// A timer that stops by itself when the part is over
+const later=(f,ms)=>{const me=live;return setTimeout(()=>{if(me===live)f()},ms)};
+const again=(el,c)=>{el.classList.remove('deal','hop1','nudge');void el.offsetWidth;el.classList.add(c)};
+const PAIR=`<svg viewBox="0 0 150 100" aria-hidden="true" style="width:1.55em;height:auto">${[[48,-7],[102,7]].map(([x,r])=>T(x,50,1,R(-33,-40,66,86,13,'#c3cbe0')+R(-33,-44,66,86,13,'#fff')+star(0,-1,.58),r)).join('')}</svg>`;
+
+function round(same){
+  live++;clearTimeout(idle);K.clear();
+  if(!same||!cards.length)cards=take(deck,n);
+  const mix=K.shuffle([...cards.slice(0,n),...cards.slice(0,n)]);cards=mix.filter((k,i)=>mix.indexOf(k)===i);
+  open=[];misses=found=0;told=false;phase='look';born=performance.now();
+  $('stage').innerHTML=`<div id="grid">${mix.map((k,i)=>`<button class="mem up deal" data-i="${i}" data-k="${k}" aria-label="Card ${i+1}" style="--i:${i}"><span class="face back"></span><span class="face front">${pic(k)}</span></button>`).join('')}</div>`;
+  els=[...$('grid').children];for(const [k,v] of Object.entries({tile:url(lattice(COL[deck][0]),60),medal:url(medal(COL[deck][1]),120)}))$('grid').style.setProperty('--'+k,v);
+  fit();S.deal(mix.length);
+  K.ask(K.em('👀'),'Look!','Look at the cards.');
+  later(hide,mix.length*38+450+(n>6?4000:3200));
+}
+// As big as fits: full rows only, and the corner with the round button stays free
+function fit(){
+  const g=$('grid');if(!g)return;
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,b=$('again').getBoundingClientRect(),side=b.height+12,m=els.length;
+  let best={w:0};
+  for(const [aw,ah] of [[W-side*2,H],[W,H-side]])for(let c=2;c<=m;c++){
+    if(m%c||m/c<2)continue;const r=m/c,gap=Math.max(7,Math.min(aw,ah)*.022),cw=(aw-gap*(c-1))/c,ch=(ah-gap*(r-1)-8)/r,w=Math.min(cw,ch),h=Math.min(ch,w*1.220);
+    if(w>best.w*1.030)best={w,h,c,gap,low:aw===W}}
+  const {h,c,gap}=best,w=best.w|0,r=m/c,tall=r*h+(r-1)*gap,low=best.low?Math.max(0,side*2-(H-tall)):0;
+  g.style.cssText+=`;--w:${w}px;--h:${h|0}px;--g:${gap}px;grid-template-columns:repeat(${c},${w}px);bottom:${low}px`;g.dataset.c=c;
+  // Where each card comes from when it is dealt: the middle, just below the screen
+  els.forEach((e,i)=>{const x=(i%c-(c-1)/2)*(w+gap),y=((i/c|0)-(r-1)/2)*(h+gap);e.style.setProperty('--dx',-x+'px');e.style.setProperty('--dy',H*.75-y+'px');e.style.setProperty('--r',(i%2?9:-9)+'deg')});
+  // At the end the cards step back a little when the Next button needs their corner
+  g.style.transform='';if(phase==='end'&&$('next').classList.contains('show')){
+    const a=$('stage').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),nx=f.right-$('next').offsetWidth,ny=f.bottom-$('next').offsetHeight,
+      wid=c*w+(c-1)*gap,mid=a.x+a.width/2,y0=a.y+(H-low-tall)/2,edge=w*.05+10;
+    if(mid+wid/2>nx-edge&&y0+tall>ny-edge){const s=Math.max((ny-edge-y0)/tall,(nx-edge-mid)*2/wid);g.style.transform=`translateY(${(s-1)*tall/2}px) scale(${s})`}}
+}
+const turn=(i,up)=>els[i].classList.toggle('up',up);
+// After the look all cards turn over in a quick wave, from the top left to the bottom right
+function hide(){
+  if(phase!=='look')return;phase='wave';const c=+$('grid').dataset.c;
+  els.forEach((e,i)=>{e.classList.remove('deal');later(()=>{if(phase==='wave'){turn(i,false);S.flip(.5,i%c+(i/c|0))}},(i%c+(i/c|0))*55)});
+  later(()=>{if(phase==='wave')play()},(c+els.length/c)*55+250);
+  K.ask(PAIR,'Two the same','Find two the same.');
+}
+function play(){phase='play';rest()}
+function tap(i){
+  const el=els[i];if(!el)return;
+  if(phase==='end'||el.classList.contains('ok')){again(el,'nudge');return K.fx('tick',i)}
+  // A tap while the cards still lie open: all the others turn over at once, and this one is the first card
+  if(phase==='look'||phase==='wave'){
+    if(phase==='look'&&performance.now()-born<700){again(el,'nudge');return K.fx('tick',i)} // the second half of a double tap on the start page
+    const was=phase;els.forEach((e,k)=>{e.classList.remove('deal');if(k!==i)turn(k,false)});
+    if(was==='look')K.ask(PAIR,'Two the same','Find two the same.');
+    phase='play';turn(i,true);open=[i];S.flip(1,0);return rest()}
+  // Two cards that are not the same lie open: they go back at once
+  if(open.length===2){const keep=open.includes(i);open.forEach(k=>{if(k!==i)turn(k,false)});open=keep?[i]:[];if(keep){again(el,'nudge');K.fx('tick',i);help();return rest()}}
+  if(open[0]===i){again(el,'nudge');K.fx('tick',i);return rest()}
+  turn(i,true);S.flip(1,0);open.push(i);
+  if(open.length===1){help();return rest()}
+  const [a,z]=open;unring();
+  if(el.dataset.k===els[a].dataset.k){
+    open=[];misses=0;found++;const nth=found;
+    els[a].classList.add('sure');el.classList.add('sure');
+    later(()=>{for(const e of [els[a],el]){e.classList.add('ok');again(e,'hop1')}S.pair(nth)},calm.matches?0:290);
+    if(found===n){phase='end';clearTimeout(idle);later(finale,1150)}else rest();
+  }else{
+    misses++;const pair=open;later(()=>{if(open===pair){pair.forEach(k=>turn(k,false));S.flip(.45,0);open=[]}},2200);rest()}
+}
+// Nobody gets stuck: after three misses in a row the twin of the open card gets a green ring. Also after a while without a tap
+const unring=()=>els.forEach(e=>e.classList.remove('help')),twin=i=>els.findIndex((e,k)=>k!==i&&e.dataset.k===els[i].dataset.k);
+function ring(list){unring();list.forEach(i=>els[i].classList.add('help'));if(!told){told=true;K.ask(PAIR,'Two the same','Look for the green ring.')}}
+function help(){if(misses>2&&open.length===1)ring([twin(open[0])])}
+function rest(){clearTimeout(idle);idle=later(()=>{
+  if(phase!=='play')return;if(open.length===1)return ring([twin(open[0])]);
+  const i=els.findIndex(e=>!e.classList.contains('sure'));if(i>=0&&!open.length)ring([i,twin(i)])},open.length===1?9000:14000)}
+// The end: every card hops once, one after the other, and together they play a little tune
+function finale(){
+  const t='You found them all!',gap=els.length>12?75:115;
+  $('grid').classList.add('all');K.ask(K.pic('pal'),'All found!',`${K.cheer()} ${t}`);
+  els.forEach((e,i)=>later(()=>{again(e,'hop1');S.step(i,els.length)},i*gap));
+  later(()=>{K.won();fit()},els.length*gap+450);
+}
+// ---------- Sounds of the cards: a soft flick, and a chord that gets higher with every pair
+const hz=m=>440*2**((m-69)/12),SCALE=[0,2,4,7,9,12,14,16,19,21];
+const S={
+  tone(m,t,vol,len){const x=K.out();if(!x)return;const {ac,to}=x,w=ac.currentTime+.01+t;for(const [k,v] of [[1,1],[3,.12]]){const g=ac.createGain(),q=ac.createOscillator();q.type='sine';q.frequency.value=hz(m)*k;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(vol*v,w+.012);g.gain.exponentialRampToValueAtTime(.0005,w+len/k**.5);q.connect(g).connect(to);q.start(w);q.stop(w+len)}},
+  flip(v=1,i=0){const x=K.out();if(!x)return;const {ac,to}=x,w=ac.currentTime+.005,len=.085,buf=S.noise||=(()=>{const a=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate),d=a.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;return a})(),src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    src.buffer=buf;f.type='bandpass';f.Q.value=1.100;f.frequency.setValueAtTime(1300,w);f.frequency.exponentialRampToValueAtTime(3400,w+len);g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.13*v,w+.02);g.gain.exponentialRampToValueAtTime(.0005,w+len);src.connect(f).connect(g).connect(to);src.start(w);src.stop(w+len+.02);S.tone(67+SCALE[i%6],.02,.05*v,.16)},
+  deal(m){for(let i=0;i<m;i++)later(()=>S.flip(.4,i%6),i*38+120)},
+  pair(k){const r=60+SCALE[(k-1)%7];[0,4,7,12].forEach((d,i)=>S.tone(r+d,i*.045,.11,.75))},
+  step(i,m){S.tone(60+SCALE[Math.round(i*9/Math.max(1,m-1))],0,.13,.5)}};
+
+// ---------- The start page: a picnic table in the park, with four boxes of cards
+const card=(x,y,z,r,k,d=0)=>T(x,y,z,R(-50,-60,100,126,15,'#c9d2e8')+R(-50,-65,100,126,15,'#fff')+(k.startsWith('#')?`<g>${R(-43,-58,86,112,10,k)}${[[-43,-58],[0,-58],[-43,-15],[0,-15],[-21.500,-36.500],[-21.500,6.500]].map(([x,y])=>P(`M${x+21.500} ${y}L${x+43} ${y+21.500}L${x+21.500} ${y+43}L${x} ${y+21.500}Z`,tone(k,1.140))).join('')}</g>`:R(-43,-58,86,112,10,'#eaf3ff')+at(k,d,-2,80-Math.abs(d))),r);
+const deckArt=(d,a,m,z)=>{const [c,k]=COL[d];return `<svg viewBox="-150 -132 300 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${card(-83,-26,.96,-18,a,-9)}${card(83,-26,.96,18,z,9)}${card(0,-40,1.140,0,m)}${b(Q(-112,46,224,92,20),c,k,-5,-6)}${[-86,-50,50,86].map(x=>P(`M${x} 74L${x+17} 91L${x} 108L${x-17} 91Z`,tone(c,1.160))).join('')}${R(-120,38,240,22,11,tone(c,1.320))}${E(0,90,28,28,k)}${E(0,88,28,28,'#fff')}${E(0,88,23,23,k)}${star(0,88.500,.36)}</svg>`};
+const tree=(x,y,z,c='#58c553',k='#379238',c2='#45b04a',k2='#2f8a38')=>T(x,y,z,b('M-10-20H10L14 70H-14Z','#b8733a','#935626')+o(-34,-44,36,c2,k2)+o(36,-48,38,c2,k2)+o(0,-82,50,c,k)+sh('M-30-98Q-24-114-8-120',6,.4));
+const bush=(x,y,z)=>T(x,y,z,o(-30,0,26,'#4fb95a','#35934a')+o(30,2,28,'#4fb95a','#35934a')+o(0,-14,32,'#68cc5f','#459f45'));
+const flower=(x,y,c,z=1)=>T(x,y,z,L('M0 0V22','#3f9a32',4)+[0,72,144,216,288].map(a=>E(9*Math.sin(a*Math.PI/180),-9*Math.cos(a*Math.PI/180),7,7,c)).join('')+E(0,0,5.500,5.500,'#ffe08a'));
+const bunting=(x0,y0,x1,y1,sag,m)=>L(`M${x0} ${y0}Q${(x0+x1)/2} ${(y0+y1)/2+sag*2} ${x1} ${y1}`,'#fff',5)+Array.from({length:m},(_,i)=>{const t=(i+.5)/m,q=1-t,x=q*q*x0+2*q*t*(x0+x1)/2+t*t*x1,y=q*q*y0+2*q*t*((y0+y1)/2+sag*2)+t*t*y1;return P(`M${x-19} ${y-2}H${x+19}L${x} ${y+36}Z`,['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5])}).join('');
+// The games tent in the back
+const tent=(x,y,z)=>T(x,y,z,P('M-150 0V-96H150V0Z','#fff3e0')+P('M-150 0V-96H-60Q-78-40-70 0ZM150 0V-96H60Q78-40 70 0Z','#ff8296')+P('M-34 0V-50Q0-80 34-50V0Z','#8a3f5f')+[0,1,2,3,4,5,6].map(i=>P(`M0-196L${-168+i*48}-92H${-120+i*48}Z`,i%2?'#fff':'#ff5476')).join('')+[0,1,2,3,4,5,6].map(i=>P(`M${-168+i*48}-94H${-120+i*48}V-78A24 20 0 0 1 ${-168+i*48}-78Z`,i%2?'#eceffa':'#e23d61')).join('')+L('M0-194V-226','#a9662a',6)+P('M2-226L40-214L2-202Z',Y));
+const cloth=`<rect y="640" width="1440" height="170" fill="#fff"/><path d="${Array.from({length:17},(_,i)=>`M${i*90} 640h45v170h-45Z`).join('')}" fill="#ff5476" opacity=".42"/><path d="M0 640H1440V662H0ZM0 707H1440V752H0ZM0 797H1440V810H0Z" fill="#ff5476" opacity=".42"/>`;
+// A tablet or phone held upright has two rows of decks: the upper row stands on a second table
+const back=[470,720,970].map(x=>R(x-9,480,18,112,4,'#b8733a')).join('')+Array.from({length:16},(_,i)=>P(`M${i*90} 420h90v72a45 22 0 0 1 -90 0Z`,i%2?'#fff':'#ffa9b9')).join('')+P('M0 440H1440V462H0Z','#ff5476','opacity=".3"')+P('M0 408H1440V428H0Z','#fff')+P('M0 424H1440V431H0Z',INK,'opacity=".1"');
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="day" x2="0" y2="1"><stop offset="0" stop-color="#6ecbff"/><stop offset=".7" stop-color="#c9eeff"/></linearGradient></defs><rect width="1440" height="810" fill="url(#day)"/>${sun(150,170,1.500)}${cloud(360,210,1.500)}${cloud(1100,180,1.700)}${cloud(1380,330,1.100)}${cloud(40,380,1)}
+ <path d="M0 470Q200 380 460 440T980 420 1440 450V810H0Z" fill="#a9df8c"/><path d="M0 520Q320 460 720 506T1440 490V810H0Z" fill="#8fd273"/><g class="far">${tent(430,520,1.050)}</g>${bush(640,520,.8)}${bush(930,512,1)}${tree(110,520,1.300)}${tree(1010,500,.9)}${tree(1330,520,1.400)}<g class="far">${bunting(430,300,1326,356,56,15)}</g>
+ <path d="M0 600Q420 540 820 580T1440 566V810H0Z" fill="#74c057"/>${[[60,590,'#fff'],[250,576,'#ff8fc0'],[560,568,'#ffd23c'],[760,574,'#fff'],[900,578,'#ff8fc0'],[1160,566,'#ffd23c'],[1390,574,'#fff']].map(a=>flower(...a)).join('')}${cloth}<path d="M0 622H1440V646H0Z" fill="#fff"/><path d="M0 640H1440V648H0Z" fill="${INK}" opacity=".1"/>
+ <g class="upright">${bunting(190,160,1250,160,36,17)}${back}</g></svg>`;
+const PICKS=[['animals','Animals','#f0730a','#b75002','🐸','🦁','🐷'],['food','Food','#e0358a','#a51c61','🍉','🍕','🧁'],['cars','Things that go','#2f8fe8','#1a66b4','🚜','train','plane'],['mix','Mix','#7c5cf0','#5636c2','⚽','🦖','🌈']];
+K.init({line:true,more:'More cards',title:'Match It',host:'bunny',music:'fun',pickSay:'Pick your cards.',scene,
+ // No stars on the start page, but there is a next level at the end of a part
+ get plain(){return $('game').hidden},
+ colors:{bg:'#8f72f5',ray:'#9d83f7',soft:'#dff3ff',hill:'#c9ebb0',deep:'#5636c2',sign:['#ff5476','#ffbf24']},
+ picks:PICKS.map(([id,label,k,k2,a,m,z])=>({id,label,k,k2,art:deckArt(id,a,m,z),levels:5,total:1})),
+ play(d,l){deck=d;lv=l;n=PAIRS[l-1];cards=[];round()},
+ round,fit,leave(){live++;clearTimeout(idle)}});
+// A tap just next to a card counts for that card, and a tap on the empty cloth gives a soft tick
+$('stage').addEventListener('pointerdown',e=>{
+  if(e.button)return;e.preventDefault();let c=e.target.closest('.mem');
+  if(!c){let d=e.pointerType==='mouse'?9:22;for(const x of els){const r=x.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(q<d){d=q;c=x}}}
+  if(c)tap(+c.dataset.i);else K.fx('tick',2)});
+$('stage').addEventListener('click',e=>{const c=e.target.closest('.mem');if(c&&e.detail===0)tap(+c.dataset.i)}); // the keyboard
+$('stage').addEventListener('contextmenu',e=>e.preventDefault()); // a long press on a whiteboard is not a right click
+}
+</script>
+</body>
+</html>

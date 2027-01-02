@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Wash</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* The whole window is the car wash, and the round buttons lie on top of it */
+#game{background:none;grid-template-rows:auto minmax(0,1fr)!important}
+#game .bar{position:relative;z-index:6;pointer-events:none}#game .bar button{pointer-events:auto}
+#game footer{position:absolute;z-index:6;left:max(10px,calc(var(--u)*2.4));right:max(10px,calc(var(--u)*2.4));bottom:max(10px,calc(var(--u)*1));height:auto!important;display:flex!important;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#game footer button{pointer-events:auto}#choices{display:none}
+#game #next{width:max(86px,calc(var(--u)*12.5));height:max(66px,calc(var(--u)*10))}
+#picks .row{gap:calc(var(--u)*1)}#home{padding-inline:calc(var(--u)*1.5)}.thing svg{overflow:visible!important}
+@media(max-aspect-ratio:12/10){#picks .pick{height:auto}#picks .row{gap:calc(var(--u)*3.4) calc(var(--u)*2)}.thing svg{height:min(calc(var(--u)*34),calc(50vh - 130px))!important;max-height:none!important}#scene .up{transform:translateY(-150px)}
+ #picks{z-index:1}.pick:first-child::before{content:'';position:absolute;z-index:-1;left:-100vw;width:300vw;height:200vh;top:calc(min(var(--u)*34,50vh - 130px) - var(--u)*5);border-top:calc(var(--u)*2) solid #eef6f9;box-shadow:inset 0 calc(var(--u)*1.4) 0 #8fb5c4;background:radial-gradient(ellipse 34vw calc(var(--u)*3.4) at 41% calc(var(--u)*21),#c6e2ec 99%,#0000),radial-gradient(ellipse 26vw calc(var(--u)*2.8) at 61% calc(var(--u)*25),#c6e2ec 99%,#0000),#a9cbd8}}
+#world text,.thing text,#host text{text-anchor:middle;font-family:'Lilita One',sans-serif}
+#world{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#world.aim{cursor:none}#world>*{position:absolute}#room{inset:0;width:100%;height:100%}
+#ride{pointer-events:none}#ride>*,#lift>*{position:absolute;inset:0;width:100%;height:100%}#ride svg{overflow:visible}#lift{transform-origin:50% 93.5%}
+.glad{opacity:0}.laugh .glad{opacity:1}.laugh .eye{opacity:0}
+/* The canvases are 50 units wider than the car on every side, so the foam is never cut off */
+#ride canvas{inset:auto;left:-8.3333%;top:-10.8696%;width:116.6667%;height:121.7391%}
+#mud,#foam,#wet{transition:opacity .3s}.gone{opacity:0}
+/* Three jobs, always in the same order. The one that is on comes forward */
+.job{width:var(--k);height:var(--k);border-radius:26%;background:#fff;box-shadow:0 calc(var(--k)*.05) 0 #9cc3d2;transition:transform .3s cubic-bezier(.3,1.5,.5,1);touch-action:none}
+.job>svg{width:100%;height:100%;transition:opacity .3s}.job.wait{transform:scale(.8)}.job.done{transform:scale(.8)}.job.wait>svg{opacity:.5}.job>.ok,.job.wait>.ok,.job.now>.ok{opacity:0}
+.job.now{transform:scale(1);box-shadow:0 0 0 calc(var(--k)*.045) var(--edge2),0 calc(var(--k)*.09) 0 calc(var(--k)*.045) #2b1a5a33}
+.job .ok{position:absolute;right:-9%;top:-9%;width:42%;height:42%;opacity:0;transform:scale(.3);transition:transform .35s cubic-bezier(.3,1.7,.5,1),opacity .2s}.job.done>.ok{opacity:1;transform:none}
+.job:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+#mitt{left:0;top:0;width:calc(var(--s)*160px);height:calc(var(--s)*160px);margin:calc(var(--s)*-80px);pointer-events:none;will-change:transform;opacity:0;transition:opacity .18s;z-index:5}#mitt.on{opacity:1}
+#mitt>div{width:100%;height:100%}#mitt svg{width:100%;height:100%;overflow:visible}
+.roll{overflow:hidden;touch-action:none}.roll svg{position:absolute;left:0}
+.ringo{border:calc(var(--s)*7px) solid #0f9255;border-radius:50%;outline:calc(var(--s)*2.5px) solid #fff;box-sizing:border-box;pointer-events:none;opacity:0;transition:opacity .5s;z-index:3}.ringo.on{opacity:1}
+.fly{left:0;top:0;width:calc(var(--s)*40px);height:calc(var(--s)*40px);margin:calc(var(--s)*-20px);opacity:0;pointer-events:none;z-index:4}.fly svg{width:100%;height:100%}
+</style>
+</head>
+<body>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,W,tone,FUR}=Art,{b,o,Q,C,ey,sun,cloud,get:G}=Pics,INK='#2b1a5a',STILL=matchMedia('(prefers-reduced-motion:reduce)');
+
+// ---------- The four that need a wash. Each one is drawn on 600 x 460, the ground is at 430
+const TYRE='#3f4870',TYRE2='#2a3155',CHROME='#eef2fb',CHROME2='#bcc7de',GLASS='#cfeeff',INSIDE='#9fd0ee';
+const wheel=(x,y,r,hub='#ffca2c')=>o(x,y,r,TYRE,TYRE2)+E(x,y,r*.64,r*.64,CHROME2)+E(x-r*.03,y-r*.03,r*.59,r*.59,CHROME)
+  +`<g class="turn" style="transform-origin:${x}px ${y}px">${[0,72,144,216,288].map(a=>E(x,y-r*.37,r*.115,r*.115,'#8c99bf',`transform="rotate(${a} ${x} ${y})"`)).join('')}</g>`+E(x,y,r*.17,r*.17,hub)
+  +L(`M${x-r*.8} ${y-r*.2}A${r*.82} ${r*.82} 0 0 1 ${x-r*.28} ${y-r*.77}`,'#fff',r*.09,'opacity=".28"');
+const arch=(x,y,r,c)=>P(`M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}Z`,c);
+// Everybody can laugh with closed eyes
+const face=(x,y,d,r=66)=>`<g class="who" data-x="${x}" data-y="${y}" data-r="${r}">${d.replace(/<g class="eye">/g,m=>L('M-16 8Q0-17 16 8',INK,9.500,'class="glad"')+m)}</g>`;
+// A window with somebody behind it
+const pane=(id,d,who,x,y,z)=>`<clipPath id="${id}"><path d="${d}"/></clipPath>`+P(d,INSIDE)+`<g clip-path="url(#${id})">${who?face(x,y,T(x,y,z,Art.bust(who))):''}</g>`;
+const glass=(d,x,y,h)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="5" opacity=".55"/>`+L(`M${x} ${y+h}L${x+h*.5} ${y}`,'#fff',9,'opacity=".5"')+L(`M${x+17} ${y+h}L${x+17+h*.5} ${y}`,'#fff',4,'opacity=".5"');
+const star=(x,y,z,c='#ffca2c')=>T(x,y,z,`<path d="M0-20L6-7 20-5.500 9.500 4 13 18 0 10.500-13 18-9.500 4-20-5.500-6-7Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`);
+const lamp=(x,y,r)=>E(x,y,r*1.24,r*1.24,CHROME2)+E(x-1,y-2,r*1.18,r*1.18,CHROME)+o(x,y,r,'#fff3c4','#f6cf63')+E(x-r*.32,y-r*.36,r*.3,r*.22,'#fff');
+const WASH={
+  car:{label:'Car',who:'fox',k:'#2f8fe8',k2:'#1a66b4',draw(n){
+    const w1='M140 212L150 126Q154 104 178 104H262Q270 104 270 112V212Q270 222 260 222H149Q139 222 140 212Z',w2='M298 104H364Q390 104 397 128L419 210Q422 222 411 222H300Q290 222 290 212V112Q290 104 298 104Z';
+    return L('M160 84L138 34','#5b6580',6)+o(136,30,11,'#ff5476')
+     +b('M36 300Q36 240 92 231L112 227L126 122Q133 72 180 70H368Q414 72 428 116L456 226L508 236Q566 246 568 306V350Q568 382 536 382H66Q36 382 36 350Z','#2f9bff','#1f74cf',-7,-7)
+     +b('M121 158L126 122Q133 72 180 70H368Q414 72 428 116L440 158Z','#ffffff','#d3dbf0',-5,-5)+b(w1,GLASS)+b(w2,GLASS)
+     +pane(n+'a',w1,null)+`<g clip-path="url(#${n}a)">${T(206,176,1,G('🧸',0,0,98))}</g>`+pane(n+'b',w2,'fox',347,179,.45)+glass(w1,158,122,60)+glass(w2,306,122,56)
+     +R(40,300,528,17,0,'#fff')+R(40,317,528,5,0,'#1f74cf','opacity=".5"')+L('M280 232V300M280 326V356','#1f74cf',5)+R(218,250,42,12,6,CHROME2)+R(218,249,42,10,5,CHROME)
+     +b(Q(428,188,36,28,12),'#2f9bff','#1f74cf')+R(42,256,17,38,8,'#c9334f')+R(42,256,14,34,7,'#ff5476')+lamp(530,272,21)
+     +arch(156,383,76,'#1a5da8')+arch(446,383,76,'#1a5da8')+b(Q(14,338,76,30,15),CHROME,CHROME2)+b(Q(512,338,78,30,15),CHROME,CHROME2)+wheel(156,368,62)+wheel(446,368,62)
+     +L('M58 262Q66 250 92 246','#fff',7,'opacity=".7"')+L('M150 88Q158 80 176 80','#dfe6f7',6)}},
+  truck:{label:'Fire truck',who:'bear',k:'#e0283c',k2:'#a51228',shut:'M30 104L446 82V178H30Z',draw(n){
+    const w='M440 138H500Q516 138 522 153L547 220Q551 232 538 232H442Q430 232 430 220V148Q430 138 440 138Z';
+    const shut=x=>b(Q(x,196,108,96,12),CHROME,CHROME2)+L([0,1,2,3].map(i=>`M${x+12} ${214+i*18}H${x+96}`).join(''),'#c6d0e4',5)+R(x+40,278,28,8,4,'#8c99bf');
+    return L('M92 176V150M366 176V134','#8c99bf',12)+T(34,146,1,L(Array.from({length:11},(_,i)=>`M${18+i*37} 0V-32`).join(''),'#b4c0d8',8)+L('M0 0H408','#9fadc9',13)+L('M0-2H408','#e6ebf6',9)+L('M0-32H408','#9fadc9',13)+L('M0-34H408','#e6ebf6',9),-3)
+     +R(440,96,62,18,9,CHROME2)+b('M448 99V84Q448 62 471 62T494 84V99Z','#3f9bff','#2878d6')+L('M458 84Q459 74 466 72','#fff',5,'opacity=".7"')
+     +b(Q(18,168,400,214,22),'#ef3b47','#bd2434',-7,-7)+b('M398 130Q398 108 420 108H508Q532 108 541 130L576 222Q582 240 582 258V346Q582 382 548 382H398Z','#ef3b47','#bd2434',-7,-7)
+     +shut(44)+shut(166)+E(344,244,50,50,'#bd2434')+o(343,243,43,'#ffca2c','#e09a12')+[31,20].map(r=>`<circle cx="341" cy="241" r="${r}" fill="none" stroke="#d98f12" stroke-width="4"/>`).join('')+o(341,241,10,CHROME,CHROME2)
+     +b(w,GLASS)+pane(n+'a',w,'bear',483,192,.47)+glass(w,446,154,54)
+     +R(18,312,557,18,0,'#ffca2c')+R(18,330,557,6,0,'#fff')+L('M414 240V376','#bd2434',5)+E(470,284,27,27,'#fff')+W('8',470,299,42,'#e0283c')+R(518,262,34,11,5.5,CHROME)
+     +lamp(556,296,17)+arch(104,383,68,'#8f1626')+arch(226,383,68,'#8f1626')+arch(478,383,68,'#8f1626')+b(Q(526,344,70,28,13),CHROME,CHROME2)+b(Q(4,350,56,22,10),CHROME,CHROME2)
+     +wheel(104,374,55,'#ef3b47')+wheel(226,374,55,'#ef3b47')+wheel(478,374,55,'#ef3b47')+L('M36 190Q38 184 46 183H150','#fff',7,'opacity=".55"')+L('M412 128Q414 122 422 121H440','#fff',7,'opacity=".6"')}},
+  bus:{label:'Bus',who:'bunny',k:'#f08a00',k2:'#b86400',draw(n){
+    const ws=[44,160,276].map(x=>Q(x,126,100,116,20)),w='M410 126H494Q518 126 524 150L541 226Q544 242 530 242H408Q392 242 392 226V144Q392 126 410 126Z';
+    return b('M72 82H506Q556 84 568 138L586 240V346Q586 382 550 382H50Q14 382 14 346V140Q14 82 72 82Z','#ffc62e','#e69a10',-7,-7)+P('M72 82H506Q530 83 546 96H32Q46 82 72 82Z','#fff','opacity=".55"')
+     +ws.map((d,i)=>b(d,GLASS)+pane(n+'a'+i,d,['bear','dino','fox'][i],[94,210,326][i],[194,196,196][i],.42)+glass(d,[58,174,290][i],140,52)).join('')+b(w,GLASS)+pane(n+'b',w,'bunny',464,206,.405)+glass(w,408,142,50)
+     +R(14,262,566,18,0,'#ff7a3d')+R(14,284,568,8,0,'#fff')+star(262,334,1.2,'#fff')+L('M388 250V376','#e69a10',5)+R(404,310,34,11,5.5,CHROME)
+     +lamp(562,312,17)+R(18,300,15,36,7,'#ff5476')+arch(128,383,70,'#b56a08')+arch(466,383,70,'#b56a08')+b(Q(524,348,72,28,13),CHROME,CHROME2)+b(Q(4,348,66,28,13),CHROME,CHROME2)
+     +wheel(128,372,58,'#ff7a3d')+wheel(466,372,58,'#ff7a3d')+L('M34 128Q38 104 66 102','#fff',8,'opacity=".8"')}},
+  dino:{label:'Dino',who:'dino',k:'#2c9a47',k2:'#1a6b2e',draw(n){
+    const f=FUR.dino,spike=(x,y,z,r)=>T(x,y,z,b('M-26 10C-22-20-11-38-3-44Q0-46 3-44C11-38 22-20 26 10Z','#ffb92e','#f09a17'),r);
+    return `<g class="tail">${spike(43,240,.56,-16)}${spike(70,262,.5,54)}${spike(97,294,.62,36)}${b('M250 408C150 424 50 380 28 262C24 232 50 226 62 250C92 318 160 334 236 300Z',f.c,f.s,-6,-7)}${E(112,352,11,9,f.s)}${E(150,376,9,7,f.s)}</g>`
+     +b('M190 404Q186 372 226 372T266 404V414Q266 430 250 430H188Q170 430 172 416Q174 406 190 404Z',f.c,f.s)+b('M414 404Q418 372 378 372T338 404V414Q338 430 354 430H416Q434 430 432 416Q430 406 414 404Z',f.c,f.s)
+     +b('M214 196C162 250 146 330 176 386Q188 410 226 412H380Q416 410 428 386C458 330 442 250 390 196Z',f.c,f.s,-8,-7)
+     +b('M244 232C216 282 210 342 236 388Q244 400 302 400T368 388C394 342 388 282 360 232Z',f.l,'#bfe38c',-5,-5)+L('M232 300Q302 322 372 300M228 336Q302 358 376 336M236 370Q302 390 368 370','#bfe38c',6)
+     +[[184,420],[204,424],[224,424]].map(([x,y])=>E(x,y,8,6,'#fff6e0')).join('')+[[420,420],[400,424],[380,424]].map(([x,y])=>E(x,y,8,6,'#fff6e0')).join('')
+     +`<g class="armL">${L('M196 262Q150 268 140 306',f.s,46)+L('M194 256Q150 262 138 300',f.c,38)}</g><g class="armR" style="transform-origin:408px 262px">${L('M408 262Q456 254 470 206',f.s,46)+L('M406 256Q452 248 466 202',f.c,38)}</g>`
+     +E(182,338,12,10,f.s)+E(424,330,12,10,f.s)+E(416,360,8,7,f.s)
+     +face(302,214,T(302,146,1.03,Art.ears('dino')+Art.head('dino')),150)}}};
+
+// Only the shape of a vehicle is needed for the mud, so it is made into a picture once. For mud and foam the openings in the ladder are closed
+const alone=d=>{let need='';for(const [,id] of d.matchAll(/url\(#([^)]+)\)/g))if(!d.includes(`id="${id}"`)&&!need.includes(`id="${id}"`))need+=document.getElementById(id)?.outerHTML||'';return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460"><defs>${need}</defs>${d}</svg>`};
+const pic=d=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(alone(d))}),shapes={};
+const shape=id=>shapes[id]||=(async()=>{const d=WASH[id].draw('i'+id),a=await pic(d),c=WASH[id].shut;return[a,c&&a?await pic(d+P(c,'#fff')):a]})();
+
+// ---------- Mud: splashes with bumps and a few drips, on the start page and on the canvas
+const MUD=['#6b4527','#8f6039','#ab7c50'],n1=v=>+v.toFixed(1);
+const dot=(x,y,r,q=r)=>`M${n1(x-r)} ${n1(y)}a${n1(r)} ${n1(q)} 0 1 1 ${n1(2*r)} 0a${n1(r)} ${n1(q)} 0 1 1 ${n1(-2*r)} 0Z`,drip=(x,y,w,h)=>`M${n1(x-w)} ${n1(y)}H${n1(x+w)}V${n1(y+h)}A${n1(w)} ${n1(w)} 0 0 1 ${n1(x-w)} ${n1(y+h)}Z`;
+function blob(x,y,r,rnd=Math.random){
+  if(r<16)return dot(x,y,r,r*(.8+rnd()*.3));const n=7+(rnd()*3|0),a0=rnd()*6;let d=dot(x,y,r*.84,r*.76);
+  for(let i=0;i<n;i++){const a=a0+(i+rnd()*.5)/n*6.283,q=r*(.2+rnd()*.2),f=r*(.66+rnd()*.16);d+=dot(x+Math.cos(a)*f,y+Math.sin(a)*f*.92,q)}
+  for(const k of [-.42,.08,.46])if(rnd()<.72)d+=drip(x+r*(k+rnd()*.12),y+r*.3,r*(.1+rnd()*.05),r*(.52+rnd()*.5));
+  for(let i=0;i<3;i++){const a=rnd()*6.283,f=r*(1.16+rnd()*.24);d+=dot(x+Math.cos(a)*f,y+Math.sin(a)*f,r*(.06+rnd()*.07))}return d;
+}
+const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const mudArt=(list,s)=>{const rnd=seeded(s*7919);return list.map(([x,y,r])=>{const d=blob(x,y,r,rnd);return P(d,MUD[0],`transform="translate(${n1(r*.06)} ${n1(r*.1)})"`)+P(d,MUD[1])+L(`M${n1(x-r*.52)} ${n1(y-r*.12)}Q${n1(x-r*.46)} ${n1(y-r*.46)} ${n1(x-r*.1)} ${n1(y-r*.54)}`,MUD[2],n1(r*.13))}).join('')};
+
+// ---------- The three tools, 160 x 160 round the middle
+const suds=l=>l.map(([x,y,r])=>o(x,y,r,'#fff','#cfdff5')).join('');
+const TOOL=[
+  {label:'Sponge',say:'Rub with the sponge.',edge:'#ffbf24',svg:T(0,0,1,b(Q(-60,-38,120,70,24),'#ffd23c','#eba61b',-5,-6)+[[-36,-18,9,7],[-8,-22,6,5],[22,-16,10,8],[42,4,6,5],[-44,8,6,6],[-16,4,8,6],[10,10,6,5]].map(([x,y,a,c])=>E(x,y,a,c,'#eba61b')).join('')+L('M-46-16Q-44-28-32-30','#fff',5,'opacity=".7"')+suds([[-50,36,15],[-26,42,18],[4,40,16],[30,43,19],[54,34,13]]),-8)},
+  {label:'Water',say:'Now use the water.',edge:'#2f9bff',svg:L('M14-44Q34-66 64-70','#1f74cf',20)+L('M12-46Q32-68 62-72','#3f9bff',15)+b('M-52-12Q-50-50 0-50T52-12Z','#dfe6f4','#a9b8d6',-4,-4)+b(Q(-58,-16,116,15,7.500),'#8fa2c8','#6c80aa',-2,-3)+L('M-36-34Q-26-42-12-43','#fff',5,'opacity=".8"')+L('M-44 8V30M-22 8V44M0 8V34M22 8V44M44 8V30M-33 46V60M-11 54V70M11 50V66M33 48V60','#4db4f0',7)},
+  {label:'Towel',say:'Now dry it with the towel.',edge:'#ff6f9f',svg:b('M-62-22Q-58-44-32-40T12-42T58-34Q70-28 66-8L62 30Q58 46 34 40T-14 44T-56 36Q-70 28-66 10Z','#ff8fb5','#e5638f',-5,-5)+L('M-62 14Q-34 22-10 18T34 18T62 14','#fff',7)+L('M-63-2Q-34 6-10 2T34 2T64-2','#fff',4,'opacity=".8"')+L('M-22-36Q-16-20-24-6M26-36Q20-20 28-6','#e5638f',4)+L('M-48-24Q-44-32-32-31','#fff',5,'opacity=".7"')}];
+const TICK=`<svg class="ok" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#0f9255" stroke="#fff" stroke-width="4"/><path d="M12 21l6 6 11-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// ---------- The room
+function measure(){
+  const W=innerWidth,H=innerHeight,u=Math.min(W/100,H/56.25),top=document.querySelector('#game .bar').getBoundingClientRect().bottom,again=$('again').getBoundingClientRect().top,side=Math.max(10,2.4*u);
+  // the three jobs in a column on the left, or in a row on top: the one that leaves the most room for the car
+  const k1=Math.min(15.5*u,(again-top-2*u)/3-1.2*u),s1=Math.min((W-side*2-k1-1.5*u)/600,(H-top-3.4*u)/436),low=again+24,k2=Math.max(84,12*u,Math.min((W-side*2)/3.5,20*u+18,low-top-430*Math.min(2.4,(W-8)/600)-3.4*u)),s2=Math.min((W-8)/600,(low-top-k2-2.6*u)/440),row=s2>s1*1.04,s=Math.min(2.4,row?s2:s1),k=Math.round(row?k2:k1);
+  const ax=row?0:side+k1,aw=W-ax,free=row?low-top-k2-2.6*u-440*s:H-top-3.4*u-436*s,x=Math.round(row?(W-600*s)/2:ax+(aw-600*s)/2),y=Math.round(row?top+k2+2.2*u+free*.42:top+.4*u+free*.5);
+  const jobs=[0,1,2].map(i=>row?[W/2+(i-1)*(k2+Math.min(2.6*u+8,(W-side*2-3*k2)/2))-k2/2,top+.9*u]:[side,top+1.9*u+i*(again-top-4.5*u-k1)/2]);
+  return{W,H,u,top,s,x,y,k,row,jobs,gy:y+430*s,key:[W,H,Math.round(top),row].join()};
+}
+// A tall roller. The stripes are four turns longer than you see, so they can slide
+const bristles=(w,h,n,c)=>Array.from({length:n},(_,i)=>R(0,i*h,w,h*1.24,h*.6,tone(c[i%2],.84))+R(0,i*h,w*.82,h*1.1,h*.55,c[i%2])).join('');
+function brush(x,y0,y1,w,c){const n=Math.round((y1-y0)/(w*.3)),h=(y1-y0)/n;return L(`M${x} ${y0-w*.34}V${y1+w*.12}`,'#8fa2c8',w*.16)+T(x-w/2,y0,1,bristles(w,h,n,c))}
+const COL=[['#ff8fb5','#ffd0e0'],['#4db4f0','#bfe6fb']];
+function rollers(v){const n=2*Math.round((v.r1-v.r0)/(v.bw*.6)),h=(v.r1-v.r0)/n;box.querySelectorAll('.roll').forEach((e,i)=>{e.style.cssText=`left:${v.rx[i]-v.bw/2}px;top:${v.r0}px;width:${v.bw}px;height:${v.r1-v.r0}px;border-radius:${v.bw*.2}px ${v.bw*.2}px 0 0`;e.innerHTML=`<svg style="top:${-8*h}px;width:${v.bw}px;height:${(n+9)*h}px">${bristles(v.bw,h,n+9,COL[i])}</svg>`;e.turn=8*h})}
+function spin(e,ms=1300){if(!STILL.matches)e.firstChild.animate([{transform:`translateY(${e.turn*(e.dataset.i>0?-1:1)*.999}px)`},{transform:'none'}],{duration:ms,easing:'cubic-bezier(.2,.6,.3,1)'})}
+function room(v){
+  const {W,H,s,x,gy,y,top}=v,t=78*s,fl=gy-34*s,cx=x+300*s,puddle=(a,c,r,q=.16)=>E(a,c,r,r*q,'#c2e2ec')+E(a-r*.2,c-r*q*.2,r*.55,r*q*.4,'#dff3f8');
+  const bw=86*s,far=Math.min(362*s,cx-(v.row?-bw*.1:v.jobs[0][0]+v.k+bw*.72),W-cx-(v.row?-bw*.1:bw*.42)),lx=cx-far,rx=cx+far,by=Math.max(top+6,y+4*s);Object.assign(v,{bw,rx:[lx,rx],r0:by+22*s,r1:fl+1});
+  return `<defs><pattern id="cwbath" width="${t}" height="${t}" patternUnits="userSpaceOnUse" x="${cx-t/2}" y="${fl}"><rect width="${t}" height="${t}" fill="#d8f2f8"/><path d="M0 0H${t}M0 0V${t}" stroke="#c0e5ee" stroke-width="${Math.max(2,4*s)}"/></pattern></defs>${R(0,0,W,H,0,'url(#cwbath)')}`
+   +R(0,fl-118*s,W,20*s,0,'#8ed8e8')+R(0,fl-90*s,W,7*s,0,'#8ed8e8')
+   +R(lx,by,rx-lx,15*s,7*s,'#8fa2c8')+R(lx,by,rx-lx,10*s,5*s,'#b9c8e2')+Array.from({length:6},(_,i)=>{const a=lx+(rx-lx)*(i+.5)/6;return R(a-13*s,by+11*s,26*s,11*s,4*s,'#7c90b8')+L(`M${a-7*s} ${by+28*s}v${5*s}M${a+7*s} ${by+28*s}v${5*s}`,'#7cc8ee',4*s)}).join('')
+   +L(`M${lx} ${by-bw*.1}v${bw*.5}M${rx} ${by-bw*.1}v${bw*.5}`,'#8fa2c8',bw*.16)
+   +R(0,fl,W,H-fl,0,'#a3c9d7')+R(0,fl,W,9*s,0,'#dff0f5')+R(0,fl+9*s,W,5*s,0,'#8db8c8')
+   +puddle(cx-210*s,gy+6*s,120*s)+puddle(cx+230*s,gy+10*s,96*s)+(H-gy>70*s?puddle(cx-60*s,gy+64*s,150*s)+puddle(cx+215*s,gy+86*s,70*s)+R(cx-44*s,gy+28*s,88*s,16*s,8*s,'#6d93a5')+L([0,1,2,3,4].map(i=>`M${cx+(i*16-32)*s} ${gy+32*s}v${8*s}`).join(''),'#4d7486',4*s):'');
+}
+
+// ---------- Everything on its place
+const N=48,M=37,CELL=12.5,B=50;let V,box,car,lift,tool,faces=[],cv={},S=1,id='car',step=0,state='',cells=[],left=0,all=0,drops=[],rings=[],flies={},timers=new Set(),raf=0,idle=0,spoke=0,gained=0;
+const later=(f,ms)=>{const t=setTimeout(()=>{timers.delete(t);f()},ms);timers.add(t);return t};
+const stop=()=>{timers.forEach(clearTimeout);timers.clear();cancelAnimationFrame(raf);raf=0;hush()};
+const BUBBLE='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#eaf8ff" fill-opacity=".75" stroke="#9fd0f2" stroke-width="2.600"/><path d="M10 18Q11 11 18 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',DROP='<svg viewBox="0 0 40 40"><path d="M20 4C28 15 32 20 32 26A12 12 0 0 1 8 26C8 20 12 15 20 4Z" fill="#4db4f0"/><path d="M14 27Q14 32 19 33" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',SPARK='<svg viewBox="0 0 40 40"><path d="M20 1Q22 18 39 20Q22 22 20 39Q18 22 1 20Q18 18 20 1Z" fill="#fff"/><path d="M20 9Q21.500 18.500 31 20Q21.500 21.500 20 31Q18.500 21.500 9 20Q18.500 18.500 20 9Z" fill="#ffe27a"/></svg>';
+function build(){
+  box=document.createElement('div');box.id='world';const p=WASH[id];
+  box.innerHTML=`<svg id="room"></svg><div class="roll" data-i="0"></div><div class="roll" data-i="1"></div><div id="ride"><svg viewBox="0 0 600 460">${E(300,430,270,15,INK,'opacity=".16"')}</svg><div id="lift"><svg viewBox="0 0 600 460">${p.draw('s')}</svg><canvas id="wet"></canvas><canvas id="mud"></canvas><canvas id="foam"></canvas></div></div>`
+   +TOOL.map((t,i)=>`<button class="job wait" data-i="${i}" aria-label="${t.label}" style="--edge2:${t.edge}"><svg viewBox="-88 -88 176 176">${t.svg}</svg>${TICK}</button>`).join('')+'<div id="mitt"><div></div></div>'
+   +[['bubble',BUBBLE,14],['drop',DROP,16],['spark',SPARK,12]].map(([k,d,n])=>`<i class="fly" data-k="${k}">${d}</i>`.repeat(n)).join('');
+  $('stage').replaceChildren(box);car=box.querySelector('#ride');lift=box.querySelector('#lift');faces=[...box.querySelectorAll('.who')].map(el=>({el,x:+el.dataset.x,y:+el.dataset.y,r:+el.dataset.r}));tool=box.querySelector('#mitt');flies={};box.querySelectorAll('.fly').forEach(f=>(flies[f.dataset.k]||=[]).push(f));
+  place();
+}
+function place(){
+  V=measure();const {s,x,y,k}=V;box.style.setProperty('--s',s);box.style.setProperty('--k',k+'px');box.querySelector('#room').innerHTML=room(V);rollers(V);
+  car.style.cssText=`left:${x}px;top:${y}px;width:${600*s}px;height:${460*s}px`;box.querySelectorAll('.job').forEach((e,i)=>{e.style.left=V.jobs[i][0]+'px';e.style.top=V.jobs[i][1]+'px'});
+  rings.forEach(setRing);if(at)move(at.x,at.y);
+}
+
+// ---------- The mud, the foam and the drops are painted on three canvases on top of the clean car
+const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c},ctx=c=>c.getContext('2d');
+let spr={},white,bit;
+function sprites(){
+  if(spr.S===S)return;spr={S};const soft=(r,stops)=>{const c=sheet(r*2*S,r*2*S),g=ctx(c),q=g.createRadialGradient(r*S,r*S,0,r*S,r*S,r*S);stops.forEach(([a,o])=>q.addColorStop(a,`rgba(255,255,255,${o})`));g.fillStyle=q;g.fillRect(0,0,c.width,c.height);return c};
+  spr.dab=soft(44,[[0,1],[.72,1],[1,0]]);spr.wipe=soft(60,[[0,1],[.55,1],[1,0]]);
+  const disc=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x*S,y*S,r*S,0,7);g.fill()};
+  spr.puff=Array.from({length:8},(_,i)=>{const c=sheet(96*S,96*S),g=ctx(c),n=5,l=Array.from({length:n},(_,j)=>{const a=j/(n-1)*6.283+i,d=j?15+Math.random()*7:0;return[48+Math.cos(a)*d,48+Math.sin(a)*d,15+Math.random()*9]});
+    l.forEach(([x,y,r])=>{disc(g,x+1.800,y+2.600,r,'#d5e3f7');disc(g,x-.6,y-.6,r,'#fff')});
+    if(i>4){const x=42+Math.random()*12,y=42+Math.random()*12,r=8+Math.random()*7;disc(g,x,y,r,'#a9cdf0');disc(g,x,y,r-2,'#e3f3ff');g.strokeStyle='#fff';g.lineWidth=2.600*S;g.lineCap='round';g.beginPath();g.arc(x*S,y*S,(r-4.800)*S,3.300,4.500);g.stroke()}return c});
+  spr.drop=Array.from({length:4},(_,i)=>{const c=sheet(44*S,60*S),g=ctx(c),r=12+i*1.500,tail=i>1?16:3,bd=(dx,dy,k,col)=>{g.fillStyle=col;g.beginPath();g.moveTo((22-r*k+dx)*S,(20+dy)*S);g.bezierCurveTo((22-r*k+dx)*S,(20-r*1.300*k+dy)*S,(22+r*k+dx)*S,(20-r*1.300*k+dy)*S,(22+r*k+dx)*S,(20+dy)*S);g.bezierCurveTo((22+r*k+dx)*S,(20+(r+tail)*k+dy)*S,(22-r*k+dx)*S,(20+(r+tail)*k+dy)*S,(22-r*k+dx)*S,(20+dy)*S);g.fill()};
+    bd(1,2,1,'rgba(30,110,175,.55)');bd(0,0,.95,'#8fd3f7');bd(1.500,2.500,.72,'#bfe7fb');disc(g,22-r*.38,20-r*.34,r*.26,'#fff');return c});
+}
+async function dirty(){
+  const mine=box,[img,full]=await shape(id);if(box!==mine)return;S=Math.min(1200/(600+2*B),Math.max(1,V.s*Math.min(2,devicePixelRatio||1)));sprites();
+  for(const k of ['wet','mud','foam']){const c=box.querySelector('#'+k);c.width=Math.round((600+2*B)*S);c.height=Math.round((460+2*B)*S);cv[k]=ctx(c);cv[k].translate(B*S,B*S)}
+  const w=600*S,h=460*S,cut=(c,i)=>{if(!i)return;c.globalCompositeOperation='destination-in';c.drawImage(i,0,0,w,h);c.globalCompositeOperation='source-over'};
+  white=sheet(w,h);{const g=ctx(white);g.fillStyle='#fff';g.fillRect(0,0,w,h);cut(g,full)}bit=ctx(sheet(88*S,88*S));
+  // which squares of the grid are on the car
+  const inside=new Uint8Array(N*M);if(img)try{const c=sheet(N,M),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,600/CELL,460/CELL);const d=g.getImageData(0,0,N,M).data;for(let i=0;i<N*M;i++)inside[i]=d[i*4+3]>150?1:0}catch{}
+  if(!inside.some(v=>v))for(let i=0;i<N*M;i++){const x=i%N*CELL,y=(i/N|0)*CELL;inside[i]=x>40&&x<550&&y>90&&y<420?1:0}
+  cells=Array.from({length:N*M},(_,i)=>({i,x:(i%N+.5)*CELL,y:((i/N|0)+.5)*CELL,car:inside[i],mud:0,done:0}));
+  // big spots that keep their distance, on other places every time
+  const on=K.shuffle(cells.filter(c=>c.car)),spots=[];for(const q of on){if(spots.length>9)break;if(spots.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+34))spots.push({x:q.x,y:q.y,r:36+Math.random()*26})}
+  const g=cv.mud,t=sheet(w,h),m=ctx(t);g.fillStyle='rgba(139,101,62,.44)';g.fillRect(0,0,w,h);cut(g,img);
+  m.scale(S,S);const spot=(x,y,r)=>{const d=new Path2D(blob(x,y,r));m.fillStyle=MUD[0];m.save();m.translate(r*.06,r*.1);m.fill(d);m.restore();m.fillStyle=MUD[1];m.fill(d);if(r>20){m.strokeStyle=MUD[2];m.lineWidth=r*.15;m.lineCap='round';m.beginPath();m.arc(x,y,r*.56,3.400,4.700);m.stroke()}};
+  for(const q of on.slice(-26))spot(q.x,q.y,5+Math.random()*9);for(let x=20;x<590;x+=24+Math.random()*26)spot(x,392+Math.random()*26,10+Math.random()*13);for(const p of spots)spot(p.x,p.y,p.r);
+  m.setTransform(1,0,0,1,0,0);cut(m,full);g.drawImage(t,0,0);
+  for(const c of cells)if(c.car&&spots.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<p.r*.86))c.mud=1;
+  // the drops that will come out of the water
+  drops=[];for(const c of K.shuffle(on)){if(drops.length>104)break;if(drops.every(d=>Math.hypot(d.x-c.x,d.y-c.y)>30))drops.push({x:c.x+Math.random()*6-3,y:c.y,k:Math.random()*4|0,z:.55+Math.random()*.6})}
+}
+// Counts the squares that are done. r is how far the brush really reaches
+function mark(x,y,r){
+  const a=Math.max(0,(x-r)/CELL|0),z=Math.min(N-1,(x+r)/CELL|0),c=Math.max(0,(y-r)/CELL|0),d=Math.min(M-1,(y+r)/CELL|0);let n=0;
+  for(let j=c;j<=d;j++)for(let i=a;i<=z;i++){const q=cells[j*N+i];if(q.car&&!q.hit&&Math.hypot(q.x-x,q.y-y)<r){q.hit=1;if(q.need&&!q.done){q.done=1;left--;n++}}}
+  gained+=n;return n;
+}
+const onCar=(x,y)=>x>=0&&y>=0&&x<600&&y<M*CELL&&!!cells[(y/CELL|0)*N+(x/CELL|0)]?.car,nearCar=(x,y)=>[[0,0],[-26,0],[26,0],[0,-26],[0,26]].some(([a,c])=>onCar(x+a,y+c));
+// One dab with the tool, in the measure of the car
+function dab(x,y,big=1){
+  if(step===0){
+    // white under it, only on the car itself, and then the puffs that stick out a little
+    const g=cv.foam,b=bit,q=88*S;b.globalCompositeOperation='copy';b.drawImage(white,(44-x)*S,(44-y)*S);b.globalCompositeOperation='destination-in';b.drawImage(spr.dab,0,0,q,q);
+    g.globalCompositeOperation='destination-over';g.drawImage(b.canvas,(x-44)*S,(y-44)*S);g.globalCompositeOperation='source-over';
+    for(let i=0;i<(big>1?5:2);i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*34*big,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d,z=.55+Math.random()*.5;if(onCar(px,py))g.drawImage(spr.puff[Math.random()*8|0],(px-48*z)*S,(py-48*z)*S,96*z*S,96*z*S)}return mark(x,y,37*big)}
+  const r=60*big;for(const g of step===1?[cv.mud,cv.foam]:[cv.wet]){g.globalCompositeOperation='destination-out';g.drawImage(spr.wipe,(x-r)*S,(y-r)*S,2*r*S,2*r*S);g.globalCompositeOperation='source-over'}
+  if(step===1)for(const d of drops)if(!d.on&&Math.hypot(d.x-x,d.y-y)<48*big)drop(d);
+  return mark(x,y,45*big);
+}
+const drop=d=>{d.on=1;cv.wet.drawImage(spr.drop[d.k],(d.x-22*d.z)*S,(d.y-20*d.z)*S,44*d.z*S,60*d.z*S)};
+
+// ---------- Washing
+let hitNow=0,at=null,hands=new Map(),path=0,puffAt=0;
+function move(x,y){at={x,y};tool.style.transform=`translate(${x.toFixed(1)}px,${(y-(step===1?46*V.s:0)).toFixed(1)}px)`}
+function rub(x,y,who,tap){
+  const a=hands.get(who),px=(x-V.x)/V.s,py=(y-V.y)/V.s,t=performance.now();hands.set(who,{x:px,y:py,t});move(x,y);
+  if(state!=='wash'&&state!=='sweep')return;
+  const from=a&&t-a.t<400?a:{x:px,y:py},d=Math.hypot(px-from.x,py-from.y);if(!tap&&d<.5)return;
+  const n=Math.max(1,Math.ceil(d/15));gained=0;let hit=0;for(let i=1;i<=n;i++){const qx=from.x+(px-from.x)*i/n,qy=from.y+(py-from.y)*i/n;if(nearCar(qx,qy)||step===1&&qx>-90&&qx<690&&qy>-90&&qy<550){dab(qx,qy,tap?1.3:1);hit++}}
+  hitNow=hit;if(!hit)return;
+  tickle(px,py);path+=d+(tap?60:0);const speed=Math.min(1,(d/Math.max(8,t-(a?.t||t-16)))/1.1);if(!STILL.matches)extras(x,y,px-from.x,tap);noise(speed,tap);
+  if(gained){spoke=Math.min(spoke,1);watch();rings=rings.filter(r=>{const n=cells.filter(c=>c.need&&!c.done&&Math.hypot(c.x-r.x,c.y-r.y)<r.r).length;if(n>r.n*.25)return true;r.el.classList.remove('on');setTimeout(()=>r.el.remove(),500);later(()=>{if(state==='wash'&&!rings.length)ringUp()},700);return false});check()}
+}
+const check=()=>{if(state==='wash'&&left<=all*.12)sweep()};
+// Eyes closed while the sponge, the water or the towel goes over a face, and the dino giggles
+let calm=0,giggled=0;
+function tickle(x,y){
+  let any=false;for(const f of faces){const on=Math.hypot(f.x-x,f.y-y)<f.r;f.el.classList.toggle('laugh',on);any||=on}
+  clearTimeout(calm);if(any)calm=setTimeout(()=>faces.forEach(f=>f.el.classList.remove('laugh')),650);
+  if(any&&id==='dino'&&step!==1&&performance.now()-giggled>3600){giggled=performance.now();giggle(.05)}
+}
+// Small things that fly off the brush
+let turnAt={};function fly(k,x,y,frames,ms){
+  const l=flies[k],e=l[turnAt[k]=((turnAt[k]||0)+1)%l.length];e.animate(frames.map(([dx,dy,z,o,offset])=>({transform:`translate(${x+dx*V.s}px,${y+dy*V.s}px) scale(${z})`,opacity:o,offset})),{duration:ms,easing:'ease-out'});
+}
+function extras(x,y,dx,tap){
+  if(path-puffAt<[62,26,70][step]&&!tap)return;puffAt=path;const r=()=>Math.random()*2-1,s=V.s;
+  if(step===0)for(let i=0;i<(tap?3:1);i++)fly('bubble',x+r()*34*s,y+r()*20*s,[[0,0,.3,.95],[r()*16,-50,.5+Math.random()*.6,.95,.5],[r()*34,-120,.9,0]],1300);
+  if(step===1)for(let i=0;i<2;i++){const d=r();fly('drop',x+d*36*s,y+r()*14*s,[[0,0,.5,1],[d*34,-22-Math.random()*16,.55,1,.4],[d*62,46,.4,0]],460)}
+  if(step===2&&(gained||tap))for(let i=0;i<(tap?3:1);i++)fly('spark',x+r()*40*s,y+r()*34*s,[[0,0,.1,1],[0,0,.9+Math.random()*.5,1,.45],[0,0,.1,1]],560);
+}
+function setStep(n){
+  step=n;state='wash';path=puffAt=0;spoke=0;clearRings();const t=TOOL[n];
+  box.querySelectorAll('.job').forEach((e,i)=>{e.className='job '+(i<n?'done':i===n?'now':'wait')});tool.firstChild.innerHTML=`<svg viewBox="-80 -80 160 160">${t.svg}</svg>`;
+  all=0;for(const c of cells){c.done=c.hit=0;c.need=n?c.car:c.mud;all+=c.need}left=all;
+  K.ask('',t.label,t.say);watch();later(()=>{if(state==='wash'&&step===n&&!path)show()},hands.size?1600:500);
+}
+// Shows what to do: the tool comes to the first spot and rubs a little in the air
+function show(){
+  const c=middle(groups()[0]);if(!c)return;move(V.x+c.x*V.s,V.y+c.y*V.s);tool.classList.add('on');
+  if(!STILL.matches)tool.firstChild.animate([0,-1,1,-1,1,0].map(d=>({transform:`translate(${d*34*V.s}px,${Math.abs(d)*-4*V.s}px) rotate(${d*6}deg)`})),{duration:1500,easing:'ease-in-out'});
+}
+// The spots that are left, the biggest first
+function groups(){
+  const seen=new Uint8Array(N*M),out=[];for(const c of cells){if(!c.need||c.done||seen[c.i])continue;const l=[c];seen[c.i]=1;for(let k=0;k<l.length;k++){const q=l[k];for(const d of [-1,1,-N,N]){const e=cells[q.i+d];if(e&&e.need&&!e.done&&!seen[e.i]&&Math.abs(e.x-q.x)<20){seen[e.i]=1;l.push(e)}}}out.push(l)}
+  return out.sort((a,b)=>b.length-a.length);
+}
+const middle=l=>{if(!l)return null;const x=l.reduce((a,c)=>a+c.x,0)/l.length,y=l.reduce((a,c)=>a+c.y,0)/l.length;return l.reduce((a,c)=>Math.hypot(c.x-x,c.y-y)<Math.hypot(a.x-x,a.y-y)?c:a)};
+const clearRings=()=>{rings.forEach(r=>r.el.remove());rings=[]};
+const setRing=r=>{r.el.style.cssText=`left:${V.x+(r.x-r.r)*V.s}px;top:${V.y+(r.y-r.r)*V.s}px;width:${2*r.r*V.s}px;height:${2*r.r*V.s}px`};
+// Nothing new for a while: a calm green ring round the spots that are left
+function watch(){clearTimeout(idle);timers.delete(idle);idle=later(()=>{
+  if(state!=='wash'||spoke>2)return;ringUp();
+  if(!spoke++)K.speak('Look for the green ring.');else K.fx('tick');if(!hands.size)show();watch()},7000)}
+// Always one ring, round the biggest spot. Is that one clean, then the ring goes to the next spot
+function ringUp(){
+  clearRings();const g=groups()[0];if(g){const c=middle(g),r=Math.max(44,Math.min(88,Math.max(...g.map(q=>Math.hypot(q.x-c.x,q.y-c.y)))+20)),e=document.createElement('i');e.className='ringo';box.append(e);const o={x:c.x,y:c.y,r,el:e,n:cells.filter(q=>q.need&&!q.done&&Math.hypot(q.x-c.x,q.y-c.y)<r).length};rings.push(o);setRing(o);void e.offsetWidth;e.classList.add('on')}}
+// The last bit goes by itself, from left to right
+function sweep(){
+  state='sweep';clearTimeout(idle);clearRings();const n=step,rest=cells.filter(c=>c.car&&!c.hit).sort((a,b)=>a.x-b.x);K.fx('whoosh');let i=0;const t0=performance.now(),ms=STILL.matches?1:620;
+  const go=now=>{const x=(now-t0)/ms*600;for(;i<rest.length&&rest[i].x<x;i++)if(!rest[i].hit)dab(rest[i].x,rest[i].y,n?1.15:1);
+    if(!STILL.matches&&x<600&&(path+=30)-puffAt>60)extras(V.x+x*V.s,V.y+(150+Math.random()*200)*V.s,0,1);
+    if(x<600||i<rest.length)raf=requestAnimationFrame(go);else{raf=0;ready(n)}};raf=requestAnimationFrame(go);
+}
+function ready(n){
+  K.fx('good');box.querySelectorAll('.job')[n].className='job done';
+  if(n===1)for(const k of ['mud','foam'])fade(k);if(n===2){fade('wet');return later(shine,260)}
+  later(()=>setStep(n+1),STILL.matches?200:620);
+}
+function fade(k){const c=box.querySelector('#'+k);c.classList.add('gone');if(k==='mud')for(const d of drops)if(!d.on)drop(d)}
+
+// ---------- Coming in, and the end: it shines, says hello twice and goes
+function round(){
+  stop();K.clear();hands.clear();at=null;rings=[];step=0;state='come';build();K.ask('',TOOL[0].label,TOOL[0].say,true);
+  car.style.visibility='hidden';const b0=box;dirty().then(()=>{if(box!==b0||state!=='come')return;car.style.visibility='';drive(true)});
+}
+let trip=null;const turning=(ms,ease,deg)=>box.querySelectorAll('.turn').forEach(w=>w.animate([{transform:'rotate(0)'},{transform:`rotate(${deg}deg)`}],{duration:ms,easing:ease}));
+const hops=(n,high)=>{const f=[];for(let i=0;i<n;i++)f.push({transform:'translateY(0) scale(1.05,.94)',easing:'cubic-bezier(.2,.6,.4,1)'},{transform:`translateY(${-high}px) scale(.98,1.03)`,easing:'cubic-bezier(.6,0,.8,.4)'});f.push({transform:'none'});return f};
+function drive(come){
+  const W=V.W,d=id==='dino',ms=come?1300:1700,a=come?-(V.x+620*V.s):0,z=come?0:W-V.x+40*V.s,end=()=>{trip=null;if(come){lift.getAnimations({subtree:true}).forEach(a=>a.cancel());if(state==='come')setStep(0)}else gone()};
+  if(STILL.matches){if(!come)car.style.visibility='hidden';return end()}
+  trip=car.animate(d?[{transform:`translateX(${a}px)`},{transform:`translateX(${z}px)`}]:come?[{transform:`translateX(${a}px)`,easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`translateX(${8*V.s}px)`,offset:.86,easing:'ease-in-out'},{transform:'none'}]:[{transform:'none',easing:'ease-in-out'},{transform:`translateX(${-12*V.s}px)`,offset:.14,easing:'cubic-bezier(.5,0,.85,.6)'},{transform:`translateX(${z}px)`}],{duration:ms,fill:come?'none':'forwards'});
+  box.querySelectorAll('.roll').forEach(e=>spin(e,ms+500));trip.onfinish=end;if(d){lift.animate(hops(come?3:4,Math.min(66*V.s,V.y-12)),{duration:ms});for(let i=0;i<(come?3:4);i++)later(()=>{if(trip)K.fx('drop')},ms*(i+1)/(come?3:4)-60)}else{turning(ms,come?'cubic-bezier(.2,.7,.3,1)':'cubic-bezier(.5,0,.85,.6)',come?700:900);K.fx('whoosh')}
+  if(!come)for(let i=0;i<7;i++)later(()=>fly('bubble',V.x+(80+i*70)*V.s,V.y+(330+Math.random()*70)*V.s,[[0,0,.3,1],[10,-60,.9,1,.5],[20,-150,1,0]],1300),250+i*110);
+}
+function shine(){
+  state='shine';shineAt=performance.now();tool.classList.remove('on');box.classList.remove('aim');box.querySelectorAll('.job').forEach(e=>e.className='job done');K.ask('','All clean!','So clean and shiny!');
+  gleam();const on=K.shuffle(cells.filter(c=>c.car&&c.y<350)),spots=[];for(const c of on){if(spots.length>10)break;if(spots.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>84))spots.push(c)}
+  if(!STILL.matches)spots.sort((a,b)=>a.x-b.x).forEach((c,i)=>later(()=>{fly('spark',V.x+c.x*V.s,V.y+c.y*V.s,[[0,0,.1,1],[0,0,1.700,1,.4],[0,0,1.500,1,.6],[0,0,.1,1]],820);ting(i)},120+i*85));
+  later(()=>hello(0),1500);later(()=>hello(1),2150);later(rest,3100);
+}
+// A band of light runs over the clean paint once
+function gleam(){
+  if(STILL.matches)return;const g=cv.wet,c=g.canvas,t0=performance.now()+180;g.clearRect(-B*S,-B*S,c.width,c.height);c.classList.remove('gone');cancelAnimationFrame(raf);
+  const go=now=>{const t=Math.max(0,(now-t0)/950),x=-230+t*980;g.clearRect(-B*S,-B*S,c.width,c.height);if(t>=1||state!=='shine'){raf=0;return}
+    g.globalCompositeOperation='source-over';for(const [d,w,a] of [[0,86,.5],[112,24,.38]]){g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.moveTo((x+d)*S,460*S);g.lineTo((x+d+w)*S,460*S);g.lineTo((x+d+w+190)*S,0);g.lineTo((x+d+190)*S,0);g.fill()}
+    g.globalCompositeOperation='destination-in';g.drawImage(white,0,0);g.globalCompositeOperation='source-over';raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);
+}
+function hello(i){
+  const d=id==='dino',h=(d?66:15)*V.s;clearTimeout(calm);faces.forEach(f=>f.el.classList.add('laugh'));if(d){boing();later(()=>giggle(.1),170)}else toot();if(STILL.matches)return;
+  if(d)lift.querySelector('.armR').animate([0,-16,10,-16,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:620,easing:'ease-in-out'});
+  lift.animate([{transform:'none'},{transform:`translateY(${h*.1}px) scale(1.02,.97)`,offset:.16},{transform:`translateY(${-h}px) scale(.99,1.02)`,offset:.5,easing:'ease-in'},{transform:'scale(1.02,.97)',offset:.88},{transform:'none'}],{duration:d?560:380,easing:'ease-out'});
+}
+// The clean car stays to look at, and says hello again when it is tapped. It drives away when Next is tapped
+function rest(){if(state!=='shine')return;state='clean';shineAt=0;K.won()}
+function bye(done){if(state!=='clean')return done();state='go';after=done;drive(false)}
+let after=null;function gone(){if(state!=='go')return;state='gone';car.style.visibility='hidden';const f=after;after=null;f?.()}
+// A tap while something moves: it is finished at once. Only the first second of the shine is for everybody: there a tap gives extra stars
+let shineAt=0;
+function hurry(e){if(state==='come'&&trip){const t=trip;t.finish();return true}if(state==='shine'){const t=performance.now();if(t-shineAt<1100){K.fx('pop',4+Math.random()*5|0);if(!STILL.matches)extras(e.clientX,e.clientY,0,1)}else if(t-shineAt<9e5){stop();cv.wet.clearRect(-B*S,-B*S,9e3,9e3);shineAt=-9e6;hello(1);later(rest,420)}else rest();return true}if(state==='clean'){if(performance.now()-shineAt>700){shineAt=performance.now();hello(1)}return true}if(state==='go'&&trip){trip.finish();return true}return false}
+
+// ---------- Own sounds. They follow the hand: louder when it goes faster, and silent when it stops
+const SND=[{f:1050,q:.9,v:.05},{f:1350,q:.62,v:.085},{f:620,q:.7,v:.1}];let hum=null,hiss,lastBlip=0;
+const blip=(ac,to,f,g,t,len,vol,type='sine')=>{const s=ac.createOscillator(),k=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(g,t+len);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(vol,t+Math.min(.012,len*.3));k.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(k).connect(to);s.start(t);s.stop(t+len+.02)};
+function noise(v,tap){
+  const o=K.out();if(!o){hush();return}const {ac,to}=o,t=ac.currentTime,c=SND[step];
+  if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*1.500,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(!hum||hum.step!==step){hush();const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;s.loop=true;f.type='bandpass';f.frequency.value=c.f;f.Q.value=c.q;g.gain.value=0;s.connect(f).connect(g).connect(to);s.start(t,Math.random());hum={step,s,f,g,ac}}
+  clearTimeout(hum.off);clearTimeout(hum.end);hum.g.gain.cancelScheduledValues(t);hum.g.gain.setTargetAtTime(c.v*(.35+.65*v),t,.03);hum.f.frequency.setTargetAtTime(c.f*(.8+.45*v),t,.05);
+  const h=hum;h.off=setTimeout(()=>{h.g.gain.setTargetAtTime(0,h.ac.currentTime,.06);h.end=setTimeout(()=>{try{h.s.stop()}catch{}if(hum===h)hum=null},420)},tap?140:80);
+  if(t-lastBlip>.085&&(tap||Math.random()<.55)){lastBlip=t;const r=Math.random();
+    if(step===0)r<.55?blip(ac,to,520+r*700,900+r*900,t+.005,.07,.07):blip(ac,to,820+r*260,(820+r*260)*(r<.78?1.22:.84),t+.005,.085,.035,'triangle');
+    if(step===1&&r<.5)blip(ac,to,1100+r*900,700+r*500,t+.005,.05,.03);if(step===2&&gained&&r<.4)blip(ac,to,1568+r*900,1568+r*900,t+.005,.25,.025)}
+}
+function hush(){if(!hum)return;const h=hum;hum=null;clearTimeout(h.off);clearTimeout(h.end);try{h.g.gain.setTargetAtTime(0,h.ac.currentTime,.02);h.s.stop(h.ac.currentTime+.15)}catch{}}
+const SCALE=[784,880,1047,1175,1319,1568,1760,2093,2349,2637,3136];
+function ting(i){const o=K.out();if(!o)return;const t=o.ac.currentTime+.005;blip(o.ac,o.to,SCALE[i%11],SCALE[i%11],t,.5,.06);blip(o.ac,o.to,SCALE[i%11]*2,SCALE[i%11]*2,t,.25,.014)}
+const HORN={car:[[523,659],.19],truck:[[349,440,523],.3],bus:[[262,330,392],.3]};
+function toot(){const o=K.out();if(!o)return;const {ac,to}=o,t=ac.currentTime+.005,[l,len]=HORN[id]||HORN.car;for(const f of l){const a=ac.createOscillator(),k=ac.createGain();a.type='triangle';a.frequency.setValueAtTime(f*.96,t);a.frequency.linearRampToValueAtTime(f,t+.04);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(.16/l.length,t+.02);k.gain.setValueAtTime(.16/l.length,t+len-.05);k.gain.linearRampToValueAtTime(0,t+len);a.connect(k).connect(to);a.start(t);a.stop(t+len+.02)}}
+function boing(){const o=K.out();if(!o)return;const {ac,to}=o,t=ac.currentTime+.005;blip(ac,to,210,560,t,.3,.15,'triangle')}
+function giggle(v){const o=K.out();if(!o)return;const t=o.ac.currentTime+.005;[620,700,780].forEach((f,i)=>blip(o.ac,o.to,f,f*.77,t+i*.13,.1,v,'triangle'))}
+
+// ---------- The hand. Rubbing works with a finger, and with the mouse also without pressing
+addEventListener('pointerdown',e=>{
+  const w=e.target.closest?.('#world');if(!w||e.button)return;const j=e.target.closest('.job');if(j){if(e.target.hasPointerCapture?.(e.pointerId))e.target.releasePointerCapture(e.pointerId);return} // a finger may slide from the sponge onto the car
+  if(hurry(e))return;if(state==='wash'||state==='sweep'){try{w.setPointerCapture(e.pointerId)}catch{}hands.delete(e.pointerId);aim(e);rub(e.clientX,e.clientY,e.pointerId,1);if(!hitNow){const r=e.target.closest('.roll');if(r){spin(r);K.fx('whoosh')}else K.fx('pop',Math.random()*4|0);if(!STILL.matches)extras(e.clientX,e.clientY,0,1)}}else{K.fx('pop',Math.random()*5|0);if(state==='gone'&&!STILL.matches)extras(e.clientX,e.clientY,0,1)}
+});
+const aim=e=>{tool.classList.add('on');box.classList.toggle('aim',e.pointerType!=='touch')};
+addEventListener('pointermove',e=>{
+  if(!box||!state)return;const over=e.target.closest?.('#world')&&!e.target.closest('.job');if(!over||state!=='wash'&&state!=='sweep'){hands.delete(e.pointerId);if(!over&&e.pointerType==='mouse')tool?.classList.remove('on');return}
+  aim(e);const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e])rub(q.clientX,q.clientY,e.pointerId);
+});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>hands.delete(e.pointerId));
+document.documentElement.addEventListener('pointerleave',e=>{hands.delete(e.pointerId);if(e.pointerType==='mouse')tool?.classList.remove('on')});
+// A tap on the picture of the tool that is on: it rubs a bit by itself. That works with the keyboard too
+addEventListener('click',e=>{const j=e.target.closest?.('.job');if(!j)return;if(hurry(e))return;if(+j.dataset.i!==step||state!=='wash'){K.fx('tick',1);if(!STILL.matches)j.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:220});return}K.fx('click');stroke()});
+function stroke(){
+  const l=groups()[0];if(!l)return;let c=at?l.reduce((a,q)=>Math.hypot(V.x+q.x*V.s-at.x,V.y+q.y*V.s-at.y)<Math.hypot(V.x+a.x*V.s-at.x,V.y+a.y*V.s-at.y)?q:a):l[0];const way=[c],rest=new Set(l);rest.delete(c);
+  while(way.length<9&&rest.size){let n=null;for(const q of rest)if(Math.hypot(q.x-c.x,q.y-c.y)>34&&(!n||Math.hypot(q.x-c.x,q.y-c.y)<Math.hypot(n.x-c.x,n.y-c.y)))n=q;if(!n)break;for(const q of [...rest])if(Math.hypot(q.x-n.x,q.y-n.y)<30)rest.delete(q);rest.delete(n);way.push(c=n)}
+  tool.classList.add('on');const n=step;way.forEach((q,i)=>later(()=>{if(state==='wash'&&step===n)rub(V.x+q.x*V.s,V.y+q.y*V.s,'self',!i)},i*50));later(()=>hands.delete('self'),way.length*50+20);
+}
+
+// ---------- The start page: a street with a car wash
+const DIRT={car:[[[96,300,40],[236,300,46],[392,268,38],[330,352,30],[520,330,28],[250,92,30]],7],truck:[[[88,250,40],[262,300,44],[390,214,34],[520,330,30],[206,188,26],[470,140,24]],21],bus:[[[80,300,40],[236,250,40],[342,340,36],[520,270,32],[160,108,28],[420,210,26]],5],dino:[[[250,90,28],[250,330,34],[366,262,34],[96,330,26],[382,178,26],[430,236,18],[330,392,24]],13]};
+const pole=(x,y0,y1,w,c)=>brush(x,y0,y1,w,c);
+const bub=(x,y,r)=>T(x,y,r/17,BUBBLE.replace(/<\/?svg[^>]*>/g,'').replace(/^/,'<g transform="translate(-20 -20)">')+'</g>');
+const house=(x,w,h,c,d)=>R(x,470-h,w,h+20,0,c)+P(`M${x-10} ${472-h}L${x+w/2} ${418-h}L${x+w+10} ${472-h}Z`,d)+R(x+w*.18,490-h,w*.24,30,4,'#fff','opacity=".8"')+R(x+w*.58,490-h,w*.24,30,4,'#fff','opacity=".8"');
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="cwsky" x2="0" y2="1"><stop offset="0" stop-color="#6fcbff"/><stop offset=".6" stop-color="#d6f3ff"/></linearGradient><pattern id="cwtile" width="60" height="60" patternUnits="userSpaceOnUse" x="0" y="2"><rect width="60" height="60" fill="#e4f6fa"/><path d="M0 0H60M0 0V60" stroke="#c6e7ef" stroke-width="4"/></pattern></defs><rect width="1440" height="810" fill="#a9cbd8"/><g class="up"><rect y="-300" width="1440" height="960" fill="url(#cwsky)"/>
+ ${sun(120,232,1.150)}${cloud(330,196,1.350)}${cloud(1120,190,1.500)}${cloud(1352,262,1.100)}${house(-20,150,120,'#ffd9a8','#f29a6b')}${house(1300,160,130,'#ffc9d6','#e07a98')}
+ ${R(96,352,1248,308,0,'url(#cwtile)')}${R(96,352,1248,16,0,'#9fd6e4')}${[[150,190],[510,190],[870,190],[1230,190]].map(([x,w])=>`<path d="M${x-w/2-44} 660V478Q${x-w/2-44} 430 ${x-w/2+4} 430H${x+w/2-4}Q${x+w/2+44} 430 ${x+w/2+44} 478V660Z" fill="#8fc7d6"/><path d="M${x-w/2-32} 660V482Q${x-w/2-32} 442 ${x-w/2+8} 442H${x+w/2-8}Q${x+w/2+32} 442 ${x+w/2+32} 482V660Z" fill="#4f93a8"/>`).join('')}
+ ${[330,690,1050].map((x,i)=>pole(x,440,640,62,i%2?['#4db4f0','#bfe6fb']:['#ff8fb5','#ffd0e0'])).join('')}
+ ${R(72,296,1296,20,8,'#d23b5b')}${Array.from({length:18},(_,i)=>P(`M${72+i*72} 312H${144+i*72}V374A36 36 0 0 1 ${72+i*72} 374Z`,i%2?'#fff':'#ff5476')+P(`M${72+i*72} 372V374A36 36 0 0 0 ${144+i*72} 374V372A36 30 0 0 1 ${72+i*72} 372Z`,i%2?'#dbe6f2':'#d23b5b')).join('')}${R(64,286,1312,26,13,'#ff6f8c')}${R(72,290,1296,7,3.500,'#fff','opacity=".5"')}
+ ${R(-10,652,1460,16,0,'#eef6f9')}${R(-10,666,1460,12,0,'#8fb5c4')}</g>
+ ${[[160,742,150],[640,716,120],[1000,768,170],[1330,720,110],[420,792,130]].map(([x,y,r])=>E(x,y,r,r*.14,'#c6e2ec')+E(x-r*.2,y-3,r*.5,r*.055,'#e6f5f9')).join('')}${[[60,420,26],[250,262,15],[1180,300,13],[1392,430,30],[1290,168,17],[40,560,16],[1416,560,18]].map(q=>bub(...q)).join('')}</svg>`;
+const game={title:'Car Wash',host:'fox',line:true,plain:true,more:'More to wash',total:1,pickSay:'Who needs a wash?',scene,colors:{bg:'#1fa3c4',ray:'#45b7d3',soft:'#d9f4fa',hill:'#bfe6ef',deep:'#0d6f8a',sign:['#ff5476','#ffbf24']},
+ picks:Object.entries(WASH).map(([id,p])=>({id,label:p.label,k:p.k,k2:p.k2,art:`<svg viewBox="0 0 600 458" preserveAspectRatio="xMidYMax meet">${p.draw('h'+id)}${mudArt(...DIRT[id])}</svg>`})),
+ play(v){id=v;game.host=WASH[v].who;round()},round,bye,fit(){if(state&&box&&V&&measure().key!==V.key)place()},leave(){stop();clearTimeout(calm);state='';K.hush()}};
+K.init(game);
+// The shapes are made ready one by one while the child is still choosing
+Object.keys(WASH).forEach((k,i)=>setTimeout(()=>shape(k),1200+i*350));
+}
+</script>
+</body>
+</html>

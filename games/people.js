@@ -28,17 +28,17 @@ const head=(p,x,y,s=1,face='smile',eyes='open')=>T(x,y,s,(BACK[p.style]?.(p)||''
 const limb=(d,c,w=16)=>L(d,c,w);
 // Shoulders and chest, cut off by the edge of a picture
 const body=(x,y,c,d=tone(c,.82))=>two(`M${x-38} 206V${y+28}Q${x-38} ${y} ${x-12} ${y}H${x+12}Q${x+38} ${y} ${x+38} ${y+28}V206Z`,c,d,-6,-4);
-// A whole person, 250 high, standing. wear: clothes or bathers. arms and legs: a pose, or two lines of your own. hz: a smaller head makes a grown-up. hat: lies on the head; over: lies on top of everything
+// A whole person, 250 high, standing. wear: clothes, bathers, or shower (only behind a shower door, a towel or foam). arms and legs: a pose, or two lines of your own. hz: a smaller head makes a grown-up. hat: lies on the head; over: lies on top of everything
 const ARMS={down:['M-29 62Q-44 84-46 112','M29 62Q44 84 46 112'],up:['M-29 62Q-54 44-50 6','M29 62Q54 44 50 6'],wave:['M-29 62Q-44 84-46 112','M29 62Q56 52 60 18'],hips:['M-29 62Q-58 84-32 104','M29 62Q58 84 32 104'],front:['M-29 62Q-46 90-14 92','M29 62Q46 90 14 92'],
  run:['M-29 62Q-58 78-40 104','M29 62Q54 84 66 54'],wide:['M-29 62Q-52 58-72 40','M29 62Q52 58 72 40'],give:['M-29 62Q-40 92 0 96','M29 62Q46 84 70 82'],hair:['M-29 62Q-64 36-36-22','M29 62Q64 36 36-22'],point:['M-29 62Q-44 84-46 112','M29 62Q50 64 76 56'],ear:['M-29 62Q-44 84-46 112','M29 62Q62 50 46 12'],hug:['M-29 62Q-50 84 2 78','M29 62Q50 92-4 96']};
 // Each leg: the line, and how far the foot is turned
 const LEGS={stand:[['M-15 122V182',0,-1],['M15 122V182',0,1]],walk:[['M-12 122L-30 180',16,1],['M12 122L32 180',-8,1]],run:[['M-12 120Q-16 150-56 152',70,1],['M12 120Q46 132 32 180',-6,1]],kick:[['M-12 122V182',0,1],['M12 120Q34 140 66 138',-42,1]],jump:[['M-13 120Q-46 130-34 166',20,-1],['M13 120Q46 130 34 166',-20,1]],sit:[['M-14 118Q-34 128-22 166',6,-1],['M14 118Q34 128 22 166',-6,1]],kneel:[['M-14 118Q-40 150-10 172',60,1],['M14 118Q44 132 34 182',0,1]]};
 function full(p,{wear='clothes',arms='down',legs='stand',face='smile',eyes='open',trousers='#4a5d8f',shirt=p.shirt,top='',hold='',skirt,hz=1,hat='',over=''}={}){
-  const wet=wear==='bathers',sk=p.skin,a=ARMS[arms]||arms,lg=LEGS[legs]||legs,girl=p.his==='her',sd=tone(shirt,.82),B='M-30 56Q-30 46-18 46H18Q30 46 30 56L31 116Q31 126 20 126H-20Q-31 126-31 116Z';
+  const wet=wear!=='clothes',sk=p.skin,a=ARMS[arms]||arms,lg=LEGS[legs]||legs,girl=p.his==='her',sd=tone(shirt,.82),B='M-30 56Q-30 46-18 46H18Q30 46 30 56L31 116Q31 126 20 126H-20Q-31 126-31 116Z';
   const end=d=>d.match(/(-?[\d.]+)[ ]?(-?[\d.]+)$/).slice(1).map(Number),last=d=>{const v=d.match(/V(-?[\d.]+)$/);return v?[+d.match(/M(-?[\d.]+)/)[1],+v[1]]:end(d)};
   const leg=([d,r,f],i)=>{const [x,y]=last(d);return L(d,wet?(i?p.dark:sk):(i?tone(trousers,.82):trousers),22)+T(x,y,1,`<g transform="scale(${f} 1)">`+(wet?P('M-11-6H11V4L15 9Q15 15 9 15H-9Q-12 15-11 9Z',i?p.dark:sk):P('M-13 2Q-12-7 0-7T17 6V14H-13Z','#ff5d6c')+P('M4-6.500Q14-4 17 6V14H6Z','#dc3f52')+R(-14,10,32,6,3,'#fff')+R(-14,13,32,3,1.500,'#cdd6e8'))+'</g>',r)};
-  const torso=wet?two(B,sk,p.dark,-6,-3)+(girl?two('M-21 46H-13Q-10 60 0 62 10 60 13 46H21L31 84V118Q31 130 16 131L0 127-16 131Q-31 130-31 118V84Z',shirt,sd,-6,-3):two('M-31.500 98H31.500L34 138Q34 142 28 142H6L0 122-6 142H-28Q-34 142-34 138Z',shirt,sd,-5,-3)):two(B,shirt,sd,-6,-3)+(skirt?two('M-28 100H28L44 146Q0 158-44 146Z',skirt,tone(skirt,.82),-5,-3):'');
-  const arm=(d,i)=>{const e=end(d);return L(d,wet?(i?p.dark:sk):(i?sd:shirt),16)+E(e[0],e[1],10,10,i?p.dark:sk)};
+  const torso=wet?two(B,sk,p.dark,-6,-3)+(wear==='shower'?'':girl?two('M-21 46H-13Q-10 60 0 62 10 60 13 46H21L31 84V118Q31 130 16 131L0 127-16 131Q-31 130-31 118V84Z',shirt,sd,-6,-3):two('M-31.500 98H31.500L34 138Q34 142 28 142H6L0 122-6 142H-28Q-34 142-34 138Z',shirt,sd,-5,-3)):two(B,shirt,sd,-6,-3)+(skirt?two('M-28 100H28L44 146Q0 158-44 146Z',skirt,tone(skirt,.82),-5,-3):'');
+  const arm=(d,i)=>{const e=end(d),c=wet?(i?p.dark:sk):(i?sd:shirt);return(Math.abs(e[0])<30&&e[1]>60?L(d,tone(c,.74),16,'transform="translate(0 4)"')+E(e[0],e[1]+3.5,10,10,tone(p.dark,.86)):'')+L(d,c,16)+E(e[0],e[1],10,10,i?p.dark:sk)};
   return lg.map(leg).join('')+R(-9,34,18,18,6,p.dark)+torso+top+arm(a[0],0)+(hold?hold+arm(a[1],1):arm(a[1],1))+T(0,40-40*hz,hz,head(p,0,0,1,face,eyes)+hat)+over;
 }
 return{LIST,head,limb,body,full,INK,FACE};

@@ -1,7 +1,7 @@
 // Shared by the UP8games games: start page, header, voice, music, sound effects, answers and reward stars.
 // A game calls Kit.init({...}) once, then uses the helpers it returns.
 const Kit=(()=>{
-const SPRITES=`<symbol id="pal" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="oh" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><ellipse cx="50" cy="63" rx="5.500" ry="6.500" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500"/><path d="M32 38Q37 33 43 36M68 38Q63 33 57 36" fill="none" stroke="#2b1a5a" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="star" viewBox="0 0 100 100"><path d="M50 10 62 37 91 40 69 60 76 89 50 74 24 89 31 60 9 40 38 37Z" fill="#ff5a5f" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 10 62 37 91 40 69 60 76 89 50 74Z" fill="#e23d4f"/><path class="d" d="M43 42 49 29" stroke="#ffd0cb" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="apple" viewBox="0 0 100 100"><path d="M50 32C36 20 10 26 11 54 12 78 30 94 42 90 48 88 52 88 58 90 70 94 88 78 89 54 90 26 64 20 50 32Z" fill="#e8313f" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 30C49 20 52 13 57 7" fill="none" stroke="#5b3216" stroke-width="6" stroke-linecap="round"/><path class="d" d="M58 20C64 8 76 7 84 10 80 21 70 26 58 20Z" fill="#8fd14a" stroke="#fff" stroke-width="3"/><path class="d" d="M23 54C22 44 27 38 34 36" fill="none" stroke="#ffb7b5" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="fish" viewBox="0 0 100 100"><path d="M8 52C20 24 50 20 70 44L92 26C88 42 88 62 92 78L70 60C50 84 20 80 8 52Z" fill="#ff7a1a" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M44 30C52 44 52 60 44 74" fill="none" stroke="#fff" stroke-width="7"/><circle class="d" cx="26" cy="46" r="5.5" fill="#24143f"/></symbol><symbol id="car" viewBox="0 0 100 100"><path d="M8 70V52C8 47 12 45 18 44L30 26C32 23 34 22 38 22H62C66 22 68 23 70 26L81 44C89 45 92 48 92 54V70Z" fill="#1684e0" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M30 44 39 30H47V44ZM53 30H62L71 44H53Z" fill="#d9f1ff"/><g class="d" fill="#24143f" stroke="#fff" stroke-width="5"><circle cx="28" cy="71" r="11"/><circle cx="72" cy="71" r="11"/></g></symbol><symbol id="flower" viewBox="0 0 100 100"><circle cx="50" cy="22" r="23" fill="#fff"/><circle cx="74" cy="36" r="23" fill="#fff"/><circle cx="74" cy="64" r="23" fill="#fff"/><circle cx="50" cy="78" r="23" fill="#fff"/><circle cx="26" cy="64" r="23" fill="#fff"/><circle cx="26" cy="36" r="23" fill="#fff"/><circle cx="50" cy="22" r="18" fill="#e0358a"/><circle cx="74" cy="36" r="18" fill="#e0358a"/><circle cx="74" cy="64" r="18" fill="#e0358a"/><circle cx="50" cy="78" r="18" fill="#e0358a"/><circle cx="26" cy="64" r="18" fill="#e0358a"/><circle cx="26" cy="36" r="18" fill="#e0358a"/><circle cx="50" cy="50" r="17" fill="#ffca2c"/></symbol><symbol id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#7442e8" stroke="#fff" stroke-width="7"/><path d="M22 26C44 40 44 60 22 74M78 26C56 40 56 60 78 74" fill="none" stroke="#ffca2c" stroke-width="9"/></symbol><symbol id="circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#e8313f" stroke="#fff" stroke-width="8"/></symbol><symbol id="square" viewBox="0 0 100 100"><rect x="13" y="13" width="74" height="74" rx="13" fill="#1684e0" stroke="#fff" stroke-width="8"/></symbol><symbol id="triangle" viewBox="0 0 100 100"><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#fff" stroke-width="20" stroke-linejoin="round" paint-order="stroke"/><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#ffc21f" stroke-width="6" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 100 100"><path d="M50 86C10 58 8 42 12 30 18 12 42 12 50 30 58 12 82 12 88 30 92 42 90 58 50 86Z" fill="#a02bd1" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/></symbol><symbol id="tall" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="short" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="hand" viewBox="0 0 100 100"><path d="M38 52V18a9 9 0 0 1 18 0v24l22 5c8 2 11 8 10 15l-3 20c-1 7-6 11-13 11H52c-6 0-10-2-14-7L20 64c-7-9 3-18 11-12Z" fill="#fff" stroke="#2b1a5a" stroke-width="6" stroke-linejoin="round"/></symbol>`;
+const SPRITES=`<symbol id="dim" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#dcd8e8"/></symbol><symbol id="pal" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><path d="M40 58C43 69 57 69 60 58Z" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="oh" viewBox="0 0 100 100"><path d="M50 6C54 6 56 9 58 13L66 31 86 34C95 35 97 43 91 49L77 62 81 82C82 91 75 95 67 91L50 81 33 91C25 95 18 91 19 82L23 62 9 49C3 43 5 35 14 34L34 31 42 13C44 9 46 6 50 6Z" fill="#ffca2c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><path d="M69 90C74 92 82 90 81 82L77 62 91 49C97 43 95 35 86 34 84 58 78 78 62 88Z" fill="#f5ab12"/><ellipse cx="39" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><ellipse cx="61" cy="48" rx="5" ry="6.500" fill="#2b1a5a"/><circle cx="40.500" cy="45.500" r="1.800" fill="#fff"/><circle cx="62.500" cy="45.500" r="1.800" fill="#fff"/><ellipse cx="50" cy="63" rx="5.500" ry="6.500" fill="#a51d45" stroke="#2b1a5a" stroke-width="2.500"/><path d="M32 38Q37 33 43 36M68 38Q63 33 57 36" fill="none" stroke="#2b1a5a" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="57" r="4.500" fill="#ff8f7a"/><circle cx="70" cy="57" r="4.500" fill="#ff8f7a"/></symbol><symbol id="star" viewBox="0 0 100 100"><path d="M50 10 62 37 91 40 69 60 76 89 50 74 24 89 31 60 9 40 38 37Z" fill="#ff5a5f" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 10 62 37 91 40 69 60 76 89 50 74Z" fill="#e23d4f"/><path class="d" d="M43 42 49 29" stroke="#ffd0cb" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="apple" viewBox="0 0 100 100"><path d="M50 32C36 20 10 26 11 54 12 78 30 94 42 90 48 88 52 88 58 90 70 94 88 78 89 54 90 26 64 20 50 32Z" fill="#e8313f" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M50 30C49 20 52 13 57 7" fill="none" stroke="#5b3216" stroke-width="6" stroke-linecap="round"/><path class="d" d="M58 20C64 8 76 7 84 10 80 21 70 26 58 20Z" fill="#8fd14a" stroke="#fff" stroke-width="3"/><path class="d" d="M23 54C22 44 27 38 34 36" fill="none" stroke="#ffb7b5" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="fish" viewBox="0 0 100 100"><path d="M8 52C20 24 50 20 70 44L92 26C88 42 88 62 92 78L70 60C50 84 20 80 8 52Z" fill="#ff7a1a" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M44 30C52 44 52 60 44 74" fill="none" stroke="#fff" stroke-width="7"/><circle class="d" cx="26" cy="46" r="5.5" fill="#24143f"/></symbol><symbol id="car" viewBox="0 0 100 100"><path d="M8 70V52C8 47 12 45 18 44L30 26C32 23 34 22 38 22H62C66 22 68 23 70 26L81 44C89 45 92 48 92 54V70Z" fill="#1684e0" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke"/><path class="d" d="M30 44 39 30H47V44ZM53 30H62L71 44H53Z" fill="#d9f1ff"/><g class="d" fill="#24143f" stroke="#fff" stroke-width="5"><circle cx="28" cy="71" r="11"/><circle cx="72" cy="71" r="11"/></g></symbol><symbol id="flower" viewBox="0 0 100 100"><circle cx="50" cy="22" r="23" fill="#fff"/><circle cx="74" cy="36" r="23" fill="#fff"/><circle cx="74" cy="64" r="23" fill="#fff"/><circle cx="50" cy="78" r="23" fill="#fff"/><circle cx="26" cy="64" r="23" fill="#fff"/><circle cx="26" cy="36" r="23" fill="#fff"/><circle cx="50" cy="22" r="18" fill="#e0358a"/><circle cx="74" cy="36" r="18" fill="#e0358a"/><circle cx="74" cy="64" r="18" fill="#e0358a"/><circle cx="50" cy="78" r="18" fill="#e0358a"/><circle cx="26" cy="64" r="18" fill="#e0358a"/><circle cx="26" cy="36" r="18" fill="#e0358a"/><circle cx="50" cy="50" r="17" fill="#ffca2c"/></symbol><symbol id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#7442e8" stroke="#fff" stroke-width="7"/><path d="M22 26C44 40 44 60 22 74M78 26C56 40 56 60 78 74" fill="none" stroke="#ffca2c" stroke-width="9"/></symbol><symbol id="circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#e8313f" stroke="#fff" stroke-width="8"/></symbol><symbol id="square" viewBox="0 0 100 100"><rect x="13" y="13" width="74" height="74" rx="13" fill="#1684e0" stroke="#fff" stroke-width="8"/></symbol><symbol id="triangle" viewBox="0 0 100 100"><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#fff" stroke-width="20" stroke-linejoin="round" paint-order="stroke"/><path d="M50 15 88 83H12Z" fill="#ffc21f" stroke="#ffc21f" stroke-width="6" stroke-linejoin="round"/></symbol><symbol id="heart" viewBox="0 0 100 100"><path d="M50 86C10 58 8 42 12 30 18 12 42 12 50 30 58 12 82 12 88 30 92 42 90 58 50 86Z" fill="#a02bd1" stroke="#fff" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/></symbol><symbol id="tall" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="short" viewBox="0 0 100 100"><rect x="12" y="78" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="59" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="40" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="21" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="12" y="2" width="30" height="17" rx="4" fill="#fff" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="78" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/><rect x="58" y="59" width="30" height="17" rx="4" fill="#e6305c" stroke="#2b1a5a" stroke-width="3"/></symbol><symbol id="hand" viewBox="0 0 100 100"><path d="M38 52V18a9 9 0 0 1 18 0v24l22 5c8 2 11 8 10 15l-3 20c-1 7-6 11-13 11H52c-6 0-10-2-14-7L20 64c-7-9 3-18 11-12Z" fill="#fff" stroke="#2b1a5a" stroke-width="6" stroke-linejoin="round"/></symbol>`;
 const W=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 for(let i=21;i<30;i++)W.push('twenty-'+W[i-20]);
 W.push('thirty');
@@ -51,12 +51,15 @@ const letter=c=>LETTER[c.toLowerCase()]||c;
 const CHEER=['Great job!','Well done!','You did it!','Super!']; let cheers=0;
 const cheer=()=>CHEER[cheers++%CHEER.length];
 
-let G,total=5,stars=0,line='',onRead=null,quiet=0,inGame=false,scored=false,cur=null,open=null,earned={};
+let G,total=5,stars=0,line='',onRead=null,quiet=0,inGame=false,scored=false,redo=false,cur=null,open=null,earned={};
 const guard=(ms=350)=>{const t=performance.now();if(t<quiet)return false;quiet=t+ms;return true};
 
 // pic: what the students see. text: one short line for the adult. said: what the voice reads
-function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;if(!quietly)speak(line)}
-function showStars(){$('stars').hidden=total<2;$('stars').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<stars?'on':''}">${pic('pal')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
+function ask(picture,text,said,quietly){$('ask').innerHTML=picture;$('cap').textContent=text;line=said||text;wait();if(!quietly)speak(line)}
+// Half a minute without a tap: the question is read once more, as the ear button does. Only once, until the next tap, so it never nags
+let idle,told=false;const wait=tap=>{if(tap)told=false;clearTimeout(idle);if(!told)idle=setTimeout(()=>{if(inGame&&!document.hidden&&$('party').hidden&&$('splash').hidden&&$('next').disabled){told=true;$('ear').click()}},30000)};
+for(const e of ['pointerdown','keydown'])document.addEventListener(e,wait);
+function showStars(){$('stars').hidden=total<2;$('stars').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<stars?'on':''}">${pic(i<stars?'pal':'dim')}</i>`).join('');$('stars').setAttribute('aria-label',`${stars} of ${total} stars`)}
 
 // ---------- The start page: a scene of the topic, with the choices standing in it as big things.
 // picks: {id, label, art (a drawing) or html, k and k2 (colours of the name plate), levels, start, sub}. sub: a second row of choices for that pick
@@ -64,7 +67,7 @@ const keyOf=(p,s)=>p.id+(s?'/'+s.id:''), most=x=>x.levels||1;
 // Small stars on a name plate: one for every level that was finished since the game was opened
 function plateStars(p,s){if(G.plain)return'';
   const n=s||!p.sub?most(s||p):p.sub.length, got=s||!p.sub?earned[keyOf(p,s)]||0:p.sub.filter(x=>earned[keyOf(p,x)]).length;
-  return got?`<span class="earned" aria-label="${got} of ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<got?'on':''}">${pic('pal')}</i>`).join('')}</span>`:'';
+  return got?`<span class="earned" aria-label="${got} of ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<got?'on':''}">${pic(i<got?'pal':'dim')}</i>`).join('')}</span>`:'';
 }
 const pickCard=(x,i,p)=>`<button class="pick" data-t="${i}" aria-label="${x.label}" style="--k:${x.k};--k2:${x.k2}"><span class="thing ${x.art?'':'flat'}">${x.art||x.html}</span><span class="plate">${x.label}</span>${p?plateStars(p,x):plateStars(x)}</button>`;
 function home(pick){
@@ -79,7 +82,7 @@ function home(pick){
 }
 const fromSite=location.hash.startsWith('#site');
 function start(pick,sub,level,splash,had=0){
-  const t=(sub||pick).total||G.total||5;cur={pick,sub,level};total=t[level-1]||t;inGame=true;stars=Math.min(had,total);showStars();
+  const t=(sub||pick).total||G.total||5;cur={pick,sub,level};total=t[level-1]||t;inGame=true;redo=false;stars=Math.min(had,total);showStars();
   $('home').hidden=true;$('party').hidden=true;$('game').hidden=false;document.body.classList.add('play');
   clear();$('stage').innerHTML='';$('ask').innerHTML='';$('cap').textContent='';
   if(had&&stars===total)return party();
@@ -99,18 +102,18 @@ function nextUp(){
 const end=(id,ic,t,c)=>`<button id="${id}" class="big${c}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${t}</button>`;
 function party(){
   const k=keyOf(cur.pick,cur.sub);earned[k]=Math.max(earned[k]||0,cur.level);G.leave?.();noOops();
-  const up=!G.plain&&nextUp(),s=G.colors.sign;
+  // The Fun Zone: Another game goes back to the Fun Zone itself, and More shows the other cars, songs or pictures of this game (swap: in the place of Play again when there is a next level). The maths ladders have one kind of play, so they go to the site too
+  const up=!G.plain&&nextUp(),s=G.colors.sign,out=fromSite&&(G.ladder||G.more),more=(!up||G.swap)&&fromSite&&G.more,all=cur.sub?cur.pick.sub:G.picks,beside=all[(all.indexOf(cur.sub||cur.pick)+1)%all.length];
   $('party').innerHTML=`<svg id="bits" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:46},(_,i)=>`<g transform="translate(${(i*173+40)%1440} ${-60-(i*97)%260})"><g class="bit" style="animation-delay:${-(i*.37%5)}s;animation-duration:${4.4+i%5*.6}s">${i%3?`<rect x="-9" y="-6" width="18" height="12" rx="3" fill="${['#ff5476','#ffbf24','#3fc457','#2f9bff','#9a5cf5'][i%5]}" transform="rotate(${i*40})"/>`:`<circle r="8" fill="${['#ffbf24','#2f9bff','#ff8420'][i%3]}"/>`}</g></g>`).join('')}</svg>
    <svg id="host" viewBox="-150 -205 300 400" aria-hidden="true"><g class="hop">${Art.bust(G.host)}${Art.cheer(G.host)}</g></svg>
    <div class="card"><div class="won">${Art.sign('Well done!',s)}${total<2?'':`<div class="five">${pic('pal').repeat(Math.min(5,total))}</div>`}</div>
-   <div class="do">${up?end('lvl','up','Level up',' main'):''}${end('re','again','Play again',up?'':' main')}${end('other','games','Another game',' alt')}</div></div>`;
+   <div class="do">${up?end('lvl','up','Level up',' main'):''}${up&&more?'':end('re','again','Play again',up?'':' main')}${more?`<button id="more" class="big too"><span class="peek">${beside.art||beside.html}</span>${more}</button>`:''}${end('other','games','Another game',' alt')}</div></div>`;
   $('party').hidden=false;$('game').hidden=true;Art.fitSigns();fx('win');
-  line=up?'Well done! Do you want to level up, play again, or try another game?':'Well done! Do you want to play again, or try another game?';speak(line);
+  line=up&&more?'Well done! Do you want to level up, see more, or try another game?':up?'Well done! Do you want to level up, play again, or try another game?':more?'Well done! Do you want to play again, see more, or try another game?':'Well done! Do you want to play again, or try another game?';speak(line);
   if(up)$('lvl').onclick=()=>{if(guard(700))start(...up)};
-  $('re').onclick=()=>{if(guard(700)){fx('open');start(cur.pick,cur.sub,cur.level)}};
-  $('other').onclick=()=>{if(!guard(700))return;fx('back');
-    // A game with one kind of play: the other games are on the site's own page
-    if(G.ladder&&fromSite)parent.postMessage('all-games','*');else home(cur.sub&&G.picks.length===1?cur.pick:null)};
+  if($('re'))$('re').onclick=()=>{if(guard(700)){fx('open');start(cur.pick,cur.sub,cur.level)}};
+  if(more)$('more').onclick=()=>{if(guard(700)){fx('back');home(cur.sub?cur.pick:null)}};
+  $('other').onclick=()=>{if(!guard(700))return;fx('back');out?parent.postMessage('all-games','*'):home(cur.sub&&G.picks.length===1?cur.pick:null)};
   $(up?'lvl':'re').focus({preventScroll:true});
 }
 // Answer buttons. A wrong one fades out, so the choice gets easier and nobody gets stuck
@@ -130,10 +133,12 @@ function oops(why,said){
   fx('no');clearTimeout(oopsT);oopsT=setTimeout(noOops,2600+(why||'').length*70);
   Sound.speak(`Oops! Try again. ${said||why||''}`,()=>{clearTimeout(oopsT);oopsT=setTimeout(noOops,900)});
 }
-const clear=()=>{scored=false;noOops();noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
-// Round finished: one more reward star, and the Next button appears
-function won(){
-  noOops();scored=true;stars=Math.min(total,stars+1);showStars();$('stars').children[stars-1].classList.add('new');fx(stars===total?'win':'good');ready();
+// For drag games: after two misses the right thing gets a green ring, so nobody gets stuck. ring(the right thing) at every miss, unring() at every hit
+let misses=0;const ring=el=>{if(++misses>1)el?.classList.add('help')},unring=()=>{misses=0;document.querySelectorAll('#game .help').forEach(x=>x.classList.remove('help'))};
+const clear=()=>{scored=false;misses=0;noOops();noKeys();$('choices').innerHTML='';$('choices').onclick=null;$('next').classList.remove('show');$('next').disabled=true};
+// Round finished: one more reward star, and the Next button appears. Doing the same one again never takes a star away, and gives no second one. A bedtime scene can ask for its own soft sound
+function won(snd){
+  noOops();scored=true;if(!redo)stars=Math.min(total,stars+1);redo=false;showStars();$('stars').children[stars-1].classList.add('new');fx(typeof snd==='string'?snd:stars===total?'win':'good');ready();
 }
 // Shows Next without a star, for the middle of a round
 function ready(){$('next').disabled=false;$('next').classList.add('show')}
@@ -150,14 +155,15 @@ const boxes=(list,at,wide)=>list.map((w,i)=>`<i class="${i<at?'full':i===at?'now
 // Type one word, letter by letter. After two misses the right key gets a green ring
 function type(word,el,done){
   document.body.classList.add('typing');el.classList.add('boxes');el.style.setProperty('--n',Math.max(5,word.length));
-  let at=0,miss=0;const draw=()=>el.innerHTML=boxes([...word],at);
+  let at=0,miss=0,hit=0;const draw=()=>el.innerHTML=boxes([...word],at);
   const ring=()=>$('choices').querySelectorAll('.help').forEach(b=>b.classList.remove('help'));
   $('choices').innerHTML=rows();draw();
   keyFn=k=>{
     k=k.toLowerCase();if(!/[a-z]/.test(k))return;const b=$('choices').querySelector(`[data-k="${k}"]`);
+    if(k!==word[at]&&k===word[at-1]&&performance.now()-hit<600)return; // the right key, tapped twice
     if(k!==word[at]){miss++;fx('no');b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');
       speak(`Good try! That is| ${letter(k)}. Listen. ${cap(word)}.`);if(miss>1)$('choices').querySelector(`[data-k="${word[at]}"]`).classList.add('help');return}
-    miss=0;ring();fx('pop',at);at++;draw();
+    miss=0;hit=performance.now();ring();fx('pop',at);at++;draw();
     if(at<word.length)return speak(letter(k)+'.');
     noKeys();$('choices').innerHTML='';done();
   };
@@ -210,8 +216,9 @@ function drag(root,sel,on){
     if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.far&&Math.hypot(x,y)<8)return;
     if(!d.far){d.far=true;d.el.classList.add('drag');on.start?.(d.el)}d.el.style.translate=`${x}px ${y}px`;on.over?.(d.el,e.clientX,e.clientY)};
   root.onpointerup=root.onpointercancel=e=>{
-    if(!d||e.pointerId!==d.id)return;const {el,far}=d;d=null;el.classList.remove('drag');on.over?.(null);
+    if(!d||e.pointerId!==d.id)return;const {el,far}=d,slip=Math.hypot(e.clientX-d.x,e.clientY-d.y)<Math.max(22,Math.min(el.offsetWidth||0,el.offsetHeight||0)*.22);d=null;el.classList.remove('drag');on.over?.(null);
     if(!far){if(e.type==='pointerup')on.tap?.(el);return}
+    if(slip&&on.tap&&e.type==='pointerup'){el.style.translate='';return on.tap(el)} // a finger that slipped a little meant a tap
     if(e.type!=='pointerup'||!on.drop(el,e.clientX,e.clientY)){el.classList.add('back');el.style.translate='';setTimeout(()=>el.classList.remove('back'),350)}else el.style.translate=''};
   root.onclick=e=>{const el=e.target.closest(sel);if(el&&e.detail===0&&!el.disabled)on.tap?.(el)}; // the keyboard
 }
@@ -224,15 +231,18 @@ function sort(cards,bins,done){
   const root=$('sort'),bin=[...root.querySelectorAll('.bin')],slots=[...root.querySelectorAll('.slot')];
   const fill=s=>{const c=todo.shift();s.innerHTML=c?`<button class="item in" aria-label="${c.label}">${c.html}<span>${c.label}</span></button>`:'';if(c)s.firstChild.card=c};
   slots.forEach(fill);
-  const hold=el=>{held?.classList.remove('held');held=el;el?.classList.add('held');root.classList.toggle('hold',!!el)};
+  // A card that went wrong twice: as long as it is in the hand, its own box has a green ring
+  const help=el=>bin.forEach((b,k)=>b.classList.toggle('help',!!el&&el.card.miss>1&&el.card.in===k));
+  const hold=el=>{held?.classList.remove('held');held=el;el?.classList.add('held');root.classList.toggle('hold',!!el);help(el)};
   const put=(el,k)=>{
-    const c=el.card;hold(null);
-    if(c.in!==k){oops(c.no);el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
-    noOops();fx('drop');n++;const s=el.parentNode;bin[k].querySelector('.in').insertAdjacentHTML('beforeend',`<i>${c.html}</i>`);bin[k].classList.remove('got');void bin[k].offsetWidth;bin[k].classList.add('got');fill(s);
+    const c=el.card;
+    // The wrong box: the card stays in the hand, so only the box has to change
+    if(c.in!==k){c.miss=(c.miss||0)+1;oops(c.no);hold(el);el.classList.remove('miss');void el.offsetWidth;el.classList.add('miss');return false}
+    hold(null);noOops();fx('drop');n++;const s=el.parentNode;bin[k].querySelector('.in').insertAdjacentHTML('beforeend',`<i>${c.html}</i>`);bin[k].classList.remove('got');void bin[k].offsetWidth;bin[k].classList.add('got');fill(s);
     if(n===all){root.classList.add('all');done(c.yes)}else speak(c.yes);return true};
-  drag(root,'.item',{start:el=>{hold(null);fx('tick');speak(el.card.say||cap(el.card.label)+'.')},over:(el,x,y)=>bin.forEach(b=>b.classList.toggle('over',!!el&&inside(b,x,y))),
-    drop:(el,x,y)=>{const k=bin.findIndex(b=>inside(b,x,y));return k>=0&&put(el,k)},
-    tap:el=>{fx('tick');hold(held===el?null:el);speak(el.card.say||cap(el.card.label)+'.')}});
+  drag(root,'.item',{start:el=>{hold(null);help(el);fx('tick');speak(el.card.say||cap(el.card.label)+'.')},over:(el,x,y)=>bin.forEach(b=>b.classList.toggle('over',!!el&&inside(b,x,y))),
+    drop:(el,x,y)=>{const k=bin.findIndex(b=>inside(b,x,y));if(k>=0)return put(el,k);hold(el);return false},
+    tap:el=>{fx('tick');hold(el);speak(el.card.say||cap(el.card.label)+'.')}});
   bin.forEach((b,k)=>b.onclick=()=>{if(held)put(held,k);else speak(bins[k].say||bins[k].label+'.')});
 }
 // As large as fits: n pictures in a w x h space, trying the given numbers of columns
@@ -255,12 +265,13 @@ function init(game){
   $('picks').onclick=e=>{
     const b=e.target.closest('[data-t]');if(!b||!guard(600))return;fx('open');const x=(open?open.sub:G.picks)[b.dataset.t];
     if(!open&&x.sub){home(x);return speak(line)}
-    const p=open||x,s=open?x:null,had=earned[keyOf(p,s)]||0;start(p,s,Math.min(most(x),Math.max(x.start||1,had+1)))};
+    start(open||x,open?x:null,x.start||1)}; // the same button always does the same: the next level only comes after Level up
   $('up').onclick=()=>{fx('back');home()};
   $('back').onclick=()=>{if(guard(500)){fx('back');home(cur?.sub?cur.pick:null)}};
-  $('again').onclick=()=>{if(guard(600)){fx('click');if(scored){stars--;showStars()}G.round(true)}};
+  $('again').onclick=()=>{if(guard(600)){fx('click');if(scored)redo=true;G.round(true)}};
   if(game.undo){$('undo').hidden=false;$('undo').onclick=()=>{if(guard()){fx('click');game.undo()}}}
-  $('next').onclick=()=>{if($('next').disabled||!guard(700))return;if(stars<total){fx('click');return G.round()}party()};
+  // 550: a double tap on Next must not do something in the next round already
+  $('next').onclick=()=>{if($('next').disabled||!guard(550))return;if(stars<total){fx('click');return G.round()}G.bye?($('next').disabled=true,$('next').classList.remove('show'),G.bye(party)):party()};
   if(!document.fullscreenEnabled)$('full').hidden=true;
   $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{$('full').hidden=true})};
   $('house').onclick=()=>{hush();fx('back');parent.postMessage('all-games','*')};
@@ -271,7 +282,7 @@ function init(game){
   if(k?.g===G.title)earned=k.e;
   home(k?.g===G.title&&G.picks[k.o]);
   if(p&&!p.sub===!s)start(p,s,Math.min(k.l,most(s||p)),'',k.s);
-  Place.keep('game',()=>({g:G.title,e:earned,o:G.picks.indexOf(open),on:inGame,i:G.picks.indexOf(cur?.pick),j:cur?.sub?cur.pick.sub.indexOf(cur.sub):-1,l:cur?.level,s:stars}));
+  Place.keep('game',()=>({g:G.title,e:earned,o:G.picks.indexOf(open),on:inGame,i:G.picks.indexOf(cur?.pick),j:cur?.sub?cur.pick.sub.indexOf(cur.sub):-1,l:cur?.level,s:stars-(redo?1:0)}));
 }
-return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),parts:(i,j)=>{const x=G.picks[i],y=x?.sub?x.sub[j]:x;return y&&{sub:!!x.sub,levels:y.levels||1}},drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
+return{test:(i,j,l)=>start(G.picks[i],G.picks[i].sub?.[j],l),ring,unring,parts:(i,j)=>{const x=G.picks[i],y=x?.sub?x.sub[j]:x;return y&&{sub:!!x.sub,levels:y.levels||1}},drag,inside,oops,letter,sort,type,order,write,em,out,readAll,hush,ready,init,ask,choose,clear,won,best,bag,shuffle,pic,cap,W,$,fx,speak,cheer,guard,say:t=>{line=t},onRead:f=>{onRead=f},get stars(){return stars},get total(){return total}};
 })();

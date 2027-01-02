@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sink or Float</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{touch-action:none}#game footer{z-index:1;pointer-events:none}#game footer button{pointer-events:auto}@media(max-aspect-ratio:12/10){#game footer{position:relative}}
+/* From back to front: cupboard and bunny, back of the tank, back of the water, the things in it, front of the water, glass, a thing in the hand */
+#game{overflow:hidden}#lab{position:absolute;inset:0;z-index:0}#one{width:calc(var(--u)*100);visibility:hidden}#lab>*{position:absolute;left:0;top:0}.lay{pointer-events:none}
+.obj{z-index:50;touch-action:none;cursor:grab;will-change:transform}.obj svg{width:100%;height:100%;pointer-events:none}
+.obj.in,.obj.held{z-index:30}.obj.hand{z-index:80}.obj.hand,.obj.held{cursor:grabbing}.obj.seat{z-index:22}.obj.top{z-index:21}
+#wb,#wf{border-radius:0 0 var(--rr) var(--rr)}#cup,#bunny{z-index:5}#tb,#wb,#tl{z-index:10}#bk{z-index:20}#ft{z-index:25}#tl{z-index:11}#wf,#tf{z-index:40}
+.hopup .bod{animation:hopup .55s}.nudge svg{animation:nudge .6s}.obj.help::before{content:'';position:absolute;inset:-7%;border-radius:50%;border:max(4px,calc(var(--u)*.6)) solid #0f9255}
+@keyframes hopup{35%{transform:translateY(calc(var(--u)*-1.9))}70%{transform:translateY(calc(var(--u)*.3))}}
+@keyframes nudge{30%{transform:translateY(-13%) rotate(-5deg)}65%{transform:translateY(0) rotate(4deg)}}
+.word{z-index:45;translate:-50% -50%;font:400 30px/1 var(--show);color:#fff;-webkit-text-stroke:.24em #1d6ea8;paint-order:stroke fill;animation:pop .5s}
+/* The two cards of Guess: a tank with this thing on top, and one with it on the ground */
+.side{z-index:50;padding:max(5px,calc(var(--u)*.7));border-radius:calc(var(--u)*2.6);background:#fff;box-shadow:0 calc(var(--u)*.8) 0 var(--edge);transition:opacity .25s}
+.side svg{width:100%;height:100%;border-radius:calc(var(--u)*1.9);overflow:hidden;pointer-events:none}.side span{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*1.5);font:400 max(21px,calc(var(--u)*3.5))/1 var(--show)}.side:active{transform:translateY(3px)}
+.side.help{outline:max(4px,calc(var(--u)*.6)) solid #0f9255}.side.on,.side.mine{outline:max(4px,calc(var(--u)*.6)) solid var(--ink)}.side.other{opacity:.45}.side.true{opacity:1;outline:max(5px,calc(var(--u)*.8)) solid #0f9255}.side.nod{animation:nod2 .5s}
+.side b{position:absolute;right:calc(var(--u)*-1.1);top:calc(var(--u)*-1.1);width:max(32px,calc(var(--u)*4.6));height:max(32px,calc(var(--u)*4.6));border-radius:50%;background:#0f9255;display:grid;place-items:center;animation:pop .4s}.side b svg{width:62%;height:62%;border-radius:0;overflow:visible;fill:none;stroke:#fff;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.side:hover{filter:brightness(.97)}}
+@keyframes nod2{40%{transform:scale(1.06)}}
+.plate{font-size:max(19px,calc(var(--u)*3.1))}
+.pier{display:none}@media(max-aspect-ratio:12/10){.pier{display:block}.palm{display:none}.sol{transform:translate(146px,-84px)}}
+@media(max-aspect-ratio:5/6){.sol{transform:translate(453px,-48px) scale(.41)}.row[data-n="3"] .pick{flex-basis:calc(50% - var(--u)*2)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="mini"><rect width="150" height="96" rx="14"/></clipPath><clipPath id="desk"><rect x="-170" y="-320" width="340" height="320"/></clipPath></svg>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T}=Art,{b,o,C,s,star5,at,sun,cloud}=Pics;
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,z)=>a+Math.random()*(z-a),clamp=(x,a,z)=>Math.max(a,Math.min(z,x));
+
+// ---------- Drawings that the picture library does not have, 100 x 100
+// The shaded edge at the bottom right of a ball with many colours
+const rim=(r,a=.16)=>{const k=r*.13,h=Math.sqrt(r*r-k*k/2)/Math.SQRT2,c=50-k/2;return P(`M${c+h} ${c-h}A${r} ${r} 0 1 1 ${c-h} ${c+h}A${r} ${r} 0 0 0 ${c+h} ${c-h}Z`,'#2b1a5a',`opacity="${a}"`)};
+const beachball=(()=>{const c=[36,33],r=45,col=['#ff5476','#fff','#ffc928','#fff','#3f9bff','#fff'],f=x=>x.toFixed(1);
+  const p=[-100,-42,8,62,128,200].map(g=>{const t=g*Math.PI/180,dx=Math.cos(t),dy=Math.sin(t),ox=c[0]-50,oy=c[1]-50,B=ox*dx+oy*dy,q=-B+Math.sqrt(B*B-(ox*ox+oy*oy-r*r));return[c[0]+dx*q,c[1]+dy*q,t]});
+  const bend=([x,y,t])=>{const d=Math.hypot(x-c[0],y-c[1])*.2;return f((c[0]+x)/2-Math.sin(t)*d)+' '+f((c[1]+y)/2+Math.cos(t)*d)};
+  return E(50,50,r,r,'#fff')+p.map((q,i)=>{const z=p[(i+1)%6];return P(`M${c[0]} ${c[1]}Q${bend(q)} ${f(q[0])} ${f(q[1])}A${r} ${r} 0 0 1 ${f(z[0])} ${f(z[1])}Q${bend(z)} ${c[0]} ${c[1]}Z`,col[i])}).join('')+rim(r)+E(c[0],c[1],7,6.5,'#fff')+E(c[0]+.8,c[1]+1,4,3.6,'#d3d9ee')+s('M15 42Q19 27 30 19',5,.75)})();
+const STEEL='#3f4a6b',EDGE=`stroke="${STEEL}" stroke-width="6" stroke-linejoin="round"`;
+const NEW={beachball,
+ leaf:b('M8 92C2 52 22 14 90 8C96 64 66 98 24 86Z','#62cb55','#3d9a3c',-4,-4)+L('M8 94Q34 62 76 24','#2f8536',4)+L('M30 70L26 46M46 54L44 30M32 71L56 76M49 52L74 54','#2f8536',3)+s('M22 46Q32 28 52 20',4.5,.4),
+ boat:L('M47 62V7','#a9662a',5)+b('M52 11C76 20 88 38 89 56H52Z','#fff','#d3d9ee',-3,-2)+P('M52 33H80.5Q85 42 87 50H52Z','#ffc928')+b('M42 20L15 56H42Z','#ff9a3d','#dd7410',-2,-1)+P('M47 5L64 10L47 16Z','#ef3b47')+b('M4 62H96L84 86Q82 91 76 91H24Q18 91 16 86Z','#ef3b47','#c41f33',-4,-4)+P('M6.500 67H93.500L91 72.500H9Z','#fff')+[34,50,66].map(x=>E(x,80,4,4,'#fff')).join(''),
+ cork:b('M28 20H72L78 84Q78 92 70 92H30Q22 92 22 84Z','#dfae74','#bf8a4c',-5,-3)+E(50,20,22,9,'#f2cd9b')+[[36,40,3.4,2.4],[56,36,2.6,3.4],[44,58,3,2.2],[62,60,3.6,2.4],[34,74,2.8,2],[52,78,3.2,2.4],[66,46,2,1.8]].map(a=>E(...a,'#a9743a')).join('')+E(44,19,2.6,1.3,'#c9975a')+E(56,22,2.2,1.2,'#c9975a'),
+ coin:o(50,50,43,'#ffcf3a','#e59b14')+`<circle cx="49" cy="49" r="31" fill="none" stroke="#e59b14" stroke-width="3.600"/>`+at(49,50,.44,star5('#fff3c4'))+s('M17 42Q21 27 34 18',5,.8),
+ // Steel: the pale grey of the picture library gets lost on blue water, so these two are darker and have a dark edge
+ spoon:at(50,50,1,[['M-3.5-8V12L-5.5 37Q-5.500 45 0 45T5.500 37L3.500 12V-8Z',-2,0],['M0-46C14-46 18-30 16-18S8 0 0 0-14-6-16-18-14-46 0-46Z',-3,-3]].map(([d],i,l)=>P(d,STEEL,EDGE)).join('')+b('M-3.5-8V12L-5.5 37Q-5.500 45 0 45T5.500 37L3.500 12V-8Z','#8d98b5','#616d8e',-2.5,0)+b('M0-46C14-46 18-30 16-18S8 0 0 0-14-6-16-18-14-46 0-46Z','#98a3bf','#69759a',-3,-3)+b(C(0,-25,9.5,14),'#c3ccde','#7a86a8',3,3.5),30),
+ bolt:at(50,50,1,P('M-9-18H9V42H-9Z',STEEL,EDGE)+P('M-22-44H22L28-30L22-16H-22L-28-30Z',STEEL,EDGE)+b('M-9-18H9V42H-9Z','#8d98b5','#616d8e',-5,0)+L('M-9-4L9 2M-9 8L9 14M-9 20L9 26M-9 32L9 38',STEEL,3.6)+b('M-22-44H22L28-30L22-16H-22L-28-30Z','#a3aec8','#69759a',-4,-4)+s('M-17-37H4',4,.65),24),
+ marble:o(50,50,42,'#a77bff','#6f43cf')+P('M20 62C34 34 52 74 82 36C86 52 70 60 58 66C44 73 30 70 20 62Z','#fff','opacity=".92"')+P('M24 65C38 44 54 76 80 44C78 54 68 60 57 66C45 71 33 71 24 65Z','#ffc928')+P('M30 68C42 56 54 76 75 53C70 62 62 65 55 68C47 71 38 71 30 68Z','#ef4b6a')+E(34,31,9,6.5,'#fff','transform="rotate(-38 34 31)" opacity=".95"')+E(49,22,3.4,2.6,'#fff','opacity=".8"'),
+ brick:P('M4 42L24 24H98V60L80 82H4Z','#a8452e')+P('M4 42L24 24H98L80 42Z','#f29a78')+b('M4 42H80V82H4Z','#dd6f4f','#c25637',-3,-3)+P('M80 42L98 24V60L80 82Z','#a8452e')+[31,50.5,70].map(x=>E(x,33,6.6,3.3,'#a8452e')).join('')+[[18,56],[40,66],[62,54],[30,74],[70,72]].map(([x,y])=>E(x,y,2.4,1.7,'#b04c30')).join('')+s('M10 48H30',3.5,.4),
+ carrot:at(50,52,1,b('M1-24C-9-30-15-40-10-47C-5-46-1-42 1-37C1-45 4-50 9-52C13-46 12-38 8-32C12-36 17-38 22-37C21-29 12-23 1-20Z','#58b947','#3f9a32',-2,-2)+b('M-17-14C-11-27 13-27 19-14C24 10 8 44-1 52C-4 56-8 56-10 51C-18 34-24 8-17-14Z','#ff8f2b','#e06c0c')+L('M-15-2H-5M-12 14H-1M4 5H14M0 26H7','#d35f05',3.6)+s('M-9-15Q-13-6-12 2',4,.45),38)};
+
+// ---------- The things. up: it floats. z: size, in hundredths of the tank. r: how it turns to lie still.
+// lie: how deep its middle lies under the water line (a floating thing), or how high it is above the ground (one that sinks), in parts of its size. w: how wide it lies
+// air: how slowly it falls. v: how fast it sinks. snd: what it sounds like on the ground. foot: middle to bottom, for the picture of a floating thing on the ground
+const THINGS={
+ duck:{n:'duck',d:'🦆',up:1,z:18,r:0,lie:-.22,w:.85,foot:.37},boat:{n:'boat',up:1,z:21,r:0,lie:-.28,w:.95,foot:.41},beachball:{n:'beach ball',up:1,z:20,r:16,lie:-.33,w:.95,foot:.45,air:.7},
+ leaf:{n:'leaf',up:1,z:17,r:46,lie:-.05,w:1,sy:.5,foot:.14,air:.22},apple:{n:'apple',d:'🍎',up:1,z:15,r:13,lie:.14,w:.9,foot:.42},banana:{n:'banana',d:'🍌',up:1,z:17.5,r:-42,lie:.02,w:1,foot:.3},
+ lemon:{n:'lemon',d:'🍋',up:1,z:14.5,r:-5,lie:.1,w:.95,foot:.33},orange:{n:'orange',d:'🍊',up:1,z:15.5,r:9,lie:.15,w:.85,foot:.42},log:{n:'log',d:'🪵',up:1,z:25,r:2,lie:.02,w:.95,foot:.18},
+ pencil:{n:'pencil',d:'✏️',up:1,z:20,r:52,lie:.02,w:.98,foot:.11},cork:{n:'cork',up:1,z:12,r:82,lie:-.1,w:.9,foot:.26},balloon:{n:'balloon',d:'🎈',up:1,z:20,r:5,lie:-.13,w:.75,foot:.42,air:.16},ball:{n:'soccer ball',d:'⚽',up:1,z:17,r:10,lie:-.29,w:.95,foot:.45},
+ rock:{n:'rock',d:'🪨',z:19,r:0,lie:.33,w:.95,v:30,snd:'stone'},key:{n:'key',d:'🔑',z:15,r:33,lie:.24,w:1,v:22,snd:'metal'},coin:{n:'coin',z:12,r:0,lie:.2,w:.9,sy:.48,v:17,snd:'metal'},marble:{n:'marble',z:10.5,r:160,lie:.4,w:.9,v:25,snd:'glass'},
+ egg:{n:'egg',d:'🥚',z:13,r:76,lie:.32,w:.9,v:15,snd:'soft'},grapes:{n:'grapes',many:1,d:'🍇',z:16,r:78,lie:.34,w:.85,v:15,snd:'soft'},carrot:{n:'carrot',z:19,r:50,lie:.19,w:1,v:14,snd:'soft'},spoon:{n:'spoon',d:'🥄',z:18,r:61,lie:.14,w:.95,v:20,snd:'metal'},
+ brick:{n:'brick',z:20,r:0,lie:.31,w:.95,v:32,snd:'stone'},padlock:{n:'padlock',d:'🔒',z:15.5,r:-9,lie:.41,w:.75,v:28,snd:'metal'},bolt:{n:'bolt',d:'🔩',z:14.5,r:62,lie:.24,w:.95,v:25,snd:'metal'},ring:{n:'ring',d:'💍',z:13,r:66,lie:.34,w:.85,v:18,snd:'metal'}};
+// The same drawing with other colours: what is pale or blue gets lost on the water
+const recolour=(e,m)=>Object.entries(m).reduce((t,[a,z])=>t.replaceAll(a,z),Pics.D[e]);
+NEW.rock=recolour('🪨',{'#a5adc4':'#8f97b0','#808aa6':'#5f6985','#7a83a0':'#545d79'});NEW.padlock=recolour('🔒',{'#8fa0bd':'#5f6a8a'});NEW.ring=recolour('💍',{'#7fd8ff':'#ff8fae','#4db4f0':'#e0486f','#c4efff':'#ffd9e4','#5cc4f5':'#ff6f95','#9fe4ff':'#ffb9cc','#3aa0e0':'#d93a63'});
+const inner=k=>NEW[k]||Pics.D[THINGS[k].d],draw=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner(k)}</svg>`;
+const line=k=>`The ${THINGS[k].n} ${THINGS[k].up?'float':'sink'}${THINGS[k].many?'':'s'}.`;
+// Try it: three tanks of eight. Guess: first the easy ones, then food, then big things that float and little things that sink
+const SETS=[['duck','rock','beachball','key','leaf','coin','boat','marble'],['apple','egg','banana','spoon','lemon','carrot','orange','grapes'],['log','bolt','cork','brick','pencil','ring','balloon','padlock']];
+const ASK=[['duck','rock','beachball','key','leaf','brick','boat','spoon'],['apple','egg','banana','lemon','carrot','orange','grapes'],['log','coin','ball','marble','balloon','ring','cork','bolt','pencil','padlock']];
+// Fill the boat: as many heavy things as lines on the boat, and one more
+const BOATS=[{pal:'🐠',w:48,h:17,c:'#ef3b47',k:'#c41f33',heavy:['rock','brick','rock'],light:['leaf','coin','cork']},{pal:'🐟',w:56,h:18,c:'#3f9bff',k:'#2878d6',heavy:['brick','log','rock','brick'],light:['pencil','key','leaf','marble']},{pal:'🦀',w:64,h:19,c:'#9a5cf5',k:'#7436cf',heavy:['rock','brick','log','brick','rock'],light:['cork','coin','balloon']}];
+
+// ---------- Places on the screen. Inside the tank everything is measured in hundredths of its width, from the water line down
+let u=10,W0=0,H0=0,tall=false,X={s:5,x:0,y:0,A:8,D:50},mode='try',lv=1,round0=0,phase='',list=[],now=null,boat=null,shelf=null;
+let lap=0; // goes up with every new round, so nothing of the old round comes late
+let timers=[];const after=(ms,f)=>{timers.push(setTimeout(f,ms))};
+const FLOOR=()=>X.D-4.5;
+function layout(){
+  const st=$('stage'),G=mode==='guess';W0=st.clientWidth;H0=st.clientHeight;tall=matchMedia('(max-aspect-ratio:12/10)').matches;u=$('one').getBoundingClientRect().width/100;
+  const H=H0+(tall?13.7*u:0),square=tall&&W0>=88*u,n=G?0:list.filter(a=>!a.pilot).length; // H: down to the bottom of the round buttons. square: room for the tank between those buttons
+  let x,y,tw,th,right=15.5*u;shelf=null;X.H=H;X.bun={x:W0-7.2*u,y:H-11.6*u,z:.064*u,t:[W0-13.6*u,13.6*u]};
+  if(!tall&&G){ // a table on the left, two cards on the right
+    const q=Math.min(1,W0/113/u),c=Math.min(22*u,(H0-12.5*u)/2-.9*u),cw=Math.min(c*1.42,W0*.215),l=28.2*u*q;X.hand=[20.3*u*q,H0-10.6*u];X.big=13.4*u*q;X.sides=[0,1].map(i=>({x:W0-cw,y:i*(c+1.8*u),w:cw,h:c}));X.bun={x:8*u*q,y:H0-10.6*u,z:.056*u*q,t:[-1.2*u,27.6*u*q]};
+    x=l;y=5*u;tw=W0-cw-2.4*u-x;th=H0-y-.6*u}
+  else if(!tall){ // a cupboard on the left
+    const rows=Math.ceil(n/2),ch=Math.min(11.6*u,(H0-1.2*u)/4),own=H0<ch*4+10*u,cw=Math.min(11.2*u,ch*1.02);shelf={x:own?Math.max(7*u,57):0,y:H0-ch*rows-(own?1.2*u:10.4*u),cw,ch,cols:2,rows};x=shelf.x+cw*2+4*u;y=5*u;tw=W0-right-1.4*u-x;th=H0-y-.6*u}
+  else if(G){ // the bunny and the thing in the cupboard, and the cards next to it or under the tank
+    const top=square?19*u:Math.min(H0*.3,25*u),low=!square&&H0<100*u,cw=square?40*u:Math.min(W0-1.8*u,52*u),sx=square?.9*u:(W0-cw)/2;shelf={x:sx,y:0,cw,ch:top,cols:1,rows:1};X.hand=[sx+cw*.7,top-.95*u];X.big=Math.min(15*u,top*.72);X.bun={x:sx+cw*.29,y:top-.95*u,z:top*.0034};
+    if(square){const c=(W0-cw-5.4*u)/2;X.sides=[0,1].map(i=>({x:sx+cw+2.4*u+i*(c+1.9*u),y:.4*u,w:c-.4*u,h:top+.4*u}));x=7.4*u;y=top+5*u;tw=W0-right-1*u-x;th=H-y-.6*u}
+    else{const c=low?Math.min(24*u,(W0-25*u)/2):Math.min(36*u,W0/2-1.6*u),ch=Math.min(c/1.34,low?17.5*u:24*u),cy=low?H-ch-.6*u:H0-ch-1*u;X.sides=[0,1].map(i=>({x:W0/2+(low?-3.4*u:0)+(i?1.2*u:-1.2*u-c),y:cy,w:c,h:ch}));x=1.2*u;y=top+(low?5:7.5)*u;tw=W0-2.4*u;th=cy-y-2.6*u}}
+  else{ // the cupboard on top
+    const cols=square?8:4,rows=Math.ceil(n/cols),cw=Math.min((W0-1.8*u)/cols,20*u),low=!square&&H0<100*u,ch=Math.min(square?11.6*u:low?14.8*u:16*u,(H0*.4)/rows);shelf={x:(W0-cw*cols)/2,y:0,cw,ch,cols,rows};y=rows*ch+(square?7:low?8.4:6)*u;
+    if(square){x=7.4*u;tw=W0-right-1*u-x;th=H-y-.6*u}else{x=1.2*u;tw=W0-2.4*u;th=H0-y-1.6*u;X.bun={x:W0/2-1*u,y:H-2*u,z:.05*u,t:[W0/2-9*u,16*u],front:true}}}
+  // Glass on both sides. Never too flat, and never so deep that it takes long to sink
+  const g=1.1*u,need=mode==='boat'?63:G?46:50,s=Math.min((tw-2*g)/100,th/need);x+=(tw-2*g-100*s)/2;X.s=s;X.g=g;X.x=x+g;const units=th/s-3;X.A=mode==='boat'?clamp(units*.28,17,22):clamp(units*.13,6.5,11);X.D=Math.min(units-X.A,84);X.y=y+th-3*s-X.D*s;
+}
+const px=(a,z)=>[X.x+a*X.s,X.y+z*X.s];
+
+// ---------- The tank: glass, light, sand
+const svg=(x,y,w,h,inside,id='',vb=`0 0 ${w} ${h}`)=>`<svg ${id?`id="${id}"`:''} class="lay" style="transform:translate(${x}px,${y}px)" width="${w}" height="${h}" viewBox="${vb}" aria-hidden="true">${inside}</svg>`;
+function tankArt(){
+  const {A,D,s:k,g}=X,G=g/k,w=100+2*G,top=-A-1.5,h=D-top+3.2,vb=`${-G} ${top} ${w} ${h}`,[x,y]=px(-G,top),f=D-7;
+  const beam=(a,b,c,d,op)=>P(`M${a} 3H${b}L${d} ${D}H${c}Z`,'url(#ray)',`opacity="${op}"`);
+  const weed=(x,z,f)=>T(x,f0,z,`<g transform="scale(${f} 1)">${[[0,-26,-5],[5,-19,4],[-5,-15,-7]].map(([a,t,e],i)=>P(`M${a-1.5} 2Q${a+e*1.2-2} ${t*.55} ${a+e*.3} ${t}Q${a+e*1.2+2.6} ${t*.5} ${a+1.9} 2Z`,i%2?'#37a7c4':'#2f97b8')).join('')}</g>`),f0=f+2;
+  const back=`<defs><linearGradient id="deep" x2="0" y2="1"><stop offset=".2" stop-color="#86dafc"/><stop offset="1" stop-color="#48aeea"/></linearGradient></defs>`+E(50,D+3,54+G,2.6,'#2b1a5a','opacity=".1"')
+   +R(0,top,100,h-2,0,'#f6fdff','opacity=".85"')+R(0,2,100,D-2,0,'url(#deep)')
+;
+  const sand=P(`M0 ${f+1.6}Q14 ${f-1.2} 30 ${f+.8}T62 ${f+.4}T100 ${f+.6}V${D}H0Z`,'#ffedbe')+P(`M0 ${f+4.2}Q20 ${f+2.4} 44 ${f+4}T100 ${f+3.2}V${D}H0Z`,'#ffdb94');
+  const light=`<defs><linearGradient id="ray" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`+beam(7,20,22,50,.5)+beam(29,35,48,62,.42)+beam(52,70,72,103,.5)+weed(8,1,1)+weed(93,.8,-1);
+  const r=3.4,glass=P(`M${-G} ${top+1}Q${-G} ${top} ${-G+1} ${top}H0V${D-r}Q0 ${D} ${r} ${D}H${100-r}Q100 ${D} 100 ${D-r}V${top}H${100+G-1}Q${100+G} ${top} ${100+G} ${top+1}V${D-1}Q${100+G} ${D+3} ${96+G} ${D+3}H${4-G}Q${-G} ${D+3} ${-G} ${D-1}Z`,'#eefaff')+P(`M100 ${top}H${100+G-1}Q${100+G} ${top} ${100+G} ${top+1}V${D-1}Q${100+G} ${D+3} ${96+G} ${D+3}H${4-G}Q${1-G} ${D+3} ${.4-G} ${D+1.7}H95Q100 ${D+1.7} 100 ${D-3}Z`,'#b9dff2')
+   +P(`M4.500 ${D*.17}V${D*.64}`,'none','stroke="#fff" stroke-width="1.700" stroke-linecap="round" opacity=".55"')+P(`M8.100 ${D*.17}V${D*.38}`,'none','stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity=".45"');
+  return[svg(x,y,w*k,h*k,back,'tb',vb),svg(x,y,w*k,h*k,`<clipPath id="tin"><path d="M0 0H100V${D-r}Q100 ${D} ${100-r} ${D}H${r}Q0 ${D} 0 ${D-r}Z"/></clipPath><g clip-path="url(#tin)">${light+sand}</g>`,'tl',vb),svg(x,y,w*k,h*k,glass,'tf',vb)];
+}
+function shelfArt(){
+  if(!shelf)return'';const {cw,ch,cols,rows}=shelf,p=.9*u,w=cw*cols+2*p,h=ch*rows+2.2*p,x=shelf.x-(tall?p:0),y=shelf.y-p*.4;
+  return svg(x,y,w,h,R(0,0,w,h,1.6*u,'#b8733a')+R(0,0,w-p*.35,h-p*.5,1.6*u,'#d98f52')+R(p,p*.8,w-2*p,h-2*p,1*u,'#ffe9c6')+Array.from({length:rows},(_,i)=>{const t=p*.4+(i+1)*ch-.95*u;return R(p,t,w-2*p,1.5*u,0,'#b8733a')+R(p*.6,t,w-1.2*p,1*u,.4*u,'#eab073')}).join(''),'cup');
+}
+// The middle of place i on the cupboard, and where its plank is
+const place=i=>{const {x,y,cw,ch,cols}=shelf,p=tall?0:.9*u;return[x+p+(i%cols+.5)*cw,y+(Math.floor(i/cols)+1)*ch-.95*u]};
+
+// ---------- Build and place the things
+function add(k,i,zoom=mode==='boat'?.82:mode==='try'&&innerWidth<600?1.18:1){
+  const d={...THINGS[k]};d.z*=zoom;const el=document.createElement('button');el.className='obj';el.dataset.k=k;el.setAttribute('aria-label',d.n);el.innerHTML=draw(k);
+  const a={k,d,el,i,st:'shelf',x:0,y:0,vx:0,vy:0,r:0,vr:0,k0:1,sy:1,ph:rnd(0,6),foot:0};el.me=a;$('lab').append(el);
+  const q=el.firstElementChild.getBBox();a.foot=(q.y+q.height-50)/100;a.tipx=(q.x+q.width/2-50)/100;a.big=Math.max(q.width,q.height)/100;list.push(a);return a;
+}
+const free=a=>{a.el.dataset.st=a.st};
+function home(a){ // back at its own place: on the cupboard, or in the hands of the bunny
+  a.st='shelf';a.r=0;a.sy=1;a.vx=a.vy=a.vr=0;a.el.className='obj';free(a);
+  const z=a.d.z*X.s;let c;
+  if(mode!=='guess'){const m=Math.min(shelf.cw*.94/(z*a.big),shelf.ch*.84/(z*a.big),1);a.k0=m;c=place(a.i);c[0]-=a.tipx*z*m;c[1]-=a.foot*z*m}
+  else{a.k0=clamp(X.big/(z*a.big),.5,1.9);c=X.hand.slice();c[0]-=a.tipx*z*a.k0;c[1]-=a.foot*z*a.k0}
+  a.x=(c[0]-X.x)/X.s;a.y=(c[1]-X.y)/X.s;
+}
+function show(a){const [x,y]=px(a.x,a.y);a.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${a.k0.toFixed(3)},${(a.k0*a.sy).toFixed(3)}) rotate(${a.r.toFixed(1)}deg)`}
+const restY=a=>a.d.up?a.d.lie*a.d.z:FLOOR()-a.d.lie*a.d.z;
+function build(){
+  $('lab')?.remove();$('stage').insertAdjacentHTML('beforeend','<div id="lab"><i id="one"></i></div>');list=[];boat=null;now=null;still();
+}
+function fit(){
+  if(!$('lab'))return;const oldD=X.D;layout();
+  for(const id of ['tb','tl','tf','cup','wb','wf','bunny'])$(id)?.remove();
+  const lab=$('lab'),[tb,tl,tf]=tankArt();lab.insertAdjacentHTML('afterbegin',shelfArt()+bunnyArt()+tb+'<canvas id="wb" class="lay"></canvas>'+tl);lab.insertAdjacentHTML('beforeend','<canvas id="wf" class="lay"></canvas>'+tf);
+  lab.style.setProperty('--rr',3.4*X.s+'px');canvases();if(boat)boatArt();
+  for(const a of list){const z=a.d.z*X.s;a.el.style.width=a.el.style.height=z+'px';
+    if(a.st==='shelf'||a.st==='back')home(a);else if(a.st==='rest')a.y+=X.D-oldD;else if(a.st==='sink')a.y=Math.min(a.y,restY(a));show(a)}
+  if(mode==='guess')cards();if(mode==='try')wordsAt();if(boat?.st==='rest'){boat.y=boatFloor();boatShow()}if(boat&&pal?.el.isConnected)palShow();paint();wake();
+}
+
+// ---------- The water: a row of little springs next to each other. A splash pushes them down and the ring runs to both sides
+const N=100,hh=new Float32Array(N+1),hv=new Float32Array(N+1);let raf=0,was=0,drops=[],bubs=[],rings=[],puffs=[],crowns=[],cb,cf;
+const still=()=>{hh.fill(0);hv.fill(0);drops=[];bubs=[];rings=[];puffs=[];crowns=[]};
+const surf=x=>{x=clamp(x,0,N);const i=Math.min(N-1,x|0);return hh[i]+(hh[i+1]-hh[i])*(x-i)};
+function push(x,w,a){for(let i=Math.max(0,x-w*3|0);i<=Math.min(N,x+w*3);i++){const q=(i-x)/w;hv[i]+=a*(1-q*q*.9)*Math.exp(-q*q)}}
+function waves(dt){
+  const c=2600,n=2,t=dt/n;
+  for(let m=0;m<n;m++){for(let i=0;i<=N;i++){const l=hh[i?i-1:0],r=hh[i<N?i+1:N];hv[i]+=(c*(l+r-2*hh[i])-26*hh[i]-1.9*hv[i])*t}for(let i=0;i<=N;i++)hh[i]=clamp(hh[i]+hv[i]*t,-5,5)}
+}
+function canvases(){
+  const q=Math.min(devicePixelRatio||1,1500/(100*X.s),1.5);
+  const mk=(c,y0,y1)=>{const [x,y]=px(0,y0),w=Math.round(100*X.s),h=Math.round((y1-y0)*X.s);c.width=w*q;c.height=h*q;c.style.cssText=`width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;const g=c.getContext('2d');g.setTransform(X.s*q,0,0,X.s*q,0,-y0*X.s*q);return{g,y0,y1}};
+  cb=mk($('wb'),-X.A-12,9);cf=mk($('wf'),-X.A-12,X.D);
+}
+// The splash itself: a ring-shaped wall of water with points that shoots up around the thing and falls back. Its far side lies behind the thing, its near side in front
+function crown(g,front){
+  for(const c of crowns){
+    const t=c.t,h=Math.sin(t**.72*Math.PI)**.8*c.h*(front?.72:1),rx=c.w*(.8+.55*t),ry=rx*.2,y0=(surf(c.x-rx)+surf(c.x+rx))/2+.2,n=front?4:5;if(h<.4)continue;
+    const at=(q,k)=>{const a=q*Math.PI,x=-Math.cos(a)*rx,y=Math.sin(a)*ry*(front?1:-1);return[c.x+x*(1+k*h*.022),y0+y-k*h]},tip=i=>at((i+.5)/n,.72+.42*((c.seed*(i*7+3+(front?5:0)))%1));
+    g.fillStyle=front?'rgba(178,233,254,.93)':'#8ed9fa';g.beginPath();g.moveTo(...at(0,.16));
+    for(let i=0;i<n;i++)g.quadraticCurveTo(...at((i+.06)/n,.14),...tip(i)),i<n-1&&g.quadraticCurveTo(...at((i+.94)/n,.14),...at((i+1)/n,.2));
+    g.quadraticCurveTo(...at((n-.06)/n,.14),...at(1,.16));g.ellipse(c.x,y0,rx,front?ry:ry*.3,0,0,Math.PI);g.fill();
+    g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=.5;g.lineJoin='round';g.beginPath();g.moveTo(...at(0,.16));for(let i=0;i<n;i++)g.quadraticCurveTo(...at((i+.06)/n,.14),...tip(i)),g.quadraticCurveTo(...at((i+.94)/n,.14),...(i<n-1?at((i+1)/n,.2):at(1,.16)));g.stroke();
+    for(let i=0;i<n;i++){const [x,y]=tip(i),r=(.62+h*.045)*(1-t*.35);g.fillStyle=front?'#b2e9fe':'#8ed9fa';g.beginPath();g.ellipse(x,y-r*.5,r,r*1.25,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-r*.3,y-r*.8,r*.32,0,7);g.fill()}
+  }
+}
+const edge=(g,y,f)=>{for(let i=0;i<=N;i+=2)g.lineTo(i,y+hh[i]*f)};
+function paint(){
+  if(!cb)return;let g=cb.g;g.clearRect(0,cb.y0,100,cb.y1-cb.y0);
+  // The top of the water, seen a little from above: a light band between the far and the near edge
+  g.fillStyle='#c3f0ff';g.beginPath();g.moveTo(0,9);edge(g,-2.3,.6);g.lineTo(100,9);g.fill();
+  g.fillStyle='#86dafc';g.beginPath();g.moveTo(0,9);edge(g,1.5,1);g.lineTo(100,9);g.fill();
+  const ring=(g,half)=>{for(const r of rings){const t=r.t,w=r.w*.5+r.go*(1-(1-t)*(1-t));g.strokeStyle=`rgba(255,255,255,${(.95*(1-t)).toFixed(2)})`;g.lineWidth=.55;g.beginPath();g.ellipse(r.x,-.3+surf(r.x)*.8,w,Math.min(1.7,w*.13),0,half?0:Math.PI,half?Math.PI:2*Math.PI);g.stroke()}};
+  ring(g,0);crown(g,0);
+  g=cf.g;g.clearRect(0,cf.y0,100,cf.y1-cf.y0);
+  g.fillStyle='rgba(70,180,240,.11)';g.beginPath();g.moveTo(0,X.D);edge(g,1.5,1);g.lineTo(100,X.D);g.fill();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.6;g.beginPath();for(let i=0;i<=N;i+=2)i?g.lineTo(i,1.5+hh[i]):g.moveTo(i,1.5+hh[i]);g.stroke();
+  ring(g,1);crown(g,1);
+  for(const p of puffs){const e=1-(1-p.t)**2;g.fillStyle=`rgba(255,226,160,${(.92*(1-p.t)).toFixed(2)})`;for(const [q,m,k] of [[-1,1,1],[1,1,1],[-.72,1.9,.75],[.78,1.7,.8],[-1.25,.5,.62],[1.22,.55,.66]]){g.beginPath();g.arc(p.x+q*p.w*(.72+e*.5),p.y-e*2.3*m,(1.1+e*1.9)*k*(.55+p.w/16),0,7);g.fill()}}
+  for(const q of bubs){g.fillStyle='rgba(234,248,255,.55)';g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=Math.max(.22,q.r*.18);g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill();g.stroke()}
+  for(const d of drops){const v=Math.hypot(d.vx,d.vy),e=1+Math.min(.9,v*.01);g.fillStyle=d.c;g.beginPath();g.ellipse(d.x,d.y,d.r*e,d.r/e**.5,Math.atan2(d.vy,d.vx),0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(d.x-d.r*.3,d.y-d.r*.3,d.r*.28,0,7);g.fill()}
+}
+
+// ---------- Sounds of water, made by the computer
+const snd=(f)=>{const q=K.out();if(q)f(q.ac,q.to,q.ac.currentTime+.01)};
+function sweep(ac,to,t,a,z,vol,len,type='sine'){const q=ac.createOscillator(),g=ac.createGain();q.type=type;q.frequency.setValueAtTime(a,t);q.frequency.exponentialRampToValueAtTime(z,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+len);q.connect(g).connect(to);q.start(t);q.stop(t+len+.02)}
+let hiss;function spray(ac,to,t,f0,f1,vol,len){if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=hiss;q.loop=true;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0004,t+len);q.connect(f).connect(g).connect(to);q.start(t,Math.random()*.4);q.stop(t+len+.02)}
+const SND={
+ splash:z=>snd((ac,to,t)=>{const k=clamp(z/20,.45,1.2);spray(ac,to,t,2300-k*700,480,.055+.05*k,.28+.22*k);sweep(ac,to,t+.02,640-k*260,190-k*60,.085+.06*k,.16+.08*k);sweep(ac,to,t+.15,300,760-k*160,.06,.12)}),
+ bubble:()=>snd((ac,to,t)=>{const f=rnd(420,760);sweep(ac,to,t,f,f*1.7,.035,.09)}),
+ ground:m=>snd((ac,to,t)=>{sweep(ac,to,t,m==='stone'?130:180,60,m==='soft'?.06:.1,.14);sweep(ac,to,t,m==='stone'?280:330,140,m==='soft'?.04:.07,.1);if(m==='metal'){sweep(ac,to,t,1560,1500,.035,.3);sweep(ac,to,t,2330,2300,.02,.22)}if(m==='glass')sweep(ac,to,t,2100,2000,.035,.14);if(m==='stone')spray(ac,to,t,420,160,.07,.16)}),
+ heavy:()=>snd((ac,to,t)=>{sweep(ac,to,t,170,64,.105,.22);sweep(ac,to,t,360,150,.08,.13);spray(ac,to,t,500,180,.04,.14)}),
+ light:()=>snd((ac,to,t)=>{sweep(ac,to,t,920,1180,.07,.12)}),
+ glug:i=>snd((ac,to,t)=>{for(let k=0;k<5;k++)sweep(ac,to,t+k*.19+rnd(0,.05),170+k*18,330+k*30,.11,.15)})};
+
+// ---------- What moves, 60 times a second, and only as long as something moves
+let more=false;const wake=()=>{more=true;if(!raf&&!CALM){was=performance.now();raf=requestAnimationFrame(tick)}};
+function splash(a,v){
+  const z=a.d.z,f=clamp(v/95,.25,1.15);push(a.x,z*.34,clamp(z*5.5*f*(a.d.air?.6:1),8,120));
+  rings.push({x:a.x,w:z*.8,go:20+z*.6,t:0});if(v<16)return;
+  const soft=a.d.air<.5?.3:1;crowns.push({x:a.x,w:z*.52,h:clamp(z*.8*f,3,17)*(soft<1?.4:1),t:0,seed:rnd(.1,.9)});
+  const n=Math.round(clamp(z*.85*f,5,17)*soft);for(let i=0;i<n;i++){const e=i%2?1:-1,q=rnd(.25,1);drops.push({x:a.x+e*z*rnd(.2,.5),y:rnd(-3,0),vx:e*rnd(7,26)*q*(.5+f*.5),vy:-rnd(34,68)*f*(1.25-q*.4),r:rnd(.5,1.25)*(.62+z/28),c:i%3?'#8cd8fa':'#5cc2f4'})}
+  SND.splash(z*(.55+f*.45));
+}
+const bubble=(x,y,r)=>{if(bubs.length<46)bubs.push({x:clamp(x,1,99),y,r,ph:rnd(0,6),v:rnd(15,24)+r*4})};
+function tick(t){
+  if(!$('lab')){raf=0;return}const dt=clamp((t-was)/1000,0,.034),me=lap;was=t;more=false;let busy=false;
+  waves(dt);for(let i=0;i<=N;i+=3)if(Math.abs(hh[i])>.035||Math.abs(hv[i])>.5){busy=true;break}
+  for(const a of list)if(move(a,dt)){busy=true}
+  if(boat&&boatMove(dt))busy=true;
+  drops=drops.filter(d=>{d.vy+=150*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&d.y>surf(d.x)+1){if(d.r>.7&&d.x>0&&d.x<100)push(d.x,1.2,d.r*9);return false}return d.x>0&&d.x<100});
+  bubs=bubs.filter(q=>{q.ph+=dt*7;q.y-=q.v*dt;q.x+=Math.sin(q.ph)*dt*3.2;if(q.y<surf(q.x)+1.8+q.r){push(q.x,1.1,-q.r*5);return false}return true});
+  rings=rings.filter(r=>(r.t+=dt/1.15)<1);puffs=puffs.filter(p=>(p.t+=dt/.8)<1);crowns=crowns.filter(c=>(c.t+=dt/.52)<1);
+  if(drops.length+bubs.length+rings.length+puffs.length+crowns.length)busy=true;
+  if(me!==lap)return; // a new round has started in the meantime
+  if(busy||more)raf=requestAnimationFrame(tick);else{raf=0;hh.fill(0);hv.fill(0)}paint();
+}
+const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
+// Jump in a bow to a place, and then call done
+function hop(a,x,y,ms,high,done){a.from=[a.x,a.y,a.r,a.k0,a.sy];a.to=[x,y];a.t=0;a.ms=ms/1000;a.high=high;a.done=done;a.st='hop';free(a);a.el.className='obj hand';if(CALM){a.x=x;a.y=y;a.k0=1;done(a);show(a)}else wake()}
+function move(a,dt){
+  const d=a.d,z=d.z,top=surf(a.x);
+  if(a.st==='hop'){a.t=Math.min(1,a.t+dt/a.ms);const t=ease(a.t),[x,y,r,k,sy]=a.from;a.x=x+(a.to[0]-x)*t;a.y=y+(a.to[1]-y)*t-Math.sin(a.t*Math.PI)*a.high;a.k0=k+(1-k)*t;a.sy=sy+(1-sy)*t;a.r=r*(1-t);if(a.t===1)a.done(a);show(a);return true}
+  if(a.st==='air'){ // light things float down slowly and sway a little
+    const g=d.air||1;a.vy=Math.min(a.vy+260*g*dt,g<.5?16+70*g:140);a.ph+=dt*4.4;if(g<.5){a.x=clamp(a.x+Math.cos(a.ph)*(d.up&&z<18?13:5)*dt,z*.5,100-z*.5);a.r=Math.sin(a.ph)*(z<18?24:7)}else a.r+=a.vr*dt;
+    a.y+=a.vy*dt;if(a.y>top+(d.up?d.lie*z:-.1*z)-(g<.5?0:z*.22)){const v=a.vy;splash(a,v);a.vy*=g<.5?.3:d.up?.66:.5;a.st=d.up?'wet':'sink';free(a);if(!d.up)aim(a);a.age=0;landed(a)}show(a);return true}
+  if(a.st==='wet'){
+    a.age+=dt;const to=top+d.lie*z,q=a.y-to,w=clamp(10-z*.14,6.3,8.6)*(d.air?1.15:1);
+    if(q<-z*.3)a.vy+=230*dt;else a.vy+=clamp(-w*w*q,-250,250)*dt-(a.vy*(2.7+Math.min(2.2,a.age*.6))+.014*a.vy*Math.abs(a.vy))*dt;
+    const y0=a.y;a.y+=a.vy*dt;if(Math.abs(q)<z*.4&&Math.abs(a.vy)>6)push(a.x,z*.3,a.vy*.16*dt*60*.16);
+    if(y0>to+z*.45&&a.y<=to+z*.45&&a.vy<-42){splash(a,-a.vy*.8)} // came up from deep down
+    // Turn to lie still, and make room for the others
+    const tilt=(surf(a.x+3)-surf(a.x-3))*3.4,near=(x=>x-360*Math.round(x/360))(a.r-d.r-tilt);a.vr+=(-30*near-4.6*a.vr)*dt;a.r+=a.vr*dt;a.sy+=((d.sy||1)-a.sy)*Math.min(1,dt*5);
+    let f=0;const m=z*d.w/2;for(const c of list)if(c!==a&&c.st==='wet'){const gap=m+c.d.z*c.d.w/2+.8-Math.abs(a.x-c.x);if(gap>0)f+=(a.x<c.x||a.x===c.x&&a.i<c.i?-1:1)*gap}
+    if(boat&&boat.st==='up'){const gap=m+boat.w/2+1-Math.abs(a.x-boat.x);if(gap>0)f+=(a.x<boat.x?-1:1)*gap}
+    a.vx+=(f*26-a.vx*3.2)*dt;a.x+=a.vx*dt;if(a.x<m+1){a.x+=(m+1-a.x)*Math.min(1,dt*7);a.vx=Math.max(0,a.vx)}if(a.x>99-m){a.x+=(99-m-a.x)*Math.min(1,dt*7);a.vx=Math.min(0,a.vx)}
+    show(a);return Math.abs(a.vy)>.35||Math.abs(q)>.16||Math.abs(a.vx)>.35||Math.abs(near)>.5||Math.abs(f)>.4}
+  if(a.st==='sink'){
+    a.ph+=dt*3.4;const to=restY(a),far=clamp((to-a.y)/14,0,1),v=d.v*(.72+X.D/180);a.vy+=(v-a.vy)*Math.min(1,dt*4.5);a.y+=a.vy*dt;
+    a.x+=((a.tx-a.x)*1.7+Math.cos(a.ph)*far*(d.v<20?9:4))*dt;const want=d.r+Math.sin(a.ph)*far*(d.v<20?26:12),near=(x=>x-360*Math.round(x/360))(want-a.r);a.r+=near*Math.min(1,dt*(4+6*(1-far)));a.sy+=((far>.5?1:d.sy||1)-a.sy)*Math.min(1,dt*6);
+    a.fizz=(a.fizz||0)-dt;if(a.fizz<0&&a.y<to-4){a.fizz=rnd(.07,.17)*(18/z+.4);bubble(a.x+rnd(-.3,.3)*z,a.y-z*.25,rnd(.45,1.15)*(.6+z/32));if(Math.random()<.45)SND.bubble()}
+    if(a.y>=to){a.y=to;if(a.vy>9){puffs.push({x:a.x,y:FLOOR()+1,w:z*.5,t:0});SND.ground(d.snd);a.vy*=-.2}else{a.st='rest';free(a);a.vy=0;a.r=d.r;a.sy=d.sy||1;ground(a)}}
+    show(a);return true}
+  if(a.st==='back'){a.t=Math.min(1,a.t+dt/.32);const t=ease(a.t);a.x=a.from[0]+(a.to[0]-a.from[0])*t;a.y=a.from[1]+(a.to[1]-a.from[1])*t;if(a.t===1)home(a);show(a);return true}
+  if(a.st==='aboard'){ride(a);show(a);return false}
+  return a.st==='held';
+}
+// A free place on the ground, as near as possible to where the thing came in
+function aim(a){
+  const m=a.d.z*a.d.w/2,taken=list.filter(c=>c!==a&&(c.st==='sink'||c.st==='rest')).map(c=>[c.tx,c.d.z*c.d.w/2]);let best=a.x,low=1e9;
+  for(let x=m+1;x<=99-m;x+=1){const over=taken.reduce((n,[y,w])=>n+Math.max(0,m+w+.6-Math.abs(x-y)),0),cost=over*30+Math.abs(x-a.x);if(cost<low){low=cost;best=x}}
+  a.tx=best;
+}
+// Let go above the water, or under it
+function release(a,vx=0,vy=0){
+  a.el.className='obj in';a.k0=1;a.x=clamp(a.x,a.d.z*.45,100-a.d.z*.45);a.vx=0;a.vr=rnd(-50,50);
+  if(a.y<surf(a.x)+(a.d.up?a.d.lie*a.d.z:0)-a.d.z*.2){a.st='air';a.vy=clamp(vy,-60,60)}
+  else{a.y=Math.min(a.y,restY(a)>0&&!a.d.up?restY(a)-.5:X.D-8);a.st=a.d.up?'wet':'sink';a.age=0;a.vy=0;if(!a.d.up)aim(a);landed(a)}
+  free(a);if(CALM){a.st=a.d.up?'wet':'rest';if(!a.d.up)aim(a),a.x=a.tx;a.y=restY(a);a.r=a.d.r;a.sy=a.d.sy||1;free(a);show(a);landed(a);if(!a.d.up)ground(a)}else wake();
+}
+
+// ---------- The hand: pick a thing up, move it, let go. A tap sends it to the water by itself
+let hand=null;
+const unit=e=>{const q=$('lab').getBoundingClientRect();return[(e.clientX-q.left-X.x)/X.s,(e.clientY-q.top-X.y)/X.s]};
+function hook(){
+  const st=$('stage'),can=a=>a.st==='shelf'||a.st==='back'||a.st==='wet'||a.st==='rest'||a.st==='sink'||a.st==='aboard';
+  st.onpointerdown=e=>{
+    if(hand||e.target.closest('.side'))return;const [x,y]=unit(e),min=34/X.s;let best=null,low=1;
+    for(const a of list){if(!can(a))continue;const q=Math.hypot(a.x-x,(a.y-y)*(a.st==='shelf'?.9:1))/Math.max(min,a.d.z*a.k0*.56);if(q<low){low=q;best=a}}
+    if(!best){ripple(x,y);return}
+    e.preventDefault();hand={a:best,id:e.pointerId,x:e.clientX,y:e.clientY,dx:best.x-x,dy:best.y-y,far:false,v:[0,0],l:[x,y],t:performance.now()};try{st.setPointerCapture(e.pointerId)}catch{}};
+  st.onpointermove=e=>{
+    if(!hand||e.pointerId!==hand.id)return;const a=hand.a,[x,y]=unit(e);
+    if(!hand.far){if(Math.hypot(e.clientX-hand.x,e.clientY-hand.y)<8)return;hand.far=true;K.fx('tick');K.hush();if(a.st==='aboard')unload(a);a.st='held';free(a);a.sy=1;a.k0=1;ring()}
+    const t=performance.now(),q=Math.max(8,t-hand.t),y0=a.y;hand.v=[(x-hand.l[0])/q*1000,(y-hand.l[1])/q*1000];hand.l=[x,y];hand.t=t;a.x=x+hand.dx;a.y=y+hand.dy;
+    const inside=mode!=='boat'&&a.x>-2&&a.x<102&&a.y>-X.A-a.d.z*.55&&a.y<X.D+2;a.el.className='obj '+(inside?'held':'hand');
+    if(inside&&(y0<0)!==(a.y<0))push(a.x,a.d.z*.3,clamp(hand.v[1]*.35,-45,45));over(a);show(a);wake()};
+  st.onpointerup=st.onpointercancel=e=>{
+    if(!hand||e.pointerId!==hand.id)return;const {a,far,v}=hand;hand=null;over(null);
+    if(!far)return e.type==='pointerup'&&tap(a);
+    drop(a,v)};
+  st.onclick=e=>{const el=e.target.closest('.obj');if(el&&e.detail===0&&can(el.me))tap(el.me)}; // the keyboard
+}
+// A tap on the water itself: a small ring, so every tap does something
+function ripple(x,y){if(x<0||x>100||y<-X.A||y>X.D)return;if(CALM)return;if(y<8){push(x,2.4,26);rings.push({x,w:3,go:16,t:0});SND.splash(7)}else{for(let i=0;i<4;i++)bubble(x+rnd(-1.5,1.5),y+rnd(-1,1),rnd(.5,1.1));SND.bubble()}wake()}
+const SPOT={1:[38,62,14,86],0:[62,38,86,14]}; // the first places that a tap sends things to
+function toWater(a){const all=list.filter(c=>c!==a&&c.d.up===a.d.up&&c.st!=='shelf').map(c=>c.tx&&!c.d.up?c.tx:c.goal??c.x),x=mode==='guess'&&!all.length?50:SPOT[a.d.up||0].find(x=>all.every(y=>Math.abs(x-y)>11))??rnd(20,80);a.goal=x;const y=-X.A-a.d.z*.45,sky=(-$('stage').getBoundingClientRect().top-X.y)/X.s+a.d.z*.5;hop(a,clamp(x,a.d.z*.5,100-a.d.z*.5),y,430,clamp(y-sky,2,16),b=>{b.goal=undefined;release(b)})}
+function tap(a){
+  ring();
+  if(mode==='guess'&&a===now&&phase==='ask')return wait();
+  if(a.st==='shelf'||a.st==='back'){K.fx('pop',list.filter(c=>c.st!=='shelf').length);return mode==='boat'&&phase!=='done'?load(a):toWater(a)}
+  if(a.st==='aboard'){SND.light();boat.vy+=a.pilot?14:8;return wake()}
+  if(CALM)return say(a);
+  // Push a floating thing under, or lift one from the ground: it does the same again
+  if(a.st==='wet'){a.vy+=52;a.age=0;push(a.x,a.d.z*.3,34);rings.push({x:a.x,w:a.d.z*.8,go:20,t:0});SND.splash(a.d.z*.7)}
+  else{a.vy=-26;a.st='sink';free(a);for(let i=0;i<5;i++)bubble(a.x+rnd(-.4,.4)*a.d.z,a.y-2,rnd(.5,1.2));SND.bubble()}
+  say(a);wake();
+}
+function drop(a,v){
+  const over=a.x>-4&&a.x<104&&a.y>-X.A-34&&a.y<X.D+4;
+  if(mode==='guess'&&a===now&&phase==='ask'){const k=onCard(a);if(k<0&&over&&tries>1)return guess();goBack(a);if(k>=0)guess(k?0:1);else if(over)wait();return}
+  if(mode==='boat'&&phase!=='done')return over?load(a):goBack(a);
+  if(over)return release(a,...v);
+  if(a.told===undefined)goBack(a);else hop(a,clamp(a.x,12,88),-X.A-a.d.z*.45,380,6,release);
+}
+function goBack(a){const f=[a.x,a.y];home(a);const to=[a.x,a.y];K.fx('tick');if(CALM)return show(a);a.from=f;a.to=to;[a.x,a.y]=f;a.t=0;a.st='back';a.el.className='obj hand';free(a);show(a);wake()}
+const onCard=a=>X.sides.findIndex(c=>{const [x,y]=px(a.x,a.y);return x>c.x-u&&x<c.x+c.w+u&&y>c.y-u&&y<c.y+c.h+u});
+function over(a){if(mode==='guess'&&phase==='ask')$('lab').querySelectorAll('.side').forEach((e,i)=>e.classList.toggle('on',!!a&&onCard(a)===i))}
+
+// ---------- What happens when something touches the water, and when it lies on the ground
+let count=0;
+function say(a){const t=line(a.k),me=lap;K.ask('',t,t);if(mode==='guess'&&phase==='ask')after(2400,()=>{if(me===lap&&phase==='ask')K.ask('','Float or sink?','Float or sink?',true)})}
+function landed(a){
+  if(a.told!==undefined||mode==='boat'&&phase!=='done')return;a.told=false;const me=lap;
+  after(a.d.up?820:620,()=>{if(me!==lap)return;a.told=true;if(mode==='guess')return tell(a);say(a);cheerUp();if(mode==='boat')return;count++;if(count===list.length)after(a.d.up?1500:2400,()=>{if(me===lap)finale()})});
+}
+function ground(a){if(mode==='guess'&&a===now)answer()}
+function cheerUp(){const q=$('bunny');if(!q)return;q.classList.remove('hopup');void q.getBoundingClientRect();q.classList.add('hopup')}
+// Nothing happens for a while: a thing makes one small jump and gets a calm green ring. In Guess both cards do that. Never with a sound: the kit says the question once more after half a minute, and then it stays quiet
+let idle=0,lit=false;
+function ring(){clearTimeout(idle);document.querySelector('.obj.help')?.classList.remove('help','nudge');idle=setTimeout(hint,8000);timers.push(idle)}
+function hint(){
+  if(mode==='guess'){if(phase==='ask'){lit=true;$('lab').querySelectorAll('.side').forEach(c=>c.classList.add('help'));bow()}return}
+  const left=list.filter(a=>a.st==='shelf'),a=mode==='boat'&&left.find(a=>a.heavy)||left[0];if(a&&phase==='go')a.el.classList.add('help','nudge');
+}
+
+// ---------- Part 1, Try it: eight things, no questions
+function tryIt(){
+  build();words=[];count=0;phase='go';SETS[lv-1].forEach((k,i)=>add(k,i));fit();K.ask('','Drop it in the water!','Drop it in the water!');ring();
+}
+// The word with the things on top, and the word with the things on the ground
+let words=[];function word(s,up){const e=document.createElement('div');e.className='word lay';e.textContent=s;$('lab').append(e);words.push({e,up});wordsAt()}
+function wordsAt(){for(const {e,up} of words){const q=innerWidth<600?3:0,[x,y]=px(50,up?13.5+q:FLOOR()-19.5-q);e.style.left=x+'px';e.style.top=y+'px';e.style.fontSize=Math.max(28,8.8*X.s)+'px'}}
+// Everything is in: the things on top dance, and then the things on the ground. Every one has its own note
+function finale(){
+  phase='done';const top=list.filter(a=>a.d.up).sort((a,b)=>a.x-b.x),low=list.filter(a=>!a.d.up).sort((a,b)=>a.x-b.x),me=lap;K.won();
+  K.ask('','These things float.','These things float.');
+  word('Float',1);after(2500,()=>{if(me===lap)word('Sink')});
+  const dance=(l,t0,f)=>l.forEach((a,i)=>after(t0+i*330,()=>{if(me!==lap||CALM)return;K.fx('note',i);f(a);wake()}));
+  dance(top,500,a=>{if(a.st==='wet'){a.vy-=34;a.age=.5}});
+  after(2500,()=>{if(me===lap)K.ask('','These things sink.','These things sink.')});
+  dance(low,2900,a=>{if(a.st==='rest'){a.vy=-24;a.st='sink';bubble(a.x,a.y-3,1)}});after(1900,cheerUp);
+}
+
+// ---------- Part 2, Guess: what will it do? Both answers are fine, the water shows how it is
+const TICK='<svg viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></svg>';let nextAsk,mine=-1,tries=0;
+// A small tank with this thing on top, or on the ground
+function cardArt(k,up){
+  const d=THINGS[k],c=X.sides[0],w=clamp(96*c.w/c.h,100,170),z=Math.min(clamp(d.z*2.7,38,52),d.up?34/(.45-d.lie):52),x=Math.min(w*.64,w-z/2-5),f=86,y=up?38+(d.up?d.lie:.06)*z:f-(d.up?d.foot:d.lie)*z;
+  return `<svg viewBox="0 0 ${w} 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-9-9H${w+9}V105H-9Z" fill="#effbff"/><path d="M-9 35H${w+9}V105H-9Z" fill="#c3f0ff"/><path d="M-9 39H${w+9}V105H-9Z" fill="#74cff9"/><path d="M-9 84Q${w*.25} 78 ${w*.5} 83T${w+9} 82V105H-9Z" fill="#ffedbe"/>${T(x,y,1,`<g transform="scale(1 ${d.sy||1}) rotate(${d.r}) scale(${z/100}) translate(-50 -50)">${inner(k)}</g>`)}<path d="M-9 39H${w+9}V105H-9Z" fill="#46b4f0" opacity=".11"/><path d="M-9 39H${w+9}" stroke="#fff" stroke-width="2.200"/></svg>`;
+}
+function cards(){
+  $('lab').querySelectorAll('.side').forEach(c=>c.remove());if(!now)return;
+  X.sides.forEach((c,i)=>{const e=document.createElement('button');e.className='side'+(phase==='ask'&&lit?' help':'')+(phase!=='ask'&&mine===i?' mine':'')+(phase!=='ask'&&mine>=0&&mine!==i?' other':'')+(phase==='told'&&now.d.up===(i?undefined:1)?' true':'');e.dataset.c=i;e.style.cssText=`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`;e.innerHTML=cardArt(now.k,!i)+`<span>${i?'Sink':'Float'}</span>`+(phase==='told'&&(now.d.up?0:1)===i?`<b>${TICK}</b>`:'');e.onclick=()=>guess(i?0:1);$('lab').append(e)});
+}
+function guessIt(same){
+  if(!$('lab')||!same&&!round0){build()}
+  if(same&&now){now.el.remove();list=list.filter(a=>a!==now)}
+  const k=same&&now?now.k:nextAsk();round0++;phase='ask';mine=-1;tries=0;lit=false;now=add(k,0);fit();if(!CALM){now.el.animate([{opacity:0},{opacity:1}],250)}
+  K.ask('','Float or sink?','Float or sink?');ring();
+}
+const wait=()=>{if(++tries>2)guess();else nod()};
+const bow=()=>$('lab').querySelectorAll('.side').forEach(c=>{c.classList.remove('nod');void c.offsetWidth;c.classList.add('nod')});
+function nod(){K.fx('tick');K.ask('','Float or sink?','Float or sink?');bow();ring()}
+function guess(up){
+  if(phase!=='ask')return K.fx('tick');phase='fall';mine=up===undefined?-1:up?0:1;clearTimeout(idle);K.fx('pop',3);K.hush();cards();toWater(now);
+}
+function tell(a){const t=line(a.k),ok=mine>=0&&(mine===0)===!!a.d.up,me=lap;K.ask('',t,`${ok?'Yes!':'Look!'} ${t}`);if(ok)cheerUp();if(a.d.up)after(700,()=>{if(me===lap)answer()})}
+function answer(){if(phase!=='fall')return;phase='told';cards();K.won()}
+
+// ---------- Part 3, Fill the boat: every heavy thing pushes the boat down to the next line
+function fillIt(){
+  build();phase='go';const q=BOATS[round0%3];boat={...q,n:q.heavy.length,x:50,y:0,vy:0,r:0,vr:0,st:'up',seats:[]};boat.y=boatTo();
+  const mix=[];q.heavy.forEach((k,i)=>{mix.push([k,1]);if(q.light[i])mix.push([q.light[i],0])});mix.forEach(([k,h],i)=>{const a=add(k,i);a.heavy=h});
+  const d=add('duck',99,.72);d.pilot=true;d.st='aboard';free(d);fit();list.forEach(a=>a.pilot&&(ride(a),show(a)));addPal(q.pal);K.ask('','Fill the boat!','Fill the boat!');ring();
+}
+const loaded=()=>list.filter(a=>a.heavy&&a.st==='aboard').length,draft=n=>boat.h*(.16+.72*n/(boat.n-1)),boatTo=()=>draft(loaded())-boat.h/2,boatFloor=()=>FLOOR()-boat.h/2+1.5;
+// The boat: the inside behind the things, and the side with its lines in front of them. Every line is one heavy thing
+function ship({w,h,c,k,n},id){
+  const a=w/2,t=-h/2,z=h/2,rim=`M${-a} ${t-1.5}Q${a*.3} ${t+3.5} ${a+3.5} ${t-6}`,hull=rim+`Q${a-2} ${z*.9} ${a-15} ${z}H${-a+9}Q${-a+2.5} ${z} ${-a} ${t-1.5}Z`,at=j=>z-h*(.16+.72*(j-.5)/(n-1));
+  return[P(`M${-a} ${t-1.5}Q${a*.3} ${t-5} ${a+3.5} ${t-6}Q${a*.3} ${t+12} ${-a} ${t-1.5}Z`,Art.tone(k,.72)),`<clipPath id="${id}"><path d="${hull}"/></clipPath><g clip-path="url(#${id})">`+P(hull,k)+P(hull,c,'transform="translate(-1.400 -1.100)"')+Array.from({length:n-1},(_,j)=>P(`M${-a-4} ${at(j+1)-.7}H${a+6}V${at(j+1)+.7}H${-a-4}Z`,'#fff')).join('')+`</g>`+L(rim,Art.tone(c,1.4),2.4)+L(`M${-a+4} ${t+4}V${t+7.5}`,'#fff',1.2,'opacity=".6"')];
+}
+function boatArt(){
+  $('bk')?.remove();$('ft')?.remove();const {w,h}=boat,[back,front]=ship(boat,'hl');
+  const s1=(x,id)=>`<svg id="${id}" class="lay" width="${(w+8)*X.s}" height="${(h+10)*X.s}" viewBox="${-w/2-2} ${-h/2-8} ${w+8} ${h+10}" aria-hidden="true">${x}</svg>`;
+  $('lab').insertAdjacentHTML('beforeend',s1(back,'bk')+s1(front,'ft'));boatShow();
+}
+function boatShow(){const [x,y]=px(boat.x-boat.w/2-2,boat.y-boat.h/2-8);for(const id of ['bk','ft'])if($(id)){$(id).style.transformOrigin=`${(boat.w/2+2)*X.s}px ${(boat.h/2+8)*X.s}px`;$(id).style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${boat.r.toFixed(2)}deg)`}}
+// Seat i in the boat: a row on the bottom, and then on top of that
+const inRow=()=>Math.round((boat.w-14)/11.5);
+function seat(a){const {w,h}=boat,n=inRow(),i=a.seat,row=Math.floor(i/n),x=-w/2+9+(i%n+(row%2?.5:0))*((w-31)/(n-1));return a.pilot?[w/2-6,-h/2-a.d.z*.3]:[x,-h/2+3.4-a.foot*a.d.z-row*8]}
+function ride(a){const [x,y]=seat(a),t=boat.r*Math.PI/180;a.x=boat.x+x*Math.cos(t)-y*Math.sin(t);a.y=boat.y+x*Math.sin(t)+y*Math.cos(t);a.r=boat.r;a.el.className='obj seat'+(a.seat>=inRow()?' top':'')}
+const unload=a=>{if(a.seat!==undefined)boat.seats[a.seat]=null;a.seat=undefined};
+function load(a){
+  if(boat.st!=='up'||phase!=='go')return goBack(a);let i=0;while(boat.seats[i])i++;boat.seats[i]=a;a.seat=i;const [x,y]=seat(a);
+  hop(a,boat.x+x,boat.y+y,430,14,q=>{q.st='aboard';free(q);q.k0=1;q.sy=1;ride(q);aboard(q)});
+}
+let turn=0;
+function aboard(a){
+  const n=loaded();boat.vy+=a.heavy?34:5;boat.vr+=(a.x-boat.x)*(a.heavy?1.6:.3);a.heavy?SND.heavy():SND.light();
+  if(a.heavy&&!CALM){push(boat.x-boat.w/2,4,30);push(boat.x+boat.w/2,4,30);rings.push({x:boat.x,w:boat.w,go:14,t:0})}
+  cheerUp();if(n>=boat.n)return goDown();const t=a.heavy?'Heavy!':'Light!',me=lap,q=++turn;K.ask('',t,t);after(2600,()=>{if(me===lap&&q===turn&&phase==='go')K.ask('','Fill the boat!','Fill the boat!',true)});if(CALM){boat.y=boatTo();boatShow();list.forEach(c=>{if(c.st==='aboard')ride(c),show(c)})}wake();
+}
+function goDown(){
+  phase='down';clearTimeout(idle);const me=lap;K.ask('','Too heavy! The boat sinks.','Too heavy! The boat sinks.');boat.st='over';boat.t=0;
+  const end=()=>{if(me!==lap)return;phase='done';K.ask('','The duck floats.','Look! The duck floats.');K.won();after(700,palIn)};
+  if(CALM){boat.st='rest';boat.y=boatFloor();boatShow();for(const a of list)if(a.st==='aboard'){if(a.d.up)release(a);else ride(a),show(a)}return end()}
+  after(500,()=>me===lap&&SND.glug());after(1500,()=>me===lap&&SND.glug());boat.end=end;wake();
+}
+function boatMove(dt){
+  const q=boat;if(q.st==='rest')return false;
+  if(q.st==='up'||q.st==='over'){
+    const to=surf(q.x)*.5+(q.st==='over'?q.h*.62:boatTo()),d=q.y-to;q.vy+=(-30*d-3.4*q.vy)*dt;q.y+=q.vy*dt;q.vr+=(-26*q.r-3.6*q.vr)*dt;q.r+=q.vr*dt;
+    if(q.st==='over'&&(q.t+=dt)>.55){ // the water comes in: what can float comes up, the rest goes down with the boat
+      q.st='down';for(const a of list)if(a.st==='aboard'&&a.d.up){a.seat=undefined;a.st='wet';a.age=0;a.vy=0;a.vx=(a.x-q.x)*.8;a.vr=rnd(-40,40);a.el.className='obj in';a.told=true;free(a)}}
+  }else{
+    const to=boatFloor(),far=clamp((to-q.y)/16,0,1);q.vy+=(11.5-q.vy)*Math.min(1,dt*3);q.y+=q.vy*dt;q.r+=((-9*far-2)-q.r)*Math.min(1,dt*2);q.fizz=(q.fizz||0)-dt;if(q.fizz<0&&far>.1){q.fizz=.06;bubble(q.x+rnd(-.4,.4)*q.w,q.y-q.h*.4,rnd(.6,1.9));if(Math.random()<.2)SND.bubble()}
+    if(q.y>=to){q.y=to;q.st='rest';puffs.push({x:q.x,y:FLOOR()+1,w:q.w*.55,t:0});SND.ground('stone');q.end()}
+  }
+  for(const a of list)if(a.st==='aboard'){ride(a);show(a)}boatShow();
+  return q.st!=='up'||Math.abs(q.vy)>.3||Math.abs(q.y-boatTo())>.15||Math.abs(q.r)>.15||Math.abs(q.vr)>.4;
+}
+// A small friend waits behind the plant from the start. The sunken boat is its new house
+let pal=null;
+const palAt=()=>{const c=pal.k==='🦀',q=pal.in?[boat.x+boat.w*(c?.1:.2),boat.y-boat.h*.5-(c?4:5)]:[89.5,c?FLOOR()-5:FLOOR()-11];return[q[0]*X.s+X.x-pal.z*X.s/2,q[1]*X.s+X.y-pal.z*X.s/2]};
+function palShow(){const [x,y]=palAt(),e=pal.el;e.style.width=e.style.height=pal.z*X.s+'px';e.style.transform=`translate(${x}px,${y}px)`;e.style.zIndex=pal.in?23:10}
+function addPal(k){const el=document.createElement('div');el.id='pal2';el.className='lay';el.innerHTML=Pics.svg(k);pal={k,el,z:k==='🦀'?12:13,in:false};$('wb').after(el);palShow()}
+function palIn(){
+  const a=palAt();pal.in=true;const b=palAt(),c=pal.k==='🦀',m=q=>`translate(${q[0]}px,${q[1]}px)`,lift=14*X.s;palShow();SND.bubble();
+  if(!CALM)pal.el.animate(c?[{transform:m(a)},{transform:m([(a[0]*.45+b[0]*.55),a[1]]),offset:.6},{transform:m([b[0]+2*X.s,b[1]-5*X.s]),offset:.85},{transform:m(b)}]:[{transform:m(a)},{transform:m([(a[0]+b[0])/2,Math.min(a[1],b[1])-lift*.8]),offset:.5},{transform:m([b[0],b[1]-lift*.5]),offset:.78},{transform:m(b)}],{duration:2600,easing:'ease-in-out'});
+}
+
+// ---------- The bunny: scientist and helper
+// Behind a wooden box, or behind the table with the thing on it. X.bun: where the top of the box is, and how large the bunny is
+function bunnyArt(){
+  const q=X.bun,[bx,bw]=q.t||[0,0],h=X.H-q.y+2.6*u,paws=[-78,78].map(x=>T(x,-6,1,Art.paw('bunny',0,0,1.05))).join('');
+  return `<svg id="bunny" class="lay" ${q.front?'style="z-index:45"':''} width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" aria-hidden="true"><g class="bod">${T(q.x,q.y,q.z,`<g clip-path="url(#desk)">${T(0,-88,1,Art.bust('bunny'))}</g>`)}</g>`
+   +(q.t?R(bx,q.y,bw,h,1.1*u,'#b8733a')+R(bx,q.y,bw-.5*u,h,1.1*u,'#d98f52')+[1,2].map(i=>R(bx+bw*i/3-.2*u,q.y+2.4*u,.4*u,h,.2*u,'#b8733a')).join('')+R(bx-.7*u,q.y-.5*u,bw+1.4*u,2*u,.9*u,'#eab073')+R(bx-.7*u,q.y+.9*u,bw+1.4*u,.6*u,.3*u,'#c98548'):'')+T(q.x,q.y,q.z,paws)+'</svg>';
+}
+const thing=(k,x,y,z,r=0,sy=1)=>T(x,y,1,`<g transform="scale(1 ${sy}) rotate(${r}) scale(${z/100}) translate(-50 -50)">${inner(k)}</g>`);
+const wavelet=(x,y,z=1)=>L(`M${x} ${y}q${13*z} ${-9*z} ${26*z} 0t${26*z} 0`,'#c9f2ff',4*z,'opacity=".75"');
+// A beach with a palm tree, and the striped hut of the scientist
+const palm=(x,y,z)=>T(x,y,z,P('M-16 0C-10-90 4-160 46-226L66-214C34-152 24-90 22 0Z','#b8733a')+P('M6 0C10-90 24-152 60-218L66-214C34-152 24-90 22 0Z','#995a28')+[20,62,104,146,184].map(h=>L(`M${-12+h*h*.0011} ${-h}q14 7 ${27-h*.03} 2`,'#995a28',5)).join('')
+ +[[-172,1],[-132,1.1],[-64,1.1],[-16,1.12],[28,1]].map(([a,s],i)=>T(58,-222,s,b('M0 0C22-46 78-58 130-22C132-16 128-10 122-12C84-30 42-20 0 0Z',i%2?'#45b85a':'#58c96b',i%2?'#2f9446':'#3aa54f',-3,-4),a)).join('')+E(50,-212,13,13,'#8a4f24')+E(70,-206,12,12,'#a9652f'));
+const hut=(x,y,z)=>T(x,y,z,R(-92,-176,184,176,6,'#fff')+[0,1,2,3].map(i=>R(-92+i*52,-176,26,176,0,'#3cc4b4')).join('')+P('M66-176H92V0H66Z','#2b1a5a','opacity=".1"')+R(-34,-118,68,118,8,'#8a5bea')+R(-34,-118,60,112,8,'#a77bff')+E(16,-58,5,5,'#ffd23c')
+ +P('M-116-168L0-268L116-168L104-150L0-238L-104-150Z','#2878d6')+P('M-116-168L0-268L116-168L108-160L0-252L-108-160Z','#4aa5ff')+P('M-92-160L0-238L92-160V-150H-92Z','#fff')+E(0,-186,25,25,'#ffd23c')+T(0,-184,.3,P('M-14-46H14V-16L40 30Q46 46 28 46H-28Q-46 46-40 30L-14-16Z','#eefaff')+P('M-29 10H29L40 30Q46 46 28 46H-28Q-46 46-40 30Z','#2f9bff')+R(-20,-54,40,12,6,'#2b1a5a')));
+const pier=`<g class="pier">${[560,720,880].map(x=>R(x-13,458,26,172,6,'#8f5526')+R(x-13,458,17,172,6,'#a9652f')).join('')}${R(0,446,1440,40,0,'#b8733a')}${R(0,446,1440,26,0,'#d98f52')}${R(0,446,1440,8,0,'#eab073')}${Array.from({length:18},(_,i)=>R(i*84+20,454,4,18,0,'#b8733a')).join('')}</g>`;
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#86dafa"/>${P('M0 372Q720 236 1440 372V520H0Z','#fff','opacity=".3"')}<g class="sol">${sun(256,212,1.45)}</g>${cloud(420,322,1.1)}${cloud(1096,214,1.35)}${cloud(1302,300,1.05)}
+ ${P('M0 456H1440V650H0Z','#38b4e8')}${P('M0 456H1440V470H0Z','#7fd8f7')}${P('M0 536Q180 524 360 536T720 536T1080 536T1440 536V650H0Z','#2aa4dc')}${[[120,498],[330,512],[560,494],[845,508],[1090,492],[1330,514],[210,568],[470,576],[700,562],[960,580],[1200,566]].map(q=>wavelet(...q)).join('')}
+ <g class="far">${T(552,452,.6,thing('boat',0,-30,100))}</g>
+ ${P('M0 634Q180 606 360 628T720 622T1080 630T1440 612V700H0Z','#e9fbff')}${P('M0 646Q180 618 360 640T720 634T1080 642T1440 624V810H0Z','#ffe5a6')}${P('M0 742Q300 712 640 738T1440 726V810H0Z','#fbd286')}
+ ${pier}<g class="palm">${palm(66,682,1.3)}</g>${P('M-20 700Q40 660 76 668Q128 664 180 706Z','#ffe5a6')}${hut(1352,668,1.12)}${T(1222,700,.9,P('M0-26L8-8L27-7L12 5L17 24L0 13L-17 24L-12 5L-27-7L-8-8Z','#ff8a5c','stroke="#ff8a5c" stroke-width="9" stroke-linejoin="round"')+[[0,-15],[14,-3],[9,13],[-9,13],[-14,-3],[0,1]].map(([x,y])=>E(x,y,2.6,2.6,'#ffc9a8')).join(''),14)}${T(238,716,.8,b('M0 22C-34 18-38-22 0-28C38-22 34 18 0 22Z','#ffd7e6','#f2a9c6',-3,-3)+L('M0 18V-22M0 18L-17-16M0 18L17-16','#f2a9c6',4),-16)}</svg>`;
+// The three things to choose
+const table=(w=134,y=96)=>R(-w,y,2*w,40,8,'#b8733a')+R(-w,y,2*w-5,34,8,'#d98f52')+R(-w-6,y-7,2*w+12,15,7,'#eab073')+R(-w-6,y+3,2*w+12,5,2.5,'#c98548');
+const START={
+ try:`<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet"><clipPath id="ta"><path d="M-122-104H122V70Q122 86 106 86H-106Q-122 86-122 70Z"/></clipPath>${table(140,96)}${P('M-132-106Q-132-112-126-112H126Q132-112 132-106V82Q132 96 118 96H-118Q-132 96-132 82Z','#f6fdff')}<g clip-path="url(#ta)"><rect x="-122" y="-66" width="244" height="160" fill="#c3f0ff"/><rect x="-122" y="-57" width="244" height="150" fill="#74cff9"/><rect x="-122" y="20" width="244" height="70" fill="#4db5ee" opacity=".45"/>${P('M-92-57H-46L16 90H-44ZM-22-57H4L72 90H34Z','#fff','opacity=".26"')}${P('M-122 64Q-60 54 0 62T122 58V90H-122Z','#ffedbe')}${P('M-122 78Q-50 68 20 76T122 72V90H-122Z','#ffdb94')}</g>
+  ${thing('beachball',66,-83,74,16)}${thing('duck',-62,-74,78)}${thing('rock',-60,48,66)}${thing('key',62,57,62,33)}<g clip-path="url(#ta)">${P('M-122-57H122V86H-122Z','#46b4f0','opacity=".13"')}</g>${L('M-122-57H122','#fff',4)}${[[2,26,6],[14,2,4.5],[0,-20,5.5],[-34,8,4],[30,-34,3.5]].map(([x,y,r])=>E(x,y,r,r,'#eafaff','stroke="#fff" stroke-width="2" opacity=".9"')).join('')}
+  ${P('M122-112H126Q132-112 132-106V82Q132 96 118 96H-118Q-126 96-130 90H104Q122 90 122 70Z','#b9dff2')}${L('M-112-34V40','#fff',5,'opacity=".7"')}</svg>`,
+ guess:`<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet">${T(0,8,.74,Art.bust('bunny'))}${table(132,86)}${thing('apple',-94,44,82)}${thing('rock',96,44,88)}${T(-94,84,.72,Art.paw('bunny',0,0,1))}${T(96,84,.72,Art.paw('bunny',0,0,1))}
+  <g transform="translate(13 -17) scale(.9)">${b('M112-146C90-146 74-134 74-114C74-103 79-95 86-90L76-70Q94-74 104-83Q108-82 112-82C134-82 150-94 150-114C150-134 134-146 112-146Z','#fff','#dbe6f7',-2,-3)+`<text x="112" y="-97" font-family="Lilita One" font-size="50" text-anchor="middle" fill="#7c5cf0">?</text>`}</g></svg>`,
+ boat:(()=>{const q={w:58,h:20,c:'#ef3b47',k:'#c41f33',n:4},[back,front]=ship(q,'sb'),Y=30,band=(i,c,k)=>{const y=Y+i*25,d=`M-144 ${y}A144 32 0 0 0 144 ${y}V${y+25}A144 32 0 0 1-144 ${y+25}Z`;return b(d,c,k,-3,-5)+P(`M-130 ${y+15}Q-118 ${y+25} -96 ${y+31}`,'none','stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"')};
+  return `<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet">${b(C(0,Y,144,34),'#ffd84d','#f2a50f',0,-4)}${E(0,Y+3,121,23,'#4db5ee')}${E(0,Y+6,119,20,'#74cff9')}<clipPath id="sw"><path d="M-150-150H150V${Y+8}Q128 ${Y+2} 104 ${Y+9}T56 ${Y+9}T8 ${Y+9}T-40 ${Y+9}T-88 ${Y+9}T-150 ${Y+8}Z"/></clipPath><g clip-path="url(#sw)">${T(-3,Y+1,3.7,back+thing('duck',23,-18,15)+thing('rock',-4,-17,17)+thing('log',-15,-13,19)+thing('brick',9,-12,18)+thing('rock',-21,-10,15)+front)}</g>${L(`M104 ${Y+9}Q80 ${Y+16} 56 ${Y+9}T8 ${Y+9}T-40 ${Y+9}T-88 ${Y+9}`,'#fff',4.5)}${band(0,'#ffd84d','#f2a50f')}${band(1,'#fff','#d3d9ee')}${band(2,'#3fb8f5','#2290d4')}${band(3,'#fff','#d3d9ee')}</svg>`})()};
+const play={try:()=>tryIt(),guess:same=>guessIt(same),boat:()=>fillIt()};
+function stop(){lap++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);raf=0;hand=null}
+function round(same){stop();K.clear();if(mode==='boat'&&!same)round0=K.stars;if(mode==='guess'&&!same&&K.stars===0)round0=0;play[mode](same);hook()}
+K.init({line:true,title:'Sink or Float',host:'bunny',pickSay:'What floats, and what sinks?',scene,
+ colors:{bg:'#1fa9dc',ray:'#3ab8e6',soft:'#e0f6ff',hill:'#ffe7b4',deep:'#0d78a8',sign:['#2f9bff','#ffbf24','#ff5476']},
+ picks:[{id:'try',label:'Try it',k:'#7c5cf0',k2:'#5636c2',art:START.try,levels:3,total:1},{id:'guess',label:'Guess',k:'#e0358a',k2:'#a51c61',art:START.guess,levels:3,total:6},{id:'boat',label:'Fill the boat',k:'#f0730a',k2:'#b75002',art:START.boat,levels:1,total:3}],
+ play(v,l){mode=v;lv=l;round0=0;document.body.classList.add('over');$('stage').innerHTML='';if(v==='guess')nextAsk=K.bag(ASK[l-1],'ask'+l);round()},
+ round,fit,leave(){stop();still();$('stage').onclick=$('stage').onpointerdown=$('stage').onpointermove=$('stage').onpointerup=$('stage').onpointercancel=null;document.body.classList.remove('over')}});
+}
+</script>
+</body>
+</html>

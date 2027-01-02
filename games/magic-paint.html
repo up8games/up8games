@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Paint</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* ---------- The sheet as large as possible, the paint next to it (wide) or under it (tall) */
+#game{overflow:hidden;grid-template:"bar bar" auto "sheet paint" minmax(0,1fr)/minmax(0,1fr) auto;column-gap:calc(var(--u)*2.2)}
+#game>.bar{grid-area:bar;position:relative;z-index:2}#stage{grid-area:sheet;z-index:1}
+#game footer{z-index:2;grid-area:paint;display:grid;height:auto;grid-template:repeat(5,minmax(0,1fr))/repeat(3,calc(var(--u)*9.4));gap:calc(var(--u)*.9) calc(var(--u)*1)}
+#choices,#left{display:contents}
+.line #game .title{order:0;flex:1 1 0;min-height:0}.line #game .bar{flex-wrap:nowrap}
+.pot{position:relative;width:100%;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;touch-action:none;border-radius:calc(var(--u)*2.4)}
+.pot::before{content:"";position:absolute;inset:calc(var(--u)*-.2);border-radius:inherit;background:#fff;border:max(3px,calc(var(--u)*.45)) solid var(--ink);opacity:0;transform:scale(.8)}
+.pot svg{position:relative;width:88%;height:88%}.pot .up{opacity:0}.pot.on .up{opacity:1}.pot.on .cork{opacity:0}
+.pot.on{z-index:2}.pot.on::before{opacity:1;transform:none}.pot.on svg{transform:translateY(-4%) scale(1.05)}
+.brush::before{opacity:1;transform:none;border-color:transparent;inset:calc(var(--u)*.5);background:rgb(255 255 255/.55)}.brush.on::before{inset:calc(var(--u)*.2);background:#fff;border-color:var(--ink)}.brush svg,.brush.on svg{width:70%;height:70%;transform:none}
+#game #undo,#game #again{justify-self:center;align-self:center;width:min(100%,calc(var(--u)*8));height:min(100%,calc(var(--u)*8));min-height:0;border-radius:99px}#game #undo .i,#game #again .i{width:calc(var(--u)*4.2)}
+#game .idle{opacity:.5}#again{order:2}#undo{order:3}#next{order:4}#game #next{width:100%;height:min(100%,calc(var(--u)*9));align-self:center}
+@media(prefers-reduced-motion:no-preference){.pot svg,.pot::before{transition:transform .22s cubic-bezier(.3,1.7,.5,1),opacity .15s}}
+#paper,.old{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--u)*2.6);background:var(--sheet);box-shadow:0 calc(var(--u)*.8) 0 var(--edge);touch-action:none}
+#paper>*,.old>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.old{z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.old{animation:away .65s ease-in forwards}#top.out{transition:opacity .5s;opacity:0}}
+@keyframes away{to{transform:translate(-34%,30%) rotate(-16deg);opacity:0}}
+#guide{position:absolute;z-index:4;left:0;top:0;width:calc(var(--u)*9);height:calc(var(--u)*9);pointer-events:none}
+/* Every thing has its own light */
+body{--sheet:#fff}body.m-flower{--soft:#dff5ea;--hill:#c6ecd8}body.m-star{--soft:#1d2268;--hill:#272e82;--sheet:#2b3390;--edge:rgb(8 8 48/.5)}.m-star .pot::before{background:#4350bd;border-color:#fff}.m-star .brush:not(.on)::before{background:rgb(255 255 255/.16);border-color:transparent}.m-star #game .title,.show #game .title{color:#fff}
+/* ---------- The finale: the sheet is gone, and the thing comes alive in the garden */
+#garden{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none}#garden svg{width:100%;height:100%}.show #garden{opacity:1}
+@media(prefers-reduced-motion:no-preference){#garden{transition:opacity .6s}}
+.show .pot,.show #again,.show #undo{display:none!important}.show #stage{grid-column:1/-1;container-type:size}
+.show #game footer{position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*2);display:block}.show #game #next{width:calc(var(--u)*12.5);height:calc(var(--u)*10)}
+/* --v is as long as the sheet was high */
+#thing{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}#thing div{position:absolute;left:0;top:0;width:0;height:0}
+#thing canvas,#thing svg{position:absolute}#thing .face{left:calc(var(--v)*-.5);top:calc(var(--v)*-.5);width:var(--v);height:var(--v)}
+#thing.butterfly{--v:min(80cqw/1.3,80cqh/.92);top:52%}#thing.flower{--v:min(94cqw/.94,76cqh/.94);top:43%}#thing.star{--v:min(94cqw/.94,88cqh/.94);top:47%}#thing.flower.snipped{--v:min(94cqw/1.06,78cqh/1.06)}#thing.star.snipped{--v:min(94cqw/1.12,92cqh/1.12)}
+#stem{position:absolute;left:calc(var(--v)*-.5);top:0;width:var(--v);height:calc(var(--v)*1.1);transform-origin:50% 100%}
+#snow{position:absolute;inset:0}#snow i{position:absolute;top:0;opacity:0}#snow .ground{left:0;right:0;bottom:0;top:auto;height:24%;opacity:1}#snow .ground svg{width:100%;height:100%}
+@media(max-aspect-ratio:16/10){#game footer{grid-template-columns:repeat(3,calc(var(--u)*9.4))}}
+@media(max-aspect-ratio:12/10){
+ #game{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)!important;gap:calc(var(--u)*1.4)}#game>.bar,#stage,#game footer{grid-area:auto!important}
+ #game footer{height:auto!important;grid-template:repeat(2,calc(var(--u)*9.6))/repeat(8,minmax(0,1fr))!important;gap:calc(var(--u)*1)!important}#game #next{grid-area:auto;grid-column:8}#again,#undo{grid-area:auto}
+ .show #stage{grid-column:1}.show #game footer{position:relative;right:auto;bottom:auto;justify-self:end}}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#game>.bar .title{order:0!important;flex:1 1 0!important}
+ #game footer{grid-template:repeat(3,calc(var(--u)*13.6))/repeat(60,minmax(0,1fr))!important;gap:calc(var(--u)*1.4) 0!important}.pot{grid-column:span 12}.pot[data-c="5"]{grid-column:7/span 12}#game .brush{grid-column:span 9}#game #undo,#game #again{grid-column:span 10}#game #next{grid-column:span 13;min-width:0;width:calc(100% - var(--u)*1.6);justify-self:end}.pot[data-c="8"]{grid-column-end:55}#game .brush[data-s="0"]{grid-column:1/span 9}
+ .pot svg{width:96%;height:96%}#game #undo,#game #again{width:calc(var(--u)*11.5);height:calc(var(--u)*11.5)}#game #undo .i,#game #again .i{width:calc(var(--u)*6)}#game #next{height:calc(var(--u)*12)}.show #game #next{width:calc(var(--u)*22);height:calc(var(--u)*14)}#guide{width:calc(var(--u)*16);height:calc(var(--u)*16)}}
+@media(prefers-reduced-motion:no-preference){
+.butterfly.live .fly{animation:fly 3.3s ease-in-out}.butterfly.live .half{animation:flap .33s ease-in-out 10}.butterfly.live .half.l{animation-name:flapl}
+@keyframes fly{0%,100%{transform:none}18%{transform:translate(calc(var(--v)*-.34),calc(var(--v)*-.1)) rotate(-16deg) scale(.86)}40%{transform:translate(calc(var(--v)*-.1),calc(var(--v)*-.26)) rotate(8deg) scale(.74)}64%{transform:translate(calc(var(--v)*.36),calc(var(--v)*-.1)) rotate(17deg) scale(.84)}86%{transform:translate(calc(var(--v)*.06),calc(var(--v)*.03)) rotate(-4deg) scale(1)}}
+@keyframes flap{50%{transform:scaleX(.34)}}@keyframes flapl{50%{transform:scaleX(-.34)}}
+.flower.live .petal{animation:open 1.45s calc(.46s + var(--i)*.075s) cubic-bezier(.35,1.3,.5,1) backwards,shut .46s ease-in}.flower.live .turn{animation:turn 2.2s 1.55s ease-in-out}.flower.live .whole{animation:whole 2.7s linear}.flower.live .face{animation:peek 1.3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes open{from{transform:rotate(0) scale(.3)}32%{transform:rotate(0) scale(.96)}}@keyframes whole{6%{opacity:0;transform:none}7%,72%{opacity:0;transform:scale(.72)}82%{opacity:1}}@keyframes shut{to{transform:rotate(0) scale(.3)}}@keyframes turn{to{transform:rotate(90deg)}}@keyframes peek{35%{transform:scale(.72)}}
+.star.live .turn{animation:whirl 3.6s ease-in-out}@keyframes whirl{0%{transform:none}30%{transform:rotate(40deg) scale(1.05)}100%{transform:rotate(120deg)}}
+}
+</style>
+</head>
+<body>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T,tone}=Art,{b,C,Q}=Pics,INK='#2b1a5a';
+// ---------- The three magic things. Measured in thousandths of the sheet, around the middle
+const TAU=Math.PI*2,n1=v=>Math.round(v*10)/10;
+const moved=(d,f)=>d.replace(/(-?\d*\.?\d+)[ ,]*(-?\d*\.?\d+)/g,(_,x,y)=>' '+f(+x,+y).map(n1).join(' '));
+const turned=(d,a)=>moved(d,(x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]),mirror=d=>moved(d,(x,y)=>[-x,y]),small=(d,z,a,b)=>moved(d,(x,y)=>[a+(x-a)*z,b+(y-b)*z]);
+const LOW='M20 14C160-26 340 20 424 126C486 212 446 346 344 388C232 424 88 262 18 92Z',UP='M20-66C88-262 250-428 430-432C594-430 630-286 560-150C496-38 300 52 20 26Z';
+const PETAL='M0-30C74-110 124-250 94-344C76-416 32-450 0-454C-32-450-76-416-94-344C-124-250-74-110 0-30Z';
+const ARM='M0 0L0-436M0-158L-66-224M0-158L66-224M0-268L-86-354M0-268L86-354M0-366L-48-414M0-366L48-414';
+const face=(y,z,s='#7d3ca8')=>T(0,y,z,E(-25,-6,15,18,'#fff')+E(25,-6,15,18,'#fff')+E(-22,-3,9.500,12,INK)+E(22,-3,9.500,12,INK)+E(-25,-8,3.500,4,'#fff')+E(19,-8,3.500,4,'#fff')+L('M-15 21Q0 35 15 21',INK,6.500)+E(-45,16,10,7,'#ff8cc0')+E(45,16,10,7,'#ff8cc0'));
+const around=(n,f)=>Array.from({length:n},(_,i)=>f(i*TAU/n));
+// n: how many times around. m: mirrored too. ax: how wide the thing is next to its height. under: what lies below the paint [path, colour, width of a line]. over: what stands on top of it
+const KINDS={
+ butterfly:{name:'Butterfly',say:'Paint one wing. The other wing paints itself!',look:'Look, it flies!',n:1,m:true,ax:1.32,k:'#8a4fe0',k2:'#5c2fb0',
+  under:[1,-1].flatMap(s=>{const f=s<0?mirror:d=>d;return[[f(LOW),'#cdbdff'],[f(small(LOW,.87,262,196)),'#f5f1ff'],[f(UP),'#cdbdff'],[f(small(UP,.88,345,-215)),'#f5f1ff']]}),
+  over:L('M-12-196C-22-280-64-330-112-336M12-196C22-280 64-330 112-336','#5a3fd0',13)+E(-118,-334,17,17,'#ff7ab8')+E(118,-334,17,17,'#ff7ab8')+b('M0-120C50-120 54 0 42 92C34 172 15 224 0 236C-15 224-34 172-42 92C-54 0-50-120 0-120Z','#8b6bf5','#6446dc',-11,0)+L('M-40 22Q0 38 40 22M-38 86Q0 102 38 86M-27 148Q0 162 27 148','#6446dc',11)+b(C(0,-154,66),'#8b6bf5','#6446dc',-9,-6)+face(-154,.92)},
+ flower:{name:'Flower',say:'Paint a line. It goes all around!',look:'Look, it opens!',n:8,m:false,ax:1,k:'#e0358a',k2:'#a51c61',
+  under:[...around(8,a=>[turned(PETAL,a),'#ffbcd6']),...around(8,a=>[turned(small(PETAL,.84,0,-262),a),'#fff2f7'])],
+  over:b(C(0,0,90),'#ffcf3f','#f3a51a',-8,-8)+face(2,1.120)},
+ star:{name:'Snow star',say:'Paint a line. Make a snow star!',look:'Look, it snows!',n:6,m:true,ax:1,k:'#2f8fe8',k2:'#1a66b4',
+  under:around(6,a=>[turned(ARM,a),'#4a59c4',34]),over:''}};
+const copies=(k,S,x=0,y=0)=>Array.from({length:k.n*(k.m?2:1)},(_,i)=>{const t=TAU*(k.m?i>>1:i)/k.n,m=k.m&&i%2?-1:1;return[S*Math.cos(t)*m,S*Math.sin(t)*m,-S*Math.sin(t),S*Math.cos(t),x,y]});
+const under=k=>k.under.map(([d,c,w])=>w?L(d,c,w):P(d,c)).join('');
+// When the paint goes far outside the thing, it is cut out of the paper: a back row and a front row of wings, petals or points, each with a neat edge
+const big=d=>small(d,1.1,20,-20),KITE='M0 40L-150-262L0-548L150-262Z',CUT={
+ butterfly:{x:.71,y:.51,rows:[[big(LOW),mirror(big(LOW))],[big(UP),mirror(big(UP))]],paper:'#ffffff',edge:'#8b6bf5'},
+ flower:{x:.54,y:.54,rows:[around(8,a=>turned(small(PETAL,1.14,0,0),a+TAU/16)),around(8,a=>turned(PETAL,a))],paper:'#ffffff',edge:'#ff8fc0'},
+ star:{x:.58,y:.58,rows:[around(6,a=>turned(small(KITE,.86,0,0),a+TAU/12)),around(6,a=>turned(KITE,a))],paper:'#2b3390',edge:'#dff3ff'}},EDGE=.018;
+const isFar=(k,list)=>list.some(s=>s.p.some(k==='butterfly'?([x,y])=>Math.abs(x)+s.w/2>.69||Math.abs(y)+s.w/2>.49:([x,y])=>Math.hypot(x,y)+s.w/2>.505));
+
+// ---------- Paint. Every thing has eight colours of its own, and the ninth is the rainbow
+const DAY=[['Red','#f0424f'],['Orange','#ff9330'],['Yellow','#ffc826'],['Green','#4cc255'],['Turquoise','#22bdb5'],['Blue','#3d82f0'],['Purple','#9a5cf5'],['Pink','#ff74b6'],['Rainbow']];
+const NIGHT=[['White','#ffffff'],['Ice blue','#b9ecff'],['Light blue','#62c3ff'],['Turquoise','#3de0cf'],['Green','#93f2a4'],['Yellow','#ffe06b'],['Pink','#ff95cf'],['Purple','#b99bff'],['Rainbow']];
+const paints=()=>id==='star'?NIGHT:DAY,SIZES=[.014,.028,.056],STEP=.03;
+// The rainbow goes round slowly: 88 small steps through eight colours
+const mix=(a,c,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(c.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const bow=l=>Array.from({length:88},(_,i)=>mix(l[i/11|0],l[((i/11|0)+1)%8],i%11/11));
+const BOWS={star:bow(['#ff8fa8','#ffbd7a','#ffe681','#a5f5ae','#7df0ea','#86ccff','#b3a2ff','#ff9fe0']),other:bow(['#f0424f','#ff8a2b','#ffc826','#55c84f','#1fc2b6','#3d82f0','#9a5cf5','#ff66b0'])};
+// A line: c colour, w width, h where the rainbow starts, p the points. From the points come round pieces, each with its own colour
+const mid=(a,c)=>[(a[0]+c[0])/2,(a[1]+c[1])/2],fresh=(c,w,h)=>({c,w,h,p:[],q:[],l:0,n:0});
+function piece(s,k,a,c,z){
+  const len=Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(z[0]-c[0],z[1]-c[1]),rain=s.c===8,n=rain?Math.max(1,Math.ceil(len/STEP)):1,B=rain&&(BOWS[k]||BOWS.other);
+  const at=(u,v)=>[0,1].map(i=>(1-u)*(1-v)*a[i]+((1-u)*v+u*(1-v))*c[i]+u*v*z[i]);
+  for(let j=0;j<n;j++){const u=j/n,v=(j+1)/n;s.q.push([at(u,u),at(u,v),at(v,v),rain?B[(s.h+Math.floor(s.l/STEP))%88]:(k==='star'?NIGHT:DAY)[s.c][1]]);s.l+=len/n}
+}
+function add(s,k,x,y){const p=s.p,n=p.push([x,y]);if(n>1)piece(s,k,n>2?mid(p[n-3],p[n-2]):p[0],p[n-2],mid(p[n-2],p[n-1]))}
+function finish(s,k){const p=s.p,n=p.length,z=p[n-1];n<2?piece(s,k,z,z,[z[0]+.0006,z[1]]):piece(s,k,mid(p[n-2],z),mid(mid(p[n-2],z),z),z);s.done=true}
+const line=(k,c,w,pts,h=0)=>{const s=fresh(c,w,h);for(const q of pts)add(s,k,...q);finish(s,k);return s};
+// Draws the pieces of a line from number i on, for all copies
+function draw(g,s,mats,i=0){
+  g.lineWidth=s.w;g.lineCap=g.lineJoin='round';
+  while(i<s.q.length){const col=s.q[i][3],d=new Path2D();d.moveTo(...s.q[i][0]);for(;i<s.q.length&&s.q[i][3]===col;i++)d.quadraticCurveTo(...s.q[i][1],...s.q[i][2]);
+    g.strokeStyle=col;for(const m of mats){g.setTransform(...m);g.stroke(d)}}
+}
+// The same as SVG, for the start page
+function lines(list,k){
+  const ms=copies(KINDS[k],1000),pt=(m,[x,y])=>Math.round(m[0]*x+m[2]*y)+' '+Math.round(m[1]*x+m[3]*y);
+  return list.map(s=>{let t='';for(let i=0;i<s.q.length;){const col=s.q[i][3],j=i;while(i<s.q.length&&s.q[i][3]===col)i++;
+    t+=`<path d="${ms.map(m=>'M'+pt(m,s.q[j][0])+s.q.slice(j,i).map(q=>'Q'+pt(m,q[1])+' '+pt(m,q[2])).join('')).join('')}" fill="none" stroke="${col}" stroke-width="${n1(s.w*1000)}" stroke-linecap="round" stroke-linejoin="round"/>`}return t}).join('');
+}
+// What is painted on the start page before the child has painted
+const many=(f,n=36)=>Array.from({length:n+1},(_,i)=>f(i/n)),spiral=(x,y,r0,r1,t,a=0)=>many(u=>{const r=r0+(r1-r0)*u,w=a+u*t*TAU;return[x+r*Math.cos(w),y+r*Math.sin(w)]},Math.round(t*22)),spot=(x,y)=>[[x,y]];
+const SAMPLE={
+ butterfly:[line('butterfly',7,.03,spiral(.365,-.235,.012,.128,2.3,2)),line('butterfly',5,.024,many(u=>[.1+.5*u,-.205-.19*Math.sin(u*2.6)+.012*Math.sin(u*34)])),line('butterfly',2,.05,spot(.535,-.285)),line('butterfly',1,.05,spot(.52,-.18)),line('butterfly',2,.05,spot(.44,-.08)),line('butterfly',1,.05,spot(.335,-.035)),line('butterfly',1,.024,many(u=>[.09+.14*u,-.055-.085*u+.02*Math.sin(u*9)])),
+  line('butterfly',4,.03,spiral(.265,.19,.01,.1,2.1,1)),line('butterfly',6,.046,spot(.4,.22)),line('butterfly',7,.046,spot(.375,.305)),line('butterfly',6,.046,spot(.295,.345)),line('butterfly',3,.022,many(u=>[.075+.11*u,.1+.15*u+.018*Math.sin(u*9)]))],
+ flower:[line('flower',7,.026,many(u=>{const a=u*TAU,r=.078;return[r*Math.sin(a)*(1.05-.35*Math.cos(a)),-.275+.14*Math.cos(a)]})),line('flower',2,.06,spot(0,-.325)),line('flower',1,.026,[[0,-.14],[0,-.19],[0,-.245]]),line('flower',4,.034,spot(-.05,-.245)),line('flower',4,.034,spot(.05,-.245)),line('flower',6,.04,spot(.165,-.4))],
+ star:[line('star',0,.03,[[0,-.06],[0,-.2],[0,-.32],[0,-.43]]),line('star',1,.026,[[0,-.19],[.04,-.235],[.085,-.28]]),line('star',2,.026,[[0,-.29],[.04,-.33],[.08,-.37]]),line('star',0,.02,[[0,-.375],[.022,-.4],[.045,-.422]]),line('star',6,.04,spot(.131,-.227)),line('star',5,.036,spot(0,-.48)),line('star',3,.024,many(u=>{const a=-Math.PI/2+TAU/12*u;return[(.11+.03*Math.cos(u*TAU))*Math.cos(a),(.11+.03*Math.cos(u*TAU))*Math.sin(a)]},14)),line('star',7,.03,spot(.105,-.182))]};
+
+// ---------- The bottles, 100 x 100, and the brushes
+const ROUND='M39 36V22H61V36C77 42 88 55 88 70C88 86 71 96 50 96S12 86 12 70C12 55 23 42 39 36Z',IN='M19 60C30 53 42 67 54 61S74 55 81 60C83 63 83.500 67 83.500 70C83.500 83 69 91 50 91S16.500 83 16.500 70C16.500 67 17 63 19 60Z';
+const bottle=c=>{const [,f]=paints()[c],l=c===8?'url(#mb)':f,d=c===8?'#7a46d8':tone(f,f==='#ffffff'?.86:.82);
+  return`<svg viewBox="2 -5 96 107" aria-hidden="true">${E(50,96,38,5,INK,'opacity=".14"')}${P(ROUND,'#cfd8f5')}${P('M39 36V22H55V38C38 42 20 54 18 72C12 60 24 42 39 36Z','#eef3ff')}${P(IN,d)}<g clip-path="url(#mi)">${c===8?`<rect x="10" y="50" width="80" height="44" fill="url(#mb)"/>`:P('M10 50H90V62C86 80 62 90 24 88L10 80Z',f)}</g>${E(38,74,4.500,4.500,'#fff','opacity=".55"')+E(50,82,3,3,'#fff','opacity=".55"')+E(60,71,3.500,3.500,'#fff','opacity=".55"')}${L('M24 62Q27 52 37 46','#fff',5)}${R(35,18,30,8,4,'#b9c5ec')+R(35,17,24,6,3,'#eef3ff')}<g class="cork">${P('M40 19L38 6Q50 2 62 6L60 19Z','#d79a55')+P('M54 19L55 4Q59 4.500 62 6L60 19Z','#b87a38')}</g><g class="up">${[[50,6,12],[31,9,7],[69,10,8]].map(([x,y,r])=>P(`M${x} ${y-r}Q${x+r*.2} ${y-r*.2} ${x+r} ${y}Q${x+r*.2} ${y+r*.2} ${x} ${y+r}Q${x-r*.2} ${y+r*.2} ${x-r} ${y}Q${x-r*.2} ${y-r*.2} ${x} ${y-r}Z`,c===8?['#f0424f','#ffc826','#3d82f0'][r%3]:f==='#ffffff'?'#8fd4ff':f)).join('')}</g></svg>`};
+const wave=n=>{const c=paints()[col][1],f=col===8?'url(#ml)':c;return`<svg viewBox="0 0 100 100" aria-hidden="true">${L('M22 62C30 34 42 34 50 50S70 66 78 38',f,[7,15,30][n])}</svg>`};
+
+// ---------- The sheet. Lines are kept as points, and every new piece is drawn at once for all copies
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,live=new Map();
+// sheets: the lines of every thing. old: the sheet that was taken away. show: 0 painting, 1 the garden comes, 2 it moves, 3 finished
+let id='',sheets={},olds={},col=7,size=1,hue=0,show=0,used={},again=false,waits=[],main,top2,g,g2,unit=1,mats=[],box,snaps=[],hint=null,ring=-1,rang=0;
+const later=(f,ms)=>waits.push(setTimeout(f,ms)),stopAll=()=>{waits.forEach(clearTimeout);waits=[]};
+const kind=()=>KINDS[id],mine=()=>sheets[id]||=[];
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))});
+function play(k){
+  id=k;show=0;if(again){again=false;if(mine().length){olds[id]=mine();sheets[id]=[]}}
+  for(const x in KINDS)document.body.classList.toggle('m-'+x,x===id);if(!paints()[col])col=0;
+  $('stage').innerHTML='<div id="paper"><svg id="low"></svg><canvas id="main"></canvas><svg id="high"></svg><canvas id="top"></canvas></div>';
+  main=$('main');top2=$('top');g=main.getContext('2d');g2=top2.getContext('2d');
+  $('low').innerHTML=under(kind());$('high').innerHTML=kind().over;
+  $('choices').innerHTML=paints().map((c,i)=>`<button class="pot" data-c="${i}" aria-label="${c[0]}">${bottle(i)}</button>`).join('')+SIZES.map((_,i)=>`<button class="pot brush" data-s="${i}" aria-label="${['Thin','Middle','Thick'][i]} brush"></button>`).join('');
+  const take=e=>{const p=e.target.closest('.pot');if(!p||show||e.type==='click'&&e.detail)return;loose(e);stopHint();if(p.dataset.s){size=+p.dataset.s;K.fx('tick',size)}else{col=+p.dataset.c;K.fx('drop')}choose()};
+  $('choices').onpointerdown=$('choices').onclick=take;
+  const s=$('stage');s.onpointerdown=down;s.onpointermove=move;s.onpointerup=s.onpointercancel=up;s.onpointerleave=()=>{if(!live.size&&!hint&&!show)wipe()};s.oncontextmenu=$('choices').oncontextmenu=e=>e.preventDefault();
+  choose();fit();nextOr();K.ask('',kind().name,kind().say);
+  if(!mine().length&&!used[id])later(showHint,900);
+}
+function choose(){
+  document.querySelectorAll('.pot').forEach(p=>{const on=p.dataset.s?+p.dataset.s===size:+p.dataset.c===col;p.classList.toggle('on',on);p.setAttribute('aria-pressed',on);if(p.dataset.s)p.innerHTML=wave(+p.dataset.s)});
+  const k=col===8?'#ff66b0':paints()[col][1];
+  $('paper').style.cursor=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><path d="M18 22 34 4Q40 2 40 8L24 28Z" fill="#ffb02e" stroke="#2b1a5a" stroke-width="3" stroke-linejoin="round"/><path d="M4 42C4 30 10 22 18 22L24 28C24 36 16 42 4 42Z" fill="${k}" stroke="#2b1a5a" stroke-width="3" stroke-linejoin="round"/></svg>`)}") 4 41,crosshair`;
+}
+// The sheet keeps its lines when the window changes: everything is measured from the middle
+function fit(){
+  const p=$('paper');if(show||!p)return;const w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;
+  box=p.getBoundingClientRect();unit=Math.min(w/kind().ax,h);const z=Math.min(window.devicePixelRatio||1,1600/Math.max(w,h));
+  for(const c of [main,top2]){c.width=Math.round(w*z);c.height=Math.round(h*z)}
+  mats=copies(kind(),unit*z,main.width/2,main.height/2);
+  const v=`${-w/unit*500} ${-h/unit*500} ${w/unit*1000} ${h/unit*1000}`;$('low').setAttribute('viewBox',v);$('high').setAttribute('viewBox',v);
+  snaps=[];redraw();
+}
+const clean=(q,c)=>{q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height)},wipe=()=>clean(g2,top2);
+// Pictures of the sheet from earlier: right before the last line, and after every eight lines. So the end of a line and one step back are always quick
+function keep(n=mine().length){
+  const a=snaps.at(-1);if(!n||a?.n>=n)return;
+  const c=a&&a.n-(snaps.at(-2)?.n||0)<8?snaps.pop().c:snaps.length>5?snaps.shift().c:canvas(main.width,main.height),q=c.getContext('2d');clean(q,c);q.drawImage(main,0,0);snaps.push({n,c});
+}
+function redraw(){
+  const s=mine();while(snaps.at(-1)?.n>s.length)snaps.pop();const a=snaps.at(-1),n=a?.n||0;
+  clean(g,main);if(a)g.drawImage(a.c,0,0);for(let i=n;i<s.length;i++){if(i===s.length-8&&i-n>7&&!live.size)keep(i);draw(g,s[i],mats)}
+}
+// Next comes when there is enough paint: about one big loop, or a few short lines. The two small buttons are pale while there is nothing for them to do
+function nextOr(){
+  const n=mine().length;if(mine().reduce((a,s)=>a+s.l+.15,0)>.9)K.ready();else{$('next').classList.remove('show');$('next').disabled=true}
+  $('undo').classList.toggle('idle',!n&&!olds[id]);$('again').classList.toggle('idle',!n);
+}
+// Did the sheet move or get another size in the meantime, for example because the letters came in late? Then measure again
+function look(){const r=$('paper').getBoundingClientRect();if(Math.abs(r.width-box.width)+Math.abs(r.height-box.height)>1)fit();else box=r}
+const where=e=>[(e.clientX-box.left-box.width/2)/unit,(e.clientY-box.top-box.height/2)/unit];
+// A finger that starts next to the sheet, for example on a bottle, starts to paint as soon as it comes onto the sheet
+const loose=e=>{if(e.target.hasPointerCapture?.(e.pointerId))e.target.releasePointerCapture(e.pointerId)};
+function down(e){
+  if(show)return show<3?skip():alive();
+  if(live.has(e.pointerId))return;if(!e.target.closest('#paper'))return loose(e);stopHint();used[id]=true;
+  if(!live.size){look();keep()}const [x,y]=where(e),s=fresh(col,SIZES[size],hue);mine().push(s);live.set(e.pointerId,s);try{$('stage').setPointerCapture(e.pointerId)}catch{}
+  add(s,id,x,y);s.at=[x,y];ring=-1;sing(x,y);tips();
+}
+function move(e){
+  const s=live.get(e.pointerId);if(!s){if(e.buttons&1&&!show&&e.target.closest?.('#paper'))return down(e);if(e.pointerType==='mouse'&&!show&&!hint&&!live.size&&e.target.closest?.('#paper')){look();wipe();beads(...where(e),SIZES[size],col,hue)}return}
+  const all=e.getCoalescedEvents?.()||[];for(const q of all.length?all:[e]){
+    const [x,y]=where(q),p=s.p.at(-1),a=p[0]+(x-p[0])*.62,c=p[1]+(y-p[1])*.62;s.at=[x,y];if(Math.hypot(a-p[0],c-p[1])>.0035)add(s,id,a,c)}
+  if(s.q.length>s.n){draw(g,s,mats,s.n);s.n=s.q.length}sing(...s.at);tips();
+}
+function up(e){const s=live.get(e.pointerId);if(!s)return;live.delete(e.pointerId);done(s);tips();nextOr()}
+function done(s){
+  const p=s.p.at(-1);if(Math.hypot(s.at[0]-p[0],s.at[1]-p[1])>.001)add(s,id,...s.at);finish(s,id);s.n=s.q.length;redraw(); // the whole line at once has the smoothest edge
+  if(s.c===8)hue=(s.h+Math.floor(s.l/STEP)+5)%88;
+}
+// The end of every line that is being painted now, right under the finger, and the same brush in all the other places
+function tips(){wipe();for(const s of live.values()){const p=s.p,n=p.length,a=n>1?mid(p[n-2],p[n-1]):p[0],q=fresh(s.c,s.w,0);q.q=[[a,p[n-1],[s.at[0]+.0004,s.at[1]],now(s)]];draw(g2,q,mats);beads(...s.at,s.w,s.c,s.h+Math.floor(s.l/STEP))}}
+const now=s=>s.c===8?(BOWS[id]||BOWS.other)[(s.h+Math.floor(s.l/STEP))%88]:paints()[s.c][1];
+function beads(x,y,w,c,h){for(const [r,f] of [[.011,'rgb(30 20 80/.28)'],[.0075,'#fff'],[0,c===8?(BOWS[id]||BOWS.other)[h%88]:paints()[c][1]]]){g2.fillStyle=f;for(const m of mats){g2.setTransform(...m);g2.beginPath();g2.arc(x,y,w/2+r,0,TAU);g2.fill()}}}
+// A soft harp: every place has its own tone, low in the middle and high at the edge. It fits all the calm songs
+const HARP=[60,62,64,67,69,72,74,76,79,81,84,86,88];
+function harp(m,v=.06,d=0){const s=K.out();if(!s)return;const {ac,to}=s,t=ac.currentTime+.005+d,f=440*2**((m-69)/12);for(const [k,a] of [[1,1],[2,.28],[3,.1]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*k;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v*a,t+.012);q.gain.exponentialRampToValueAtTime(.0004,t+.9/k);o.connect(q).connect(to);o.start(t);o.stop(t+.95/k)}}
+function sing(x,y){const n=Math.max(0,Math.min(12,Math.floor((id==='butterfly'?.5-y:Math.hypot(x,y)*1.9)*11))),t=performance.now();if(n===ring||t-rang<90)return;ring=n;rang=t;harp(HARP[n])}
+// One step back: the last line, or the sheet that was taken away
+function undo(){
+  if(show)return;stopHint();for(const [k,s] of live){live.delete(k);done(s)}wipe();
+  if(mine().length){mine().pop();redraw()}else if(olds[id]){sheets[id]=olds[id];olds[id]=null;snaps=[];redraw()}nextOr();
+}
+// A clean sheet: the old one glides away softly
+function clear(){
+  if(show)return;stopHint();for(const [k,s] of live){live.delete(k);done(s)}wipe();if(!mine().length)return;
+  document.querySelectorAll('.old').forEach(x=>x.remove());
+  if(!CALM){const o=$('paper').cloneNode(true),c=o.querySelector('#main');o.removeAttribute('id');o.removeAttribute('style');o.classList.add('old');c.width=main.width;c.height=main.height;c.getContext('2d').drawImage(main,0,0);o.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));$('stage').append(o);o.addEventListener('animationend',()=>o.remove());K.fx('whoosh')}
+  olds[id]=mine();sheets[id]=[];snaps=[];redraw();nextOr();
+}
+// A hand shows once how it works, and everything it painted is gone again
+const HINT={butterfly:many(u=>{const a=-2.5+u*TAU*.92;return[.33+.2*Math.cos(a),-.2+.15*Math.sin(a)]},60),flower:many(u=>{const a=Math.PI/2+u*TAU;return[.07*Math.cos(a)*(1.25+.3*Math.sin(-a)),-.25+.15*Math.sin(a)]},60),star:many(u=>[.062*Math.sin(u*Math.PI*3),-.07-.35*u],60)};
+function showHint(){
+  const pts=HINT[id],s=fresh(col,SIZES[size],hue),r=$('stage').getBoundingClientRect();$('stage').insertAdjacentHTML('beforeend',`<div id="guide">${K.pic('hand')}</div>`);
+  const h=$('guide'),w=h.offsetWidth,t0=performance.now(),me=hint={};let i=0;wipe();
+  const to=([x,y])=>h.style.transform=`translate(${box.left-r.left+box.width/2+x*unit-w*.42}px,${box.top-r.top+box.height/2+y*unit-w*.08}px)`;
+  const step=t=>{
+    if(hint!==me)return;const u=CALM?1:Math.min(1,Math.max(0,(t-t0-250)/2300)),n=Math.round((u<.5?2*u*u:1-2*(1-u)**2)*(pts.length-1));
+    for(;i<=n;i++)add(s,id,...pts[i]);if(s.q.length>s.n){draw(g2,s,mats,s.n);s.n=s.q.length}to(pts[n]);
+    if(u<1)return requestAnimationFrame(step);later(()=>{if(hint!==me)return;h.remove();top2.classList.add('out');later(stopHint,CALM?10:520)},CALM?2200:650)};
+  to(pts[0]);step(t0);
+}
+function stopHint(){stopAll();if(!hint)return;hint=null;$('guide')?.remove();top2.classList.remove('out');wipe()}
+
+// ---------- The finale. The wings, the petals or the star are made of pictures of what was painted
+const layer=(w,h,f)=>{const c=canvas(w,h),q=c.getContext('2d');f(q,c);return c};
+const ground=(q,k,m)=>{q.setTransform(...m.slice(0,4).map(v=>v/1000),m[4],m[5]);q.lineCap=q.lineJoin='round';for(const [d,c,w] of k.under){const p=new Path2D(d);if(w){q.lineWidth=w;q.strokeStyle=c;q.stroke(p)}else{q.fillStyle=c;q.fill(p)}}};
+// The thing with everything that was painted on it. [the picture itself, the same before it was cut out of the paper, is it cut out]
+const trace=(rows,px,x,y)=>{const c=new Path2D;for(const d of rows)c.addPath(new Path2D(d),new DOMMatrix([px/1000,0,0,px/1000,x,y]));return c};
+const snip=(q,c,pic,edge,px)=>{q.save();q.clip(c);q.drawImage(pic,0,0);q.restore();if(edge){q.lineWidth=EDGE*px;q.lineJoin='round';q.strokeStyle=edge;q.stroke(c)}};
+function figure(k,list,px,w,h,x,y){
+  const far=isFar(k,list),z=CUT[k],all=layer(w,h,(q,c)=>{if(far){q.fillStyle=z.paper;q.fillRect(0,0,c.width,c.height)}ground(q,KINDS[k],[px,0,0,px,x,y]);for(const s of list)draw(q,s,copies(KINDS[k],px,x,y))});
+  return[far?layer(w,h,q=>{for(const row of z.rows)snip(q,trace(row,px,x,y),all,z.edge,px)}):all,all,far];
+}
+function build(px){ // px: how many points the sheet is high in the finale
+  const k=kind(),z=CUT[id],X=z.x,Y=z.y,face=`<svg class="face" viewBox="-500 -500 1000 1000">${k.over}</svg>`,t=$('thing'),copy=c=>layer(c.width,c.height,q=>q.drawImage(c,0,0));
+  const size=(c,x,y,w,h)=>{c.style.cssText=`left:calc(var(--v)*${x});top:calc(var(--v)*${y});width:calc(var(--v)*${w});height:calc(var(--v)*${h})`;return c};
+  if(id==='butterfly'){
+    const [one]=figure(id,mine(),px,X*px,2*Y*px,0,Y*px);
+    t.innerHTML=`<div class="fly"><div class="half l" style="transform:scaleX(-1)"></div><div class="half r"></div>${face}</div>`;
+    const [l,r]=t.querySelectorAll('.half');l.append(size(copy(one),0,-Y,X,2*Y));r.append(size(one,0,-Y,X,2*Y));return;
+  }
+  const [full,all,far]=figure(id,mine(),px,2*X*px,2*Y*px,X*px,Y*px);full.className='whole';
+  t.innerHTML=id==='star'?'<div class="turn"></div>':`<svg id="stem" viewBox="-500 0 1000 1100" preserveAspectRatio="none">${STEM}</svg><div class="turn"></div>${face}`;
+  const turn=t.querySelector('.turn');turn.append(size(full,-X,-Y,2*X,2*Y));if(id==='star')return;
+  // Eight petals, each cut out of the painting in its own shape. What was painted between them comes back when they are open
+  const w=.14,e=.475,pet=layer(2*w*px,e*px,q=>{const c=trace([PETAL],px,w*px,e*px);q.save();q.clip(c);q.drawImage(all,(w-X)*px,(e-Y)*px);q.restore();if(far){q.lineWidth=EDGE*px;q.lineJoin='round';q.strokeStyle=z.edge;q.stroke(c)}});
+  for(let i=0;i<8;i++){const d=document.createElement('div');d.className='petal';d.style.cssText=`--i:${i};transform:rotate(${i*45}deg)`;d.append(size(i?copy(pet):pet,-w,-e,2*w,e));turn.append(d)}
+}
+const SOUNDS={butterfly:[0,3,5,7,8,7,5,3,5,7,9,10].map((n,i)=>[.1+i*.26,HARP[n]]),flower:[...[0,1,2,3,4,5,6,7].map(n=>[.75+n*.12,HARP[n+1]]),[2.2,HARP[5]],[2.65,HARP[7]],[3.1,HARP[10]]],star:[12,10,8,7,9,7,5,3].map((n,i)=>[.1+i*.42,HARP[n]])};
+function alive(){const t=$('thing');t.classList.remove('live');void t.offsetWidth;t.classList.add('live');stopAll();for(const [s,m] of SOUNDS[id])later(()=>harp(m,.085),s*1000);snow();later(()=>t.classList.remove('live'),3700)}
+function finale(){
+  for(const [k,s] of live){live.delete(k);done(s)}stopHint();show=1;document.querySelectorAll('.old').forEach(x=>x.remove());
+  const a=[box.left+box.width/2,box.top+box.height/2,unit];
+  $('next').classList.remove('show');$('next').disabled=true;document.body.classList.add('show');
+  $('garden').insertAdjacentHTML('beforeend','<div id="snow"></div>');$('stage').insertAdjacentHTML('beforeend',`<div id="thing" class="${id}${isFar(id,mine())?' snipped':''}"><svg class="face"></svg></div>`);
+  let r=$('thing').firstChild.getBoundingClientRect();const v=r.width;build(Math.min(v*(window.devicePixelRatio||1),1600/(id==='butterfly'?2*CUT[id].y:2*CUT[id].x)));$('paper').remove();
+  K.fx('open');K.speak(kind().look);
+  if(!CALM)$('thing').animate([{transform:`translate(${a[0]-r.left-v/2}px,${a[1]-r.top-v/2}px) scale(${a[2]/v})`},{transform:'none'}],{duration:620,easing:'cubic-bezier(.3,.8,.4,1)'});
+  later(()=>{show=2;alive();later(end,3700)},CALM?200:700);
+}
+function snow(){
+  const s=$('snow');if(id!=='star')return;
+  const f='<svg viewBox="-50 -50 100 100">'+L('M0-40V40M-35-20L35 20M-35 20L35-20M0-22L-10-32M0-22L10-32M0 22L-10 32M0 22L10 32','#e8f6ff',8)+'</svg>';
+  if(!s.querySelector('.ground'))s.innerHTML=`<i class="ground"><svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMin slice">${P('M0 90Q200 10 470 70T980 60T1440 80V240H0Z','#c9dcff')+P('M0 120Q260 40 520 104T1010 90T1440 112V240H0Z','#f3f8ff')}</svg></i>`;
+  if(CALM)return;s.querySelectorAll('.flake').forEach(x=>x.remove());
+  const H=s.clientHeight;if(!s.dataset.on)s.querySelector('.ground').animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:3000,easing:'ease-out'});s.dataset.on=1;
+  for(let i=0;i<20;i++){const d=document.createElement('i'),z=Math.min(innerWidth,innerHeight)*(.03+(i*7%5)*.008);d.className='flake';d.style.cssText=`left:${(i*37+6)%97}%;width:${z}px;height:${z}px`;d.innerHTML=f;s.append(d);
+    d.animate([{opacity:0,transform:`translate(0,${-z}px)`},{opacity:.9,offset:.12},{opacity:.9,offset:.8},{opacity:0,transform:`translate(${(i%2?1:-1)*z*1.2}px,${H*.95}px) rotate(${i%2?120:-120}deg)`}],{duration:2600+(i%4)*300,delay:(i*13%20)*45,easing:'linear'}).onfinish=()=>d.remove()}
+}
+const skip=()=>{document.getAnimations?.().forEach(x=>{if($('stage').contains(x.effect?.target)&&x.effect.target.className!=='flake')try{x.finish()}catch{}});$('thing').classList.remove('live');end()};
+function end(){stopAll();show=3;K.won();K.speak(K.cheer())}
+const round=x=>x?clear():show||finale();
+function leave(){
+  stopAll();if(hint)stopHint();for(const [k,s] of live){live.delete(k);if(!show)done(s)}
+  const s=$('stage');s.onpointerdown=s.onpointermove=s.onpointerup=s.onpointercancel=s.onpointerleave=null;$('choices').onpointerdown=null;
+  snaps=[];$('snow')?.remove();document.body.classList.remove('show',...Object.keys(KINDS).map(k=>'m-'+k));show=0;hang();
+}
+
+// ---------- The start page: a garden in the evening, with a moon and little lights
+const LEAF=['#4fc98a','#2f9c69'],ray=(x,y,r,c)=>P(`M${x} ${y-r}Q${x+r*.14} ${y-r*.14} ${x+r} ${y}Q${x+r*.14} ${y+r*.14} ${x} ${y+r}Q${x-r*.14} ${y+r*.14} ${x-r} ${y}Q${x-r*.14} ${y-r*.14} ${x} ${y-r}Z`,c);
+const leaf=(x,y,z,r,c=LEAF)=>T(x,y,z,P('M0 0C-26-18-34-58 0-96C34-58 26-18 0 0Z',c[0])+P('M0 0C26-18 34-58 0-96C4-60 4-30 0 0Z',c[1]),r);
+const tree=(x,y,z,a,c)=>T(x,y,z,R(-9,-60,18,66,4,c)+E(0,-110,62,66,c)+E(-38,-78,42,40,c)+E(38,-78,42,40,c)+E(-10,-116,48,52,a)+E(-42,-82,32,32,a));
+const bush=(x,y,z,a,c)=>T(x,y,z,E(-60,-24,52,46,c)+E(0,-46,64,60,c)+E(62,-26,54,46,c)+R(-104,-26,212,40,16,c)+E(-64,-30,42,36,a)+E(-6,-54,52,46,a)+E(52,-32,40,34,a));
+const shroom=(x,y,z,c,r=0)=>T(x,y,z,E(0,-34,74,62,c,'opacity=".16"')+P('M-13 0C-9-18-10-34-12-44H12C10-34 11-18 15 0Q0 7-13 0Z','#fbeffc')+P('M4 2C2-16 2-34 2-44H12C10-34 11-18 15 0Q10 3 4 2Z','#dcc8ef')+P('M-46-40C-46-72-24-88 0-88S46-72 46-40Q0-24-46-40Z',tone(c,.78))+P('M-46-40C-46-72-24-88 0-88C18-86 32-70 32-38Q-8-28-46-40Z',c)+E(-20,-60,7.500,7,'#fff','opacity=".85"')+E(6,-72,6,5.500,'#fff','opacity=".85"')+E(10,-48,6,5,'#fff','opacity=".85"'),r);
+const bloom=(x,y,z,c,r=0)=>T(x,y,z,L('M0 0C4-20-4-40 0-58',LEAF[1],7)+leaf(0,-6,.42,48)+leaf(0,-16,.38,-50)+[0,1,2,3,4].map(i=>E(0,-20,13,18,i===1||i===2?tone(c,.84):c,`transform="translate(0 -70) rotate(${i*72})"`)).join('')+E(0,-70,10,10,'#ffe27a'),r);
+const tuft=(x,y,z,c)=>T(x,y,z,P('M-26 2C-24-14-32-26-38-34C-22-30-14-20-12-8C-12-26-8-42 0-54C6-40 8-24 8-8C14-20 24-28 38-30C28-20 24-10 24 2Z',c));
+const fly=(x,y)=>E(x,y,17,17,'#ffe27a','opacity=".16"')+E(x,y,10,10,'#ffe27a','opacity=".28"')+E(x,y,4.500,4.500,'#fff6c8');
+const lantern=(x,y,z)=>T(x,y,z,E(0,-232,128,128,'#ffd76a','opacity=".10"')+E(0,-232,82,82,'#ffd76a','opacity=".16"')+R(-7,-176,14,180,5,'#4a3a94')+R(1,-176,6,180,3,'#35297a')+E(0,2,32,9,'#35297a')+R(-26,-184,52,12,5,'#5b49ad')+R(-22,-268,44,84,9,'#ffe79a')+R(4,-268,18,84,8,'#ffc94f')+R(-4,-268,7,84,0,'#5b49ad')+P('M-34-266L-16-292H16L34-266Z','#5b49ad')+P('M4-292H16L34-266H10Z','#43348f')+E(0,-298,8,8,'#5b49ad'));
+const STARS=Array.from({length:46},(_,i)=>{const x=(i*233+61)%1440,y=132+(i*149)%330,r=[2.4,3.4,2.800,4][i%4];return E(x,y,r,r,'#fff',`opacity="${[.9,.55,.75][i%3]}"`)}).join('');
+const garden=()=>`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><rect width="1440" height="810" fill="#2a2379"/>
+ ${E(222,262,420,420,'#302886')+E(222,262,290,290,'#393093')+E(222,262,178,178,'#463ca6')}${STARS}${[[62,372,13],[356,176,12],[512,262,11],[640,286,8],[930,262,14],[1080,206,10],[1386,262,15],[1262,330,10],[1330,392,8],[790,300,9]].map(a=>ray(...a,'#fff3b0')).join('')}
+ ${T(222,262,1,E(4,4,76,76,'#f2cf74')+E(0,0,76,76,'#fff0b8')+E(-25,-21,14,13,'#f6dc92')+E(25,19,19,17,'#f6dc92')+E(-11,38,10,9,'#f6dc92')+E(28,-30,8,7,'#f6dc92'))}
+ <path d="M0 500Q180 410 380 470T760 440T1130 470T1440 420V810H0Z" fill="#3c3aa6"/>${tree(70,500,.9,'#403fae','#33318f')+tree(188,470,.66,'#403fae','#33318f')+tree(700,470,.62,'#403fae','#33318f')+tree(792,462,.84,'#403fae','#33318f')+tree(1290,462,.72,'#403fae','#33318f')+tree(1400,452,1,'#403fae','#33318f')}
+ <path d="M0 580Q240 500 520 560T1010 540T1440 560V810H0Z" fill="#3256a8"/>${bush(-6,600,1,'#3a72bd','#2c559f')+bush(470,584,.82,'#3a72bd','#2c559f')+bush(968,584,.82,'#3a72bd','#2c559f')+bush(1446,600,1,'#3a72bd','#2c559f')}
+ <path d="M0 650Q320 596 720 630T1440 640V810H0Z" fill="#2b8d8b"/><path d="M0 714Q400 664 860 700T1440 700V810H0Z" fill="#237a7c"/>
+ ${[[132,668,.8],[300,640,.6],[610,652,.66],[880,654,.6],[1140,654,.66],[1330,672,.8]].map(([x,y,z])=>tuft(x,y,z,'#3fb09d')).join('')}
+ ${lantern(486,690,.82)+lantern(958,690,.82)}
+ ${shroom(44,782,1.15,'#ff7ab8',-6)+shroom(118,800,.72,'#c08bff',6)+bloom(1324,796,.95,'#ffd04f',-4)+shroom(1398,786,1.15,'#62c9ff',6)+bloom(1256,806,.62,'#ff8fc4',6)+bloom(196,806,.66,'#8fd6ff',4)}
+ ${shroom(560,800,.62,'#8fe08a',-4)+bloom(884,804,.62,'#ff8fc4',5)}
+ ${[[290,372],[520,470],[418,300],[742,352],[930,402],[1060,520],[1118,390],[62,420],[1400,540],[640,560],[820,548]].map(a=>fly(...a)).join('')}</svg>`;
+const STEM=L('M0 120C30 420-26 760 6 1120V2800',LEAF[1],54)+L('M-8 120C20 420-36 760-4 1120V2800',LEAF[0],36)+T(2,820,4.200,leaf(0,0,1,62)+leaf(0,-6,1.050,-58));
+// Every thing grows in the garden. What the child painted comes in the place of the sample
+const inside=(k,own)=>own?`<image href="${own.src}" x="${own.x}" y="${own.y}" width="${own.w}" height="${own.h}"/>`:under(KINDS[k])+lines(SAMPLE[k],k);
+const PLANT={
+ butterfly:own=>L('M4 136C2 110-8 86 0 52',LEAF[1],13)+L('M1 136C-1 110-11 86-3 52',LEAF[0],8)+leaf(0,112,.86,66)+leaf(-2,106,.9,-62)+leaf(0,128,.6,34)+leaf(0,128,.62,-30)+[0,1,2,3,4,5,6].map(i=>E(0,-26,15,24,i>0&&i<4?'#f0639f':'#ff8fc0',`transform="translate(-2 72) rotate(${i*360/7})"`)).join('')+E(-2,72,18,18,'#ffd04f')+T(0,-26,.226,inside('butterfly',own)+KINDS.butterfly.over),
+ flower:own=>L('M6 136C10 100-6 60 0 10',LEAF[1],15)+L('M2 136C6 100-10 60-4 10',LEAF[0],9)+leaf(4,126,1.050,62)+leaf(2,122,1.100,-60)+T(0,-28,.262,inside('flower',own)+KINDS.flower.over),
+ star:own=>P('M-16 136L-7 40H9L18 136Z','#a9cdf7')+P('M-16 136L-7 40H1L-2 136Z','#d9ecff')+P('M-96 136C-92 104-58 92-38 102C-26 80 22 78 36 100C62 90 94 106 98 136Z','#c3d9fb')+P('M-96 136C-92 104-58 92-38 102C-26 80 10 78 20 100C44 94 60 110 66 136Z','#f3f8ff')+ray(-66,86,13,'#fff')+ray(72,78,10,'#fff')+`<g transform="translate(0 -28) scale(.262)">${own?inside('star',own):around(6,a=>L(turned(ARM,a),'#6f86e6',34)).join('')+lines(SAMPLE.star,'star')}</g>`};
+const plant=(k,own)=>`<svg viewBox="-150 -150 300 282" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PLANT[k](own)}</svg>`;
+// A small picture of what was painted, for the garden on the start page
+const made={};
+function portrait(k){
+  const s=sheets[k];if(!s?.length)return null;const key=s.length+'/'+s.at(-1).p.length+'/'+s[0].p[0];if(made[k]?.key===key)return made[k];
+  const was=id;id=k;const px=440,{x,y}=CUT[k],[c]=figure(k,s,px,2*x*px,2*y*px,x*px,y*px);id=was;
+  return made[k]={key,src:c.toDataURL(),x:-x*1000,y:-y*1000,w:2*x*1000,h:2*y*1000};
+}
+const kept=Place.read('magic'),pack=l=>(l||[]).map(s=>[s.c,s.w,s.h,s.p.flat().map(v=>Math.round(v*2000))]);
+const open=(l,k)=>l.map(([c,w,h,p])=>{const s=fresh(c,w,h);for(let i=0;i<p.length;i+=2)add(s,k,p[i]/2000,p[i+1]/2000);finish(s,k);s.n=s.q.length;return s});
+if(kept){for(const k in KINDS){if(kept.s[k]?.length)sheets[k]=open(kept.s[k],k);if(kept.o[k]?.length)olds[k]=open(kept.o[k],k)}({col,size,hue}=kept)}
+const picks=Object.entries(KINDS).map(([k,v])=>({id:k,label:v.name,k:v.k,k2:v.k2}));
+function hang(){for(const p of picks)p.art=plant(p.id,portrait(p.id))}
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mi"><path d="${IN}"/></clipPath><linearGradient id="mb" x1="0" y1="0" x2="1" y2=".25">${['#f0424f','#ff9330','#ffd338','#4cc255','#3d9df2','#9a5cf5'].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/><stop offset="${(i+1)/6}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="ml" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="82" y2="0">${['#f0424f','#ff9330','#ffc826','#4cc255','#3d9df2','#9a5cf5'].map((c,i)=>`<stop offset="${i/5}" stop-color="${c}"/>`).join('')}</linearGradient></defs></svg>`);
+hang();
+K.init({line:true,plain:true,more:'More pictures',total:1,title:'Magic Paint',host:'bunny',music:'calm',pickSay:'What do you want to paint?',scene:garden(),
+ colors:{bg:'#3a2f9e',ray:'#463bb0',soft:'#e9e5ff',hill:'#d9d2ff',deep:'#241a6b',sign:['#ff7fc0','#ffd338']},
+ picks,undo,play,round,fit,leave});
+document.body.classList.toggle('calm',CALM);
+$('game').insertAdjacentHTML('afterbegin',`<div id="garden" aria-hidden="true">${garden()}</div>`);
+// The round arrow would look like the one for a step back: here it is a clean sheet
+Object.assign($('again'),{title:'New page',innerHTML:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.500L19 7.500V21H6Z"/><path d="M14 3.500V8h4.500M12.500 11.500v6M9.500 14.500h6"/></svg>'}).setAttribute('aria-label','New page');
+// Play again means a clean sheet. A thing from the garden goes on as it was
+$('party').addEventListener('click',e=>{again=!!e.target.closest('#re')},true);
+Place.keep('magic',()=>{const s={},o={};for(const k in KINDS){s[k]=pack(sheets[k]?.filter(l=>l.done));o[k]=pack(olds[k])}return{s,o,col,size,hue}});
+}
+</script>
+</body>
+</html>
