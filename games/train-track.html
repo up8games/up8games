@@ -190,7 +190,7 @@ function measure(){
   return{W,H,top,c,x:Math.round(x),y:Math.round(y),cols,rows,tall:t,key:[W,H,Math.round(top),c].join()};
 }
 // Turns the board over its corner when the window goes from wide to tall
-function flip(){const w=d=>3-d;for(const t of [...tiles,...cellsFree]){[t.x,t.y]=[t.y,t.x];if(t.a===undefined)continue;t.a=w(t.a);t.z=w(t.z);t.r=t.c?(4-t.r%4)%4:(1+t.r)%2;t.deg=t.r*90}tall=!tall}
+function flip(){const w=d=>3-d;for(const t of [...tiles,...cellsFree]){[t.x,t.y]=[t.y,t.x];if(t.a===undefined)continue;t.a=w(t.a);t.z=w(t.z);const o=r=>t.c?(4-r%4)%4:(1+r)%2;t.r=o(t.r);t.r0=o(t.r0);t.deg=t.r*90}tall=!tall} // also how it lay at the start, for the start-again button
 const enter=()=>tall?0:3,leaveWay=()=>tall?2:1;
 // The line the train rides over, in tiles: a straight piece, the route, and a straight piece past the station
 let line0=[],LEN=0;const LEAD=3;

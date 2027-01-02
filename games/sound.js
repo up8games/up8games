@@ -117,7 +117,7 @@ const FX={
   no:t=>{bubble(300,210,t,.16,.16);bubble(250,170,t+.17,.16,.24)},
   win:t=>[[67,0,.3,.17],[72,.1,.3,.17],[76,.2,.3,.17],[79,.3,.3,.17],[76,.42,.25,.15],[79,.52,.3,.17],[84,.64,1,.22],[72,.64,1,.13]].forEach(([m,d,l,v])=>note(m,t+d,v,l,fxb)),
 };
-function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[kind](ac.currentTime+.01,i)}
+function fx(kind,i=0){if(!set.sound)return;wake();if(ac?.state==='running')FX[kind](ac.currentTime+.01,Math.max(0,i|0))}
 
 // ---------- The voice. Recorded lines come in small files per game; the device's own voice only helps out when a line has no recording.
 // A bar | in a line joins two recordings without a pause. Two bars || stand behind the last piece of a sentence: after that comes a pause again

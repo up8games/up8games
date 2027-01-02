@@ -16,6 +16,8 @@
       q.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}))},90)});
   addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;p=null;if(sent){sent=false;e.stopImmediatePropagation();e.preventDefault()}},true);
   addEventListener('contextmenu',e=>{if(finger)e.preventDefault()}); // a long press is a tap, not a menu
+  // Backspace rubs out a letter. In some browsers it also goes back a page, and then the game is gone
+  addEventListener('keydown',e=>{if(e.key==='Backspace'&&!e.target.closest?.('input,textarea'))e.preventDefault()});
   // Two Ways can be longer than a very small phone, and then it still scrolls. Where everything fits, a finger never moves the page
   const fit=()=>{const d=document.documentElement;d.style.touchAction=d.scrollHeight>innerHeight+2&&getComputedStyle(document.body).overflowY!=='hidden'?'':'none'};
   addEventListener('DOMContentLoaded',()=>{fit();new ResizeObserver(fit).observe(document.body)});addEventListener('resize',fit);

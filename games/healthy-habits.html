@@ -21,6 +21,7 @@
 .set5 #boxes{gap:calc(var(--u)*1.4)}.set5 .box{width:min(calc(var(--u)*16.5),16vw)}.set5 .choice{width:calc(var(--u)*13.2)}.set5 #choices{gap:calc(var(--u)*1.1)}
 .set5 .col{font-size:max(17px,calc(var(--u)*2.8))}
 @media(max-width:600px) and (max-aspect-ratio:1/1){.box{width:28vw}.set2 .box{width:39vw}.set5 #boxes{flex-wrap:wrap;justify-content:center;align-content:center;gap:10px 14px}.set5 .box{width:min(26vw,13.5vh)}}
+@media(max-width:340px){.set5.wide #choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.set5 .choice{padding-inline:2px}}
 .foam{transform-box:fill-box;transform-origin:center;animation:pop .5s}
 </style>
 </head>
