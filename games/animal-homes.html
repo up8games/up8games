@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-AU" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon/tab.png">
+<title>Animal Homes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+#stage{display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+/* The big picture. The drawing is 400 x 260; in a tall window you see more sky and more ground. Every animal has its own place in it, in % */
+#pane{position:relative;overflow:hidden;border-radius:calc(var(--u)*3);background:#fff;box-shadow:0 calc(var(--u)*.8) 0 var(--edge)}#pane.over{outline:max(5px,calc(var(--u)*.8)) solid var(--ink)}
+.box{position:absolute;left:0;right:0;top:50%;aspect-ratio:400/260;translate:0 -50%}.box.new{animation:see .45s}@keyframes see{from{opacity:0}}
+.box>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.box>svg:last-of-type{z-index:2}
+.an{position:absolute;aspect-ratio:1;z-index:1;border-radius:30%;transform-origin:50% 90%}.an.front{z-index:3}.an svg{width:100%;height:100%;pointer-events:none}.an.turn>svg{scale:-1 1}
+.an.come{animation:come .5s backwards}@keyframes come{0%{transform:scale(0)}65%{transform:scale(1.14)}}
+.an.hop{animation:hopup .6s}@keyframes hopup{30%{transform:translateY(-16%) scale(.97,1.04)}60%{transform:none}78%{transform:translateY(-5%)}}.an.nod{animation:nodno .5s}@keyframes nodno{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.an.help::before{content:"";position:absolute;inset:-4%;border-radius:50%;border:max(4px,calc(var(--u)*.6)) solid #0f9255}
+/* The animal that looks for its home, with a house in its thoughts */
+#pane.ask{background:#ece6ff}#pane.ask .box>svg{z-index:0}.ask .an{z-index:1}.think{position:absolute;z-index:2;right:4%;top:5%;width:30%;pointer-events:none}.think svg{width:100%}
+/* Answers: the homes as picture cards with their name. They stand next to the big picture, or under it in a tall window */
+.ph{overflow:hidden;width:100%;height:100%;border-radius:calc(var(--u)*1.7)}.ph svg{width:100%;height:100%;overflow:hidden}
+.seen .choice{cursor:default}.seen .choice:not(.yes){display:none}.choice .tick{display:none}.choice.yes .tick{display:block;position:absolute;right:calc(var(--u)*-1);top:calc(var(--u)*-1.4);width:max(38px,calc(var(--u)*5.6));height:max(38px,calc(var(--u)*5.6));border-radius:99px;background:#fff;color:#0f9255;box-shadow:0 calc(var(--u)*.4) 0 var(--edge);padding:calc(var(--u)*.9);fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.side .choice{position:relative;animation:pop .4s}.side .choice.no{animation:shake .4s}
+#cards{display:grid;width:100%;gap:calc(var(--u)*1.5)}#cards .item{font-size:max(15px,calc(var(--u)*2.1));font-weight:600;padding:calc(var(--u)*.7) calc(var(--u)*.7) calc(var(--u)*1)}#cards .item svg{padding:4%;border-radius:calc(var(--u)*1.6);background:#dff1fc}#cards .used{visibility:hidden}#cards .no{opacity:.3;cursor:default;animation:shake .4s}.seen #cards{visibility:hidden}
+@media(min-aspect-ratio:12/10){
+ .side #game{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) calc(var(--u)*36);column-gap:calc(var(--u)*2.2)}
+ .side .bar{grid-column:1/-1}.side #stage{grid-row:2/4}.side footer{display:contents}
+ .side #choices{grid-area:2/2;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.8);min-height:0}.side #left{grid-area:3/2;justify-self:start;align-self:center}.side #next{grid-area:3/2}
+ .side .choice{width:100%;flex:0 1 calc(var(--u)*14.4);height:auto;min-height:0;padding:calc(var(--u)*.9);container-type:size;grid-template:minmax(0,1fr)/auto minmax(0,1fr);gap:calc(var(--u)*1.5);justify-items:start;text-align:left;font-size:calc(var(--u)*3.8);line-height:1}
+ .side .choice .ph{width:calc(var(--u)*12.4);width:min(calc(var(--u)*18),150cqh)}
+ #cards{grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(0,calc(var(--u)*17));min-height:0;height:100%;align-content:center}
+}
+@media(max-aspect-ratio:12/10){
+ .side #game{row-gap:calc(var(--u)*2.2)}
+ .side footer{height:auto;grid-template:"c c" auto "l n" auto/1fr auto;gap:calc(var(--u)*2)}.side #choices{grid-area:c;flex-wrap:nowrap;gap:calc(var(--u)*1.6)}.side #left{grid-area:l}.side #next{grid-area:n}
+ .side .choice{flex:0 1 min(calc(var(--u)*34),24.5vh);width:auto;height:auto;padding:calc(var(--u)*.9) calc(var(--u)*.9) calc(var(--u)*1.5);grid-template:auto auto/minmax(0,1fr);gap:calc(var(--u)*1);font-size:max(18px,calc(var(--u)*3.4));line-height:1;align-content:start}.side .choice .ph{height:auto;aspect-ratio:4/3}
+ #cards{grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*24)));justify-content:center}#cards .item{height:calc(var(--u)*18);font-size:max(17px,calc(var(--u)*2.6))}
+}
+@media(max-width:600px) and (max-aspect-ratio:1/1){#cards{gap:9px}#cards .item{height:clamp(66px,13vh,104px);padding:5px 5px 7px}#cards .item svg{padding:2% 4%}}
+.seen #cards .item{visibility:hidden}
+/* A window that is about square: the buttons stand next to the answers, so the picture can be larger */
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:12/10){
+ .side #game{row-gap:calc(var(--u)*2.6)}.side footer{grid-template:"l c n" auto/minmax(0,1fr) auto minmax(0,1fr)!important;align-items:end}.side #left{justify-self:start}.side #next{justify-self:end}
+ .side .choice{flex:0 1 auto;width:min(calc(var(--u)*34),24.5vh)}#cards{grid-template-columns:repeat(var(--n),calc(var(--u)*17));width:auto}#cards .item{height:calc(var(--u)*15)}
+}
+</style>
+</head>
+<body>
+<script src="taps.js"></script>
+<script src="place.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="people.js"></script>
+<script src="pics.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const K=Kit,$=K.$,{P,L,E,R,T}=Art,{b,o,Q,C,sun,cloud,get:G,ey,eyes,blush,grin,both}=Pics,INK='#2b1a5a',CALM=matchMedia('(prefers-reduced-motion:reduce)');
+// ---------- New animals, 100 x 100, in the same style as Pics
+const A={
+cow0:both(P('M31 27C22 24 18 14 21 6C27 13 34 17 42 19Z','#f6e3b4')+b('M25 40C15 29 6 31 3 38C7 50 18 54 28 49Z','#b57746','#8f5930')+P('M22 41C15 35 10 36 8 40C12 46 18 48 24 46Z','#ffc4d2'))
+ +b('M50 16C71 16 80 30 79 48C78 60 82 66 81 76C78 91 64 96 50 96S22 91 19 76C18 66 22 60 21 48C20 30 29 16 50 16Z','#fff','#d5daee')
+ +P('M55 16.400C72 17 80 30 79 48C72 60 59 56 56 42C54 32 53 24 55 16.400Z','#b57746')+b(C(50,77,29,18),'#ffc9d6','#f3a0b6')+E(40,72,3.400,4.800,'#b8405f')+E(60,72,3.400,4.800,'#b8405f')
+ +P('M41 20Q43 8 50 13Q57 8 60 19Q50 27 41 20Z','#8f5930')+eyes(15,45,1.120)+L('M41 85Q50 91 59 85',INK,2.800),
+sheep0:[[50,20,17],[28,26,15],[72,26,15],[17,43,14],[83,43,14],[19,62,13],[81,62,13],[31,76,13],[69,76,13]].map(([x,y,r])=>o(x,y,r,'#fff','#d3d8ec')).join('')
+ +both(b('M26 46C14 42 5 48 4 55C12 63 24 61 31 55Z','#ffd9bf','#eeb592'))+b('M50 32C67 32 76 43 75 58C73 76 62 92 50 92S27 76 25 58C24 43 33 32 50 32Z','#ffe6d2','#eebe9e')
+ +o(36,32,10.500,'#fff','#d3d8ec')+o(64,32,10.500,'#fff','#d3d8ec')+o(50,28,13,'#fff','#d3d8ec')+eyes(12,54,1.120)+P('M44 71Q50 68.500 56 71Q55 77 50 77T44 71Z','#ef7f95')+L('M50 77V80Q46 84.500 41 81.500M50 80Q54 84.500 59 81.500',INK,2.400)+blush(19,68),
+horse0:P('M42 9C26 12 13 34 10 62C8 78 8 88 10 97H32C30 72 34 42 52 26Z','#5f3a1c')+b('M50 27L49 7Q56 9 62 20Z','#a5683a','#85512a')
+ +b('M24 97C22 74 26 48 42 32C52 22 66 22 74 34L92 60C97 68 94 79 85 81C76 83 68 76 61 71C58 80 61 90 64 97Z','#bf7d45','#9c6133')
+ +P('M77 56C85 53 92 59 94.500 65C97 74 91 81 85 81C77 82.500 71 78 69 72Z','#f0cfa3')+E(87,67,2.400,3.600,'#8a5433')+L('M79 76Q86 76.500 90 73',INK,2.600)+ey(63,44,1.200)+P('M44 12Q61 10 65 30Q55 32 47 24Z','#5f3a1c')+b('M40 31L34 8Q44 10 50 24Z','#bf7d45','#9c6133')+E(70,61,5,3.600,'#ff5f86','opacity=".35"'),
+koala:both(b('M31 62C18 64 14 76 19 88C24 95 34 92 35 84Z','#a3abc2','#838ca6'))+b('M50 54C72 54 80 70 79 84C77 95 62 97 50 97S23 95 21 84C20 70 28 54 50 54Z','#aab2c8','#8a93ad')+E(50,82,16,14,'#f3f5fb')
+ +both(o(17,27,17,'#aab2c8','#8a93ad')+E(16,28,10.500,10.500,'#f8cfda')+P('M2 36L8 29L11 39L17 31L20 42L26 33L26 46L12 47Z','#fff'))
+ +b('M50 10C73 10 86 24 86 41S73 69 50 69 14 58 14 41 27 10 50 10Z','#bcc3d6','#98a1b9')+b('M50 33C57 33 60 40 59 49C58 56 55 59 50 59S42 56 41 49C40 40 43 33 50 33Z','#3f3960','#2b2545')+E(46.500,40,2.200,4.200,'#fff','opacity=".45"')+eyes(21,38,1.120)+L('M43 63.500Q50 67.500 57 63.500',INK,2.600)+blush(29,52)
+ +both(b('M28 64C22 68 24 79 30 82C37 83 41 78 40 72C38 64 33 61 28 64Z','#bcc3d6','#98a1b9')+L('M30 81V77M34.500 81.500V77','#7a839d',2)),
+wombat:both(o(29,26,9.500,'#a07a5c','#82604a')+E(29,26,5,5,'#f0b9a8'))+b('M50 18C78 18 94 40 93 64C92 84 72 92 50 92S8 84 7 64C6 40 22 18 50 18Z','#b08a6a','#8f6c50')
+ +b(C(50,57,31,26),'#c6a180','#a98565')+eyes(20,48,1.120)+b('M39 55Q50 47 61 55Q60 68 50 68T39 55Z','#4a3a52','#352a40')+E(45.500,55,3.200,2,'#fff','opacity=".5"')+L('M50 68V72Q45 77 40 73.500M50 72Q55 77 60 73.500',INK,2.500)+blush(30,63)
+ +both(b('M21 82C21 77 26 76 31 77S39 82 38 87S32 93 28 93 21 89 21 82Z','#a07a5c','#82604a')+L('M26 92V88M31 92.500V88.500','#6b4e38',2)),
+penguin:both(E(36,94,12,5.500,'#e07f1c')+E(35,92.500,12,5.500,'#ff9f3d'))+both(b('M22 42C8 50 3 66 8 79C18 76 25 64 27 52Z','#3f4f97','#2e3b78'))+b('M50 4C74 4 80 25 81 48C85 76 73 94 50 94S15 76 19 48C20 25 26 4 50 4Z','#46569f','#303d7c')
+ +P('M50 25C57 14 72 18 71 35C73 55 75 89 50 89S27 55 29 35C28 18 43 14 50 25Z','#fff')+P('M63 60C71 74 66 89 50 89C62 84 66 73 63 60Z','#dfe5f4')+eyes(11,35,1.150)+b('M41 43Q50 37 59 43Q56 51 50 54T41 43Z','#ffb43d','#ee8a1c')+blush(19,46),
+bear0:both(o(21,24,15,'#f6f9ff','#c3d2ea')+E(21,25,8,8,'#c9d8f0'))+b('M50 16C74 16 89 32 89 54S72 91 50 91 11 76 11 54 26 16 50 16Z','#fbfdff','#c6d5ec')+eyes(17,48,1.150)+b(C(50,68,20,15),'#eaf1fc','#cddaf0')+P('M41 60Q50 55 59 60Q57 69 50 69T41 60Z',INK)+E(46.500,60.500,2.800,1.700,'#fff','opacity=".55"')+grin(50,71,9,9)+blush(30,63),
+seal:b('M16 82C4 80-1 69 3 60C10 62 14 66 17 72C18 64 14 58 18 51C25 56 27 66 26 76Z','#7c8daf','#5f7096')+b('M12 84C18 66 34 62 42 52C44 28 54 12 71 13C88 14 97 29 94 48C92 70 82 90 56 92C38 94 20 94 12 84Z','#93a4c4','#7182a5')
+ +P('M58 90C76 86 84 68 82 50C90 52 93 52 94 48C92 70 82 90 58 91Z','#7182a5','opacity=".5"')+b('M50 68C40 76 38 88 46 95C58 95 64 84 63 73Z','#7c8daf','#5f7096')+E(65,45,9,7.500,'#f0f4fb')+E(79,45,9,7.500,'#f0f4fb')+P('M66 37Q72 34 78 37Q77 43 72 43T66 37Z',INK)+ey(60,30,1.150)+ey(85,30,1.150)+L('M72 43V47Q68 51 64 49M72 47Q76 51 80 49',INK,2.300)+L('M58 44L48 42M58 48L49 50M86 44L96 42M86 48L95 50',INK,1.600,'opacity=".4"'),
+octopus:[['M30 62Q24 80 7 77'],['M37 66Q36 88 19 92'],['M45 68Q46 90 37 96'],['M56 68Q56 90 65 96'],['M64 66Q66 88 82 92'],['M71 62Q78 80 94 77']].map(([d])=>L(d,'#8b4bd6',12)+L(d,'#ab72f4',9.500)).join('')
+ +b('M50 6C74 6 87 23 85 43C84 55 78 62 76 70Q63 76 50 76T24 70C22 62 16 55 15 43C13 23 26 6 50 6Z','#b47cf8','#9152dc')+E(35,22,8,5,'#fff','opacity=".3" transform="rotate(-32 35 22)"')+eyes(16,42,1.350)+grin(50,54,11,10)+blush(29,54)+[[70,20,4],[78,31,3],[61,13,2.600]].map(([x,y,r])=>E(x,y,r,r,'#9152dc','opacity=".6"')).join(''),
+turtle:b('M14 66C4 66 0 74 3 78C9 79 15 77 19 73Z','#8fd46e','#67b04a')+b(Q(18,68,20,22,8),'#8fd46e','#67b04a')+b(Q(52,68,20,22,8),'#8fd46e','#67b04a')+b('M66 70C74 66 74 56 74 48C74 38 80 32 88 33C97 34 100 43 97 51C94 62 88 72 76 77Z','#9be07a','#6fba50')
+ +b('M8 70C6 42 24 24 44 24S82 42 80 70Q44 82 8 70Z','#4fae68','#348349')+P('M44 32L57 40V54L44 61L31 54V40Z','#83cf8f')+P('M21 47L28 43V55L19 62Q16 55 21 47ZM67 47L60 43V55L70 62Q72 55 67 47ZM31 64L44 68L57 64L60 71Q44 76 28 71Z','#83cf8f')+ey(88,45,.95)+L('M88 55Q93 56 96 52',INK,2.400)+E(83,53,3.600,2.600,'#ff5f86','opacity=".4"'),
+camel:L('M32 62V90M69 62V90','#b97a36',8)+L('M24 62V92M61 62V92','#dca05a',8.500)+L('M24 93H27M61 93H64M32 91H35M69 91H72','#7a4a24',6)+L('M12 54Q6 62 8 70','#b97a36',4)+E(8,72,3,4.500,'#7a4a24')
+ +b('M68 64C80 62 82 46 80 34C78 20 84 11 92 12C101 14 102 24 98 28C95 31 92 30 91 32C93 52 88 72 72 76Z','#eab469','#cb9047')+b('M10 62C8 48 18 43 24 40C28 24 36 16 46 16S62 26 66 40C74 42 78 50 77 60C76 73 64 76 46 76S12 75 10 62Z','#eeb96f','#cf944a')
+ +P('M32 26C37 18 42 16 46 16C54 16 60 24 63 32C54 24 42 22 32 26Z','#c98a40')+L('M82 15L79 9','#cb9047',5)+ey(89,20,.9)+L('M93 27Q98 27.500 100 24',INK,2.200)+E(99,19.500,1.300,1.800,'#8a5433'),
+snake:b(C(48,84,42,13),'#f39a35','#d2761a')+b(C(47,70,33,12),'#ffb04d','#e0872a')+b(C(46,57,24,11),'#f39a35','#d2761a')+[[20,80],[38,90],[62,90],[80,80]].map(([x,y])=>E(x,y,5,3.400,'#ffe0a0')).join('')+[[26,66],[46,75],[67,67]].map(([x,y])=>E(x,y,4.600,3.100,'#ffe0a0')).join('')
+ +b('M37 58C30 44 32 22 52 14C72 7 90 17 88 32C86 44 72 46 64 44C58 48 60 56 58 62C50 66 40 64 37 58Z','#ffb04d','#e0872a')+ey(58,25,1.150)+ey(76,25,1.150)+L('M62 37Q70 41 79 36',INK,2.500)+L('M72 40V47M72 47L68 51.500M72 47L76 51.500','#e0304f',2.300)+E(51,34,4,2.800,'#ff5f86','opacity=".45"')+E(84,33,3.600,2.800,'#ff5f86','opacity=".45"'),
+lizard:L('M36 70L24 84H14M66 68L74 84H84','#5aa33d',7)+b('M1 56C6 72 20 74 32 62C44 48 62 48 72 48C74 34 86 28 95 34C103 41 100 54 92 58C84 62 78 66 70 72C52 84 20 88 7 74C2 68 0 62 1 56Z','#8fd05f','#66a842')
+ +P('M30 64L31 52L39 57L42 47L50 53L54 44L61 51L66 42L72 49Q52 46 30 64Z','#ffb52e')+P('M20 79C38 84 54 78 66 70C60 62 40 66 20 79Z','#d8f2b5')+L('M48 76L42 90H33M78 64L84 76H93','#66a842',7)+ey(87,42,1.050)+L('M88 52Q94 53 98 48',INK,2.400)+E(81,51,3.600,2.600,'#ff5f86','opacity=".45"')+[[22,70],[34,66],[46,61],[58,58]].map(([x,y])=>E(x,y,2.600,2,'#66a842')).join('')};
+const on=(t,x,y,z,f=1)=>`<g transform="translate(${x} ${y}) scale(${f*z} ${z}) translate(-50 -50)">${t}</g>`;
+// Four legs, the two far ones a little darker. c: leg, k: shade, h: hoof or paw
+const legs=(x1,x2,y,w,h,c,k,f)=>[[x1+w*.95,1],[x2+w*.95,1],[x1,0],[x2,0]].map(([x,far])=>b(Q(x,y-(far?2:0),w,h,w*.36),far?k:c,k,-2,0)+(f?P(`M${x} ${y+h-6-(far?2:0)}H${x+w}V${y+h-3-(far?2:0)}Q${x+w} ${y+h-(far?2:0)} ${x+w-3} ${y+h-(far?2:0)}H${x+3}Q${x} ${y+h-(far?2:0)} ${x} ${y+h-3-(far?2:0)}Z`,f):'')).join('');
+A.cow=L('M13 50Q3 58 6 72','#d5daee',4)+E(6,75,4,6,'#8f5930')+legs(14,49,64,11,31,'#fff','#d5daee','#7a5a4a')+b(Q(9,42,67,36,17),'#fff','#d5daee')+P('M22 43C32 41 40 45 37 54C34 62 20 62 17 54C15 48 17 44 22 43Z','#b57746')+P('M46 77C44 69 50 64 56 66C62 68 62 75 60 77.500Q52 78.500 46 77Z','#b57746')+on(A.cow0,68,33,.66);
+A.sheep=legs(20,50,66,8.500,29,'#e9b48f','#c98f6c','#7a5a4a')+[[18,56,14],[28,44,14],[44,41,15],[60,46,14],[66,58,14],[22,68,13],[38,72,13],[56,70,13],[42,57,18]].map(([x,y,r])=>o(x,y,r,'#fff','#d3d8ec')).join('')+on(A.sheep0,69,34,.62);
+A.pig=L('M12 54Q2 52 4 45T12 45T9 53','#f2809f',3.600)+legs(17,50,66,12,28,'#ffa9c0','#ee7f9f','#b8556f')+b(Q(10,40,65,40,20),'#ffb3c8','#f288a6')+on(Pics.D['🐷'],67,38,.68);
+A.bear=legs(13,50,64,15,31,'#f6f9ff','#c3d2ea')+b('M8 62C8 44 22 38 42 38S76 42 77 60 68 82 42 82 8 78 8 62Z','#fbfdff','#c6d5ec')+b(C(9,55,5,5),'#f6f9ff','#c3d2ea')+on(A.bear0,68,36,.7);
+A.horse=P('M13 48C2 52-2 66 3 84C9 82 12 72 16 62Z','#5f3a1c')+legs(14,54,62,9.500,34,'#bf7d45','#9c6133','#4a2f1c')+on(A.horse0,68,34,.72)+b('M8 59C8 47 18 44 32 44C40 44 46 47 52 50C60 53 80 46 80.500 58C81 71 66 77 42 77S8 72 8 59Z','#bf7d45','#9c6133');
+A.frog=both(b('M30 66C16 62 6 72 10 83C14 92 28 92 36 86Z','#5ccf4b','#3da335')+P('M4 96Q4 88 12 89L32 88Q36 92 34 96Z','#3da335'))+b(C(50,74,24,20),'#62d651','#3da335')+E(50,78,15,14,'#d4f5b0')+both(b('M36 68C31 76 31 86 33 92H42C43 84 43 76 42 70Z','#62d651','#3da335')+P('M27 97Q28 90 35 90H42Q46 92 45 97Z','#4db93f'))+on(Pics.D['🐸'],50,36,.78);
+A.fish=Pics.D['🐠'];A.shark=Pics.D['🦈'];A.whale=Pics.D['🐳'];A.crab=Pics.D['🦀'];A.hen=Pics.D['🐔'];A.kangaroo=Pics.D['🦘'];A.owl=Pics.D['🦉'];A.duck=Pics.D['🦆'];
+
+// ---------- The homes, 400 x 260. back: behind the animals, front: before them. at: where each animal sits (x, y, size)
+const wave=(y,h,c)=>P(`M0 ${y}Q50 ${y-h} 100 ${y}T200 ${y}T300 ${y}T400 ${y}V260H0Z`,c);
+const weed=(x,y,h,c)=>L(`M${x} ${y}q${-h*.16} ${-h*.25} 0 ${-h*.5}t0 ${-h*.5}`,c,8),star=(x,y,z,c='#ff8f6b',k='#e8704c')=>T(x,y,z,[0,72,144,216,288].map(a=>E(0,-11,6.5,12,k,`transform="rotate(${a+3}) translate(1 1)"`)+E(0,-11,6,11.5,c,`transform="rotate(${a})"`)).join('')+E(0,0,7,7,c)+E(-3,-1,1.6,2,INK)+E(3,-1,1.6,2,INK)+L('M-2.5 3Q0 5 2.5 3',INK,1.3),12);
+const bubbleAt=(x,y,r)=>E(x,y,r,r,'#fff','opacity=".28"')+E(x-r*.35,y-r*.35,r*.28,r*.22,'#fff','opacity=".9"');
+const tuft=(x,y,c,z=1)=>L(`M${x-6*z} ${y}L${x-9*z} ${y-11*z}M${x} ${y}V${y-15*z}M${x+6*z} ${y}L${x+9*z} ${y-11*z}`,c,3.600*z);
+const bushy=(x,y,z,c,k)=>T(x,y,z,o(-20,-13,17,c,k)+o(20,-13,17,c,k)+o(0,-22,22,c,k)+P('M-36-4H36V2H-36Z',k));
+const tree=(x,y,z,c='#58c553',k='#3b9a3c')=>T(x,y,z,R(-7,-40,14,44,5,'#a9662a')+R(1,-40,6,44,3,'#8a5020')+o(-20,-52,22,c,k)+o(22,-54,23,c,k)+o(0,-76,27,c,k));
+const reed=(x,y,h)=>L(`M${x} ${y}V${y-h}`,'#3f9a45',4.500)+L(`M${x} ${y}Q${x+13} ${y-h*.4} ${x+17} ${y-h*.72}`,'#58b552',4.500)+b(`M${x-5} ${y-h-4}q0-6 5-6t5 6v17q0 6-5 6t-5-6Z`,'#a9662a','#85491a');
+const pad=(x,y,w,f)=>E(x+1.500,y+3,w,w*.4,'#2f8a4a')+P(`M${x} ${y}L${x+w*.94} ${y-w*.13}A${w} ${w*.4} 0 1 1 ${x+w*.72} ${y-w*.27}Z`,'#63c764')+(f?[-54,-27,0,27,54].map(a=>E(0,-9,4.500,10,a?'#ff9ac0':'#ffc2d8',`transform="translate(${x-w*.3} ${y-2}) rotate(${a})"`)).join('')+E(x-w*.3,y-3,5,4,'#ffd23c'):'');
+const gum='#8db35a',gumk='#6c9140',leafy=(x,y,z)=>T(x,y,z,o(-22,4,19,gum,gumk)+o(22,5,18,gum,gumk)+o(-2,-9,25,gum,gumk)+L('M-16-16Q-9-25 1-26','#fff',4,'opacity=".3"'));
+const rock=(x,y,z,c,k)=>T(x,y,z,b('M-34 14Q-36-8-18-14T10-20Q30-16 35 2T32 14Q0 19-34 14Z',c,k));
+const cactus=(x,y,z)=>T(x,y,z,L('M-18-22V-36M18-30V-48','#3f9a55',13)+L('M-18-22Q-18-14 0-14M18-30Q18-20 0-20','#3f9a55',13)+b('M-10 4V-58Q-10-70 0-70T10-58V4Z','#56b868','#3f9a55')+L('M-3-54V-8M4-60V-4','#8fdc97',2.400,'opacity=".8"')+[0,90,180,270].map(a=>E(0,-5,3.600,5,'#ff7fa8',`transform="translate(0 -71) rotate(${a+45})"`)).join('')+E(0,-71,3,3,'#ffd23c'));
+const HOME={
+sea:{name:'Sea',in:'in the sea',at:{shark:[140,62,108],whale:[278,80,102],fish:[206,132,70,-1],octopus:[104,178,84],crab:[284,206,68]},x:[346,152,74],
+ back:R(-4,-130,408,134,0,'#7fdaf7')+R(0,0,400,260,0,'#7fdaf7')+wave(38,9,'#5cc6f2')+wave(104,10,'#3fb0e8')+wave(170,9,'#2f9bdd')+P('M70 0H120L70 210H-10ZM190 0H226L226 210H160ZM300 0H340L400 190V210H340Z','#fff','opacity=".1"')
+  +b('M0 222Q60 200 130 216T270 212 400 220V400H0Z','#f9e2a8','#eccb82',0,-5)+rock(352,216,1,'#8fa6c9','#6f86ac')+weed(30,222,84,'#3fae6a')+weed(44,224,60,'#63c77c')+weed(376,210,70,'#3fae6a')+G('🪸',206,202,58)+star(160,234,.8)+[[56,96,6],[64,76,4],[342,120,7],[350,98,4.500],[232,40,4]].map(x=>bubbleAt(...x)).join(''),
+ front:weed(330,236,40,'#63c77c')+E(70,244,7,4,'#eccb82')+E(246,246,8,4,'#eccb82')+T(226,240,.5,o(0,0,14,'#ffc9d6','#f3a0b6',10)+L('M0-8V8M-7-6L-5 7M7-6L5 7','#f3a0b6',2.400))},
+farm:{name:'Farm',in:'on a farm',at:{cow:[74,150,94],horse:[170,142,98],pig:[254,156,80],sheep:[330,150,86],hen:[106,222,68,1,1]},x:[262,218,74,1,1],
+ back:R(-4,-130,408,134,0,'#aee4ff')+R(0,0,400,260,0,'#aee4ff')+sun(336,46,.9)+cloud(214,42,.85)+cloud(40,34,.6)+b('M0 128Q90 84 190 116T400 104V400H0Z','#c3ea92','#a9d873',0,-4)+b('M0 160Q120 128 230 146T400 138V400H0Z','#a4da70','#8bc957',0,-4)
+  +L('M248 128L300 112M262 136L330 116M282 142L362 120','#f2cf5b',6,'opacity=".95"')+b('M128 138V82Q128 70 139 70T150 82V138Z','#d9e2f2','#b4c2dc')+P('M126 82Q126 64 139 64T152 82Z','#8fa0bd')+L('M130 98H148M130 114H148','#b4c2dc',2.400)
+  +b('M30 142V86L76 50L122 86V142Z','#ef5148','#c9342d')+L('M22 92L76 48L130 92','#fff',8.500)+R(56,98,40,44,2,'#a92a28')+L('M57 99L95 141M95 99L57 141M57 99H95V141H57Z','#fff',4)+o(76,76,9,'#ffe9b0','#e3c070')+tree(366,142,.82)+tree(330,136,.5),
+ front:b('M0 214Q110 200 220 208T400 204V400H0Z','#8bcf58','#76ba45',0,-4)+R(-4,184,408,11,4,'#e7b277')+R(-4,192,408,4,2,'#c98f55')+R(-4,206,408,11,4,'#e7b277')+R(-4,214,408,4,2,'#c98f55')+[22,92,162,232,302,372].map(x=>b(`M${x-8} 232V178L${x} 168L${x+8} 178V232Z`,'#f2c48d','#d39a5f',-2,-1)).join('')+tuft(56,240,'#5fa838')+tuft(270,246,'#5fa838')+tuft(344,238,'#5fa838')+tuft(132,248,'#5fa838')},
+bush:{name:'Bush',in:'in the bush',at:{koala:[112,98,80],owl:[222,64,68],kangaroo:[216,178,100],wombat:[318,194,78]},x:[44,202,76],
+ back:R(-4,-130,408,134,0,'#bdeaff')+R(0,0,400,260,0,'#bdeaff')+sun(346,42,.8)+cloud(282,58,.6)+P('M0 138Q60 104 130 126T260 112 400 130V400H0Z','#9cc5d6')+b('M0 164Q90 132 200 154T400 146V400H0Z','#c9d880','#b2c466',0,-4)+T(362,170,.72,L('M0 0V-64M0-34L-18-58M0-28L20-54','#e9ddd2',9)+leafy(-20,-70,.9)+leafy(20,-66,.8)+leafy(0,-88,.85))+T(292,160,.4,L('M0 0V-64','#e9ddd2',9)+leafy(0,-76,1.200))
+  +b('M0 206Q120 176 240 190T400 184V400H0Z','#e3c377','#cfa959',0,-4)
+  // the gum tree: a pale trunk with a fork for the koala and a branch for the owl
+  +P('M84 232Q98 190 96 140Q94 118 70 88L54 40L66 38L84 78Q104 104 112 118Q128 104 166 98L272 92L272 101L176 110Q138 114 128 136Q122 184 142 232Q112 222 84 232Z','#c9b6a6')+P('M84 232Q98 190 96 140Q94 118 70 88L54 40L61 39L79 80Q100 106 108 122Q126 108 166 100L272 92V96L172 106Q134 111 122 134Q114 184 128 228Q104 222 84 232Z','#f4ebe2')+P('M102 160Q112 156 113 172T104 186ZM98 200Q108 196 112 210T100 216ZM76 76Q82 74 84 84T78 88Z','#dcc8ba')
+  +leafy(38,36,1.200)+leafy(92,24,1.050)+leafy(292,86,.72),
+ front:P('M278 236Q276 204 318 202T360 236Z','none')+b('M0 236Q70 220 150 232T300 228 400 234V400H0Z','#d2ad5c','#b9933f',0,-3)+tuft(40,238,'#8f9b3c',1.100)+tuft(168,246,'#8f9b3c')+tuft(262,240,'#8f9b3c',1.100)+tuft(374,240,'#8f9b3c',1.100)+rock(60,240,.5,'#d98f5f','#b87043')},
+ice:{name:'Ice',in:'on the ice',at:{bear:[86,140,106],penguin:[192,138,90],seal:[322,146,96,-1]},x:[240,204,78],
+ back:R(-4,-130,408,134,0,'#c4e9ff')+R(0,0,400,260,0,'#c4e9ff')+E(70,46,20,20,'#fff6d6')+cloud(300,40,.7,'#fff','#dcecfa')+b('M-10 132L46 62L82 104L128 46L190 132Z','#a9cbe8','#8db6da')+P('M46 62L64 83L54 88L44 80L34 90L29 83ZM128 46L151 78L138 84L126 74L113 86L104 72Z','#fff')+b('M214 132L268 72L302 106L344 58L420 132Z','#a9cbe8','#8db6da')+P('M268 72L286 90L276 97L266 88L254 98L248 92ZM344 58L366 80L352 88L342 78L330 88L322 82Z','#fff')
+  +R(0,126,400,60,0,'#4fb0e6')+R(0,126,400,10,0,'#8fd2f5')+L('M20 148H52M150 142H176M352 150H388M238 146H252','#a9def8',4)+b('M334 142L346 112L362 102L384 120L392 142Z','#f4faff','#c4def4')+b('M172 140L180 122L194 116L206 140Z','#f4faff','#c4def4')
+  +b('M-6 178Q40 154 110 162T250 158T406 170V400H-6Z','#e6f3fe','#bfdaf0',0,-5),
+ front:b('M-6 232Q60 208 128 222T262 220 406 226V400H-6Z','#f2f9ff','#cfe4f6',0,-4)+L('M34 236L52 231M206 240L230 236M330 240L346 236','#bcd8ef',4)+T(44,214,.9,b('M-16 6L-10-14L4-20L16-4L18 6Z','#bfe4fb','#8fc6ea')+L('M-4-12L2-15','#fff',3))},
+pond:{name:'Pond',in:'in a pond',at:{duck:[272,104,82],frog:[112,144,88],turtle:[296,184,92]},x:[198,160,76],
+ back:R(-4,-130,408,134,0,'#bdeaff')+R(0,0,400,260,0,'#bdeaff')+cloud(96,34,.7)+cloud(330,28,.5)+b('M0 84Q80 52 180 72T400 62V400H0Z','#b6e389','#9bd26a',0,-4)+tree(44,92,.7)+tree(360,88,.82)+bushy(304,90,.7,'#6fcb61','#4fa845')+bushy(110,86,.6,'#6fcb61','#4fa845')+b('M0 112Q100 88 220 98T400 96V400H0Z','#98d867','#80c351',0,-4)
+  +E(202,178,190,76,'#7cba4c')+E(202,175,184,72,'#3fa7df')+E(200,171,178,67,'#63c8f2')+E(196,166,120,38,'#8fdaf7','opacity=".6"')+L('M70 170H96M300 142H330M182 206H214M150 122H168','#fff',4,'opacity=".7"')+pad(128,188,48)+pad(70,160,24,1)+pad(150,226,22,1)+pad(330,150,22)+pad(198,190,38)
+  +b('M214 210Q212 198 226 197L342 203Q352 205 351 214T340 224L226 222Q215 222 214 210Z','#b87a45','#925a2c')+E(344,213.500,7,10,'#e6b27c')+E(344,213.500,3.500,5.500,'#c98f55'),
+ front:reed(24,246,74)+reed(44,254,54)+reed(372,250,80)+reed(354,256,52)+tuft(90,256,'#4fa845',1.200)+tuft(300,258,'#4fa845',1.200)},
+desert:{name:'Desert',in:'in the desert',at:{camel:[108,128,120],lizard:[292,138,94,-1],snake:[204,200,80]},x:[328,206,76],
+ back:R(-4,-130,408,134,0,'#ffdf9a')+R(0,0,400,260,0,'#ffe9b5')+R(0,0,400,60,0,'#ffdf9a')+E(322,54,30,30,'#ffb52e')+E(322,54,42,42,'#ffb52e','opacity=".22"')+b('M0 126Q70 82 150 116T290 104 400 120V400H0Z','#fbd58c','#f0bf68',0,-4)+cactus(42,150,.72)+cactus(366,160,.92)+b('M0 168Q110 128 220 156T400 150V400H0Z','#f6c470','#e7ab4e',0,-4)
+  +rock(286,186,1.500,'#dd9159','#bd7039')+L('M252 178Q264 168 280 168','#f0b488',4),
+ front:b('M0 238Q90 214 190 230T400 224V400H0Z','#eeb258','#dd9a3c',0,-4)+rock(64,238,.55,'#dd9159','#bd7039')+L('M118 244Q134 238 150 244M300 246Q318 240 336 246','#dd9a3c',4)+tuft(354,240,'#b79a3c')}};
+
+// ---------- Who lives where. The second list: homes that could be right as well, so they are never a wrong answer for this animal
+const NAME={bear:'polar bear'},ZOO={
+ fish:['sea','pond ice'],shark:['sea','ice'],whale:['sea','ice'],octopus:['sea','ice pond'],crab:['sea','pond ice'],
+ cow:['farm','bush desert'],sheep:['farm','bush desert'],horse:['farm','bush desert'],pig:['farm','bush pond'],hen:['farm','bush'],
+ koala:['bush','farm'],kangaroo:['bush','farm desert'],owl:['bush','farm desert ice'],wombat:['bush','farm desert'],
+ penguin:['ice','sea'],bear:['ice','sea'],seal:['ice','sea'],
+ frog:['pond','bush farm'],duck:['pond','farm bush sea'],turtle:['pond','sea bush'],
+ camel:['desert','farm bush'],lizard:['desert','farm bush pond'],snake:['desert','farm bush pond']};
+const HOMES=Object.keys(HOME),ALL=Object.keys(ZOO),name=k=>NAME[k]||k,homeOf=k=>ZOO[k][0],friends=h=>Object.keys(HOME[h].at);
+const wrongs=k=>HOMES.filter(h=>h!==homeOf(k)&&!ZOO[k][1].includes(h)),lives=k=>`The ${name(k)} lives ${HOME[homeOf(k)].in}.`,that=h=>`That is ${HOME[h].in.replace(/^(in|on) /,'')}.`;
+const svg=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${A[k]}</svg>`,draw=t=>`<svg viewBox="0 0 400 260" aria-hidden="true">${t}</svg>`,small=h=>`<svg viewBox="40 0 346.700 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HOME[h].back}${HOME[h].front}</svg>`;
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7"/></svg>';
+const nextAnimal=K.bag(ALL,'find'),nextHome=K.bag(HOMES,'who'),nextLost=K.bag(ALL,'lost');
+let part,lv,me,h,list,own,inside=[],past=[],solved,pic0;
+
+// ---------- The big picture: a home with animals in it
+const spot=([x,y,z])=>`left:${((x-z/2)/4).toFixed(2)}%;top:${((y-z/2)/2.6).toFixed(2)}%;width:${z/4}%`;
+const animal=(k,p,cls='',i=0)=>`<button class="an ${cls}${p[3]<0?' turn':''}${p[4]?' front':''}" data-a="${k}" aria-label="${K.cap(name(k))}" style="${spot(p)}${i?`;animation-delay:${i}ms`:''}">${svg(k)}</button>`;
+const box=(h,t,cls='')=>`<div class="box ${cls}" data-h="${h}">${draw(HOME[h].back)}${t}${draw(HOME[h].front)}</div>`;
+// Lower in the picture is nearer, so it comes later
+const near=l=>l.sort((a,b)=>a[1][1]+a[1][2]/2-b[1][1]-b[1][2]/2);
+const all=()=>[...$('pane').querySelectorAll('.an')];
+function hop(el){el.classList.remove('hop','nod','come');el.style.animationDelay='';void el.offsetWidth;el.classList.add('hop')}
+function party(){all().forEach((el,i)=>{el.classList.remove('come','hop');void el.offsetWidth;el.style.animationDelay=i*130+'ms';el.classList.add('hop')})}
+// From where it was (a place on the screen) to its own place in the picture
+function fly(el,from){if(CALM.matches||!from)return;const to=el.getBoundingClientRect();
+  el.animate([{transform:`translate(${from.x+from.width/2-to.x-to.width/2}px,${from.y+from.height*.9-to.y-to.height*.9}px) scale(${from.width/to.width})`},{transform:'none'}],{duration:620,easing:'cubic-bezier(.35,1.25,.5,1)'})}
+// The end of a round: the animal goes to its own home, and its friends are there
+function goHome(k){
+  const old=[...$('pane').children],was=$('pane').querySelector(`[data-a="${k}"]`),from=was.getBoundingClientRect(),H=HOME[homeOf(k)];solved=true;
+  $('pane').classList.remove('ask');was.style.visibility='hidden';
+  $('pane').insertAdjacentHTML('beforeend',box(homeOf(k),near(Object.entries(H.at)).map(([a,p],i)=>animal(a,p,a===k?'':'come',600+i*140)).join(''),'new'));
+  fly($('pane').lastElementChild.querySelector(`[data-a="${k}"]`),from);clearTimeout(pic0);pic0=setTimeout(()=>old.forEach(x=>x.remove()),460);
+  K.ask('',lives(k),'',true);K.won();K.speak(`${K.cheer()} ${lives(k)}`);
+}
+
+// ---------- 1. Find the home: one animal, two or three homes
+const HOUSE=`<svg viewBox="0 0 120 104" aria-hidden="true">${E(61,45,57,43,'#bfb0f0')}${E(60,42,57,42,'#fff')}${E(24,88,9,7.500,'#fff')}${E(9,100,5,4,'#fff')}${G('🏠',46,42,52)}${Art.W('?',88,58,46,'#7c4ff2','font-family="Lilita One,sans-serif" text-anchor="middle"')}</svg>`;
+function find(same){
+  if(!same||!me){me=nextAnimal();list=K.shuffle([homeOf(me),...K.shuffle(wrongs(me)).slice(0,lv)])}
+  $('stage').innerHTML=`<div id="pane" class="ask"><div class="box">${draw(E(200,420,350,270,'#d3c6fa')+E(158,240,84,10,'#b9a8ee'))}${animal(me,[158,142,204])}<div class="think">${HOUSE}</div></div></div>`;
+  K.ask('',`Where does the ${name(me)} live?`);
+  K.choose(list.map(x=>({h:x,html:`<span class="ph">${small(x)}</span><span>${HOME[x].name}</span>${TICK}`,label:HOME[x].name,ok:x===homeOf(me)})),()=>{document.body.classList.add('seen');goHome(me)},c=>K.oops(that(c.h)));fit();
+}
+
+// ---------- 2. Who lives here? A home, and the animals that live there go in
+function who(same){
+  if(!same||!h){h=nextHome();own=K.shuffle(friends(h)).slice(0,3);list=K.shuffle([...own,...K.shuffle(ALL.filter(k=>wrongs(k).includes(h))).slice(0,lv>1?3:1)])}
+  inside=[];$('stage').innerHTML=`<div id="pane">${box(h,'')}</div>`;
+  K.ask('',`Who lives ${HOME[h].in}?`);
+  $('choices').innerHTML=`<div id="cards" style="--c:${list.length>4?3:2};--n:${list.length>4?3:4}">${list.map(k=>`<button class="item" data-a="${k}" aria-label="${K.cap(name(k))}">${svg(k)}<span>${K.cap(name(k))}</span></button>`).join('')}</div>`;
+  K.drag($('choices'),'.item',{start:()=>K.fx('tick'),over:(el,x,y)=>$('pane').classList.toggle('over',!!el&&K.inside($('pane'),x,y)),drop:(el,x,y)=>K.inside($('pane'),x,y)&&put(el),tap:put});fit();
+}
+function put(el){
+  const k=el.dataset.a;if(el.disabled||solved)return false;
+  // Someone who lives somewhere else: the card goes away, and we hear where that is
+  if(homeOf(k)!==h){el.disabled=true;el.classList.add('no');K.ring([...$('choices').querySelectorAll('.item')].find(x=>own.includes(x.dataset.a)&&!x.disabled));K.oops(lives(k));return false}
+  const from=el.firstElementChild.getBoundingClientRect();el.disabled=true;el.classList.add('used');K.unring();inside.push(k);
+  const b=$('pane').querySelector('.box'),t=document.createElement('div');t.innerHTML=animal(k,HOME[h].at[k]);const a=t.firstChild;
+  // Lower in the picture is nearer
+  const low=x=>HOME[h].at[x.dataset.a],y=p=>p[1]+p[2]/2;b.insertBefore(a,all().find(x=>y(low(x))>y(HOME[h].at[k]))||b.lastElementChild);fly(a,from);K.fx('pop',inside.length*2);
+  if(inside.length<own.length){K.speak(lives(k));return true}
+  solved=true;document.body.classList.add('seen');clearTimeout(pic0);pic0=setTimeout(party,620);
+  K.ask('',`They all live ${HOME[h].in}!`,'',true);K.won();K.speak(`${lives(k)} They all live ${HOME[h].in}!`);return true;
+}
+
+// ---------- 3. Who is lost? One animal in the picture lives somewhere else
+function lost(same){
+  if(!same||!me){
+    me=nextLost();const w=wrongs(me),f=w.filter(x=>!past.includes(x));h=K.shuffle(f.length?f:w)[0];past=[h,...past].slice(0,3);own=K.shuffle(friends(h)).slice(0,lv+1);
+    const at=HOME[h].at,free=[HOME[h].x,...friends(h).filter(k=>!own.includes(k)).map(k=>at[k])];
+    list=near([...own.map(k=>[k,at[k]]),[me,K.shuffle(free)[0]]])}
+  $('stage').innerHTML=`<div id="pane">${box(h,list.map(([k,p])=>animal(k,p)).join(''))}</div>`;fit();
+  K.ask('','Who is lost?');
+}
+function tapped(e){
+  const el=e.target.closest('.an');if(!el){if(e.target.closest('#pane'))K.fx('tick');return}
+  const k=el.dataset.a;
+  if(part==='lost'&&!solved){
+    if(k===me){if(!K.guard(300))return;K.unring();return goHome(k)}
+    el.classList.remove('nod');void el.offsetWidth;el.classList.add('nod');K.ring($('pane').querySelector(`[data-a="${me}"]`));return K.oops(lives(k))}
+  // Any other tap: the animal hops, and says where it lives. The one with the question says the question
+  hop(el);K.fx('pop',all().indexOf(el)*2);if(part==='find'&&!solved)$('ear').click();else K.speak(lives(k));
+}
+// Measured after the answers are there: they take a part of the window
+function fit(){
+  const p=$('pane'),s=$('stage');if(!p)return;const u=Math.min(innerWidth,innerHeight*1.78)/100,over=innerWidth/innerHeight>=1.2&&part==='lost';
+  const w=s.clientWidth-(over?2*(13*u+30):0),t=s.clientHeight-u,x=Math.min(w,t/.65);p.style.width=x+'px';p.style.height=Math.min(t,x*.95)+'px';
+}
+const PARTS={find,who,lost};
+function round(same){clearTimeout(pic0);K.clear();solved=false;document.body.classList.remove('seen');$('stage').onclick=tapped;PARTS[part](same)}
+
+// ---------- The start page: snow, bush and desert next to each other, and three big pictures that show the three games
+const mini=(h,x,y,z,t='')=>`<g transform="translate(${x} ${y}) scale(${z}) translate(-200 -130)">${HOME[h].back}${t}${HOME[h].front}</g>`;
+const START={
+ find:`<svg viewBox="0 0 300 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="c1"><circle cx="213" cy="80" r="67"/></clipPath></defs>${E(96,266,80,12,INK,'opacity=".14"')}${E(213,80,77,76,'#fff')}${E(160,160,14,12,'#fff')}${E(143,182,7,6,'#fff')}<g clip-path="url(#c1)">${mini('ice',213,80,.54)}</g>${on(A.penguin,82,182,1.760)}</svg>`,
+ who:`<svg viewBox="0 0 300 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="c2"><circle cx="150" cy="122" r="112"/></clipPath></defs>${E(154,270,112,10,INK,'opacity=".14"')}${b(Q(60,214,180,54,16),'#c98a4e','#a5692f')}${E(150,122,121,121,'#fff')}<g clip-path="url(#c2)">${mini('sea',150,118,.93,on(A.fish,208,92,.78)+on(A.octopus,158,176,.94)+on(A.crab,262,204,.68))}</g>${L('M66 92Q76 54 110 38','#fff',9,'opacity=".75"')}</svg>`,
+ lost:`<svg viewBox="0 0 300 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${E(150,262,146,14,'#5fa838')}${on(A.cow,74,164,1.300)}${on(A.shark,206,146,1.620)}${[[0,188],[0,222]].map(([x,y])=>R(x+4,y,292,13,5,'#e7b277')+R(x+4,y+9,292,4,2,'#c98f55')).join('')}${[30,110,190,270].map(x=>b(`M${x-10} 262V178L${x} 166L${x+10} 178V262Z`,'#f2c48d','#d39a5f',-3,-1)).join('')}${Art.W('?',206,62,78,'#fff','font-family="Lilita One,sans-serif" text-anchor="middle" stroke="#e0358a" stroke-width="16" stroke-linejoin="round" paint-order="stroke"')}</svg>`};
+const scene=`<svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="day" x2="0" y2="1"><stop offset="0" stop-color="#63c7ff"/><stop offset=".65" stop-color="#bdeaff"/><stop offset="1" stop-color="#f3fbe0"/></linearGradient></defs><rect width="1440" height="810" fill="url(#day)"/>${sun(1290,150,1.700)}${cloud(150,190,1.700)}${cloud(420,330,1.300)}${cloud(1040,300,1.500)}${cloud(740,350,1)}
+ ${b('M-40 600L120 360L226 480L340 330L560 620Z','#a9cbe8','#8db6da')}<path d="M120 360L172 418 146 430 122 408 96 436 76 426ZM340 330L398 406 366 420 340 394 310 428 286 402Z" fill="#fff"/>${b('M-40 600Q160 510 380 570T640 640V820H-40Z','#f4faff','#cfe4f6',0,-5)}
+ ${b('M820 640Q980 520 1130 560T1480 510V820H820Z','#fbd58c','#f0bf68',0,-5)}${cactus(1340,590,1.700)}${cactus(1180,600,1)}${b('M960 680Q1160 590 1480 620V820H960Z','#f6c470','#e7ab4e',0,-5)}
+ ${b('M240 660Q480 560 760 600T1180 680L1240 820H200Z','#a6de7c','#8fcd63',0,-5)}${tree(545,628,1.100)}${tree(925,630,1.100)}${bushy(700,632,1.500,'#6fcb61','#4fa845')}
+ <path d="M0 724Q360 664 760 694T1440 696V810H0Z" fill="#86cd61"/><path d="M0 810Q420 730 780 748T1440 744V810Z" fill="#6cb94b"/></svg>`;
+K.init({line:true,title:'Animal Homes',host:'bunny',pickSay:'Where do animals live?',scene,
+ colors:{bg:'#ffa62b',ray:'#ffb54d',soft:'#fff0d9',hill:'#ffdca6',deep:'#d27c00',sign:['#ff6a3d','#14a8ae']},
+ picks:[{id:'find',label:'Find the home',k:'#7c5cf0',k2:'#5636c2',art:START.find,levels:2,total:5},{id:'who',label:'Who lives here?',k:'#0d8b93',k2:'#08656c',art:START.who,levels:2,total:3},{id:'lost',label:'Who is lost?',k:'#e0358a',k2:'#a51c61',art:START.lost,levels:2,total:5}],
+ play(v,l){part=v;lv=l;me=h=null;document.body.classList.toggle('over',v==='lost');document.body.classList.toggle('side',v!=='lost');$('stage').innerHTML='';round()},
+ round,fit,leave(){clearTimeout(pic0);$('stage').onclick=null;const c=$('choices');c.onpointerdown=c.onpointermove=c.onpointerup=c.onpointercancel=null;document.body.classList.remove('side','over','seen')}});
+}
+</script>
+</body>
+</html>
